@@ -194,13 +194,15 @@ Copy `Games/YuGiOh/HUD/CardDetails/` or `Games/Vanguard/HUD/CardDetailParts/`.
   `GrantedSkillsPart`, `ActivationListPart`, `CardCommandsPart`; scroll the skills with a `DragScrollContainer` to
   keep the height fixed. The card's values (grade, ATK, HP, ...) are plain `LabelValueContainer`s with unique names,
   filled by the game's details script in `ShowValues` with `SetValue` (null hides one); a value that needs no label of its own is a plain `Label`, filled with the same `SetValue`.
-- Put it in the HUD (YuGiOh), or over the board in a `CardDetailsOverlay` (Vanguard, whose board fills the screen).
+- Put it in the input provider scene under a plain `Control` named %CardDetails with the `CardDetailsOverlay` script
+  (it uses the first `CardDetailsView` under it). Over the board it closes on a press outside (Vanguard); untick
+  `ClosesOnPressOutside` when the layout leaves the details a space of their own (YuGiOh).
   With no activation gate above it, skills show as text (the deck builder).
 
 ## 7. Input
 
 The input provider derives from `InputProvider<TSession, TPlayArea, TBoardView>` (`Games/Shared/Board/InputProvider.cs`).
-Its scene needs %CardListComponent, %CardDetails (a `CardDetailsOverlay`), %CardFlights, %FieldSelect, %CardSelect,
+Its scene needs %CardListComponent, %CardDetails (a `CardDetailsOverlay` node holding the game's details scene), %CardFlights, %FieldSelect, %CardSelect,
 %SwipeUp and the board scene anywhere under it. The base does the rest: showing the game, card details and zone lists
 on taps, the pinned skill, and the four questions. `Choose`/`Confirm` are answered by shape with the shared prompts
 (zones on the field selection screen, options and skills on the swipe-up picker, Yes or No). The game overrides only

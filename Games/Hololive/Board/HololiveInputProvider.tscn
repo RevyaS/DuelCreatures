@@ -1,5 +1,6 @@
 [gd_scene load_steps=12 format=3 uid="uid://bwqmaip1726tp"]
 
+[ext_resource type="Script" path="res://Games/Shared/HUD/CardDetailsOverlay.cs" id="90_overlay"]
 [ext_resource type="Script" uid="uid://c717xmg2ksesd" path="res://Games/Hololive/Board/HololiveInputProvider.cs" id="1_cy8l7"]
 [ext_resource type="PackedScene" uid="uid://bolhc3hj33vv" path="res://Games/Hololive/Board/HololiveBoardView.tscn" id="1_pcm7o"]
 [ext_resource type="Script" uid="uid://dy0qllpcj4gug" path="res://Games/Shared/Input/AimIndicatorLayer.cs" id="3_1ysoa"]
@@ -100,9 +101,18 @@ visible = false
 layout_mode = 1
 CardDetails = ExtResource("10_aaads")
 
-[node name="CardDetails" parent="." instance=ExtResource("10_aaads")]
+[node name="CardDetails" type="Control" parent="."]
 unique_name_in_owner = true
 visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("90_overlay")
+
+[node name="HololiveCardDetails" parent="CardDetails" instance=ExtResource("10_aaads")]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5

@@ -1,5 +1,6 @@
 [gd_scene load_steps=17 format=3 uid="uid://cdr3i0iyowbxf"]
 
+[ext_resource type="Script" path="res://Games/Shared/HUD/CardDetailsOverlay.cs" id="90_overlay"]
 [ext_resource type="Script" uid="uid://bhfky186db8q7" path="res://Games/YuGiOh/Board/YuGiOhInputProvider.cs" id="1_qtv2h"]
 [ext_resource type="PackedScene" uid="uid://ca1mvs1wcc75x" path="res://Games/YuGiOh/YuGiOhBoardView.tscn" id="1_qxasj"]
 [ext_resource type="PackedScene" uid="uid://cl0t7q61is3ro" path="res://Games/Shared/HUD/CardList.tscn" id="4_qtv2h"]
@@ -15,7 +16,6 @@
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/CardSelectScreen.tscn" id="34_cards"]
 [ext_resource type="Resource" uid="uid://c0tnunpnsyfpr" path="res://Games/YuGiOh/HUD/Prompts/YuGiOhCardTags.tres" id="35_tags"]
 [ext_resource type="PackedScene" path="res://Games/YuGiOh/HUD/Prompts/YuGiOhSwipeUpPicker.tscn" id="36_swipe"]
-[ext_resource type="PackedScene" path="res://Games/YuGiOh/HUD/YuGiOhCardDetailsOverlay.tscn" id="37_overlay"]
 
 [node name="YuGiOhInputProvider" type="Control"]
 layout_mode = 3
@@ -180,7 +180,25 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 1
 
-[node name="CardDetails" parent="." instance=ExtResource("37_overlay")]
+[node name="CardDetails" type="Control" parent="."]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+ClosesOnPressOutside = false
+script = ExtResource("90_overlay")
+
+[node name="YuGiOhCardDetails" parent="CardDetails" instance=ExtResource("32_details")]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = 500.0
+grow_horizontal = 2

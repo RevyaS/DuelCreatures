@@ -4,8 +4,9 @@ using Godot;
 
 /// <summary>
 /// A game's CardDetailsView shown over the board (e.g. Vanguard, whose board fills the screen): a full-screen layer
-/// holding the details scene, shown with a card's details and hidden by a press anywhere outside them. Put the game's
-/// details scene (a CardDetailsView) under it, where details go over the board. While an input screen is up, the
+/// holding the details scene, shown with a card's details and hidden by a press anywhere outside them. Add it as a plain
+/// Control in the input provider scene and put the game's details scene (a CardDetailsView, the first one under it is
+/// used) under it, where details go over the board: no overlay scene per game. While an input screen is up, the
 /// details are fitted into its DetailsSpace instead, and presses go through to the screen (a tap on another card shows
 /// that one's details instead); they close with the screen. With <see cref="ClosesOnPressOutside"/> off (a board that
 /// leaves the details a space of their own, e.g. YuGiOh's), the details stay over the board until hidden or replaced,
@@ -26,8 +27,8 @@ public partial class CardDetailsOverlay : Control
 
     public override void _Ready()
     {
-        details = GetChildren().OfType<CardDetailsView>().SingleOrDefault()
-            ?? throw new InvalidOperationException($"{GetPath()}: a {nameof(CardDetailsOverlay)} holds one {nameof(CardDetailsView)} (the game's details scene)");
+        details = GetChildren().OfType<CardDetailsView>().FirstOrDefault()
+            ?? throw new InvalidOperationException($"{GetPath()}: put the game's card details scene (a {nameof(CardDetailsView)}) under the {nameof(CardDetailsOverlay)}");
         homeAnchors = [ details.AnchorLeft, details.AnchorTop, details.AnchorRight, details.AnchorBottom ];
         homeOffsets = [ details.OffsetLeft, details.OffsetTop, details.OffsetRight, details.OffsetBottom ];
     }

@@ -1,10 +1,10 @@
 [gd_scene load_steps=19 format=3 uid="uid://54vx7214u53f"]
 
+[ext_resource type="Script" path="res://Games/Shared/HUD/CardDetailsOverlay.cs" id="90_overlay"]
 [ext_resource type="Script" uid="uid://dg7uwa2tvdn5o" path="res://Games/Vanguard/Board/VanguardInputProvider.cs" id="1_mnfo1"]
 [ext_resource type="PackedScene" uid="uid://d1t7f2y5vfi7i" path="res://Games/Vanguard/Board/VanguardBoardView.tscn" id="2_board"]
 [ext_resource type="PackedScene" uid="uid://dt60jvmuuttc0" path="res://Games/Shared/HUD/SelectCards.tscn" id="3_g4tnu"]
 [ext_resource type="PackedScene" uid="uid://cl0t7q61is3ro" path="res://Games/Shared/HUD/CardList.tscn" id="4_3v0st"]
-[ext_resource type="PackedScene" path="res://Games/Vanguard/HUD/VanguardCardDetailsOverlay.tscn" id="5_details"]
 [ext_resource type="PackedScene" uid="uid://csdff6we3cpjo" path="res://Games/Shared/HUD/SelectFromCardList.tscn" id="6_c2rk7"]
 [ext_resource type="Script" uid="uid://oevhg1o84cdb" path="res://Games/Shared/Presentation/CardFlightLayer.cs" id="7_flights"]
 [ext_resource type="Script" uid="uid://dy0qllpcj4gug" path="res://Games/Shared/Input/AimIndicatorLayer.cs" id="8_aim"]
@@ -159,7 +159,24 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 1
 
-[node name="CardDetails" parent="HUD" instance=ExtResource("5_details")]
+[node name="CardDetails" type="Control" parent="HUD"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("90_overlay")
+
+[node name="VanguardCardDetails" parent="HUD/CardDetails" instance=ExtResource("32_details")]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -450.0
+offset_top = 200.0
+offset_right = 450.0
+offset_bottom = 325.0
+grow_horizontal = 2
