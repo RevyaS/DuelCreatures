@@ -50,6 +50,13 @@ public partial class CardDetailsView : Control, IProvide<ISkillTextInterpreter>,
         field.Value = value;
     }
 
+    /// <summary>Shows <paramref name="text"/> in a single <paramref name="label"/>, or hides it when the card doesn't have it (null).</summary>
+    protected static void SetValue(Label label, string? text)
+    {
+        label.Visible = text is not null;
+        if(text is not null) label.Text = text;
+    }
+
     /// <summary>An enum value in words: QUICK_PLAY -> "Quick Play".</summary>
     protected static string Words(Enum value) => string.Join(' ', value.ToString().Split('_', StringSplitOptions.RemoveEmptyEntries)
         .Select(word => char.ToUpperInvariant(word[0]) + word[1..].ToLowerInvariant()));

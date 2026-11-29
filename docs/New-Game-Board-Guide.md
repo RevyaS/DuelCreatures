@@ -187,7 +187,7 @@ Copy `Games/YuGiOh/HUD/CardDetails/` or `Games/Vanguard/HUD/CardDetailParts/`.
 - A scene built from parts: `CardNamePart`, `SkillTextPart`,
   `GrantedSkillsPart`, `ActivationListPart`, `CardCommandsPart`; scroll the skills with a `DragScrollContainer` to
   keep the height fixed. The card's values (grade, ATK, HP, ...) are plain `LabelValueContainer`s with unique names,
-  filled by the game's details script in `ShowValues` with `SetValue` (null hides one).
+  filled by the game's details script in `ShowValues` with `SetValue` (null hides one); a value that needs no label of its own is a plain `Label`, filled with the same `SetValue`.
 - Put it in the HUD (YuGiOh), or over the board in a `CardDetailsOverlay` (Vanguard, whose board fills the screen).
   With no activation gate above it, skills show as text (the deck builder).
 

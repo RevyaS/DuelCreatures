@@ -88,22 +88,21 @@ Value = "5000"
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="UnitType" parent="MarginContainer/Content/InfoList" instance=ExtResource("2_value")]
+[node name="UnitType" type="Label" parent="MarginContainer/Content/InfoList"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(350, 0)
 layout_mode = 2
 size_flags_horizontal = 3
-FontSize = 32
-Label = "Normal Unit"
-Value = ""
+theme_override_font_sizes/font_size = 32
+text = "Normal Unit"
 
-[node name="SkillIcon" parent="MarginContainer/Content/InfoList" instance=ExtResource("2_value")]
+[node name="SkillIcon" type="Label" parent="MarginContainer/Content/InfoList"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-FontSize = 32
-Label = ""
-Value = "Boost"
+theme_override_font_sizes/font_size = 32
+text = "Boost"
+horizontal_alignment = 2
 
 [node name="Commands" type="HBoxContainer" parent="MarginContainer/Content"]
 visible = false

@@ -8,7 +8,8 @@ using Godot;
 public partial class VanguardCardDetails : CardDetailsView
 {
     [Export] public string NormalUnitLabel { get; set; } = "Normal Unit";
-    [Export] public string TriggerUnitLabel { get; set; } = "Trigger Unit";
+    /// <summary>A trigger unit's text; {0} is the trigger ("Critical").</summary>
+    [Export] public string TriggerUnitFormat { get; set; } = "Trigger Unit: {0}";
 
     protected override void ShowValues(CardDetail detail)
     {
@@ -17,9 +18,12 @@ public partial class VanguardCardDetails : CardDetailsView
         SetValue(GetNode<LabelValueContainer>("%Power"), unit?.Power.ToString());
         SetValue(GetNode<LabelValueContainer>("%Critical"), unit?.Critical.ToString());
         SetValue(GetNode<LabelValueContainer>("%Guard"), unit?.Guard.ToString());
-        SetValue(GetNode<LabelValueContainer>("%UnitType"),
-            unit is null ? null : unit.Trigger == VanguardTrigger.NONE ? string.Empty : Words(unit.Trigger),
-            unit?.Trigger == VanguardTrigger.NONE ? NormalUnitLabel : TriggerUnitLabel);
-        SetValue(GetNode<LabelValueContainer>("%SkillIcon"), unit is null || unit.Skill == VanguardCardSkill.NONE ? null : Words(unit.Skill));
+        SetValue(GetNode<Label>("%UnitType"), unit switch
+        {
+            null => null,
+            { Trigger: VanguardTrigger.NONE } => NormalUnitLabel,
+            _ => string.Format(TriggerUnitFormat, Words(unit.Trigger)),
+        });
+        SetValue(GetNode<Label>("%SkillIcon"), unit is null || unit.Skill == VanguardCardSkill.NONE ? null : Words(unit.Skill));
     }
 }
