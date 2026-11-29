@@ -33,6 +33,8 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
     public TBoardView Board { get; private set; } = null!;
     protected CardList CardListComponent { get; private set; } = null!;
     protected CardDetailsOverlay CardDetails { get; private set; } = null!;
+    /// <summary>The HUD slot showing both play areas' resolution zones (%Resolution), when the game's HUD has one.</summary>
+    protected CardSlot? Resolution { get; private set; }
     protected InputScreens Screens { get; private set; } = null!;
     protected InputBoard InputBoard { get; private set; } = null!;
     protected ArcDriver? Driver { get; private set; }
@@ -66,6 +68,13 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
         CardListComponent = GetNode<CardList>($"%{nameof(CardListComponent)}");
         CardListComponent.CardPressed += OnListedCardPressed;
         CardDetails = GetNode<CardDetailsOverlay>($"%{nameof(CardDetails)}");
+        // The ability card being resolved, whoever played it: shown only while it's there
+        Resolution = GetNodeOrNull<CardSlot>($"%{nameof(Resolution)}");
+        if(Resolution is not null)
+        {
+            Resolution.Visible = false;
+            Resolution.Presented += content => Resolution.Visible = content.Count > 0;
+        }
         Screens = InputScreens.Find(this, CardDetails.Show);
         InputScreens.FollowSkills(this, ResolvingSkills);
         // The details stay usable while a card list is open (reading them doesn't close it)
@@ -92,7 +101,7 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
         // The human is player 1
         var (player, opponent) = Board.AreasOf(session);
         Activate(player, opponent);
-        var driver = Board.Show(session, Presenter, sleeves);
+        var driver = Board.Show(session, Presenter, sleeves, Resolution);
         Driver = driver;
         driver.ZoneInspected += OnZoneInspected;
         driver.CardInspected += OnCardInspected;

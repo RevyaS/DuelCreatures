@@ -10,7 +10,7 @@ using Orientation = ArC.CardGames.Components.Orientation;
 /// instead). Shows any one-card zone.
 /// </summary>
 [Tool]
-public partial class CardSlot : CardArea, IZoneView, IBindable<ISingleSpace>
+public partial class CardSlot : CardArea, IShowsSeveralZones, IBindable<ISingleSpace>
 {
     public ICardSpace? Space { get; private set; }
 
@@ -137,6 +137,9 @@ public partial class CardSlot : CardArea, IZoneView, IBindable<ISingleSpace>
     {
         if(gestures is not null) gestures.Drags = aims || draggableCards is not null;
     }
+
+    public void Follow(ICardSpace zone) => Space = zone as ISingleSpace
+        ?? throw new ArgumentException($"{Name} shows one-card zones, not a {zone.GetType().Name}", nameof(zone));
 
     public void Resync()
     {

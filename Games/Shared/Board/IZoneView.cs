@@ -134,3 +134,12 @@ public interface IShowsPartOfZone
     /// <summary>How many cards it says the zone holds (a pile's count), when it shows one; checked against the zone.</summary>
     int? ShownTotal { get; }
 }
+
+/// <summary>
+/// A zone view that can show several zones holding a card one at a time (<see cref="ArcDriver.BindShared"/>): ArcDriver
+/// tells it which zone a card arrived in, so <see cref="IZoneView.Space"/> is the zone it shows now.
+/// </summary>
+public interface IShowsSeveralZones : IZoneView
+{
+    void Follow(ICardSpace zone);
+}

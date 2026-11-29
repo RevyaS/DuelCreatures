@@ -57,8 +57,12 @@ public abstract partial class BoardView<TSession, TPlayArea> : Control, IProvide
     /// <summary>What only this game binds or sets up on the driver (move animations, session components), before it starts.</summary>
     protected virtual void Configure(ArcDriver driver, TSession session) {}
 
-    /// <summary>Shows <paramref name="session"/> on this board (once its game has started, so every zone exists), face-down cards in <paramref name="sleeves"/>.</summary>
-    public ArcDriver Show(TSession session, Presenter presenter, BoardSleeves sleeves)
+    /// <summary>
+    /// Shows <paramref name="session"/> on this board (once its game has started, so every zone exists), face-down cards
+    /// in <paramref name="sleeves"/>. <paramref name="resolution"/> shows both play areas' resolution zones (one slot on
+    /// the HUD, outside the board); without it the board must show them itself.
+    /// </summary>
+    public ArcDriver Show(TSession session, Presenter presenter, BoardSleeves sleeves, CardSlot? resolution = null)
     {
         if(driver is not null) throw new InvalidOperationException($"{Name} already shows a game");
         this.session = session;
@@ -68,6 +72,7 @@ public abstract partial class BoardView<TSession, TPlayArea> : Control, IProvide
         driver = new ArcDriver(session.EventBus, presenter, Sfx);
         driver.Bind(PlayerHand, board.Player1Area.Hand, BoardSide.Player);
         driver.Bind(OppHand, board.Player2Area.Hand, BoardSide.Opponent);
+        if(resolution is not null) driver.BindShared(resolution, [board.Player1Area.Resolution, board.Player2Area.Resolution]);
         // Every other zone, and anything else in the play area scenes, by name
         driver.BindBoard(this, board, area => HiddenZones(area));
         Configure(driver, session);

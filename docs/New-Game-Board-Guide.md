@@ -135,6 +135,9 @@ game whose components need the session adds `IProvide<TSession>` from `Session` 
   - Shared zones as unique nodes named after the board's properties (`%GuardZone`).
   - `%PlayerHand` and `%OppHand`.
   - `%SfxPlayer`.
+  - Every play area has a `Resolution` zone (ability cards resolving with no zone to go to). One `CardSlot` named
+    `%Resolution` in the input provider's HUD shows both players' (`ArcDriver.BindShared`); it's hidden while empty.
+    Without it, the play area scenes must show `%Resolution` themselves.
 - **Script:** one method, called once the game has started:
 
 ```csharp

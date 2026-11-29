@@ -39,7 +39,8 @@ public sealed record ZoneBoundTwice(string Path, string Name, Type ZoneType) : B
 /// </summary>
 public sealed class ArcDriver : IDisposable
 {
-    sealed record Shown(IZoneView View, BoardSide Side);
+    // Shared: every zone the view shows, when it shows several (BindShared)
+    sealed record Shown(IZoneView View, BoardSide Side, IReadOnlyList<ICardSpace>? Shared = null);
 
     readonly EventBus eventBus;
     readonly Presenter presenter;
@@ -121,6 +122,27 @@ public sealed class ArcDriver : IDisposable
     }
 
     /// <summary>
+    /// Binds one view to several zones that hold a card one at a time (e.g. each play area's resolution zone, shown by
+    /// one slot on the HUD: only one player plays an ability card at a time). The view follows the zone a card arrives
+    /// in. Call before <see cref="BindBoard"/>, which then leaves the zones and the view out.
+    /// </summary>
+    public void BindShared<TView>(TView view, IReadOnlyList<ISingleSpace> zones)
+        where TView : Node, IShowsSeveralZones, IBindable<ISingleSpace>
+    {
+        if(boardBound) throw new InvalidOperationException($"Bind {view.Name} before {nameof(BindBoard)}, so the board leaves it out");
+        if(zones.Count == 0) throw new ArgumentException($"{view.Name} needs a zone to show", nameof(zones));
+        boundInCode.Add(view);
+        var path = view.GetParent()?.Name ?? "";
+        if(!Bindings.TryBind(view, zones[0], path, view.Name, report)) return;
+        Register(view, zones[0], BoardSide.Both, path, view.Name, alreadyBound: true, shared: zones);
+        foreach(var zone in zones.Skip(1))
+        {
+            if(shown.ContainsKey(zone)) report.Add(new ZoneBoundTwice(path, view.Name, zone.GetType()));
+            else shown[zone] = new(view, BoardSide.Both, zones);
+        }
+    }
+
+    /// <summary>
     /// Binds the board scene <paramref name="boardScene"/> to <paramref name="board"/> by name (see the class summary).
     /// <paramref name="hidden"/> lists each play area's zones nothing shows (e.g. cards waiting to become XYZ
     /// materials); every other zone needs a view.
@@ -185,7 +207,7 @@ public sealed class ArcDriver : IDisposable
         }
     }
 
-    private void Register(Node view, ICardSpace zone, BoardSide side, string path, string name, bool alreadyBound = false)
+    private void Register(Node view, ICardSpace zone, BoardSide side, string path, string name, bool alreadyBound = false, IReadOnlyList<ICardSpace>? shared = null)
     {
         if(view is not IZoneView zoneView)
         {
@@ -198,7 +220,7 @@ public sealed class ArcDriver : IDisposable
             return;
         }
         if(!alreadyBound && !Bindings.TryBind(view, zone, path, name, report)) return;
-        shown[zone] = new(zoneView, side);
+        shown[zone] = new(zoneView, side, shared);
 
         if(view is LineZone line) line.InspectRequested += OnInspectRequested;
         // A pile hiding its cards (a deck, an Extra Deck) only lists them to its owner
@@ -371,7 +393,7 @@ public sealed class ArcDriver : IDisposable
     /// <summary>Face-down cards show <paramref name="sleeves"/>: each zone its side's (shared zones the player's).</summary>
     public ArcDriver UseSleeves(BoardSleeves sleeves)
     {
-        foreach(var (view, side) in shown.Values) view.UseSleeve(sleeves.For(side));
+        foreach(var (view, side, _) in shown.Values) view.UseSleeve(sleeves.For(side));
         return this;
     }
 
@@ -399,6 +421,7 @@ public sealed class ArcDriver : IDisposable
         var from = shown.GetValueOrDefault(moved.From);
         var to = shown.GetValueOrDefault(moved.To);
         if(from is not null) Apply(from, new ZoneCardsLeft(moved.Cards, to?.View, ZoneSnapshot.Of(moved.From)));
+        if(to is not null && to.Shared is not null) ((IShowsSeveralZones)to.View).Follow(moved.To);
         if(to is not null) Apply(to, new ZoneCardsArrived(moved.Cards, from?.View, MoveFor(moved.Reason, moved.From, moved.To), ZoneSnapshot.Of(moved.To)));
         if(TrySoundFor(moved.Reason, moved.From, moved.To, out var cue))
         {
@@ -445,7 +468,10 @@ public sealed class ArcDriver : IDisposable
     // The game settled: what every zone holds now must be what the views show once the changes so far are presented
     private Task OnSettled()
     {
-        var expected = shown.Values.Select(entry => (entry.View, Zone: ZoneSnapshot.Of(entry.View.Space!))).ToList();
+        var expected = shown.Values
+            .DistinctBy(entry => entry.View, ReferenceEqualityComparer.Instance)
+            .Select(entry => (entry.View, Zone: ZoneSnapshot.Of(ExpectedZone(entry))))
+            .ToList();
         presenter.Enqueue(BoardSide.Both, () =>
         {
             foreach(var (view, zone) in expected)
@@ -458,6 +484,10 @@ public sealed class ArcDriver : IDisposable
         });
         return Task.CompletedTask;
     }
+
+    // A view showing several zones should show the one holding cards (an empty one when none does)
+    private static ICardSpace ExpectedZone(Shown entry)
+        => entry.Shared?.FirstOrDefault(zone => ZoneSnapshot.Of(zone).Count > 0) ?? entry.View.Space!;
 
     public void Dispose()
     {
