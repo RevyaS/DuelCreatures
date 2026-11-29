@@ -53,6 +53,7 @@ grow_vertical = 2
 [node name="FaceColor" type="ColorRect" parent="Border/Face"]
 unique_name_in_owner = true
 layout_mode = 2
+color = Color(0.07450981, 0.3137255, 0.57254905, 1)
 
 [node name="MarginContainer" type="MarginContainer" parent="Border/Face"]
 layout_mode = 2

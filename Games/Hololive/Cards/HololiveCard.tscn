@@ -68,6 +68,7 @@ offset_top = -30.0
 offset_bottom = 10.0
 grow_horizontal = 0
 grow_vertical = 0
+alignment = 2
 
 [node name="WhiteCheers" parent="Attachments" index="0" instance=ExtResource("5_n40db")]
 layout_mode = 2
