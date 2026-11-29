@@ -65,9 +65,11 @@ ArC session ── CardsMoved / CardTurned / DeckShuffled ──▶ ArcDriver �
   `DragOutOfCardList`, `ShowToInspect`).
 - **Per game** (`Games/<Game>/Input/`): `<Game>Input` (context), phase and window strategies that match a gesture to
   one of the offered requests (`Offered`), and `<Game>Choices` (answers `Choose`/`Confirm` by the question's shape).
-  The input provider (`Games/<Game>/Board/<Game>InputProvider.cs`) implements ArC's four questions, after
-  `Presenter.WhenIdle()`: `ChooseAction` goes to the strategy for `choice.Where` (an unknown one throws), and every
-  answer is checked with `Expect`. A question with no gesture throws `UnansweredQuestion`.
+  The input provider (`Games/<Game>/Board/<Game>InputProvider.cs`) derives from `InputProvider<TSession, TPlayArea,
+  TBoardView>` (`Games/Shared/Board/InputProvider.cs`), which implements ArC's four questions after
+  `Presenter.WhenIdle()`, checks every answer with `Expect` and answers `Choose`/`Confirm` with the shared prompts by
+  the question's shape. The game overrides `Act` (the strategy for `choice.Where`; an unknown one throws),
+  `ChooseCards`, and `Answer` for its own questions, falling back to the base. A question with no gesture throws `UnansweredQuestion`.
 - **Input screens** (`Games/Shared/HUD/Prompts/`, `docs/Input-Screens-Plan.md`): a question can open an
   `InputScreen` over the board, in the `PromptLayer`, one at a time. The three shared screens have shared layouts
   (`SwipeUpPicker.tscn`, `CardSelectScreen.tscn`, `FieldSelectScreen.tscn`); each game's provider instances them and sets their

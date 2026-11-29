@@ -1,29 +1,9 @@
-using ArC.CardGames.Actions;
-using ArC.CardGames.Setup;
-using Godot;
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
+using ArC.CardGames.Hololive;
 
-public partial class HololiveInputProvider : VBoxContainer, IPlayerInput
+/// <summary>
+/// The human player of Hololive (see InputProvider for what every game does). The shared prompts answer every question
+/// by its shape; override Act for the phase strategies, and ChooseCards for cards to pick.
+/// </summary>
+public partial class HololiveInputProvider : InputProvider<HololiveGameSession, HololivePlayArea, HololiveBoardView>
 {
-    public Task<IReadOnlyList<T>> Choose<T>(Choosing<T> question)
-    {
-        throw new NotImplementedException();
-    }
-
-    public Task<Request> ChooseAction(ActionChoice choice)
-    {
-        throw new NotImplementedException();
-    }
-
-    public Task<bool> Confirm(Confirmation question)
-    {
-        throw new NotImplementedException();
-    }
-
-    public Task<IReadOnlyList<T>> Order<T>(Ordering<T> question)
-    {
-        throw new NotImplementedException();
-    }
 }

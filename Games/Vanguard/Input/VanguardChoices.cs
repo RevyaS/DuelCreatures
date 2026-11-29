@@ -10,10 +10,10 @@ using SkillOption = ArC.CardGames.Skills.SkillOption;
 using ActivateSkillRequest = ArC.CardGames.Skills.ActivateSkillRequest;
 
 /// <summary>
-/// Answers Vanguard's "pick from these" and "yes or no" questions (Choose, Confirm) by their shape: the mulligan by its
-/// purpose; circles, and units by their circles, on the enlarged field (FieldSelectScreen: several are numbered, then
-/// OK); any other cards on the card selection screen (CardSelectScreen, through an ICardSelectionStrategy per kind of
-/// pick: counter blast, counter charge, heal, any other); skills and skill options by swiping one up out of a row (SwipeUpPicker). A shape with no gesture throws UnansweredQuestion.
+/// Vanguard's own picks (VanguardInputProvider answers the rest with the shared prompts): the mulligan by its purpose; a
+/// trigger's unit on the trigger screen; circles, and units by their circles, on the enlarged field (FieldSelectScreen:
+/// several are numbered, then OK); any other cards on the card selection screen (CardSelectScreen, through an
+/// ICardSelectionStrategy per kind of pick: counter blast, counter charge, heal, any other).
 /// </summary>
 public sealed class VanguardChoices(VanguardInput input)
 {
@@ -24,13 +24,9 @@ public sealed class VanguardChoices(VanguardInput input)
         public static string ProvidePower = "Tap a unit to give the trigger's power";
         public static string ProvideCritical = "Tap a unit to give the trigger's critical";
         public static string Stand = "Tap a resting rear-guard to stand it";
-        public static string ChooseSkillToResolve = "Select the skill to resolve first";
-        public static string ActivateTrigger = "Select Skill to Activate";
         public static string Heal = "Select Card to Heal";
         public static string CounterBlast(int amount) => $"Counter Blast {amount}: select the damage to turn face down";
         public static string CounterCharge(int amount) => $"Counter Charge {amount}: select the damage to turn face up";
-        public static string Yes = "Yes";
-        public static string No = "No";
     }
 
     VanguardPlayArea PlayArea => input.PlayArea;
@@ -46,7 +42,11 @@ public sealed class VanguardChoices(VanguardInput input)
     ];
 
     #region Choose
-    public async Task<IReadOnlyList<T>> Choose<T>(Choosing<T> question)
+    /// <summary>
+    /// Vanguard's own questions: the mulligan, a trigger's unit (on the trigger screen) and circles with Vanguard's hint;
+    /// null for any other, which the shared prompts answer.
+    /// </summary>
+    public async Task<IReadOnlyList<T>?> TryChoose<T>(Choosing<T> question)
     {
         if(question.Purpose is MulliganQuestion.Return && question is Choosing<CardBase> redraw)
         {
@@ -61,24 +61,8 @@ public sealed class VanguardChoices(VanguardInput input)
         {
             return (await ChooseZones(question.Offered.Cast<ICardSpace>().ToList(), question.Minimum, question.Maximum, ZoneHint(question.Purpose, question.Prompt), question.CanCancel)).Cast<T>().ToList();
         }
-        // Any card type (the heal asks for VanguardCards): asked as CardBase, the purpose and quantity kept
-        if(typeof(CardBase).IsAssignableFrom(typeof(T)))
-        {
-            var cards = new Choosing<CardBase>(question.Offered.Cast<CardBase>().ToList(), question.Quantity, question.Prompt, question.Purpose, question.CanCancel);
-            return (await ChooseCards(cards)).Cast<T>().ToList();
-        }
-        if(question is Choosing<SkillOption> options)
-        {
-            return (IReadOnlyList<T>)await ChooseOption(options);
-        }
-        if(question is Choosing<ActivateSkillRequest> skills)
-        {
-            IReadOnlyList<ActivateSkillRequest> next = new List<ActivateSkillRequest> { await ChooseSkill(skills) };
-            return (IReadOnlyList<T>)next;
-        }
-        throw new UnansweredQuestion(question.Purpose, question.Prompt, typeof(T));
+        return null;
     }
-
     private static string ZoneHint(IQuestionPurpose purpose, string prompt) => purpose switch
     {
         TriggerQuestion.Power => Text.ProvidePower,
@@ -97,7 +81,7 @@ public sealed class VanguardChoices(VanguardInput input)
 
     // Units only: on the enlarged field. Anything else (the hand, the soul, the drop zone, the deck, the damage zone, or
     // several places at once): the card selection screen, by the first selection strategy that handles the question
-    private async Task<IReadOnlyList<CardBase>> ChooseCards(Choosing<CardBase> question)
+    public async Task<IReadOnlyList<CardBase>> ChooseCards(Choosing<CardBase> question)
     {
         if(question.Offered.Count == 0) return [];
 
@@ -115,23 +99,5 @@ public sealed class VanguardChoices(VanguardInput input)
             .SelectMany(area => area.Rearguards.Cast<UnitCircle>().Prepend(area.Vanguard))
             .FirstOrDefault(circle => ReferenceEquals(circle.Card, card));
 
-    // Several of the player's skills wait at once: swipe the one to resolve first up out of the row
-    private Task<ActivateSkillRequest> ChooseSkill(Choosing<ActivateSkillRequest> question)
-        => SkillPicks.ChooseSkill(input.SwipeUp, question, Text.ChooseSkillToResolve, input.ShowDetails);
-
-    // "Choose one of": shown on the card of the player's skill being used
-    private Task<IReadOnlyList<SkillOption>> ChooseOption(Choosing<SkillOption> question)
-    {
-        var card = input.ResolvingSkills.Current?.Card
-            ?? throw new UnansweredQuestion(question.Purpose, question.Prompt, typeof(SkillOption), "no skill of the player's is being used, so there's no card to show its options on");
-        return SkillPicks.ChooseOption(input.SwipeUp, question, card, input.ShowDetails);
-    }
-    #endregion
-
-    #region Confirm
-    /// <summary>"Use this skill?": swipe its card up out of the row to use it, Cancel not to. Any other question: Yes or No.</summary>
-    public Task<bool> Confirm(Confirmation question) => question.Purpose is ActivateSkillRequest activation
-        ? SkillPicks.ConfirmSkill(input.SwipeUp, activation, Text.ActivateTrigger, input.ShowDetails)
-        : SkillPicks.YesOrNo(input.DialogParent, question, Text.Yes, Text.No);
     #endregion
 }

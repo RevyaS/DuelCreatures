@@ -197,7 +197,19 @@ Copy `Games/YuGiOh/HUD/CardDetails/` or `Games/Vanguard/HUD/CardDetailParts/`.
 
 ## 7. Input
 
-Copy `Games/Vanguard/Input/` (or `Games/YuGiOh/Input/`) and the input provider.
+The input provider derives from `InputProvider<TSession, TPlayArea, TBoardView>` (`Games/Shared/Board/InputProvider.cs`).
+Its scene needs %CardListComponent, %CardDetails (a `CardDetailsOverlay`), %CardFlights, %FieldSelect, %CardSelect,
+%SwipeUp and the board scene anywhere under it. The base does the rest: showing the game, card details and zone lists
+on taps, the pinned skill, and the four questions. `Choose`/`Confirm` are answered by shape with the shared prompts
+(zones on the field selection screen, options and skills on the swipe-up picker, Yes or No). The game overrides only
+what differs:
+- `Act(offered, where)`: the phase and window strategies (the default throws, naming the phase);
+- `ChooseCards`: cards to pick (on the field by their zones, else the card selection screen with the game's tags);
+- `Answer`/`AnswerConfirm`: its own questions (Vanguard's mulligan and triggers), then `base`;
+- `OnActivated` (make the game's `MyInput`), `OnShown`, `Subscribe` (sounds, a chain), `OnSkillStarted/Ended`,
+  `HintLabel`, `FieldRoot`, `CardAsking`, and the prompt texts (exports).
+
+Then copy `Games/Vanguard/Input/` (or `Games/YuGiOh/Input/`) for the strategies.
 
 1. **`MyQuestions`**: one `Question<TAnswer>` per method of the game's `I…PlayerInputProvider`.
 2. **`IMyAnswers` + `MyStrategy`**: the same methods again; the strategy passes each one down to `Below`.
