@@ -54,6 +54,12 @@ public abstract partial class BoardView<TSession, TPlayArea> : Control, IProvide
     /// </summary>
     protected virtual ICardSpace[] HiddenZones(TPlayArea area) => [];
 
+    /// <summary>
+    /// <paramref name="hidden"/> and the play area's resolution zone, for a game whose cards never resolve there (its
+    /// ability cards have zones of their own), so it needs no %Resolution slot.
+    /// </summary>
+    protected static ICardSpace[] WithoutResolution(TPlayArea area, params ICardSpace[] hidden) => [area.Resolution, ..hidden];
+
     /// <summary>What only this game binds or sets up on the driver (move animations, session components), before it starts.</summary>
     protected virtual void Configure(ArcDriver driver, TSession session) {}
 
