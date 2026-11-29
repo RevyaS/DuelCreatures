@@ -25,6 +25,12 @@ public partial class CardGameStyle : Resource
     /// <summary>The sleeve a player has until they pick one, and the opponent's.</summary>
     [Export] public SleeveInfo? DefaultSleeve { get; set; }
 
+    /// <summary>
+    /// The sleeve of a game's second deck (Hololive's cheer deck), for both players; none: the game has one deck. The
+    /// board view names the zones holding that deck's cards (BoardView.SecondDeckZones).
+    /// </summary>
+    [Export] public SleeveInfo? SecondDeckSleeve { get; set; }
+
     /// <summary>The other sleeves a player may pick for this game.</summary>
     [Export] public Godot.Collections.Array<SleeveInfo> Sleeves { get; set; } = [];
 

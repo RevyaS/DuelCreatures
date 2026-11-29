@@ -80,7 +80,7 @@ public partial class DataManager : Node
 
     /// <summary>The sleeves of a board of <typeparamref name="TCard"/>'s game: the player's pick, and the game's default for the opponent.</summary>
     public BoardSleeves BoardSleevesFor<TCard>() where TCard : CardBase
-        => new(SleeveFor<TCard>(), CardStyles.For<TCard>().DefaultSleeve!);
+        => new(SleeveFor<TCard>(), CardStyles.For<TCard>().DefaultSleeve!, CardStyles.For<TCard>().SecondDeckSleeve);
     #endregion
 
     public static DataManager Get(Node node) => node.GetTree().Root.GetNode<DataManager>(nameof(DataManager));

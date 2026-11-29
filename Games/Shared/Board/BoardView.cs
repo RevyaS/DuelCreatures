@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using ArC.CardGames.Components;
 using ArC.CardGames.Rules;
 using Godot;
@@ -60,6 +62,9 @@ public abstract partial class BoardView<TSession, TPlayArea> : Control, IProvide
     /// </summary>
     protected static ICardSpace[] WithoutResolution(TPlayArea area, params ICardSpace[] hidden) => [area.Resolution, ..hidden];
 
+    /// <summary>The play area's zones holding a second deck's cards (e.g. Hololive's cheer deck), shown in the style's SecondDeckSleeve.</summary>
+    protected virtual IEnumerable<ICardSpace> SecondDeckZones(TPlayArea area) => [];
+
     /// <summary>What only this game binds or sets up on the driver (move animations, session components), before it starts.</summary>
     protected virtual void Configure(ArcDriver driver, TSession session) {}
 
@@ -82,7 +87,7 @@ public abstract partial class BoardView<TSession, TPlayArea> : Control, IProvide
         // Every other zone, and anything else in the play area scenes, by name
         driver.BindBoard(this, board, area => HiddenZones(area));
         Configure(driver, session);
-        driver.UseSleeves(sleeves);
+        driver.UseSleeves(sleeves, new[] { board.Player1Area, board.Player2Area }.SelectMany(SecondDeckZones));
         driver.Start();
         return driver;
     }

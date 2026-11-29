@@ -390,10 +390,17 @@ public sealed class ArcDriver : IDisposable
     }
     #endregion
 
-    /// <summary>Face-down cards show <paramref name="sleeves"/>: each zone its side's (shared zones the player's).</summary>
-    public ArcDriver UseSleeves(BoardSleeves sleeves)
+    /// <summary>
+    /// Face-down cards show <paramref name="sleeves"/>: each zone its side's (shared zones the player's), the zones in
+    /// <paramref name="secondDeckZones"/> (holding a second deck's cards, e.g. Hololive's cheer deck and life) the second deck's.
+    /// </summary>
+    public ArcDriver UseSleeves(BoardSleeves sleeves, IEnumerable<ICardSpace>? secondDeckZones = null)
     {
-        foreach(var (view, side, _) in shown.Values) view.UseSleeve(sleeves.For(side));
+        var secondDeck = new HashSet<ICardSpace>(secondDeckZones ?? [], ReferenceEqualityComparer.Instance);
+        foreach(var (zone, (view, side, _)) in shown)
+        {
+            view.UseSleeve(secondDeck.Contains(zone) ? sleeves.ForSecondDeck(side) : sleeves.For(side));
+        }
         return this;
     }
 
