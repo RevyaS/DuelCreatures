@@ -1,8 +1,9 @@
-[gd_scene load_steps=11 format=3 uid="uid://bwqmaip1726tp"]
+[gd_scene load_steps=12 format=3 uid="uid://bwqmaip1726tp"]
 
 [ext_resource type="Script" uid="uid://c717xmg2ksesd" path="res://Games/Hololive/Board/HololiveInputProvider.cs" id="1_cy8l7"]
 [ext_resource type="PackedScene" uid="uid://bolhc3hj33vv" path="res://Games/Hololive/Board/HololiveBoardView.tscn" id="1_pcm7o"]
 [ext_resource type="Script" uid="uid://dy0qllpcj4gug" path="res://Games/Shared/Input/AimIndicatorLayer.cs" id="3_1ysoa"]
+[ext_resource type="Script" uid="uid://oevhg1o84cdb" path="res://Games/Shared/Presentation/CardFlightLayer.cs" id="3_imb2i"]
 [ext_resource type="PackedScene" uid="uid://bj6jrhfey56is" path="res://Games/Shared/Vfx/AttackIndicator.tscn" id="4_imb2i"]
 [ext_resource type="Script" uid="uid://drtn24inxoxdt" path="res://Games/Shared/HUD/PromptLayer.cs" id="5_ug78s"]
 [ext_resource type="PackedScene" uid="uid://cl0t7q61is3ro" path="res://Games/Shared/HUD/CardList.tscn" id="6_26goj"]
@@ -34,6 +35,17 @@ layout_mode = 2
 
 [node name="HololiveBoard" parent="Board" instance=ExtResource("1_pcm7o")]
 layout_mode = 2
+
+[node name="CardFlights" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_imb2i")
 
 [node name="AimLine" type="Control" parent="."]
 anchors_preset = 0
@@ -88,7 +100,8 @@ visible = false
 layout_mode = 1
 CardDetails = ExtResource("10_aaads")
 
-[node name="HololiveCardDetails" parent="." instance=ExtResource("10_aaads")]
+[node name="CardDetails" parent="." instance=ExtResource("10_aaads")]
+unique_name_in_owner = true
 visible = false
 layout_mode = 1
 anchors_preset = 5

@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3 uid="uid://cfhytku8mynum"]
+
+[ext_resource type="Script" uid="uid://b556t35s2eycj" path="res://Games/Hololive/Board/HololiveSession.cs" id="1_yxgwm"]
+[ext_resource type="PackedScene" uid="uid://bwqmaip1726tp" path="res://Games/Hololive/Board/HololiveInputProvider.tscn" id="2_44q38"]
+
+[node name="HololiveSession" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_yxgwm")
+
+[node name="InputProviderComponent" parent="." instance=ExtResource("2_44q38")]
+unique_name_in_owner = true
+layout_mode = 1

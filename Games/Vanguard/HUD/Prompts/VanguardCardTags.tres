@@ -9,6 +9,18 @@
 [ext_resource type="Texture2D" uid="uid://daqqga4nkf2iq" path="res://Assets/Vanguard/Textures/CardTexture/LocationIndicator/fight@abilitymenu_zone_drop.png" id="4_8rlug"]
 [ext_resource type="Texture2D" uid="uid://b8b6wl8uw4wtx" path="res://Assets/Vanguard/Textures/CardTexture/fight@card_effect_intercept.png" id="6_pdnt0"]
 
+[sub_resource type="Resource" id="Resource_BackCenter"]
+script = ExtResource("2_tag")
+Text = "Back Center"
+
+[sub_resource type="Resource" id="Resource_BackLeft"]
+script = ExtResource("2_tag")
+Text = "Back Left"
+
+[sub_resource type="Resource" id="Resource_BackRight"]
+script = ExtResource("2_tag")
+Text = "Back Right"
+
 [sub_resource type="Resource" id="Resource_DamageZone"]
 script = ExtResource("2_tag")
 Icon = ExtResource("1_ddqsb")
@@ -21,14 +33,6 @@ Icon = ExtResource("3_vy4yb")
 script = ExtResource("2_tag")
 Icon = ExtResource("4_8rlug")
 
-[sub_resource type="Resource" id="Resource_Hand"]
-script = ExtResource("2_tag")
-Icon = ExtResource("2_k50vn")
-
-[sub_resource type="Resource" id="Resource_Intercept"]
-script = ExtResource("2_tag")
-Icon = ExtResource("6_pdnt0")
-
 [sub_resource type="Resource" id="Resource_FrontLeft"]
 script = ExtResource("2_tag")
 Text = "Front Left"
@@ -37,17 +41,13 @@ Text = "Front Left"
 script = ExtResource("2_tag")
 Text = "Front Right"
 
-[sub_resource type="Resource" id="Resource_BackLeft"]
+[sub_resource type="Resource" id="Resource_Hand"]
 script = ExtResource("2_tag")
-Text = "Back Left"
+Icon = ExtResource("2_k50vn")
 
-[sub_resource type="Resource" id="Resource_BackCenter"]
+[sub_resource type="Resource" id="Resource_Intercept"]
 script = ExtResource("2_tag")
-Text = "Back Center"
-
-[sub_resource type="Resource" id="Resource_BackRight"]
-script = ExtResource("2_tag")
-Text = "Back Right"
+Icon = ExtResource("6_pdnt0")
 
 [sub_resource type="Resource" id="Resource_Soul"]
 script = ExtResource("2_tag")
