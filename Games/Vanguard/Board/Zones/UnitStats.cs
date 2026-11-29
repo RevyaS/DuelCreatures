@@ -5,13 +5,16 @@ using Godot;
 /// <summary>
 /// Shows a unit's power and critical with every effect on it, under a unit circle zone (bound to its UnitCircle like
 /// any zone extension). Effects change without an event of their own (e.g. "+4000 while your hand has 4+ cards"), so
-/// it reads them each time the game settles and shows them in step with the board, counting to the new values.
+/// it reads them each time the game settles and shows them in step with the board, counting to the new values. What
+/// lasted "until end of battle" (a boost, a guard's shield) ends after the battle's last event, with no settle after
+/// it, so once a battle ends it reads them again when that is shown.
 /// </summary>
 public partial class UnitStats : Node, IBindable<UnitCircle>
 {
     UnitCircle? circle;
     CardArea zone = null!;
     PresentationContext? presentation;
+    System.IDisposable? battleEnded;
 
     public void Bind(UnitCircle circle)
     {
@@ -20,6 +23,15 @@ public partial class UnitStats : Node, IBindable<UnitCircle>
         presentation = this.DependOn<PresentationContext>();
         this.circle = circle;
         circle.EventBus.Settled += OnSettled;
+        battleEnded = circle.EventBus.Subscribe<BattleEnded>(_ => presentation.Present(AfterBattle));
+    }
+
+    // Shown after the battle's moves; a frame later the game has recorded the battle as ended (its effects are over)
+    private async Task AfterBattle()
+    {
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        if(circle?.Card is not { } card) return;
+        await Show(card, circle.GetOverallPower(), circle.GetOverallCritical());
     }
 
     private Task OnSettled()
@@ -64,6 +76,8 @@ public partial class UnitStats : Node, IBindable<UnitCircle>
     private void Unbind()
     {
         if(circle is not null) circle.EventBus.Settled -= OnSettled;
+        battleEnded?.Dispose();
+        battleEnded = null;
         circle = null;
     }
 
