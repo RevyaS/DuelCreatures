@@ -70,8 +70,9 @@ ArC session ── CardsMoved / CardTurned / DeckShuffled ──▶ ArcDriver �
   answer is checked with `Expect`. A question with no gesture throws `UnansweredQuestion`.
 - **Input screens** (`Games/Shared/HUD/Prompts/`, `docs/Input-Screens-Plan.md`): a question can open an
   `InputScreen` over the board, in the `PromptLayer`, one at a time. The three shared screens have shared layouts
-  (`SwipeUpPicker.tscn`, `CardSelectScreen.tscn`, `FieldSelectScreen.tscn`); each game's is an inherited scene adding
-  its card details scene as the skill banner (`Games/<Game>/HUD/Prompts/`). Providers find them with `InputScreens`;
+  (`SwipeUpPicker.tscn`, `CardSelectScreen.tscn`, `FieldSelectScreen.tscn`); each game's provider instances them and sets their
+  `CardDetails` to its card details scene (the skill banner; `ShowSkillBanner` previews it in the editor); YuGiOh's
+  swipe-up picker is its own scene for the chain. Providers find them with `InputScreens`;
   card picks share `ScreenCardSelection`, skill picks `SkillPicks`. Built from shared part scenes (`SelectableCard`,
   `SelectionGrid`, `PromptHeader`, `PromptButtons`, `DetailsSpace`, `FieldFocus`); games add layouts. The field
   selection screen enlarges the real board (`FieldFocus` scales its root) rather than copying it.

@@ -13,6 +13,7 @@ using Godot;
 /// shields on every pick. %Buttons: OK (Guard) answers the picks, Cancel (No Guard) answers none. Nothing moves until
 /// then. Laid out in VanguardGuardScreen.tscn.
 /// </summary>
+[Tool]
 public partial class VanguardGuardScreen : InputScreen
 {
     VanguardBattleSummary summary = null!;
@@ -26,6 +27,7 @@ public partial class VanguardGuardScreen : InputScreen
     public override void _Ready()
     {
         base._Ready();
+        if(Engine.IsEditorHint()) return;
         summary = GetNode<VanguardBattleSummary>("%BattleSummary");
         Prompt = GetNode<PromptHeader>($"%{nameof(Prompt)}");
         grid = GetNode<SelectionGrid>("%Grid");

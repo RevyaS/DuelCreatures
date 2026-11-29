@@ -19,6 +19,7 @@ using Godot;
 /// </list>
 /// Cancel shows when the question may be declined, and answers nothing. Give it the board with <see cref="Attach"/>.
 /// </summary>
+[Tool]
 public partial class FieldSelectScreen : InputScreen
 {
     /// <summary>The region shown on a space while a row card is dragged over it.</summary>
@@ -63,6 +64,7 @@ public partial class FieldSelectScreen : InputScreen
     public override void _Ready()
     {
         base._Ready();
+        if(Engine.IsEditorHint()) return;
         header = GetNode<PromptHeader>("%Header");
         fieldFocus = GetNode<FieldFocus>("%FieldFocus");
         cardRow = GetNode<SelectionGrid>("%CardRow");

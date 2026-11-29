@@ -9,6 +9,7 @@ using Godot;
 /// above the prompt in %ChainSection's %Chain (a SelectionGrid, only to read): a tap on a link shows the effect it
 /// activated, without answering.
 /// </summary>
+[Tool]
 public partial class YuGiOhSwipeUpPicker : SwipeUpPicker
 {
     Control chainSection = null!;
@@ -17,6 +18,7 @@ public partial class YuGiOhSwipeUpPicker : SwipeUpPicker
     public override void _Ready()
     {
         base._Ready();
+        if(Engine.IsEditorHint()) return;
         chainSection = GetNode<Control>("%ChainSection");
         chain = GetNode<SelectionGrid>("%Chain");
         chainSection.Hide();

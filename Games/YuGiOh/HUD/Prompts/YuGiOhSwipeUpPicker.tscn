@@ -7,16 +7,7 @@
 
 [node name="YuGiOhSwipeUpPicker" instance=ExtResource("1_base")]
 script = ExtResource("3_script")
-
-[node name="Details" parent="Layout/SwipeArea/Margin/Content/PickArea/SkillBanner" index="0" instance=ExtResource("2_details")]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_right = 0.0
-offset_bottom = 0.0
-grow_horizontal = 2
-grow_vertical = 2
+CardDetails = ExtResource("2_details")
 
 [node name="ChainSection" type="VBoxContainer" parent="Layout/SwipeArea/Margin/Content" index="1"]
 unique_name_in_owner = true

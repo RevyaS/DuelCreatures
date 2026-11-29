@@ -11,6 +11,7 @@ using ArC.CardGames.Components;
 /// the most are picked. OK answers once the count fits; Cancel, shown when the question may be declined, answers
 /// nothing. Above, the asking skill (a ResolvingSkillDetails banner, if the layout has one) and the %Header.
 /// </summary>
+[Tool]
 public partial class CardSelectScreen : InputScreen
 {
     PromptHeader header = null!;
@@ -23,6 +24,7 @@ public partial class CardSelectScreen : InputScreen
     public override void _Ready()
     {
         base._Ready();
+        if(Engine.IsEditorHint()) return;
         header = GetNode<PromptHeader>("%Header");
         grid = GetNode<SelectionGrid>("%Grid");
         buttons = GetNode<PromptButtons>("%Buttons");

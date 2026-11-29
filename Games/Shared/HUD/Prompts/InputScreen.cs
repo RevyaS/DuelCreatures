@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Godot;
 
 /// <summary>
@@ -6,9 +7,52 @@ using Godot;
 /// its %SwipeArea shows the board, swiping up or tapping the bar returns, and collapsing never answers. Only one screen
 /// is up at a time: opening one while another is up is a bug and fails, naming the question the other is answering.
 /// Its subclass opens it with <see cref="UpdatePrompt"/> when a question comes and closes it with <see cref="Close"/>.
+/// <para>
+/// Its skill banner (the ResolvingSkillDetails in its layout, if any) shows the game's <see cref="CardDetails"/> scene,
+/// instanced into it when the screen is ready; <see cref="ShowSkillBanner"/> previews it in the editor.
+/// </para>
 /// </summary>
+[Tool]
 public abstract partial class InputScreen : Control, ICollapsiblePrompt
 {
+    PackedScene? cardDetails;
+    bool showSkillBanner;
+    Node? bannerDetails;
+
+    /// <summary>The game's card details scene (e.g. VanguardCardDetails.tscn), shown in the skill banner.</summary>
+    [Export] public PackedScene? CardDetails
+    {
+        get => cardDetails;
+        set { cardDetails = value; if(Engine.IsEditorHint()) PreviewBanner(); }
+    }
+
+    /// <summary>Editor only: shows the skill banner with <see cref="CardDetails"/> in it, to check the scene; never saved.</summary>
+    [Export] public bool ShowSkillBanner
+    {
+        get => showSkillBanner;
+        set { showSkillBanner = value; if(Engine.IsEditorHint()) PreviewBanner(); }
+    }
+
+    ResolvingSkillDetails? Banner => this.Descendants<ResolvingSkillDetails>().FirstOrDefault();
+
+    // The details scene in the banner; in the editor an internal child, so the preview is never saved into the scene
+    private void PlaceBannerDetails()
+    {
+        bannerDetails?.QueueFree();
+        bannerDetails = null;
+        if(cardDetails is null || Banner is not { } banner) return;
+        var details = cardDetails.Instantiate<Control>();
+        details.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        banner.AddChild(details, @internal: Engine.IsEditorHint() ? InternalMode.Front : InternalMode.Disabled);
+        bannerDetails = details;
+    }
+
+    private void PreviewBanner()
+    {
+        if(!IsNodeReady()) return;
+        PlaceBannerDetails();
+        if(Banner is { } banner) banner.Visible = showSkillBanner && bannerDetails is not null;
+    }
     static InputScreen? current;
     static string currentQuestion = "";
 
@@ -32,6 +76,16 @@ public abstract partial class InputScreen : Control, ICollapsiblePrompt
 
     public override void _Ready()
     {
+        if(Engine.IsEditorHint())
+        {
+            PreviewBanner();
+            return;
+        }
+        PlaceBannerDetails();
+        if(Banner is { } banner && !banner.HasDetails)
+        {
+            throw new InvalidOperationException($"{GetPath()}: set {nameof(CardDetails)} to the game's card details scene, for its skill banner");
+        }
         Hide();
         for(var node = GetParent(); node is not null; node = node.GetParent())
         {
@@ -44,6 +98,7 @@ public abstract partial class InputScreen : Control, ICollapsiblePrompt
 
     public override void _ExitTree()
     {
+        if(Engine.IsEditorHint()) return;
         if(layer is not null) layer.CollapsedChanged -= OnCollapsedChanged;
         if(ReferenceEquals(current, this)) SetCurrentPrompt(null, "");
     }

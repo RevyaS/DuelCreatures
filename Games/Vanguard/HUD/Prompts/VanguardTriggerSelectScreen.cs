@@ -1,3 +1,4 @@
+using Godot;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -10,6 +11,7 @@ using ArC.CardGames.Vanguard;
 /// the attack stays drawn and both sides can be read. The revealed trigger is on the board's trigger zone (a tap shows
 /// it). A tap picks a unit (numbered), a tap on another moves the pick, OK answers (ConfirmSinglePick in the scene).
 /// </summary>
+[Tool]
 public partial class VanguardTriggerSelectScreen : FieldSelectScreen
 {
     /// <summary>The unit <paramref name="purpose"/>'s trigger goes to, of <paramref name="candidates"/>.</summary>

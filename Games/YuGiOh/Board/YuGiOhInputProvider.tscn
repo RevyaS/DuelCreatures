@@ -11,8 +11,8 @@
 [ext_resource type="Script" uid="uid://drtn24inxoxdt" path="res://Games/Shared/HUD/PromptLayer.cs" id="30_prompts"]
 [ext_resource type="Script" uid="uid://ohr6i87k310i" path="res://Games/Shared/HUD/ResolvingSkillDetails.cs" id="31_resolving"]
 [ext_resource type="PackedScene" uid="uid://bh76ehwp1yh6a" path="res://Games/YuGiOh/HUD/CardDetails/YuGiOhCardDetails.tscn" id="32_details"]
-[ext_resource type="PackedScene" uid="uid://bfnvd51orh2m0" path="res://Games/YuGiOh/HUD/Prompts/YuGiOhFieldSelectScreen.tscn" id="33_field"]
-[ext_resource type="PackedScene" path="res://Games/YuGiOh/HUD/Prompts/YuGiOhCardSelectScreen.tscn" id="34_cards"]
+[ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/FieldSelectScreen.tscn" id="33_field"]
+[ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/CardSelectScreen.tscn" id="34_cards"]
 [ext_resource type="Resource" uid="uid://c0tnunpnsyfpr" path="res://Games/YuGiOh/HUD/Prompts/YuGiOhCardTags.tres" id="35_tags"]
 [ext_resource type="PackedScene" path="res://Games/YuGiOh/HUD/Prompts/YuGiOhSwipeUpPicker.tscn" id="36_swipe"]
 [ext_resource type="PackedScene" path="res://Games/YuGiOh/HUD/YuGiOhCardDetailsOverlay.tscn" id="37_overlay"]
@@ -164,11 +164,13 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="FieldSelect" parent="HUD/Prompts" instance=ExtResource("33_field")]
+CardDetails = ExtResource("32_details")
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
 
 [node name="CardSelect" parent="HUD/Prompts" instance=ExtResource("34_cards")]
+CardDetails = ExtResource("32_details")
 unique_name_in_owner = true
 visible = false
 layout_mode = 1

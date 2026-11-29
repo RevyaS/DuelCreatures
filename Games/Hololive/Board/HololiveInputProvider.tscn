@@ -6,10 +6,10 @@
 [ext_resource type="PackedScene" uid="uid://bj6jrhfey56is" path="res://Games/Shared/Vfx/AttackIndicator.tscn" id="4_imb2i"]
 [ext_resource type="Script" uid="uid://drtn24inxoxdt" path="res://Games/Shared/HUD/PromptLayer.cs" id="5_ug78s"]
 [ext_resource type="PackedScene" uid="uid://cl0t7q61is3ro" path="res://Games/Shared/HUD/CardList.tscn" id="6_26goj"]
-[ext_resource type="PackedScene" path="res://Games/YuGiOh/HUD/Prompts/YuGiOhFieldSelectScreen.tscn" id="9_y4q68"]
-[ext_resource type="PackedScene" path="res://Games/YuGiOh/HUD/Prompts/YuGiOhCardSelectScreen.tscn" id="10_8t5nu"]
+[ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/FieldSelectScreen.tscn" id="9_y4q68"]
+[ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/CardSelectScreen.tscn" id="10_8t5nu"]
 [ext_resource type="PackedScene" uid="uid://be83f3vlgf4x2" path="res://Games/Hololive/HUD/CardDetails/HololiveCardDetails.tscn" id="10_aaads"]
-[ext_resource type="PackedScene" path="res://Games/YuGiOh/HUD/Prompts/YuGiOhSwipeUpPicker.tscn" id="11_miok3"]
+[ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/SwipeUpPicker.tscn" id="11_miok3"]
 
 [node name="HololiveInputProvider" type="Control"]
 layout_mode = 3
@@ -71,16 +71,19 @@ visible = false
 layout_mode = 1
 
 [node name="FieldSelect" parent="HUD/Prompts" instance=ExtResource("9_y4q68")]
+CardDetails = ExtResource("10_aaads")
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
 
 [node name="CardSelect" parent="HUD/Prompts" instance=ExtResource("10_8t5nu")]
+CardDetails = ExtResource("10_aaads")
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
 
 [node name="SwipeUp" parent="HUD/Prompts" instance=ExtResource("11_miok3")]
+CardDetails = ExtResource("10_aaads")
 unique_name_in_owner = true
 visible = false
 layout_mode = 1

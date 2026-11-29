@@ -11,6 +11,7 @@ using Godot;
 /// for in the %DetailsSpace. Only %Buttons' Cancel declines (shown when the question may be declined): a press elsewhere
 /// never does. Above, the asking skill (a ResolvingSkillDetails banner, if the layout has one) and the %Header.
 /// </summary>
+[Tool]
 public partial class SwipeUpPicker : InputScreen
 {
     PromptHeader header = null!;
@@ -22,6 +23,7 @@ public partial class SwipeUpPicker : InputScreen
     public override void _Ready()
     {
         base._Ready();
+        if(Engine.IsEditorHint()) return;
         header = GetNode<PromptHeader>("%Header");
         row = GetNode<SelectionGrid>("%Row");
         buttons = GetNode<PromptButtons>("%Buttons");

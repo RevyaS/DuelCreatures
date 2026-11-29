@@ -10,19 +10,21 @@ using Godot;
 /// </summary>
 public partial class ResolvingSkillDetails : Control, ICollapsiblePrompt
 {
-    CardDetailsView details = null!;
+    CardDetailsView? details;
     ResolvingSkills? source;
 
+    // The game's card details scene under it: placed in the scene, or by the input screen holding it (InputScreen.CardDetails)
+    CardDetailsView Details => details ??= this.Descendants<CardDetailsView>().FirstOrDefault()
+        ?? throw new System.InvalidOperationException($"{GetPath()}: a {nameof(ResolvingSkillDetails)} holds the game's card details scene");
+
+    /// <summary>Whether the game's card details scene is under it.</summary>
+    public bool HasDetails => details is not null || this.Descendants<CardDetailsView>().Any();
+
     // The details fill the panel and take its presses: swiping on them collapses the layer
-    public Control SwipeArea => details;
+    public Control SwipeArea => Details;
     public bool IsShowing => IsVisibleInTree();
 
-    public override void _Ready()
-    {
-        details = this.Descendants<CardDetailsView>().FirstOrDefault()
-            ?? throw new System.InvalidOperationException($"{GetPath()}: a {nameof(ResolvingSkillDetails)} holds the game's card details scene");
-        Refresh();
-    }
+    public override void _Ready() => Refresh();
 
     public override void _EnterTree() => InputScreen.CurrentChanged += Refresh;
 
@@ -52,7 +54,7 @@ public partial class ResolvingSkillDetails : Control, ICollapsiblePrompt
             Hide();
             return;
         }
-        details.Show(new CardDetail(current.Card) { Focus = current.Skill });
+        Details.Show(new CardDetail(current.Card) { Focus = current.Skill });
         Show();
     }
 }
