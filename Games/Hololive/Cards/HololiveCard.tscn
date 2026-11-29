@@ -15,9 +15,6 @@
 [node name="HololiveCard" instance=ExtResource("1_2ky5x")]
 script = ExtResource("4_card")
 
-[node name="FaceColor" parent="Border/Face" index="0"]
-color = Color(0.07450981, 0.3137255, 0.57254905, 1)
-
 [node name="LevelPanel" type="PanelContainer" parent="." index="1"]
 layout_mode = 0
 offset_right = 40.0
@@ -34,7 +31,7 @@ script = ExtResource("3_wv1tk")
 metadata/_custom_type_script = "uid://h8fmiw4q5bli"
 
 [node name="HPPanel" type="PanelContainer" parent="." index="2"]
-custom_minimum_size = Vector2(0, 120)
+custom_minimum_size = Vector2(0, 160)
 layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0
@@ -56,17 +53,15 @@ horizontal_alignment = 1
 script = ExtResource("3_wv1tk")
 metadata/_custom_type_script = "uid://h8fmiw4q5bli"
 
-[node name="Attachments" type="HBoxContainer" parent="." index="3"]
+[node name="Attachments" type="HFlowContainer" parent="." index="3"]
 layout_mode = 1
-anchors_preset = 3
-anchor_left = 1.0
+anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -260.0
-offset_top = -30.0
-offset_bottom = 10.0
-grow_horizontal = 0
+offset_top = -64.0
+offset_bottom = 120.0
+grow_horizontal = 2
 grow_vertical = 0
 alignment = 2
 
