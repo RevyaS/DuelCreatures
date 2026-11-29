@@ -1,0 +1,71 @@
+using System;
+using ArC.CardGames.Components;
+using ArC.CardGames.Rules;
+using Godot;
+
+/// <summary>
+/// The root of a game's board scene. <see cref="Show"/> binds a started session to it, the same way for every game:
+/// %PlayerHand and %OppHand to the players' hands, every other zone by name (<see cref="ArcDriver.BindBoard"/>), the
+/// sleeves, then starts the driver. A game says only what differs in <see cref="Configure"/> (zones nothing shows, its
+/// move animations, components to bind). Its components find the board's presentation and the driver through it; a game
+/// whose components need the session provides it from <see cref="Session"/> (C# can't provide a type parameter here).
+/// </summary>
+public abstract partial class BoardView<TSession, TPlayArea> : Control, IProvide<PresentationContext>, IProvide<ArcDriver>
+    where TSession : GameSession
+    where TPlayArea : PlayAreaBase
+{
+    // Everything that wants a sound raises it here (see PresentationConfig for which sides play)
+    public SfxBus Sfx { get; } = new();
+
+    HandZone PlayerHand = null!;
+    HandZone OppHand = null!;
+
+    TSession? session;
+    PresentationContext? presentation;
+    ArcDriver? driver;
+
+    PresentationContext IProvide<PresentationContext>.Value() => presentation ?? throw NotShown<PresentationContext>();
+    ArcDriver IProvide<ArcDriver>.Value() => driver ?? throw NotShown<ArcDriver>();
+
+    /// <summary>The session shown (<see cref="Show"/>).</summary>
+    protected TSession Session => session ?? throw NotShown<TSession>();
+
+    private InvalidOperationException NotShown<T>() => new($"{Name} provides a {typeof(T).Name} once it shows a game ({nameof(Show)})");
+
+    public override void _Ready()
+    {
+        PlayerHand = GetNode<HandZone>($"%{nameof(PlayerHand)}");
+        OppHand = GetNode<HandZone>($"%{nameof(OppHand)}");
+    }
+
+    /// <summary>The board of <paramref name="session"/>'s game.</summary>
+    protected abstract TwoPlayerBoard<TPlayArea> BoardOf(TSession session);
+
+    /// <summary>
+    /// The zones of a play area that nothing on the board shows (e.g. Vanguard's soul, listed from the vanguard); none
+    /// unless the game says.
+    /// </summary>
+    protected virtual ICardSpace[] HiddenZones(TPlayArea area) => [];
+
+    /// <summary>What only this game binds or sets up on the driver (move animations, session components), before it starts.</summary>
+    protected virtual void Configure(ArcDriver driver, TSession session) {}
+
+    /// <summary>Shows <paramref name="session"/> on this board (once its game has started, so every zone exists), face-down cards in <paramref name="sleeves"/>.</summary>
+    public ArcDriver Show(TSession session, Presenter presenter, BoardSleeves sleeves)
+    {
+        if(driver is not null) throw new InvalidOperationException($"{Name} already shows a game");
+        this.session = session;
+        presentation = new(presenter, Sfx, BoardSide.Both);
+
+        var board = BoardOf(session);
+        driver = new ArcDriver(session.EventBus, presenter, Sfx);
+        driver.Bind(PlayerHand, board.Player1Area.Hand, BoardSide.Player);
+        driver.Bind(OppHand, board.Player2Area.Hand, BoardSide.Opponent);
+        // Every other zone, and anything else in the play area scenes, by name
+        driver.BindBoard(this, board, area => HiddenZones(area));
+        Configure(driver, session);
+        driver.UseSleeves(sleeves);
+        driver.Start();
+        return driver;
+    }
+}

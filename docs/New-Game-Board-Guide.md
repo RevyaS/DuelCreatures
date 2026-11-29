@@ -124,7 +124,11 @@ Turn). `YuGiOhBoardView.tscn` ticks Flipped Appearance on `Player2Area`.
 
 ## 3. Board scene and script
 
-Copy `Games/YuGiOh/YuGiOhBoardView.tscn/.cs` or `Games/Vanguard/Board/VanguardBoardView.tscn/.cs`.
+Copy `Games/YuGiOh/YuGiOhBoardView.tscn` or `Games/Vanguard/Board/VanguardBoardView.tscn`. The script derives from
+`BoardView<TSession, TPlayArea>` (`Games/Shared/Board/BoardView.cs`), which does `Show` for every game (hands, zones by
+name, sleeves, start) and provides the `PresentationContext` and the `ArcDriver`. The game overrides `BoardOf` (the
+session's board), and if needed `HiddenZones` (zones nothing shows) and `Configure` (move animations, `BindAll`); a
+game whose components need the session adds `IProvide<TSession>` from `Session` (see `VanguardBoardView`).
 
 - **Nodes:**
   - `%Player1Area` and `%Player2Area`, the play area scene twice; turn player 2's area 180° with a pivot.
@@ -286,11 +290,10 @@ These were found by building Vanguard after YuGiOh. They're ordered by how much 
    and `State<T>()` are the same. A shared `GameInput` base with the game adding its play areas would do.
 4. **The default answers duplicate helpers:** `PickEffect`, `OwnerOf(skill)` and `EnsureAny` are copied between
    `DefaultYuGiOhAnswers` and `DefaultVanguardAnswers`. They belong in `Prompts`.
-5. **The board scripts are nearly identical:** `YuGiOhBoardView.Show` and `VanguardBoardView.Show` differ only in their
-   hidden zones and move config. A shared `ArcBoard<TSession>` base (hands, `Sfx`, `Show`, providers) would cut
-   the per-game script to a few lines.
-6. **`PresentationContext` comes from two places:** in YuGiOh the input provider provides it, in Vanguard the board
-   does. Pick one, the board, so a board works the same in the debug scene and the game.
+5. **(Done) The board scripts were nearly identical:** they now derive from `BoardView<TSession, TPlayArea>`.
+6. **`PresentationContext` comes from two places:** every board provides it (`BoardView`), but YuGiOh's input
+   provider also provides one for its HUD outside the board. Vanguard's HUD components get theirs from the provider's
+   `Show`; one way for both would do.
 7. **(Done) `Descendants(node)` was written seven times, `IgnoreMouse` three:** both are now Rev-Godot-Core
    extensions (`node.Descendants()`, `node.Descendants<T>()`, `node.IgnoreMouse()`).
    It belongs in Rev-Godot-Core next to `UniqueNodes`.

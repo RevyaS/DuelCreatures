@@ -1,10 +1,8 @@
-using Godot;
-using System;
+using ArC.CardGames.Components;
+using ArC.CardGames.Hololive;
 
-public partial class HololiveBoard : MarginContainer, IProvide<ArcDriver>
+// The Hololive board (see BoardView): %Player1Area and %Player2Area hold one zone node per HololivePlayArea zone.
+public partial class HololiveBoard : BoardView<HololiveGameSession, HololivePlayArea>
 {
-    public ArcDriver Value()
-    {
-        throw new NotImplementedException();
-    }
+    protected override TwoPlayerBoard<HololivePlayArea> BoardOf(HololiveGameSession session) => session.Game.Board;
 }
