@@ -10,7 +10,7 @@
 [ext_resource type="Script" uid="uid://cpfrud3a3drqc" path="res://Games/Shared/HUD/CardDetails/ActivationListPart.cs" id="12_nw1jm"]
 
 [node name="HololiveCardDetails" type="PanelContainer"]
-offset_right = 900.0
+offset_right = 491.0
 offset_bottom = 331.0
 script = ExtResource("1_vkmai")
 
@@ -19,7 +19,7 @@ layout_mode = 2
 color = Color(0.14406255, 0.14406255, 0.14406255, 1)
 
 [node name="MarginContainer" type="MarginContainer" parent="."]
-custom_minimum_size = Vector2(900, 0)
+custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 theme_override_constants/margin_left = 5
 theme_override_constants/margin_top = 5
