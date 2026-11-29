@@ -5,6 +5,7 @@ using Godot;
 /// from the zone to the target it would be let go on, once there is one. Put it over the board in the HUD, full size;
 /// it never takes the mouse.
 /// </summary>
+[GlobalClass]
 public partial class AimIndicatorLayer : Control
 {
     /// <summary>The line drawn: an AttackIndicator scene (a Path2D whose curve is set from start to end).</summary>

@@ -1,16 +1,95 @@
-[gd_scene load_steps=2 format=3 uid="uid://bwqmaip1726tp"]
+[gd_scene load_steps=11 format=3 uid="uid://bwqmaip1726tp"]
 
+[ext_resource type="Script" uid="uid://c717xmg2ksesd" path="res://Games/Hololive/Board/HololiveInputProvider.cs" id="1_cy8l7"]
 [ext_resource type="PackedScene" uid="uid://bolhc3hj33vv" path="res://Games/Hololive/Board/HololiveBoardView.tscn" id="1_pcm7o"]
+[ext_resource type="Script" uid="uid://dy0qllpcj4gug" path="res://Games/Shared/Input/AimIndicatorLayer.cs" id="3_1ysoa"]
+[ext_resource type="PackedScene" uid="uid://bj6jrhfey56is" path="res://Games/Shared/Vfx/AttackIndicator.tscn" id="4_imb2i"]
+[ext_resource type="Script" uid="uid://drtn24inxoxdt" path="res://Games/Shared/HUD/PromptLayer.cs" id="5_ug78s"]
+[ext_resource type="PackedScene" uid="uid://cl0t7q61is3ro" path="res://Games/Shared/HUD/CardList.tscn" id="6_26goj"]
+[ext_resource type="PackedScene" path="res://Games/YuGiOh/HUD/Prompts/YuGiOhFieldSelectScreen.tscn" id="9_y4q68"]
+[ext_resource type="PackedScene" path="res://Games/YuGiOh/HUD/Prompts/YuGiOhCardSelectScreen.tscn" id="10_8t5nu"]
+[ext_resource type="PackedScene" uid="uid://be83f3vlgf4x2" path="res://Games/Hololive/HUD/CardDetails/HololiveCardDetails.tscn" id="10_aaads"]
+[ext_resource type="PackedScene" path="res://Games/YuGiOh/HUD/Prompts/YuGiOhSwipeUpPicker.tscn" id="11_miok3"]
 
-[node name="HololiveInputProvider" type="VBoxContainer"]
+[node name="HololiveInputProvider" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_cy8l7")
+
+[node name="Board" type="VBoxContainer" parent="."]
+layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="."]
+[node name="Control" type="Control" parent="Board"]
+custom_minimum_size = Vector2(0, 350)
 layout_mode = 2
 
-[node name="HololiveBoard" parent="VBoxContainer" instance=ExtResource("1_pcm7o")]
+[node name="HololiveBoard" parent="Board" instance=ExtResource("1_pcm7o")]
 layout_mode = 2
+
+[node name="AimLine" type="Control" parent="."]
+anchors_preset = 0
+offset_top = 1490.0
+offset_right = 1080.0
+offset_bottom = 1490.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_1ysoa")
+IndicatorScene = ExtResource("4_imb2i")
+
+[node name="HUD" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Prompts" type="Control" parent="HUD"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("5_ug78s")
+
+[node name="CardListComponent" parent="HUD/Prompts" instance=ExtResource("6_26goj")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
+[node name="FieldSelect" parent="HUD/Prompts" instance=ExtResource("9_y4q68")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
+[node name="CardSelect" parent="HUD/Prompts" instance=ExtResource("10_8t5nu")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
+[node name="SwipeUp" parent="HUD/Prompts" instance=ExtResource("11_miok3")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
+[node name="HololiveCardDetails" parent="." instance=ExtResource("10_aaads")]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -450.0
+offset_right = 450.0
+grow_horizontal = 2
