@@ -1,8 +1,11 @@
-[gd_scene load_steps=6 format=3 uid="uid://b1one43wkf42s"]
+[gd_scene load_steps=8 format=3 uid="uid://b1one43wkf42s"]
 
 [ext_resource type="PackedScene" uid="uid://b3rw6rjka7eon" path="res://Games/Shared/Cards/Card.tscn" id="1_2ky5x"]
 [ext_resource type="Script" uid="uid://dlx0iriqbw2l0" path="res://Games/Shared/Cards/CardFacePanel.cs" id="2_gnfnt"]
 [ext_resource type="Script" uid="uid://h8fmiw4q5bli" path="res://Games/Shared/Cards/CardFaceText.cs" id="3_wv1tk"]
+
+[ext_resource type="Script" path="res://Games/Hololive/Cards/HololiveCardComponent.cs" id="4_card"]
+[ext_resource type="Script" path="res://Games/Hololive/Cards/CheerPill.cs" id="5_pill"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_gnfnt"]
 
@@ -14,7 +17,7 @@ corner_radius_bottom_right = 999
 corner_radius_bottom_left = 999
 
 [node name="HololiveCard" instance=ExtResource("1_2ky5x")]
-script = null
+script = ExtResource("4_card")
 
 [node name="FaceColor" parent="Border/Face" index="0"]
 color = Color(0.07450981, 0.3137255, 0.57254905, 1)
@@ -26,7 +29,8 @@ offset_bottom = 40.0
 script = ExtResource("2_gnfnt")
 metadata/_custom_type_script = "uid://dlx0iriqbw2l0"
 
-[node name="LevelText" type="Label" parent="LevelPanel" index="0"]
+[node name="Level" type="Label" parent="LevelPanel" index="0"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 50
 text = "DEBUT"
@@ -46,7 +50,8 @@ grow_vertical = 0
 script = ExtResource("2_gnfnt")
 metadata/_custom_type_script = "uid://dlx0iriqbw2l0"
 
-[node name="HPText" type="Label" parent="HPPanel" index="0"]
+[node name="HP" type="Label" parent="HPPanel" index="0"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 0
 theme_override_font_sizes/font_size = 72
@@ -68,28 +73,26 @@ offset_bottom = 20.0
 grow_horizontal = 0
 grow_vertical = 0
 
-[node name="Pill" type="PanelContainer" parent="Attachments" index="0"]
-unique_name_in_owner = true
+[node name="WhiteCheers" type="PanelContainer" parent="Attachments" index="0"]
+script = ExtResource("5_pill")
+CheerColor = 0
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxEmpty_gnfnt")
 
-[node name="Background" type="Panel" parent="Attachments/Pill" index="0"]
-unique_name_in_owner = true
+[node name="Background" type="Panel" parent="Attachments/WhiteCheers" index="0"]
 custom_minimum_size = Vector2(50, 50)
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_wv1tk")
 
-[node name="Image" type="TextureRect" parent="Attachments/Pill" index="1"]
-unique_name_in_owner = true
+[node name="Image" type="TextureRect" parent="Attachments/WhiteCheers" index="1"]
 layout_mode = 2
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Text" type="Label" parent="Attachments/Pill" index="2"]
-unique_name_in_owner = true
+[node name="Count" type="Label" parent="Attachments/WhiteCheers" index="2"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 32
@@ -97,25 +100,26 @@ text = "1"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Pill2" type="PanelContainer" parent="Attachments" index="1"]
-unique_name_in_owner = true
+[node name="GreenCheers" type="PanelContainer" parent="Attachments" index="1"]
+script = ExtResource("5_pill")
+CheerColor = 1
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxEmpty_gnfnt")
 
-[node name="Background" type="Panel" parent="Attachments/Pill2" index="0"]
+[node name="Background" type="Panel" parent="Attachments/GreenCheers" index="0"]
 custom_minimum_size = Vector2(50, 50)
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_wv1tk")
 
-[node name="Image" type="TextureRect" parent="Attachments/Pill2" index="1"]
+[node name="Image" type="TextureRect" parent="Attachments/GreenCheers" index="1"]
 layout_mode = 2
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Text" type="Label" parent="Attachments/Pill2" index="2"]
+[node name="Count" type="Label" parent="Attachments/GreenCheers" index="2"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 32
@@ -123,25 +127,26 @@ text = "1"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Pill3" type="PanelContainer" parent="Attachments" index="2"]
-unique_name_in_owner = true
+[node name="RedCheers" type="PanelContainer" parent="Attachments" index="2"]
+script = ExtResource("5_pill")
+CheerColor = 2
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxEmpty_gnfnt")
 
-[node name="Background" type="Panel" parent="Attachments/Pill3" index="0"]
+[node name="Background" type="Panel" parent="Attachments/RedCheers" index="0"]
 custom_minimum_size = Vector2(50, 50)
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_wv1tk")
 
-[node name="Image" type="TextureRect" parent="Attachments/Pill3" index="1"]
+[node name="Image" type="TextureRect" parent="Attachments/RedCheers" index="1"]
 layout_mode = 2
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Text" type="Label" parent="Attachments/Pill3" index="2"]
+[node name="Count" type="Label" parent="Attachments/RedCheers" index="2"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 32
@@ -149,25 +154,26 @@ text = "1"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Pill4" type="PanelContainer" parent="Attachments" index="3"]
-unique_name_in_owner = true
+[node name="BlueCheers" type="PanelContainer" parent="Attachments" index="3"]
+script = ExtResource("5_pill")
+CheerColor = 3
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxEmpty_gnfnt")
 
-[node name="Background" type="Panel" parent="Attachments/Pill4" index="0"]
+[node name="Background" type="Panel" parent="Attachments/BlueCheers" index="0"]
 custom_minimum_size = Vector2(50, 50)
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_wv1tk")
 
-[node name="Image" type="TextureRect" parent="Attachments/Pill4" index="1"]
+[node name="Image" type="TextureRect" parent="Attachments/BlueCheers" index="1"]
 layout_mode = 2
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Text" type="Label" parent="Attachments/Pill4" index="2"]
+[node name="Count" type="Label" parent="Attachments/BlueCheers" index="2"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 32
@@ -175,25 +181,53 @@ text = "1"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Pill5" type="PanelContainer" parent="Attachments" index="4"]
-unique_name_in_owner = true
+[node name="YellowCheers" type="PanelContainer" parent="Attachments" index="4"]
+script = ExtResource("5_pill")
+CheerColor = 4
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxEmpty_gnfnt")
 
-[node name="Background" type="Panel" parent="Attachments/Pill5" index="0"]
+[node name="Background" type="Panel" parent="Attachments/YellowCheers" index="0"]
 custom_minimum_size = Vector2(50, 50)
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_wv1tk")
 
-[node name="Image" type="TextureRect" parent="Attachments/Pill5" index="1"]
+[node name="Image" type="TextureRect" parent="Attachments/YellowCheers" index="1"]
 layout_mode = 2
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Text" type="Label" parent="Attachments/Pill5" index="2"]
+[node name="Count" type="Label" parent="Attachments/YellowCheers" index="2"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 32
+text = "1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PurpleCheers" type="PanelContainer" parent="Attachments" index="5"]
+script = ExtResource("5_pill")
+CheerColor = 5
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_gnfnt")
+
+[node name="Background" type="Panel" parent="Attachments/PurpleCheers" index="0"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_wv1tk")
+
+[node name="Image" type="TextureRect" parent="Attachments/PurpleCheers" index="1"]
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Count" type="Label" parent="Attachments/PurpleCheers" index="2"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 32
