@@ -20,7 +20,7 @@ layout_mode = 2
 
 [node name="OppHand" parent="VBoxContainer/VBoxContainer" instance=ExtResource("1_w0l1d")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 193)
+custom_minimum_size = Vector2(0, 235)
 layout_mode = 2
 size_flags_horizontal = 3
 HighlightColor = Color(1, 0.85, 0.2, 1)
@@ -28,6 +28,7 @@ HighlightWidth = 4.0
 CardHighlightColor = Color(1, 0.85, 0.2, 1)
 TargetColor = Color(1, 0.85, 0.2, 0.35)
 EmptyHeightPadding = 4.0
+CardScale = 0.55
 Alignment = 1
 
 [node name="Control" type="Control" parent="VBoxContainer/VBoxContainer"]
@@ -53,7 +54,7 @@ layout_mode = 2
 
 [node name="PlayerHand" parent="VBoxContainer/VBoxContainer2" instance=ExtResource("1_w0l1d")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 193)
+custom_minimum_size = Vector2(0, 235)
 layout_mode = 2
 size_flags_horizontal = 3
 HighlightColor = Color(1, 0.85, 0.2, 1)
@@ -61,4 +62,5 @@ HighlightWidth = 4.0
 CardHighlightColor = Color(1, 0.85, 0.2, 1)
 TargetColor = Color(1, 0.85, 0.2, 0.35)
 EmptyHeightPadding = 4.0
+CardScale = 0.55
 Alignment = 1
