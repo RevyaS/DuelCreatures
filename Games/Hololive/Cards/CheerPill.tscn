@@ -17,7 +17,7 @@ theme_override_styles/panel = SubResource("StyleBoxEmpty_gnfnt")
 script = ExtResource("1_nlsj7")
 
 [node name="Background" type="Panel" parent="."]
-custom_minimum_size = Vector2(40, 40)
+custom_minimum_size = Vector2(45, 45)
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_wv1tk")
