@@ -6,6 +6,7 @@ using Godot;
 /// A panel on a card's face around some face texts (e.g. the ATK/DEF bar): shown only while the card is face up and
 /// one of the texts in it has a value, so a spell shows no empty bar.
 /// </summary>
+[GlobalClass]
 [Tool]
 public partial class CardFacePanel : PanelContainer, ICardFacePart
 {

@@ -6,6 +6,7 @@ using Godot;
 /// shows only while the card is face up. Font, colour, alignment and position are the Label's, set in the scene;
 /// <see cref="Prefix"/> and <see cref="Suffix"/> go around the value (e.g. "ATK/").
 /// </summary>
+[GlobalClass]
 [Tool]
 public partial class CardFaceText : Label, ICardFacePart
 {

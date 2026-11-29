@@ -39,6 +39,7 @@ theme_override_styles/panel = SubResource("StyleBoxEmpty_pill")
 
 [node name="Background" type="Panel" parent="Pill"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(100, 100)
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_circle")
@@ -54,7 +55,7 @@ stretch_mode = 5
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 52
 text = "1"
 horizontal_alignment = 1
 vertical_alignment = 1

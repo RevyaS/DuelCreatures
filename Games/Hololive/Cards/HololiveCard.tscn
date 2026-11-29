@@ -1,8 +1,201 @@
-[gd_scene load_steps=2 format=3 uid="uid://b1one43wkf42s"]
+[gd_scene load_steps=6 format=3 uid="uid://b1one43wkf42s"]
 
 [ext_resource type="PackedScene" uid="uid://b3rw6rjka7eon" path="res://Games/Shared/Cards/Card.tscn" id="1_2ky5x"]
+[ext_resource type="Script" uid="uid://dlx0iriqbw2l0" path="res://Games/Shared/Cards/CardFacePanel.cs" id="2_gnfnt"]
+[ext_resource type="Script" uid="uid://h8fmiw4q5bli" path="res://Games/Shared/Cards/CardFaceText.cs" id="3_wv1tk"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_gnfnt"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wv1tk"]
+bg_color = Color(0.87709016, 0.73616385, 0, 1)
+corner_radius_top_left = 999
+corner_radius_top_right = 999
+corner_radius_bottom_right = 999
+corner_radius_bottom_left = 999
 
 [node name="HololiveCard" instance=ExtResource("1_2ky5x")]
 
 [node name="FaceColor" parent="Border/Face" index="0"]
 color = Color(0.07450981, 0.3137255, 0.57254905, 1)
+
+[node name="LevelPanel" type="PanelContainer" parent="." index="1"]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("2_gnfnt")
+metadata/_custom_type_script = "uid://dlx0iriqbw2l0"
+
+[node name="LevelText" type="Label" parent="LevelPanel" index="0"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 50
+text = "DEBUT"
+script = ExtResource("3_wv1tk")
+metadata/_custom_type_script = "uid://h8fmiw4q5bli"
+
+[node name="HPPanel" type="PanelContainer" parent="." index="2"]
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -99.0
+grow_horizontal = 2
+grow_vertical = 0
+script = ExtResource("2_gnfnt")
+metadata/_custom_type_script = "uid://dlx0iriqbw2l0"
+
+[node name="HPText" type="Label" parent="HPPanel" index="0"]
+layout_mode = 2
+size_flags_vertical = 0
+theme_override_font_sizes/font_size = 72
+text = "100"
+horizontal_alignment = 1
+script = ExtResource("3_wv1tk")
+metadata/_custom_type_script = "uid://h8fmiw4q5bli"
+
+[node name="Attachments" type="HBoxContainer" parent="." index="3"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -266.0
+offset_top = -30.0
+offset_bottom = 20.0
+grow_horizontal = 0
+grow_vertical = 0
+
+[node name="Pill" type="PanelContainer" parent="Attachments" index="0"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_gnfnt")
+
+[node name="Background" type="Panel" parent="Attachments/Pill" index="0"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_wv1tk")
+
+[node name="Image" type="TextureRect" parent="Attachments/Pill" index="1"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="Label" parent="Attachments/Pill" index="2"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 32
+text = "1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Pill2" type="PanelContainer" parent="Attachments" index="1"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_gnfnt")
+
+[node name="Background" type="Panel" parent="Attachments/Pill2" index="0"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_wv1tk")
+
+[node name="Image" type="TextureRect" parent="Attachments/Pill2" index="1"]
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="Label" parent="Attachments/Pill2" index="2"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 32
+text = "1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Pill3" type="PanelContainer" parent="Attachments" index="2"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_gnfnt")
+
+[node name="Background" type="Panel" parent="Attachments/Pill3" index="0"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_wv1tk")
+
+[node name="Image" type="TextureRect" parent="Attachments/Pill3" index="1"]
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="Label" parent="Attachments/Pill3" index="2"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 32
+text = "1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Pill4" type="PanelContainer" parent="Attachments" index="3"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_gnfnt")
+
+[node name="Background" type="Panel" parent="Attachments/Pill4" index="0"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_wv1tk")
+
+[node name="Image" type="TextureRect" parent="Attachments/Pill4" index="1"]
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="Label" parent="Attachments/Pill4" index="2"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 32
+text = "1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Pill5" type="PanelContainer" parent="Attachments" index="4"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_gnfnt")
+
+[node name="Background" type="Panel" parent="Attachments/Pill5" index="0"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_wv1tk")
+
+[node name="Image" type="TextureRect" parent="Attachments/Pill5" index="1"]
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="Label" parent="Attachments/Pill5" index="2"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 32
+text = "1"
+horizontal_alignment = 1
+vertical_alignment = 1

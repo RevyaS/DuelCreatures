@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://cdr3i0iyowbxf"]
+[gd_scene load_steps=17 format=3 uid="uid://cdr3i0iyowbxf"]
 
 [ext_resource type="Script" uid="uid://bhfky186db8q7" path="res://Games/YuGiOh/Board/YuGiOhInputProvider.cs" id="1_qtv2h"]
 [ext_resource type="PackedScene" uid="uid://ca1mvs1wcc75x" path="res://Games/YuGiOh/YuGiOhBoard.tscn" id="1_qxasj"]
@@ -8,12 +8,12 @@
 [ext_resource type="Script" uid="uid://bdhn0i6xtl5f6" path="res://Games/Shared/Input/InputHintLabel.cs" id="10_hint"]
 [ext_resource type="Script" uid="uid://dy0qllpcj4gug" path="res://Games/Shared/Input/AimIndicatorLayer.cs" id="11_aim"]
 [ext_resource type="PackedScene" uid="uid://bj6jrhfey56is" path="res://Games/Shared/Vfx/AttackIndicator.tscn" id="12_indicator"]
-[ext_resource type="Script" path="res://Games/Shared/HUD/PromptLayer.cs" id="30_prompts"]
-[ext_resource type="Script" path="res://Games/Shared/HUD/ResolvingSkillDetails.cs" id="31_resolving"]
+[ext_resource type="Script" uid="uid://drtn24inxoxdt" path="res://Games/Shared/HUD/PromptLayer.cs" id="30_prompts"]
+[ext_resource type="Script" uid="uid://ohr6i87k310i" path="res://Games/Shared/HUD/ResolvingSkillDetails.cs" id="31_resolving"]
 [ext_resource type="PackedScene" path="res://Games/YuGiOh/HUD/CardDetails/YuGiOhCardDetails.tscn" id="32_details"]
 [ext_resource type="PackedScene" path="res://Games/YuGiOh/HUD/Prompts/YuGiOhFieldSelectScreen.tscn" id="33_field"]
 [ext_resource type="PackedScene" path="res://Games/YuGiOh/HUD/Prompts/YuGiOhCardSelectScreen.tscn" id="34_cards"]
-[ext_resource type="Resource" path="res://Games/YuGiOh/HUD/Prompts/YuGiOhCardTags.tres" id="35_tags"]
+[ext_resource type="Resource" uid="uid://c0tnunpnsyfpr" path="res://Games/YuGiOh/HUD/Prompts/YuGiOhCardTags.tres" id="35_tags"]
 [ext_resource type="PackedScene" path="res://Games/YuGiOh/HUD/Prompts/YuGiOhSwipeUpPicker.tscn" id="36_swipe"]
 [ext_resource type="PackedScene" path="res://Games/YuGiOh/HUD/YuGiOhCardDetailsOverlay.tscn" id="37_overlay"]
 
@@ -158,6 +158,8 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_right = 0.0
+offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
 
