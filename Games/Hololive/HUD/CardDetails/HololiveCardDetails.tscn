@@ -11,7 +11,7 @@
 
 [node name="HololiveCardDetails" type="PanelContainer"]
 offset_right = 900.0
-offset_bottom = 125.0
+offset_bottom = 331.0
 script = ExtResource("1_vkmai")
 
 [node name="ColorRect" type="ColorRect" parent="."]
@@ -64,12 +64,14 @@ Value = "1600"
 layout_mode = 2
 
 [node name="Colors" type="Label" parent="MarginContainer/Content/HolomemDetails/DetailList"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 32
 text = "Green, White"
 
 [node name="Tags" type="Label" parent="MarginContainer/Content/HolomemDetails/DetailList"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 32
@@ -90,7 +92,7 @@ layout_mode = 2
 script = ExtResource("8_n2h57")
 
 [node name="SkillsScroll" type="ScrollContainer" parent="MarginContainer/Content"]
-custom_minimum_size = Vector2(0, 200)
+custom_minimum_size = Vector2(0, 150)
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
