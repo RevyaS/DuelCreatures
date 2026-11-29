@@ -232,7 +232,7 @@ Copy `Games/Vanguard/Input/` (or `Games/YuGiOh/Input/`) and the input provider.
    - **Required:** a `CardFlightLayer` (`%CardFlights`).
    - **For the strategies:** an `AimIndicatorLayer`, a `BoardButtonView` per `BoardButton` they offer (set
 	 `HideWhenUnavailable` to share a spot), and an `InputHintLabel` (Vanguard's is in the player's play area,
-     under its phase label).
+	 under its phase label).
    - **Prompts:** `CardList` and `SelectFromCardList`, plus `SelectCards` for hand-drag picks.
    - **Details:** the details scene (step 6).
 
@@ -242,9 +242,9 @@ Copy `Games/YuGiOh/YuGiOhSession.cs` or `Games/Vanguard/Board/VanguardSession.cs
 
 ```csharp
 var (session, services) = MySessionBuilder.Create()
-    .Player1(profile, services => { Input.Activate(…); return Input; })
-    .Player2(opponentProfile, services => new MyBot(…))
-    .Build();
+	.Player1(profile, services => { Input.Activate(…); return Input; })
+	.Player2(opponentProfile, services => new MyBot(…))
+	.Build();
 Input.SetEventBus(services.EventBus);
 session.StartGame();
 Input.Show(session);                       // after StartGame: the zones exist
@@ -277,13 +277,13 @@ These were found by building Vanguard after YuGiOh. They're ordered by how much 
 
 1. **The input provider is mostly the same code in both games.**
    - `YuGiOhInputProvider` (205 lines) and `VanguardInputProvider` (~225) share `Ask`, `StartAction`, the
-     strategy swap, the inspect handlers, the list/details wiring and `Descendants`.
+	 strategy swap, the inspect handlers, the list/details wiring and `Descendants`.
    - A shared base `ArcInputProvider<TAnswers, TInput>` would leave each game only its question methods and its
-     phase → strategy map.
+	 phase → strategy map.
 2. **Each question is written four times:** the question key, the interface method, the strategy's pass-through
    and the provider's `Ask` line.
    - The pass-through `MyStrategy` (one line per question) could be dropped if strategies held a "below" and the
-     provider tried each answerer in turn.
+	 provider tried each answerer in turn.
    - That would cost a little type safety (a strategy would have to say which questions it answers), so it's a
 	 trade-off rather than a clear win.
 3. **`YuGiOhInput` and `VanguardInput` overlap:** the board, answers, narrowing, dialog parent, pickers, details
