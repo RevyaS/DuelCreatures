@@ -1,0 +1,50 @@
+[gd_scene load_steps=5 format=3 uid="uid://21y7vfr1q8pa"]
+
+[ext_resource type="Script" uid="uid://oevhg1o84cdb" path="res://Games/Shared/Presentation/CardFlightLayer.cs" id="1_5podu"]
+[ext_resource type="PackedScene" uid="uid://bolhc3hj33vv" path="res://Games/Hololive/Board/HololiveBoardView.tscn" id="2_8fg74"]
+[ext_resource type="PackedScene" uid="uid://cl0t7q61is3ro" path="res://Games/Shared/HUD/CardList.tscn" id="3_c35ly"]
+[ext_resource type="PackedScene" path="res://Games/Vanguard/HUD/VanguardCardDetailsOverlay.tscn" id="4_gd4nl"]
+
+[node name="HololiveBotSession" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Board" parent="." instance=ExtResource("2_8fg74")]
+unique_name_in_owner = true
+layout_mode = 0
+anchors_preset = 0
+offset_bottom = 1532.0
+
+[node name="CardFlights" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_5podu")
+
+[node name="HUD" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="CardList" parent="HUD" instance=ExtResource("3_c35ly")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
+[node name="CardDetails" parent="HUD" instance=ExtResource("4_gd4nl")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
