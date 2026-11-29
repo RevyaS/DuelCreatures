@@ -38,6 +38,13 @@ public abstract partial class BoardView<TSession, TPlayArea> : Control, IProvide
         OppHand = GetNode<HandZone>($"%{nameof(OppHand)}");
     }
 
+    /// <summary>The play areas of <paramref name="session"/>'s game: player 1's, the human's, and player 2's.</summary>
+    public (TPlayArea Player, TPlayArea Opponent) AreasOf(TSession session)
+    {
+        var board = BoardOf(session);
+        return (board.Player1Area, board.Player2Area);
+    }
+
     /// <summary>The board of <paramref name="session"/>'s game.</summary>
     protected abstract TwoPlayerBoard<TPlayArea> BoardOf(TSession session);
 

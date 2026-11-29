@@ -250,19 +250,24 @@ Then copy `Games/Vanguard/Input/` (or `Games/YuGiOh/Input/`) for the strategies.
 
 ## 8. Session scene
 
-Copy `Games/YuGiOh/YuGiOhSession.cs` or `Games/Vanguard/Board/VanguardSession.cs`:
+The session script derives from `GameSessionView<TSession, TServices, TPlayArea, TBoardView, TInputProvider, TCard>`
+(`Games/Shared/Board/GameSessionView.cs`). Its scene holds %InputProviderComponent, and %HUD with %GameOverDialog
+(`Games/Shared/HUD/GameOverDialog.tscn`) in it. The base builds the game with the human as player 1, follows its
+events, starts it, shows it (the provider activates itself on the play areas then), plays it to the end and shows the
+result. The game says only who plays and how to play again:
 
 ```csharp
-var (session, services) = MySessionBuilder.Create()
-	.Player1(profile, services => { Input.Activate(…); return Input; })
-	.Player2(opponentProfile, services => new MyBot(…))
-	.Build();
-Input.SetEventBus(services.EventBus);
-session.StartGame();
-Input.Show(session);                       // after StartGame: the zones exist
-await SessionLoop.Run(session, Input.Presenter);
+protected override SessionSetup<MyGameSession, MyServices> Build(Func<MyServices, IPlayerInput> player)
+    => new MySessionBuilder()
+        .Player1(new(playerDeck), player)
+        .Player2(opponentProfile, services => new MyBot(services.Game.Player2, services.DataQuery, Difficulty))
+        .Build();
+protected override void PlayNextGame() => GUIManager.Get(this).PlayMyGame(playerDeck);
+protected override IEnumerable<ChoiceDialog.Choice> DeckChoices() => …;   // each starts a game
 ```
 
+Optional: `DamageDealt` (the tickets of a lost game), `OnGameStarted` (a test position). Add a `PlayMyGame` to
+`GUIManager` that opens the session scene and calls its `Initialize`.
 ## What fails loudly
 
 - **At build time:**

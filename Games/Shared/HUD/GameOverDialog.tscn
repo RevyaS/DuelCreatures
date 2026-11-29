@@ -1,7 +1,7 @@
 [gd_scene load_steps=3 format=3 uid="uid://c7ql64mrmsoxm"]
 
 [ext_resource type="Script" uid="uid://p3ldeqjxb577" path="res://addons/rev_godot_core/Components/VBoxNodeContainer.cs" id="1_g3gb7"]
-[ext_resource type="Script" uid="uid://6d1ijg8to25u" path="res://Games/Vanguard/HUD/GameOverDialog.cs" id="1_y5m1x"]
+[ext_resource type="Script" uid="uid://6d1ijg8to25u" path="res://Games/Shared/HUD/GameOverDialog.cs" id="1_y5m1x"]
 
 [node name="WinnerDialogue" type="PanelContainer"]
 custom_minimum_size = Vector2(700, 0)

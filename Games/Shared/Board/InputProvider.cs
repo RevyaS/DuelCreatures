@@ -89,6 +89,9 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
     {
         Driver?.Dispose();
         this.session = session;
+        // The human is player 1
+        var (player, opponent) = Board.AreasOf(session);
+        Activate(player, opponent);
         var driver = Board.Show(session, Presenter, sleeves);
         Driver = driver;
         driver.ZoneInspected += OnZoneInspected;

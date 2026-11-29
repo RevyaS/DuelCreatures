@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cpbfp06gxdww3" path="res://Games/Vanguard/Board/VanguardSession.cs" id="1_0370i"]
 [ext_resource type="PackedScene" uid="uid://54vx7214u53f" path="res://Games/Vanguard/Board/VanguardInputProvider.tscn" id="2_46g2c"]
-[ext_resource type="PackedScene" uid="uid://c7ql64mrmsoxm" path="res://Games/Vanguard/HUD/GameOverDialog.tscn" id="3_1wkgx"]
+[ext_resource type="PackedScene" uid="uid://c7ql64mrmsoxm" path="res://Games/Shared/HUD/GameOverDialog.tscn" id="3_1wkgx"]
 
 [node name="VanguardSession" type="Control"]
 layout_mode = 3
