@@ -4,14 +4,14 @@ using ArC.CardGames.Hololive;
 
 public partial class HololiveBoardView : BoardView<HololiveGameSession, HololivePlayArea>
 {
-    CheerCounts? cheerCounts;
+    MemberStates? memberStates;
 
     protected override TwoPlayerBoard<HololivePlayArea> BoardOf(HololiveGameSession session) => session.Game.Board;
 
     // Cheer cards are face down only in the cheer deck and in life
     protected override IEnumerable<ICardSpace> SecondDeckZones(HololivePlayArea area) => [area.CheerDeck, area.Life];
 
-    protected override void Configure(ArcDriver driver, HololiveGameSession session) => cheerCounts = new CheerCounts(session, driver);
+    protected override void Configure(ArcDriver driver, HololiveGameSession session) => memberStates = new MemberStates(session, driver);
 
-    public override void _ExitTree() => cheerCounts?.Dispose();
+    public override void _ExitTree() => memberStates?.Dispose();
 }

@@ -7,14 +7,15 @@ using Godot;
 
 /// <summary>
 /// A Hololive card: a member's Level and HP in the scene's face texts (%Level, %HP), hidden on other cards, and the
-/// cheers attached to it, one <see cref="CheerPill"/> per colour (<see cref="ShowCheers"/>; a card off the stage has none).
+/// cheers attached to it, one <see cref="CheerPill"/> per colour. On the stage it shows the member's state there
+/// (<see cref="ShowInPlay"/>: the HP it has left, its cheers); elsewhere its printed HP and no cheers.
 /// </summary>
 [Tool]
 public partial class HololiveCardComponent : Card
 {
     CardFaceText Level = null!, HP = null!;
     List<CheerPill> pills = [];
-    IReadOnlyList<CheerCard> cheers = [];
+    MemberState? inPlay;
 
     protected override void FindNodes()
     {
@@ -24,10 +25,10 @@ public partial class HololiveCardComponent : Card
         pills = this.Descendants<CheerPill>().ToList();
     }
 
-    /// <summary>Shows <paramref name="attached"/>, the cheers attached to this member now, counted by colour.</summary>
-    public void ShowCheers(IReadOnlyList<CheerCard> attached)
+    /// <summary>Shows <paramref name="state"/>, the member's state on the stage now.</summary>
+    public void ShowInPlay(MemberState state)
     {
-        cheers = attached;
+        inPlay = state;
         Render();
     }
 
@@ -35,7 +36,8 @@ public partial class HololiveCardComponent : Card
     {
         var member = card as HololiveMemberCard;
         Level.Show(member?.Level.GetEnumName());
-        HP.Show(member?.HP);
+        HP.Show(member is null ? null : inPlay?.HpLeft ?? member.HP);
+        var cheers = inPlay?.Cheers ?? [];
         foreach(var pill in pills) pill.Show(cheers.Count(cheer => cheer.Type == pill.CheerColor));
     }
 }
