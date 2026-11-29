@@ -31,19 +31,17 @@ EmptyHeightPadding = 4.0
 Alignment = 1
 
 [node name="Control" type="Control" parent="VBoxContainer/VBoxContainer"]
-custom_minimum_size = Vector2(0, 544)
+custom_minimum_size = Vector2(0, 570)
 layout_mode = 2
 
 [node name="Player2Area" parent="VBoxContainer/VBoxContainer/Control" instance=ExtResource("1_28cs1")]
 unique_name_in_owner = true
-layout_mode = 0
-anchors_preset = 0
-anchor_right = 0.0
-offset_right = 1080.0
-offset_bottom = 544.0
-grow_horizontal = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_bottom = 1.0
+grow_vertical = 2
 rotation = 3.1415927
-pivot_offset = Vector2(540, 272)
+pivot_offset = Vector2(540, 285)
 FlippedAppearance = true
 
 [node name="VBoxContainer2" type="VBoxContainer" parent="VBoxContainer"]

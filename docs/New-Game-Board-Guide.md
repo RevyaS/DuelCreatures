@@ -136,7 +136,7 @@ game whose components need the session adds `IProvide<TSession>` from `Session` 
   - `%PlayerHand` and `%OppHand`.
   - `%SfxPlayer`.
   - Every play area has a `Resolution` zone (ability cards resolving with no zone to go to). One `CardSlot` named
-    `%Resolution` in the input provider's HUD shows both players' (`ArcDriver.BindShared`); it's hidden while empty.
+	`%Resolution` in the input provider's HUD shows both players' (`ArcDriver.BindShared`); it's hidden while empty.
     A game that never resolves cards there hides it: `HiddenZones(area) => WithoutResolution(area, …)`.
 - **Script:** one method, called once the game has started:
 
