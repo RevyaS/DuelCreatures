@@ -1,13 +1,18 @@
 using System;
-using System.IO;
 using ArC.CardGames.Components;
 using ArC.CardGames.Vanguard;
 using Godot;
 
+/// <summary>
+/// A Vanguard card: its power and critical (%PowerLabel, %CriticalLabel), or in <see cref="GuardMode"/> its shield
+/// (%GuardLabel) instead, in the scene's face texts; its grade and trigger as icons. Power, critical and guard start as
+/// printed and are changed by the board (a unit's power with every effect on it, a guardian's shield with boosts).
+/// </summary>
+[Tool]
 public partial class VanguardCardComponent : Card
 {
-    Label PowerLabel = null!, CriticalLabel = null!, GuardLabel = null!;
-    PanelContainer PowerPanel = null!, GradePanel = null!, GuardPanel = null!, TriggerPanel = null!;
+    CardFaceText PowerLabel = null!, CriticalLabel = null!, GuardLabel = null!;
+    PanelContainer PowerPanel = null!, GradePanel = null!, TriggerPanel = null!;
     TextureRect TriggerRect = null!, GradeRect = null!;
     public override VanguardCard CurrentCard => (VanguardCard)base.CurrentCard;
 
@@ -16,119 +21,72 @@ public partial class VanguardCardComponent : Card
 
     private const string GradeTexturePath = "res://Assets/Vanguard/Grades/";
     private const string TriggerTexturePath = "res://Assets/Vanguard/Triggers/";
-    const string DrawTriggerTexturePath = TriggerTexturePath + "Draw.png";
-    const string CriticalTriggerTexturePath = TriggerTexturePath + "Critical.png";
-    const string HealTriggerTexturePath = TriggerTexturePath + "Heal.png";
-    const string StandTriggerTexturePath = TriggerTexturePath + "Stand.png";
 
     private VanguardTrigger Trigger { get; set; } = VanguardTrigger.NONE;
 
-    private bool _guardMode = false;
-    public bool GuardMode
-    {
-        get => _guardMode;
-        set
-        {
-            _guardMode = value;
-            Render();
-        }
-    }
-    
-    private int _power = 0;
-    public int Power
-    {
-        get => _power;
-        set
-        {
-            _power = value;
-            Render();
-        }
-    }
+    private bool _guardMode;
+    /// <summary>Shows the shield instead of power and critical (a guardian, a card picked to guard).</summary>
+    public bool GuardMode { get => _guardMode; set { _guardMode = value; Render(); } }
 
-    private int _critical = 0;
-    public int Critical
-    {
-        get => _critical;
-        set
-        {
-            _critical = value;
-            Render();
-        }
-    }
+    private int _power;
+    public int Power { get => _power; set { _power = value; Render(); } }
 
-    private int _grade = 0;
-    public int Grade
-    {
-        get => _grade;
-        set
-        {
-            _grade = value;
-            Render();
-        }
-    }
+    private int _critical;
+    public int Critical { get => _critical; set { _critical = value; Render(); } }
 
-    private int _guard = 0;
-    public int Guard
-    {
-        get => _guard;
-        set
-        {
-            _guard = value;
-            Render();
-        }
-    }
-    
+    private int _grade;
+    public int Grade { get => _grade; set { _grade = value; Render(); } }
+
+    private int _guard;
+    public int Guard { get => _guard; set { _guard = value; Render(); } }
+
     protected override void FindNodes()
     {
         base.FindNodes();
-        TriggerRect = GetNode<TextureRect>($"%{nameof(TriggerRect)}");
-        PowerLabel = GetNode<Label>($"%{nameof(PowerLabel)}");
-        CriticalLabel = GetNode<Label>($"%{nameof(CriticalLabel)}");
-        GradeRect = GetNode<TextureRect>($"%{nameof(GradeRect)}");
-        GuardLabel = GetNode<Label>($"%{nameof(GuardLabel)}");
+        PowerLabel = GetNode<CardFaceText>($"%{nameof(PowerLabel)}");
+        CriticalLabel = GetNode<CardFaceText>($"%{nameof(CriticalLabel)}");
+        GuardLabel = GetNode<CardFaceText>($"%{nameof(GuardLabel)}");
         PowerPanel = GetNode<PanelContainer>($"%{nameof(PowerPanel)}");
         GradePanel = GetNode<PanelContainer>($"%{nameof(GradePanel)}");
-        GuardPanel = GetNode<PanelContainer>($"%{nameof(GuardPanel)}");
         TriggerPanel = GetNode<PanelContainer>($"%{nameof(TriggerPanel)}");
+        GradeRect = GetNode<TextureRect>($"%{nameof(GradeRect)}");
+        TriggerRect = GetNode<TextureRect>($"%{nameof(TriggerRect)}");
     }
 
+    // The face panels show while one of their texts has a value: power or shield, by GuardMode
+    protected override void ShowFace(CardBase card)
+    {
+        PowerLabel.Show(GuardMode ? null : Power);
+        CriticalLabel.Show(GuardMode ? null : Critical);
+        GuardLabel.Show(GuardMode ? Guard : null);
+    }
+
+    // The icons: images, not face texts
     protected override void RenderCore()
     {
         base.RenderCore();
-        PowerLabel.Text = Power.ToString();
-        CriticalLabel.Text = Critical.ToString();
-        GuardLabel.Text = Guard.ToString();
-
-        PowerPanel.Visible = IsFront && !GuardMode;
         GradePanel.Visible = IsFront;
-        GuardPanel.Visible = IsFront && GuardMode;
-
         GradeRect.Texture = ResourceLoader.Load<Texture2D>(GradeTexturePath + $"fight@grade_icon_0{Grade}.png");
 
         TriggerPanel.Visible = IsFront && Trigger != VanguardTrigger.NONE;
-        if(TriggerPanel.Visible)
+        if(TriggerPanel.Visible) TriggerRect.Texture = ResourceLoader.Load<Texture2D>(TriggerTexturePath + Trigger switch
         {
-            var texturePath = Trigger switch
-            {
-                VanguardTrigger.DRAW => DrawTriggerTexturePath,
-                VanguardTrigger.CRITICAL => CriticalTriggerTexturePath,
-                VanguardTrigger.HEAL => HealTriggerTexturePath,
-                VanguardTrigger.STAND => StandTriggerTexturePath,
-                _ => throw new NotImplementedException()
-            };
-            TriggerRect.Texture = ResourceLoader.Load<Texture2D>(texturePath);
-        }
+            VanguardTrigger.DRAW => "Draw.png",
+            VanguardTrigger.CRITICAL => "Critical.png",
+            VanguardTrigger.HEAL => "Heal.png",
+            VanguardTrigger.STAND => "Stand.png",
+            _ => throw new NotImplementedException($"No icon for the {Trigger} trigger")
+        });
     }
 
     public override void LoadCard(CardBase card)
     {
-        VanguardCard vgcard = (VanguardCard)card;
-        Power = vgcard.Power;
-        Critical = vgcard.Critical;
-        Grade = vgcard.Grade;
-        Guard = vgcard.Guard;
+        var vgcard = (VanguardCard)card;
+        _power = vgcard.Power;
+        _critical = vgcard.Critical;
+        _grade = vgcard.Grade;
+        _guard = vgcard.Guard;
         Trigger = vgcard.Trigger;
-
         base.LoadCard(card);
     }
 
