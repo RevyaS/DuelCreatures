@@ -41,7 +41,8 @@ public sealed class MemberStates : IDisposable
             .SelectMany(area => area.MembersInPlay)
             .Select(member => (member.Card, State: new MemberState(
                 member.Attached(HololiveAttachments.Cheers).Cards,
-                StatService.ValueOf(member, HololiveStats.Hp) - StatService.ValueOf(member, HololiveStats.Damage))))
+                StatService.ValueOf(member, HololiveStats.Hp) - StatService.ValueOf(member, HololiveStats.Damage), 
+                StatService.ValueOf(member, HololiveStats.Hp))))
             .ToList();
         driver.ContextFor(BoardSide.Both).Present(() => Show(states));
     }

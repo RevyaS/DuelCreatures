@@ -36,7 +36,7 @@ public partial class HololiveCardComponent : Card
     {
         var member = card as HololiveMemberCard;
         Level.Show(member?.Level.GetEnumName());
-        HP.Show(member is null ? null : inPlay?.HpLeft ?? member.HP);
+        HP.Show(member is null ? null : $"{inPlay?.HpLeft ?? member.HP}/{inPlay?.MaxHp ?? member.HP}");
         var cheers = inPlay?.Cheers ?? [];
         foreach(var pill in pills) pill.Show(cheers.Count(cheer => cheer.Type == pill.CheerColor));
     }

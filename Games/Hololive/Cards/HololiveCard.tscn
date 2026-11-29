@@ -1,20 +1,16 @@
-[gd_scene load_steps=8 format=3 uid="uid://b1one43wkf42s"]
+[gd_scene load_steps=12 format=3 uid="uid://b1one43wkf42s"]
 
 [ext_resource type="PackedScene" uid="uid://b3rw6rjka7eon" path="res://Games/Shared/Cards/Card.tscn" id="1_2ky5x"]
 [ext_resource type="Script" uid="uid://dlx0iriqbw2l0" path="res://Games/Shared/Cards/CardFacePanel.cs" id="2_gnfnt"]
 [ext_resource type="Script" uid="uid://h8fmiw4q5bli" path="res://Games/Shared/Cards/CardFaceText.cs" id="3_wv1tk"]
-
-[ext_resource type="Script" path="res://Games/Hololive/Cards/HololiveCardComponent.cs" id="4_card"]
-[ext_resource type="Script" path="res://Games/Hololive/Cards/CheerPill.cs" id="5_pill"]
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_gnfnt"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wv1tk"]
-bg_color = Color(0.87709016, 0.73616385, 0, 1)
-corner_radius_top_left = 999
-corner_radius_top_right = 999
-corner_radius_bottom_right = 999
-corner_radius_bottom_left = 999
+[ext_resource type="Script" uid="uid://dlkj1j0460uj2" path="res://Games/Hololive/Cards/HololiveCardComponent.cs" id="4_card"]
+[ext_resource type="PackedScene" uid="uid://cwxverdkyltyc" path="res://Games/Hololive/Cards/CheerPill.tscn" id="5_n40db"]
+[ext_resource type="Texture2D" uid="uid://dy0b6lrdv1f1t" path="res://Assets/Hololive/Cheers/TCG-ColorArtIcon-White.png" id="6_5uyqv"]
+[ext_resource type="Texture2D" uid="uid://1hjpp18hphn2" path="res://Assets/Hololive/Cheers/TCG-ColorArtIcon-Green.png" id="7_jjhtv"]
+[ext_resource type="Texture2D" uid="uid://dr55ri44lxqbb" path="res://Assets/Hololive/Cheers/TCG-ColorArtIcon-Red.png" id="8_fr1u4"]
+[ext_resource type="Texture2D" uid="uid://dvwkfwm0nxxhn" path="res://Assets/Hololive/Cheers/TCG-ColorArtIcon-Blue.png" id="9_k3c2e"]
+[ext_resource type="Texture2D" uid="uid://bi41v2qljr6vg" path="res://Assets/Hololive/Cheers/TCG-ColorArtIcon-Yellow.png" id="10_3qqwh"]
+[ext_resource type="Texture2D" uid="uid://dgfiaq10ee8w1" path="res://Assets/Hololive/Cheers/TCG-ColorArtIcon-Purple.png" id="11_n40db"]
 
 [node name="HololiveCard" instance=ExtResource("1_2ky5x")]
 script = ExtResource("4_card")
@@ -67,170 +63,37 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -266.0
+offset_left = -260.0
 offset_top = -30.0
-offset_bottom = 20.0
+offset_bottom = 10.0
 grow_horizontal = 0
 grow_vertical = 0
 
-[node name="WhiteCheers" type="PanelContainer" parent="Attachments" index="0"]
-script = ExtResource("5_pill")
-CheerColor = 0
+[node name="WhiteCheers" parent="Attachments" index="0" instance=ExtResource("5_n40db")]
 layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxEmpty_gnfnt")
+CheerImage = ExtResource("6_5uyqv")
 
-[node name="Background" type="Panel" parent="Attachments/WhiteCheers" index="0"]
-custom_minimum_size = Vector2(50, 50)
+[node name="GreenCheers" parent="Attachments" index="1" instance=ExtResource("5_n40db")]
 layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_wv1tk")
-
-[node name="Image" type="TextureRect" parent="Attachments/WhiteCheers" index="1"]
-layout_mode = 2
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Count" type="Label" parent="Attachments/WhiteCheers" index="2"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_font_sizes/font_size = 32
-text = "1"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="GreenCheers" type="PanelContainer" parent="Attachments" index="1"]
-script = ExtResource("5_pill")
 CheerColor = 1
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxEmpty_gnfnt")
+CheerImage = ExtResource("7_jjhtv")
 
-[node name="Background" type="Panel" parent="Attachments/GreenCheers" index="0"]
-custom_minimum_size = Vector2(50, 50)
+[node name="RedCheers" parent="Attachments" index="2" instance=ExtResource("5_n40db")]
 layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_wv1tk")
-
-[node name="Image" type="TextureRect" parent="Attachments/GreenCheers" index="1"]
-layout_mode = 2
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Count" type="Label" parent="Attachments/GreenCheers" index="2"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_font_sizes/font_size = 32
-text = "1"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="RedCheers" type="PanelContainer" parent="Attachments" index="2"]
-script = ExtResource("5_pill")
 CheerColor = 2
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxEmpty_gnfnt")
+CheerImage = ExtResource("8_fr1u4")
 
-[node name="Background" type="Panel" parent="Attachments/RedCheers" index="0"]
-custom_minimum_size = Vector2(50, 50)
+[node name="BlueCheers" parent="Attachments" index="3" instance=ExtResource("5_n40db")]
 layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_wv1tk")
-
-[node name="Image" type="TextureRect" parent="Attachments/RedCheers" index="1"]
-layout_mode = 2
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Count" type="Label" parent="Attachments/RedCheers" index="2"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_font_sizes/font_size = 32
-text = "1"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="BlueCheers" type="PanelContainer" parent="Attachments" index="3"]
-script = ExtResource("5_pill")
 CheerColor = 3
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxEmpty_gnfnt")
+CheerImage = ExtResource("9_k3c2e")
 
-[node name="Background" type="Panel" parent="Attachments/BlueCheers" index="0"]
-custom_minimum_size = Vector2(50, 50)
+[node name="YellowCheers" parent="Attachments" index="4" instance=ExtResource("5_n40db")]
 layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_wv1tk")
-
-[node name="Image" type="TextureRect" parent="Attachments/BlueCheers" index="1"]
-layout_mode = 2
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Count" type="Label" parent="Attachments/BlueCheers" index="2"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_font_sizes/font_size = 32
-text = "1"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="YellowCheers" type="PanelContainer" parent="Attachments" index="4"]
-script = ExtResource("5_pill")
 CheerColor = 4
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxEmpty_gnfnt")
+CheerImage = ExtResource("10_3qqwh")
 
-[node name="Background" type="Panel" parent="Attachments/YellowCheers" index="0"]
-custom_minimum_size = Vector2(50, 50)
+[node name="PurpleCheers" parent="Attachments" index="5" instance=ExtResource("5_n40db")]
 layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_wv1tk")
-
-[node name="Image" type="TextureRect" parent="Attachments/YellowCheers" index="1"]
-layout_mode = 2
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Count" type="Label" parent="Attachments/YellowCheers" index="2"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_font_sizes/font_size = 32
-text = "1"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="PurpleCheers" type="PanelContainer" parent="Attachments" index="5"]
-script = ExtResource("5_pill")
 CheerColor = 5
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxEmpty_gnfnt")
-
-[node name="Background" type="Panel" parent="Attachments/PurpleCheers" index="0"]
-custom_minimum_size = Vector2(50, 50)
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_wv1tk")
-
-[node name="Image" type="TextureRect" parent="Attachments/PurpleCheers" index="1"]
-layout_mode = 2
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Count" type="Label" parent="Attachments/PurpleCheers" index="2"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_font_sizes/font_size = 32
-text = "1"
-horizontal_alignment = 1
-vertical_alignment = 1
+CheerImage = ExtResource("11_n40db")

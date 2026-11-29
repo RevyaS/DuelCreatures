@@ -12,17 +12,22 @@ public partial class CheerPill : PanelContainer, ICardFacePart
 {
     [Export] public HololiveColor CheerColor { get; set; }
 
+    [Export] public Texture2D CheerImage { get; set; } = null!;
+
     Label? count;
+    TextureRect? image;
     int shown;
     bool faceUp = true;
 
-    Label Count => count ??= GetNode<Label>("Count");
+    Label Count => count ??= GetNode<Label>("Image/Count");
+    TextureRect Image => image ??= GetNode<TextureRect>("Image");
 
     /// <summary>Shows <paramref name="cheers"/> (none hides the pill).</summary>
     public void Show(int cheers)
     {
         shown = cheers;
         Count.Text = cheers.ToString();
+        Image.Texture = CheerImage;
         Refresh();
     }
 
