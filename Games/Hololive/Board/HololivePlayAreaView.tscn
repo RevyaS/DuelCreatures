@@ -1,10 +1,11 @@
-[gd_scene load_steps=6 format=3 uid="uid://bjund6h2sjoob"]
+[gd_scene load_steps=7 format=3 uid="uid://bjund6h2sjoob"]
 
 [ext_resource type="PackedScene" path="res://Games/Shared/Board/Zones/StackZone.tscn" id="1_0e0ce"]
 [ext_resource type="Script" uid="uid://bxkfbgldole4n" path="res://Games/Shared/Components/QuarterTurnContainer.cs" id="1_4rwq2"]
 [ext_resource type="Script" uid="uid://bdj4s2m3r78n0" path="res://Games/Shared/Board/PlayAreaView.cs" id="1_cf1ek"]
 [ext_resource type="PackedScene" path="res://Games/Shared/Board/Zones/LineZone.tscn" id="2_y8gbb"]
 [ext_resource type="PackedScene" path="res://Games/Shared/Board/Zones/CardSlot.tscn" id="3_bu7pr"]
+[ext_resource type="PackedScene" uid="uid://cnp5v17a7qgwg" path="res://Games/Shared/Zones/CardLineDynamic.tscn" id="4_vg02k"]
 
 [node name="HololivePlayAreaView" type="MarginContainer"]
 anchors_preset = 10
@@ -30,15 +31,10 @@ script = ExtResource("1_4rwq2")
 Turns = 1
 metadata/_custom_type_script = "uid://bxkfbgldole4n"
 
-[node name="Life" parent="VBoxContainer/TopArea/QuarterTurnContainer" instance=ExtResource("2_y8gbb")]
+[node name="Life" parent="VBoxContainer/TopArea/QuarterTurnContainer" instance=ExtResource("4_vg02k")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 193)
 layout_mode = 2
-Inspectable = false
-HighlightColor = Color(1, 0.85, 0.2, 1)
-HighlightWidth = 4.0
-CardHighlightColor = Color(1, 0.85, 0.2, 1)
-EmptyHeightPadding = 4.0
+HideCards = true
 Spacing = -0.7
 
 [node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/TopArea"]
@@ -105,7 +101,7 @@ metadata/_custom_type_script = "uid://bxkfbgldole4n"
 [node name="HoloPower" parent="VBoxContainer/TopArea/QuarterTurnContainer2" instance=ExtResource("1_0e0ce")]
 unique_name_in_owner = true
 layout_mode = 2
-HideCards = false
+HideCards = true
 Inspectable = false
 HighlightColor = Color(1, 0.85, 0.2, 1)
 HighlightWidth = 4.0
@@ -119,7 +115,7 @@ mouse_filter = 2
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 8
-HideCards = false
+HideCards = true
 Inspectable = false
 HighlightColor = Color(1, 0.85, 0.2, 1)
 HighlightWidth = 4.0
@@ -144,7 +140,7 @@ theme_override_constants/separation = 20
 [node name="Deck" parent="VBoxContainer/BackArea/VBoxContainer" instance=ExtResource("1_0e0ce")]
 unique_name_in_owner = true
 layout_mode = 2
-HideCards = false
+HideCards = true
 Inspectable = false
 HighlightColor = Color(1, 0.85, 0.2, 1)
 HighlightWidth = 4.0
