@@ -27,7 +27,7 @@ public partial class VanguardBotSession : Control
             if(node.CurrentCard is { } card) details.Show(new CardDetail(card, listedZone?.Space, []));
         };
 
-        var (session, _) = VanguardSessionBuilder.Create()
+        var (session, _) = new VanguardSessionBuilder()
             .Player1(new(RoyalPaladinTrialDeckBot.Deck), services =>
                 new RoyalPaladinTrialDeckBot(services.Game.Player1, services.DataQuery, BotDifficulty.MASTER))
             .Player2(new(KageroTrialDeckBot.Deck), services =>

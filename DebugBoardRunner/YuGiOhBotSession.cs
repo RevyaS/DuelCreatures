@@ -15,7 +15,7 @@ public partial class YuGiOhBotSession : Control
     {
         InputProviderComponent = GetNode<YuGiOhInputProvider>($"%{nameof(InputProviderComponent)}");
 
-        var (session, _) = YuGiOhSessionBuilder.Create()
+        var (session, _) = new YuGiOhSessionBuilder()
             .Player1(new(YuGiOhDeckFactory.ExosisterTacticalTryDeck), services =>
                 new ExosisterTacticalTryDeckBot(services.Game.Player1, services.DataQuery, BotDifficulty.MASTER))
             .Player2(new(YuGiOhDeckFactory.ExosisterTacticalTryDeck), services =>

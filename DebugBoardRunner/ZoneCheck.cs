@@ -70,7 +70,7 @@ public partial class ZoneCheck : Control
         foreach(var card in monsters.Concat(spells)) deck.AddCards(card);
 
         // Bots: the skill service looks up the players on every event, but with skill-less cards it never asks them anything
-        var (session, services) = YuGiOhSessionBuilder.Create()
+        var (session, services) = new YuGiOhSessionBuilder()
             .Player1(new(deck), s => new ExosisterTacticalTryDeckBot(s.Game.Player1, s.DataQuery, BotDifficulty.MASTER))
             .Player2(new(YuGiOhDeckBuilder.Create().AddCards(monsters[0])), s => new ExosisterTacticalTryDeckBot(s.Game.Player2, s.DataQuery, BotDifficulty.MASTER))
             .Build();

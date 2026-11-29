@@ -23,7 +23,7 @@ public partial class YuGiOhSession : Control
     {
         InputProviderComponent = GetNode<YuGiOhInputProvider>($"%{nameof(InputProviderComponent)}");
 
-        var (session, services) = YuGiOhSessionBuilder.Create()
+        var (session, services) = new YuGiOhSessionBuilder()
             .Player1(new(playerDeck), services =>
             {
                 InputProviderComponent.Activate(services.Game.Board.Player1Area, services.Game.Board.Player2Area);

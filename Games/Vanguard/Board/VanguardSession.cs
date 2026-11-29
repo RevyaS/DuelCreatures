@@ -49,7 +49,7 @@ public partial class VanguardSession : Control
             _ => throw new NotSupportedException("Invalid Opponent")
         };
 
-        var (session, services) = VanguardSessionBuilder.Create()
+        var (session, services) = new VanguardSessionBuilder()
             .Player1(new(PlayerDeck), services =>
             {
                 InputProviderComponent.Activate(services.Game.Board.Player1Area, services.Game.Board.Player2Area);
