@@ -36,7 +36,7 @@ dotnet test ../ArC/ArC.CardGames.Tests -nologo
 
 - There's no Godot executable in the agent's environment: the user runs scenes in the editor. Say what you built and
   didn't run; give them the scene and what to look at.
-- Debug scenes (F6 in Godot): `DebugBoardRunner/VanguardBotSession.tscn`, `DebugBoardRunner/YuGiOhBotSession.tscn`
+- Debug scenes (F6 in Godot): `DebugBoardRunner/VanguardBotSession.tscn`, `DebugBoardRunner/YuGiOhBotSession.tscn`, `DebugBoardRunner/HololiveBotSession.tscn`
   (bot vs bot on the real board, with `LayoutWatch` warnings), `DebugBoardRunner/ZoneCheck.tscn` (zone scenes).
   Real games start from the main screen (F5): pick a deck and an opponent, then Play.
 - Known ArC test state: `TheOpponentsAshBlossom_NegatesMartha` fails (pre-existing). YuGiOh bot games can hit a

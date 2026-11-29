@@ -1,38 +1,16 @@
 using ArC.CardGames.Bots;
+using ArC.CardGames.Setup;
 using ArC.CardGames.YuGiOh;
 using ArC.CardGames.YuGiOh.Bots;
-using Godot;
 
-/// <summary>
-/// Debug only: two Exosister bots play a whole YuGiOh game on the real board, to watch how it's shown. Nothing asks
-/// for input; the board's input provider only shows the game. Run it with F6.
-/// </summary>
-public partial class YuGiOhBotSession : Control
+/// <summary>Debug only: two Exosister bots play a whole YuGiOh game (see BotSessionView). Run it with F6.</summary>
+public partial class YuGiOhBotSession : BotSessionView<YuGiOhGameSession, YuGiOhServices, YuGiOhPlayArea, YuGiOhBoardView, YuGiOhInputProvider, YuGiOhCard>
 {
-    YuGiOhInputProvider InputProviderComponent = null!;
-
-    public async override void _Ready()
-    {
-        InputProviderComponent = GetNode<YuGiOhInputProvider>($"%{nameof(InputProviderComponent)}");
-
-        var (session, _) = new YuGiOhSessionBuilder()
-            .Player1(new(YuGiOhDeckFactory.ExosisterTacticalTryDeck), services =>
-                new ExosisterTacticalTryDeckBot(services.Game.Player1, services.DataQuery, BotDifficulty.MASTER))
-            .Player2(new(YuGiOhDeckFactory.ExosisterTacticalTryDeck), services =>
-                new ExosisterTacticalTryDeckBot(services.Game.Player2, services.DataQuery, BotDifficulty.MASTER))
-            .WithLogger(new GodotLogger())
-            .Build();
-
-        session.StartGame();
-        InputProviderComponent.Show(session, BoardSleeves.Defaults<YuGiOhCard>());
-
-        // The play areas must keep their size: warn about anything in them that changes size
-        var board = InputProviderComponent.Board;
-        LayoutWatch.Watch(this, board.GetNode<Control>("%Player1Area"), board.GetNode<Control>("%Player2Area"));
-
-        if(await SessionLoop.Run(session, InputProviderComponent.Presenter))
-        {
-            GD.Print($"Bot game over: {(session.Winner() == session.Game.Player1 ? "player 1" : session.Winner() is null ? "nobody" : "player 2")} won ({session.Actions.End.Result}), turn {session.TurnCount}");
-        }
-    }
+    protected override SessionSetup<YuGiOhGameSession, YuGiOhServices> Build() => new YuGiOhSessionBuilder()
+        .Player1(new(YuGiOhDeckFactory.ExosisterTacticalTryDeck), services =>
+            new ExosisterTacticalTryDeckBot(services.Game.Player1, services.DataQuery, BotDifficulty.MASTER))
+        .Player2(new(YuGiOhDeckFactory.ExosisterTacticalTryDeck), services =>
+            new ExosisterTacticalTryDeckBot(services.Game.Player2, services.DataQuery, BotDifficulty.MASTER))
+        .WithLogger(new GodotLogger())
+        .Build();
 }

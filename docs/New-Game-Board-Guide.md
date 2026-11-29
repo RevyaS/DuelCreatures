@@ -176,7 +176,9 @@ These are scripts placed in the scenes. Binding finds them; nothing wires them b
 
 ## 5. Watch it before playing it
 
-Copy `DebugBoardRunner/VanguardBotSession.tscn/.cs`: two bots play on your board with F6.
+Copy `DebugBoardRunner/VanguardBotSession.tscn/.cs`: two bots play on your board with F6. The scene is the game's input
+provider scene as %InputProviderComponent; the script derives from `BotSessionView<…>` and only builds the game with a
+bot on each side (`Build`).
 
 - Errors such as `ArcDriver: <zone> doesn't match its zone` come from the debug desync check, which compares every
   view with the game at each settle.

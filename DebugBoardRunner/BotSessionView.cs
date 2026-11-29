@@ -1,0 +1,48 @@
+using System.Threading.Tasks;
+using ArC.CardGames.Components;
+using ArC.CardGames.Rules;
+using ArC.CardGames.Setup;
+using Godot;
+
+/// <summary>
+/// Debug only: two bots play a whole game on the game's real input provider scene (%InputProviderComponent), to watch
+/// how it's shown. Nothing asks the provider for input; it only shows the game (tapping a card shows its details, tapping
+/// a listing zone lists it). Warns about anything in the play areas that changes size (LayoutWatch). A game says only
+/// which bots play (<see cref="Build"/>). Run the scene with F6.
+/// </summary>
+public abstract partial class BotSessionView<TSession, TServices, TPlayArea, TBoardView, TInputProvider, TCard> : Control
+    where TSession : GameSession
+    where TPlayArea : PlayAreaBase
+    where TBoardView : BoardView<TSession, TPlayArea>
+    where TInputProvider : InputProvider<TSession, TPlayArea, TBoardView>
+    where TCard : CardBase
+{
+    protected TInputProvider InputProviderComponent { get; private set; } = null!;
+
+    public override async void _Ready()
+    {
+        InputProviderComponent = GetNode<TInputProvider>($"%{nameof(InputProviderComponent)}");
+        var (session, _) = Build();
+        await Play(session);
+    }
+
+    /// <summary>The game, a bot playing each side: <c>new XSessionBuilder().Player1(deck, services =&gt; bot1).Player2(deck, services =&gt; bot2).Build()</c>.</summary>
+    protected abstract SessionSetup<TSession, TServices> Build();
+
+    private async Task Play(TSession session)
+    {
+        session.StartGame();
+        // After StartGame: the game's board and decks exist from here on
+        InputProviderComponent.Show(session, BoardSleeves.Defaults<TCard>());
+
+        // The play areas must keep their size: warn about anything in them that changes size
+        var board = InputProviderComponent.Board;
+        LayoutWatch.Watch(this, board.GetNode<Control>("%Player1Area"), board.GetNode<Control>("%Player2Area"));
+
+        if(!await SessionLoop.Run(session, InputProviderComponent.Presenter)) return;
+
+        var winner = session.Winner();
+        var side = winner is null ? "nobody" : ReferenceEquals(session.PlayAreaOf(winner), InputProviderComponent.PlayArea) ? "player 1" : "player 2";
+        GD.Print($"Bot game over: {side} won ({session.Actions.End.Result}), turn {session.TurnCount}");
+    }
+}
