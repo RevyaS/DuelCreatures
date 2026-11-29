@@ -1,7 +1,7 @@
 [gd_scene load_steps=17 format=3 uid="uid://cdr3i0iyowbxf"]
 
 [ext_resource type="Script" uid="uid://bhfky186db8q7" path="res://Games/YuGiOh/Board/YuGiOhInputProvider.cs" id="1_qtv2h"]
-[ext_resource type="PackedScene" uid="uid://ca1mvs1wcc75x" path="res://Games/YuGiOh/YuGiOhBoard.tscn" id="1_qxasj"]
+[ext_resource type="PackedScene" uid="uid://ca1mvs1wcc75x" path="res://Games/YuGiOh/YuGiOhBoardView.tscn" id="1_qxasj"]
 [ext_resource type="PackedScene" uid="uid://cl0t7q61is3ro" path="res://Games/Shared/HUD/CardList.tscn" id="4_qtv2h"]
 [ext_resource type="Script" uid="uid://oevhg1o84cdb" path="res://Games/Shared/Presentation/CardFlightLayer.cs" id="6_flights"]
 [ext_resource type="Script" uid="uid://wpkwmk8pl57r" path="res://Games/Shared/Input/BoardButtonView.cs" id="9_button"]
@@ -39,7 +39,7 @@ theme_override_constants/separation = 20
 custom_minimum_size = Vector2(0, 400)
 layout_mode = 2
 
-[node name="YuGiOhBoard" parent="BoardLayout" instance=ExtResource("1_qxasj")]
+[node name="YuGiOhBoardView" parent="BoardLayout" instance=ExtResource("1_qxasj")]
 unique_name_in_owner = true
 layout_mode = 2
 

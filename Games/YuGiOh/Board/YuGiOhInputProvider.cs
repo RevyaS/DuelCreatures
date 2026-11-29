@@ -27,8 +27,8 @@ using Godot;
 /// </summary>
 public partial class YuGiOhInputProvider : Control, IPlayerInput, IProvide<PresentationContext>, IProvide<IActivationGate>
 {
-    YuGiOhBoard board = null!;
-    public YuGiOhBoard Board => board;
+    YuGiOhBoardView board = null!;
+    public YuGiOhBoardView Board => board;
     CardList CardListComponent = null!;
     CardDetailsOverlay CardDetails = null!;
     InputScreens screens = null!;
@@ -59,7 +59,7 @@ public partial class YuGiOhInputProvider : Control, IPlayerInput, IProvide<Prese
 
     public override void _Ready()
     {
-        board = GetNode<YuGiOhBoard>($"%{nameof(YuGiOhBoard)}");
+        board = GetNode<YuGiOhBoardView>($"%{nameof(YuGiOhBoardView)}");
         CardListComponent = GetNode<CardList>($"%{nameof(CardListComponent)}");
         CardListComponent.CardPressed += OnListedCardPressed;
         CardDetails = GetNode<CardDetailsOverlay>($"%{nameof(CardDetails)}");

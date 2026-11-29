@@ -1,13 +1,13 @@
 [gd_scene format=3 uid="uid://ca1mvs1wcc75x"]
 
-[ext_resource type="Script" uid="uid://0yvuui1e7l76" path="res://Games/YuGiOh/YuGiOhBoard.cs" id="1_phugy"]
+[ext_resource type="Script" uid="uid://0yvuui1e7l76" path="res://Games/YuGiOh/YuGiOhBoardView.cs" id="1_phugy"]
 [ext_resource type="Script" path="res://Games/YuGiOh/Board/YuGiOhBattleLines.cs" id="20_lines"]
 [ext_resource type="PackedScene" uid="uid://bj6jrhfey56is" path="res://Games/Shared/Vfx/AttackIndicator.tscn" id="21_indicator"]
 [ext_resource type="PackedScene" uid="uid://bbkqq03vdp4mq" path="res://Games/YuGiOh/Board/YuGiOhPlayAreaComponent.tscn" id="1_xeqle"]
 [ext_resource type="PackedScene" path="res://Games/Shared/Board/Zones/HandZone.tscn" id="2_hand"]
 [ext_resource type="PackedScene" path="res://Games/Shared/Board/Zones/CardBox.tscn" id="3_box"]
 
-[node name="YuGiOhBoard" type="MarginContainer"]
+[node name="YuGiOhBoardView" type="MarginContainer"]
 offset_right = 1080.0
 offset_bottom = 1372.0
 script = ExtResource("1_phugy")

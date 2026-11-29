@@ -22,7 +22,7 @@ What you write per game, and what is shared:
 The board only ever sees two events: `CardsMoved` and `CardTurned`. Everything below depends on these being complete.
 
 - **Zones are public properties.** Each player's zones are properties of the play area (`ZonesByName` finds them by
-  reflection). Zones both players share are properties of the board (`YuGiOhBoard.ExtraMonsterZone1`,
+  reflection). Zones both players share are properties of the board (`YuGiOhBoardView.ExtraMonsterZone1`,
   `VanguardBoard.GuardZone`). Zones held by other zones (XYZ materials, the soul) go in `NestedZones` or are
   listed as hidden when binding (step 3).
 - **Every move goes through `PlayAreaBase.Move`** (or `PublishMoved` for moves it can't express, like a ride or a
@@ -120,11 +120,11 @@ yourself (the far side's rotation is set for you).
 
 Example (YuGiOh): `VBoxContainer/FacingOwner` (a `QuarterTurnContainer`, Faces Owner ticked) holds a
 `MarginContainer` with `%LifePoints` (`LifePointsLabel`) and `PlayerPhaseLabel` (`PhaseLabel`, Only On Its Areas
-Turn). `YuGiOhBoard.tscn` ticks Flipped Appearance on `Player2Area`.
+Turn). `YuGiOhBoardView.tscn` ticks Flipped Appearance on `Player2Area`.
 
 ## 3. Board scene and script
 
-Copy `Games/YuGiOh/YuGiOhBoard.tscn/.cs` or `Games/Vanguard/Board/VanguardBoardView.tscn/.cs`.
+Copy `Games/YuGiOh/YuGiOhBoardView.tscn/.cs` or `Games/Vanguard/Board/VanguardBoardView.tscn/.cs`.
 
 - **Nodes:**
   - `%Player1Area` and `%Player2Area`, the play area scene twice; turn player 2's area 180° with a pivot.
@@ -286,7 +286,7 @@ These were found by building Vanguard after YuGiOh. They're ordered by how much 
    and `State<T>()` are the same. A shared `GameInput` base with the game adding its play areas would do.
 4. **The default answers duplicate helpers:** `PickEffect`, `OwnerOf(skill)` and `EnsureAny` are copied between
    `DefaultYuGiOhAnswers` and `DefaultVanguardAnswers`. They belong in `Prompts`.
-5. **The board scripts are nearly identical:** `YuGiOhBoard.Show` and `VanguardBoardView.Show` differ only in their
+5. **The board scripts are nearly identical:** `YuGiOhBoardView.Show` and `VanguardBoardView.Show` differ only in their
    hidden zones and move config. A shared `ArcBoard<TSession>` base (hands, `Sfx`, `Show`, providers) would cut
    the per-game script to a few lines.
 6. **`PresentationContext` comes from two places:** in YuGiOh the input provider provides it, in Vanguard the board
