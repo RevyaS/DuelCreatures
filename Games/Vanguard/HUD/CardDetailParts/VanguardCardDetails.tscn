@@ -3,12 +3,6 @@
 [ext_resource type="Script" path="res://Games/Vanguard/HUD/CardDetailParts/VanguardCardDetails.cs" id="1_root"]
 [ext_resource type="PackedScene" uid="uid://bd1411oyw560d" path="res://addons/rev_godot_core/Scenes/LabelValueContainer.tscn" id="2_value"]
 [ext_resource type="Script" path="res://Games/Shared/HUD/CardDetails/CardNamePart.cs" id="3_name"]
-[ext_resource type="Script" path="res://Games/Vanguard/HUD/CardDetailParts/VanguardGradePart.cs" id="4_grade"]
-[ext_resource type="Script" path="res://Games/Vanguard/HUD/CardDetailParts/VanguardPowerPart.cs" id="5_power"]
-[ext_resource type="Script" path="res://Games/Vanguard/HUD/CardDetailParts/VanguardCriticalPart.cs" id="6_critical"]
-[ext_resource type="Script" path="res://Games/Vanguard/HUD/CardDetailParts/VanguardGuardPart.cs" id="7_guard"]
-[ext_resource type="Script" path="res://Games/Vanguard/HUD/CardDetailParts/VanguardUnitTypePart.cs" id="8_unit"]
-[ext_resource type="Script" path="res://Games/Vanguard/HUD/CardDetailParts/VanguardSkillIconPart.cs" id="9_icon"]
 [ext_resource type="Script" path="res://Games/Shared/HUD/CardDetails/SkillTextPart.cs" id="10_skills"]
 [ext_resource type="Script" path="res://Games/Shared/HUD/CardDetails/GrantedSkillsPart.cs" id="11_granted"]
 [ext_resource type="Script" path="res://Games/Shared/HUD/CardDetails/ActivationListPart.cs" id="12_activations"]
@@ -48,9 +42,9 @@ layout_mode = 2
 theme_override_constants/separation = 16
 
 [node name="Grade" parent="MarginContainer/Content/StatsList" instance=ExtResource("2_value")]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-script = ExtResource("4_grade")
 FontSize = 32
 Label = "Grade"
 Value = "2"
@@ -59,10 +53,10 @@ Value = "2"
 layout_mode = 2
 
 [node name="Power" parent="MarginContainer/Content/StatsList" instance=ExtResource("2_value")]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
 size_flags_horizontal = 3
-script = ExtResource("5_power")
 FontSize = 32
 Label = "Power"
 Value = "9000"
@@ -71,9 +65,9 @@ Value = "9000"
 layout_mode = 2
 
 [node name="Critical" parent="MarginContainer/Content/StatsList" instance=ExtResource("2_value")]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-script = ExtResource("6_critical")
 FontSize = 32
 Label = "Critical"
 Value = "1"
@@ -82,10 +76,10 @@ Value = "1"
 layout_mode = 2
 
 [node name="Guard" parent="MarginContainer/Content/StatsList" instance=ExtResource("2_value")]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
 size_flags_horizontal = 3
-script = ExtResource("7_guard")
 FontSize = 32
 Label = "Shield"
 Value = "5000"
@@ -95,18 +89,18 @@ layout_mode = 2
 theme_override_constants/separation = 16
 
 [node name="UnitType" parent="MarginContainer/Content/InfoList" instance=ExtResource("2_value")]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(350, 0)
 layout_mode = 2
 size_flags_horizontal = 3
-script = ExtResource("8_unit")
 FontSize = 32
 Label = "Normal Unit"
 Value = ""
 
 [node name="SkillIcon" parent="MarginContainer/Content/InfoList" instance=ExtResource("2_value")]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-script = ExtResource("9_icon")
 FontSize = 32
 Label = ""
 Value = "Boost"

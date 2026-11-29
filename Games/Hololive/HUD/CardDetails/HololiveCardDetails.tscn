@@ -1,19 +1,15 @@
 [gd_scene load_steps=13 format=3 uid="uid://be83f3vlgf4x2"]
 
-[ext_resource type="Script" uid="uid://n4g7n340i4pp" path="res://Games/YuGiOh/HUD/CardDetails/YuGiOhCardDetails.cs" id="1_vkmai"]
+[ext_resource type="Script" path="res://Games/Hololive/HUD/CardDetails/HololiveCardDetails.cs" id="1_vkmai"]
 [ext_resource type="Script" uid="uid://c38elhebgw4u5" path="res://Games/Shared/HUD/CardDetails/CardNamePart.cs" id="2_5hc7f"]
 [ext_resource type="PackedScene" uid="uid://bd1411oyw560d" path="res://addons/rev_godot_core/Scenes/LabelValueContainer.tscn" id="3_teooj"]
-[ext_resource type="Script" uid="uid://jysjljwpn4y1" path="res://Games/YuGiOh/HUD/CardDetails/YuGiOhLevelPart.cs" id="4_j5j4s"]
-[ext_resource type="Script" uid="uid://e34j85jm841t" path="res://Games/YuGiOh/HUD/CardDetails/YuGiOhAttackPart.cs" id="5_g1088"]
-[ext_resource type="Script" uid="uid://ckr56rik6y0n0" path="res://Games/YuGiOh/HUD/CardDetails/YuGiOhDefensePart.cs" id="6_im7pq"]
-[ext_resource type="Script" uid="uid://cs242y3thegkx" path="res://Games/YuGiOh/HUD/CardDetails/YuGiOhCardTypePart.cs" id="7_025o4"]
 [ext_resource type="Script" uid="uid://ck6nmytry4jxa" path="res://Games/Shared/HUD/CardDetails/CardCommandsPart.cs" id="8_n2h57"]
 [ext_resource type="Script" uid="uid://65gypd8g8413" path="res://addons/rev_godot_core/Components/DragScrollContainer.cs" id="9_7hgjb"]
 [ext_resource type="Script" uid="uid://tnlsxirdsxr8" path="res://Games/Shared/HUD/CardDetails/SkillTextPart.cs" id="10_rkw26"]
 [ext_resource type="Script" uid="uid://cj0mg7cnaije" path="res://Games/Shared/HUD/CardDetails/GrantedSkillsPart.cs" id="11_4gx4j"]
 [ext_resource type="Script" uid="uid://cpfrud3a3drqc" path="res://Games/Shared/HUD/CardDetails/ActivationListPart.cs" id="12_nw1jm"]
 
-[node name="YuGiOhCardDetails" type="PanelContainer"]
+[node name="HololiveCardDetails" type="PanelContainer"]
 offset_right = 900.0
 offset_bottom = 125.0
 script = ExtResource("1_vkmai")
@@ -46,36 +42,32 @@ layout_mode = 2
 theme_override_constants/separation = 16
 
 [node name="Level" parent="MarginContainer/Content/StatsList" instance=ExtResource("3_teooj")]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-script = ExtResource("4_j5j4s")
-LevelLabel = "HP"
-RankLabel = "Rank"
 FontSize = 32
 Label = "Level"
 Value = "4"
 
 [node name="Attack" parent="MarginContainer/Content/StatsList" instance=ExtResource("3_teooj")]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-script = ExtResource("5_g1088")
 FontSize = 32
 Label = "ATK"
 Value = "1600"
 
 [node name="Defense" parent="MarginContainer/Content/StatsList" instance=ExtResource("3_teooj")]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-script = ExtResource("6_im7pq")
 FontSize = 32
 Label = "DEF"
 Value = "800"
 
 [node name="CardType" parent="MarginContainer/Content" instance=ExtResource("3_teooj")]
+unique_name_in_owner = true
 layout_mode = 2
-script = ExtResource("7_025o4")
-SpellSuffix = "Spell"
-TrapSuffix = "Trap"
 FontSize = 32
 Label = "Type"
 Value = "Spellcaster / Effect"

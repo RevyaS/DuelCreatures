@@ -121,8 +121,8 @@ Today each game has:
 
 ### 2.4 HUD (`Games/Shared/HUD/`)
 
-- **Card details** are built from parts (`CardNamePart`, `CardValuePart`, `SkillTextPart`, `GrantedSkillsPart`,
-  `ActivationListPart`, `CardCommandsPart`), one scene per game. Skill buttons ask an **`IActivationGate`**, which the
+- **Card details** are built from parts (`CardNamePart`, `SkillTextPart`, `GrantedSkillsPart`,
+  `ActivationListPart`, `CardCommandsPart`; values filled by the game's `ShowValues`), one scene per game. Skill buttons ask an **`IActivationGate`**, which the
   current scope provides (`scope.Activatable(...)`); with no scope everything is denied (the deck builder).
 - **`PromptLayer`** holds the prompt panels; swipe down collapses them to a chevron bar, swipe up or tap restores.
 - **`ResolvingSkillDetails`** pins the player's own skill while it is activated or resolved.

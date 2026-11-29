@@ -1,10 +1,13 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using ArC.CardGames.Rules;
 using Godot;
 
 /// <summary>
 /// The root of a card details scene. Each game has its own scene, made of parts (ICardDetailPart) placed and styled
-/// freely; <see cref="Show"/> passes the card to every part under it. The game's subclass provides how its skills read
+/// freely; <see cref="Show"/> passes the card to every part under it. The game's subclass fills the card's values
+/// itself (<see cref="ShowValues"/>, into its scene's unique-named nodes) and provides how its skills read
 /// (<see cref="SkillText"/>) to the skill parts.
 /// </summary>
 public partial class CardDetailsView : Control, IProvide<ISkillTextInterpreter>, IProvide<ISkillButtons>, ISkillButtons
@@ -31,6 +34,23 @@ public partial class CardDetailsView : Control, IProvide<ISkillTextInterpreter>,
     {
         Current = detail;
         foreach(var part in this.Descendants<ICardDetailPart>()) part.Show(detail);
+        ShowValues(detail);
         Show();
     }
+
+    /// <summary>Fills the game's values of the card (grade, ATK, HP, ...) into its scene's nodes, each with <see cref="SetValue"/>.</summary>
+    protected virtual void ShowValues(CardDetail detail) {}
+
+    /// <summary>Shows <paramref name="value"/> in <paramref name="field"/> (relabelled when <paramref name="label"/> is given), or hides it when the card doesn't have it (null).</summary>
+    protected static void SetValue(LabelValueContainer field, string? value, string? label = null)
+    {
+        field.Visible = value is not null;
+        if(value is null) return;
+        if(label is not null) field.Label = label;
+        field.Value = value;
+    }
+
+    /// <summary>An enum value in words: QUICK_PLAY -> "Quick Play".</summary>
+    protected static string Words(Enum value) => string.Join(' ', value.ToString().Split('_', StringSplitOptions.RemoveEmptyEntries)
+        .Select(word => char.ToUpperInvariant(word[0]) + word[1..].ToLowerInvariant()));
 }
