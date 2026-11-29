@@ -140,15 +140,15 @@ game whose components need the session adds `IProvide<TSession>` from `Session` 
 ```csharp
 public ArcDriver Show(MyGameSession session, Presenter presenter)
 {
-    var board = session.Game.Board;
-    var driver = new ArcDriver(session.EventBus, presenter, Sfx);
-    driver.Bind(PlayerHand, board.Player1Area.Hand, BoardSide.Player);   // views outside the naming convention
-    driver.Bind(OppHand, board.Player2Area.Hand, BoardSide.Opponent);
-    driver.BindBoard(this, board, area => [ area.Soul ]);               // the rest by name; zones nothing shows
-    driver.BindAll<GameSession>(this, session);                          // session components (step 4)
-    driver.ShowMyGameMoves();                                            // step 1
-    driver.Start();                                                      // fails listing every binding problem
-    return driver;
+	var board = session.Game.Board;
+	var driver = new ArcDriver(session.EventBus, presenter, Sfx);
+	driver.Bind(PlayerHand, board.Player1Area.Hand, BoardSide.Player);   // views outside the naming convention
+	driver.Bind(OppHand, board.Player2Area.Hand, BoardSide.Opponent);
+	driver.BindBoard(this, board, area => [ area.Soul ]);               // the rest by name; zones nothing shows
+	driver.BindAll<GameSession>(this, session);                          // session components (step 4)
+	driver.ShowMyGameMoves();                                            // step 1
+	driver.Start();                                                      // fails listing every binding problem
+	return driver;
 }
 ```
 
@@ -306,9 +306,9 @@ These were found by building Vanguard after YuGiOh. They're ordered by how much 
 ### Worth deciding
 
 10. **Two hand-pick UIs (decided: keep both):** `SelectCardsComponent` (drag hand cards into a panel, Vanguard's
-    mulligan) and `SelectFromCardList` (tap cards in a list, then Confirm).
+	mulligan) and `SelectFromCardList` (tap cards in a list, then Confirm).
 11. **`TurnLabel` vs `PhaseLabel.OnlyOnItsAreasTurn`** say the same thing in two ways; YuGiOh still uses
-    `TurnLabel`.
+	`TurnLabel`.
 12. **Card details placement** differs (in the HUD for YuGiOh, an overlay for Vanguard). It's a layout choice, but
 	`CardDetailsOverlay` could be the default so a game needs no decision.
 

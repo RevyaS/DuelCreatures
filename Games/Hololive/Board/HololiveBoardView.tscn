@@ -1,7 +1,7 @@
 [gd_scene load_steps=4 format=3 uid="uid://bolhc3hj33vv"]
 
 [ext_resource type="PackedScene" uid="uid://bjund6h2sjoob" path="res://Games/Hololive/Board/HololivePlayAreaView.tscn" id="1_28cs1"]
-[ext_resource type="Script" uid="uid://btxmstl50pc0t" path="res://Games/Hololive/Board/HololiveBoard.cs" id="1_qf8pf"]
+[ext_resource type="Script" uid="uid://btxmstl50pc0t" path="res://Games/Hololive/Board/HololiveBoardView.cs" id="1_qf8pf"]
 [ext_resource type="PackedScene" path="res://Games/Shared/Board/Zones/HandZone.tscn" id="1_w0l1d"]
 
 [node name="HololiveBoard" type="MarginContainer"]

@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3 uid="uid://bwqmaip1726tp"]
 
-[ext_resource type="PackedScene" uid="uid://bolhc3hj33vv" path="res://Games/Hololive/Board/HololiveBoard.tscn" id="1_pcm7o"]
+[ext_resource type="PackedScene" uid="uid://bolhc3hj33vv" path="res://Games/Hololive/Board/HololiveBoardView.tscn" id="1_pcm7o"]
 
 [node name="HololiveInputProvider" type="VBoxContainer"]
 anchors_preset = 15
