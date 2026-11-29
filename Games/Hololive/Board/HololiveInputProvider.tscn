@@ -71,24 +71,25 @@ visible = false
 layout_mode = 1
 
 [node name="FieldSelect" parent="HUD/Prompts" instance=ExtResource("9_y4q68")]
-CardDetails = ExtResource("10_aaads")
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
+CardDetails = ExtResource("10_aaads")
 
 [node name="CardSelect" parent="HUD/Prompts" instance=ExtResource("10_8t5nu")]
-CardDetails = ExtResource("10_aaads")
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
+CardDetails = ExtResource("10_aaads")
 
 [node name="SwipeUp" parent="HUD/Prompts" instance=ExtResource("11_miok3")]
-CardDetails = ExtResource("10_aaads")
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
+CardDetails = ExtResource("10_aaads")
 
 [node name="HololiveCardDetails" parent="." instance=ExtResource("10_aaads")]
+visible = false
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
