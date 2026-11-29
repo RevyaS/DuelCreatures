@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CardGameStyle" load_steps=5 format=3 uid="uid://dpoisjvd52v41"]
+
+[ext_resource type="PackedScene" uid="uid://b1one43wkf42s" path="res://Games/Hololive/Cards/HololiveCard.tscn" id="1_ksy1h"]
+[ext_resource type="Resource" uid="uid://cprca6flaorhc" path="res://Games/Vanguard/Sleeves/VanguardDefaultSleeve.tres" id="2_vc506"]
+[ext_resource type="Script" uid="uid://md5r1ftbx525" path="res://Data/Resources/SleeveInfo.cs" id="3_w5wev"]
+[ext_resource type="Script" uid="uid://b8mwkjkvfrkb6" path="res://Data/Resources/CardGameStyle.cs" id="4_s8inh"]
+
+[resource]
+script = ExtResource("4_s8inh")
+Id = "Hololive"
+CardScene = ExtResource("1_ksy1h")
+ArtFolder = "res://Assets/Cards/Hololive"
+DefaultSleeve = ExtResource("2_vc506")
+Sleeves = Array[ExtResource("3_w5wev")]([])

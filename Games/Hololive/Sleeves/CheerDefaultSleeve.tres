@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="TextureSleeveInfo" load_steps=3 format=3 uid="uid://omupu1twa4v2"]
+
+[ext_resource type="Texture2D" uid="uid://cwdn0jyqqe6ga" path="res://Assets/CardSleeves/Hololive/cheer_default.jpg" id="1_ce5kp"]
+[ext_resource type="Script" uid="uid://dher6tmfm3ur1" path="res://Data/Resources/TextureSleeveInfo.cs" id="2_ms7pu"]
+
+[resource]
+script = ExtResource("2_ms7pu")
+Texture = ExtResource("1_ce5kp")
+metadata/_custom_type_script = "uid://dher6tmfm3ur1"

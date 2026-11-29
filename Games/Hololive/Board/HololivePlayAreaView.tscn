@@ -31,6 +31,7 @@ Turns = 1
 metadata/_custom_type_script = "uid://bxkfbgldole4n"
 
 [node name="Life" parent="VBoxContainer/TopArea/QuarterTurnContainer" instance=ExtResource("2_y8gbb")]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 193)
 layout_mode = 2
 Inspectable = false
@@ -65,6 +66,7 @@ theme_override_constants/separation = 60
 alignment = 1
 
 [node name="Collab" parent="VBoxContainer/TopArea/MarginContainer/HBoxContainer" instance=ExtResource("3_bu7pr")]
+unique_name_in_owner = true
 layout_mode = 2
 HighlightColor = Color(1, 0.85, 0.2, 1)
 HighlightWidth = 4.0
@@ -74,6 +76,7 @@ SwipeDistance = 60.0
 SwipeMaxTime = 0.35
 
 [node name="Center" parent="VBoxContainer/TopArea/MarginContainer/HBoxContainer" instance=ExtResource("3_bu7pr")]
+unique_name_in_owner = true
 layout_mode = 2
 HighlightColor = Color(1, 0.85, 0.2, 1)
 HighlightWidth = 4.0
@@ -83,6 +86,7 @@ SwipeDistance = 60.0
 SwipeMaxTime = 0.35
 
 [node name="Oshi" parent="VBoxContainer/TopArea/MarginContainer/HBoxContainer" instance=ExtResource("3_bu7pr")]
+unique_name_in_owner = true
 layout_mode = 2
 HighlightColor = Color(1, 0.85, 0.2, 1)
 HighlightWidth = 4.0
@@ -98,7 +102,8 @@ script = ExtResource("1_4rwq2")
 Turns = 1
 metadata/_custom_type_script = "uid://bxkfbgldole4n"
 
-[node name="Holopower" parent="VBoxContainer/TopArea/QuarterTurnContainer2" instance=ExtResource("3_bu7pr")]
+[node name="HoloPower" parent="VBoxContainer/TopArea/QuarterTurnContainer2" instance=ExtResource("3_bu7pr")]
+unique_name_in_owner = true
 layout_mode = 2
 HighlightColor = Color(1, 0.85, 0.2, 1)
 HighlightWidth = 4.0
@@ -111,6 +116,7 @@ SwipeMaxTime = 0.35
 layout_mode = 2
 
 [node name="CheerDeck" parent="VBoxContainer/BackArea" instance=ExtResource("1_0e0ce")]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 8
 HideCards = false
@@ -119,7 +125,8 @@ HighlightColor = Color(1, 0.85, 0.2, 1)
 HighlightWidth = 4.0
 CardHighlightColor = Color(1, 0.85, 0.2, 1)
 
-[node name="BackStage" parent="VBoxContainer/BackArea" instance=ExtResource("2_y8gbb")]
+[node name="Back" parent="VBoxContainer/BackArea" instance=ExtResource("2_y8gbb")]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 193)
 layout_mode = 2
 size_flags_vertical = 8
@@ -134,6 +141,7 @@ Spacing = -0.1
 layout_mode = 2
 
 [node name="Deck" parent="VBoxContainer/BackArea/VBoxContainer" instance=ExtResource("1_0e0ce")]
+unique_name_in_owner = true
 layout_mode = 2
 HideCards = false
 Inspectable = false
@@ -142,6 +150,7 @@ HighlightWidth = 4.0
 CardHighlightColor = Color(1, 0.85, 0.2, 1)
 
 [node name="Archive" parent="VBoxContainer/BackArea/VBoxContainer" instance=ExtResource("1_0e0ce")]
+unique_name_in_owner = true
 layout_mode = 2
 HideCards = false
 Inspectable = false

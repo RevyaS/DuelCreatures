@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="TextureSleeveInfo" load_steps=3 format=3 uid="uid://x3nso1wwmbrm"]
+
+[ext_resource type="Texture2D" uid="uid://bk76pmhtrbe1t" path="res://Assets/CardSleeves/Hololive/holomem_default.jpg" id="1_52oie"]
+[ext_resource type="Script" uid="uid://dher6tmfm3ur1" path="res://Data/Resources/TextureSleeveInfo.cs" id="2_1vg8a"]
+
+[resource]
+script = ExtResource("2_1vg8a")
+Texture = ExtResource("1_52oie")
+metadata/_custom_type_script = "uid://dher6tmfm3ur1"

@@ -1,6 +1,5 @@
-[gd_scene load_steps=12 format=3 uid="uid://bwqmaip1726tp"]
+[gd_scene load_steps=13 format=3 uid="uid://bwqmaip1726tp"]
 
-[ext_resource type="Script" path="res://Games/Shared/HUD/CardDetailsOverlay.cs" id="90_overlay"]
 [ext_resource type="Script" uid="uid://c717xmg2ksesd" path="res://Games/Hololive/Board/HololiveInputProvider.cs" id="1_cy8l7"]
 [ext_resource type="PackedScene" uid="uid://bolhc3hj33vv" path="res://Games/Hololive/Board/HololiveBoardView.tscn" id="1_pcm7o"]
 [ext_resource type="Script" uid="uid://dy0qllpcj4gug" path="res://Games/Shared/Input/AimIndicatorLayer.cs" id="3_1ysoa"]
@@ -12,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/CardSelectScreen.tscn" id="10_8t5nu"]
 [ext_resource type="PackedScene" uid="uid://be83f3vlgf4x2" path="res://Games/Hololive/HUD/CardDetails/HololiveCardDetails.tscn" id="10_aaads"]
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/SwipeUpPicker.tscn" id="11_miok3"]
+[ext_resource type="Script" uid="uid://ch3mfwt2or72k" path="res://Games/Shared/HUD/CardDetailsOverlay.cs" id="90_overlay"]
 
 [node name="HololiveInputProvider" type="Control"]
 layout_mode = 3
