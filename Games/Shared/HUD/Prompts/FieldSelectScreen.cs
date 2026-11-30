@@ -58,6 +58,12 @@ public partial class FieldSelectScreen : InputScreen
     [Export] public float FieldMarginBottom { get => fieldMarginBottom; set { fieldMarginBottom = value; ApplyLayout(); } }
     /// <summary>Space kept free left and right of the field rect.</summary>
     [Export] public float FieldMarginSides { get => fieldMarginSides; set { fieldMarginSides = value; ApplyLayout(); } }
+    /// <summary>
+    /// Outlines the fitted rect while the game runs too (for tuning the fit: change the Field values in the Remote
+    /// inspector while the screen is open and it refits at once).
+    /// </summary>
+    [Export] public bool ShowFitRect { get => showFitRect; set { showFitRect = value; ApplyLayout(); } }
+    bool showFitRect;
     /// <summary>The tint of a card a dragged card would be dropped on (picking cards on the field).</summary>
     [ExportGroup("")]
     [Export] public Color DropHoverTint { get => dropHoverTint; set => dropHoverTint = value; }
@@ -74,7 +80,17 @@ public partial class FieldSelectScreen : InputScreen
             focus.MarginTop = fieldMarginTop;
             focus.MarginBottom = fieldMarginBottom;
             focus.MarginSides = fieldMarginSides;
+            focus.ShowFitRect = showFitRect;
         }
+        Refit();
+    }
+
+    // While open, the board is fitted again to the new values, once the layout has taken them
+    private async void Refit()
+    {
+        if(Engine.IsEditorHint() || !ReferenceEquals(Current, this) || IsCollapsed) return;
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        if(ReferenceEquals(Current, this) && !IsCollapsed) ApplyFocus();
     }
 
     /// <summary>The spaces picked so far changed (in picking order), e.g. to preview what they'd do.</summary>

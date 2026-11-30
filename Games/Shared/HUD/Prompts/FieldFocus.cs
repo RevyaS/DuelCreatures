@@ -32,7 +32,10 @@ public partial class FieldFocus : Control
     public float MarginBottom { get => marginBottom; set { marginBottom = value; QueueRedraw(); } }
     /// <summary>Space kept free inside this rect, left and right of the fitted board.</summary>
     public float MarginSides { get => marginSides; set { marginSides = value; QueueRedraw(); } }
-    /// <summary>The fitted rect's outline, drawn in the editor only.</summary>
+    /// <summary>Outlines the fitted rect while the game runs too (it's always outlined in the editor).</summary>
+    public bool ShowFitRect { get => showFitRect; set { showFitRect = value; QueueRedraw(); } }
+    bool showFitRect;
+    /// <summary>The fitted rect's outline colour.</summary>
     [Export] public Color OutlineColor { get => outlineColor; set { outlineColor = value; QueueRedraw(); } }
 
     public bool IsFocused => board is not null;
@@ -45,7 +48,7 @@ public partial class FieldFocus : Control
 
     public override void _Draw()
     {
-        if(Engine.IsEditorHint()) DrawRect(FitRect, OutlineColor, filled: false, width: 2f);
+        if(Engine.IsEditorHint() || ShowFitRect) DrawRect(FitRect, OutlineColor, filled: false, width: 2f);
     }
 
     // This rect less the margins, in its own coordinates
