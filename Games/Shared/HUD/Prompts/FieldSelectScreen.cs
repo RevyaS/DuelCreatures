@@ -217,6 +217,81 @@ public partial class FieldSelectScreen : InputScreen
         }
     }
 
+    /// <summary>
+    /// Between <paramref name="minimum"/> and <paramref name="maximum"/> of <paramref name="cards"/> put on one zone that
+    /// holds several (e.g. a back stage), in the order placed; nothing when cancelled. The row holds the cards still to
+    /// place: a tap on the zone places the leftmost one, or a row card is dragged onto it. Placed cards show in the zone
+    /// after the ones already there (a preview: nothing moves until OK), and a tap on one takes it back.
+    /// </summary>
+    public async Task<IReadOnlyList<TCard>> PlaceInGroup<TCard>(IReadOnlyList<TCard> cards, ICardSpace space, int minimum, int maximum, string hint, bool canCancel)
+        where TCard : CardBase
+    {
+        await Begin(hint, [ space ], withRow: true);
+        var placed = new List<TCard>();
+        try
+        {
+            buttons.ShowsOk = true;
+            buttons.CanCancel = canCancel;
+            while(true)
+            {
+                var unplaced = cards.Where(card => !Refs.Has(placed, card)).ToList();
+                bool roomLeft = placed.Count < maximum && unplaced.Count > 0;
+
+                header.ShowCount(placed.Count, maximum);
+                buttons.CanConfirm = placed.Count >= minimum;
+                foreach(var item in cardRow.Show(unplaced)) item.Draggable = roomLeft;
+
+                using var scope = Input.Scope();
+                if(roomLeft)
+                {
+                    scope.Zones([ space ]);
+                    scope.Drop(space, card => card is TCard dragged && Refs.Has(unplaced, dragged) ? [ place ] : []);
+                }
+                scope.Cards(space, card => card is TCard shown && Refs.Has(placed, shown));
+
+                var (gesture, button) = await Next(scope);
+                switch(button, gesture)
+                {
+                    case (PromptButton.Ok, _):
+                        return placed;
+                    case (PromptButton.Cancel, _):
+                        return [];
+                    case (_, ZoneClicked) when roomLeft:
+                        placed.Add(unplaced[0]);
+                        break;
+                    case (_, CardDropped { Card: TCard card }):
+                        placed.Add(card);
+                        break;
+                    case (_, CardClicked { Card: TCard card }):
+                        Refs.Remove(placed, card);
+                        break;
+                }
+                PreviewGroup(space, placed);
+            }
+        }
+        finally
+        {
+            // The previews go: the board shows the game again (the cards arrive as moves once answered)
+            Driver.ViewOf(space).Resync();
+            End();
+        }
+    }
+
+    // Shows the zone as it is with placed after its cards, until the board is resynced
+    private void PreviewGroup<TCard>(ICardSpace space, IReadOnlyList<TCard> placed) where TCard : CardBase
+    {
+        var zoneView = Driver.ViewOf(space);
+        var view = zoneView as CardLineStatic
+            ?? throw new NotSupportedException($"{((Node)zoneView).Name} can't preview placed cards: show its zone with a {nameof(LineZone)}");
+        zoneView.Resync();
+        foreach(var card in placed)
+        {
+            var node = CardScenes.Create(card);
+            node.IsFront = true;
+            view.AddCard(node);
+        }
+    }
+
     // Shows card on space, until the board is resynced
     private void Place<TCard, TSpace>(List<Placement<TCard, TSpace>> placements, TCard card, TSpace space)
         where TCard : CardBase

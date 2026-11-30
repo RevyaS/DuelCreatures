@@ -80,7 +80,8 @@ ArC session ── CardsMoved / CardTurned / DeckShuffled ──▶ ArcDriver �
   swipe-up picker is its own scene for the chain. Providers find them with `InputScreens`;
   card picks share `ScreenCardSelection`, skill picks `SkillPicks`. Built from shared part scenes (`SelectableCard`,
   `SelectionGrid`, `PromptHeader`, `PromptButtons`, `DetailsSpace`, `FieldFocus`); games add layouts. The field
-  selection screen enlarges the real board (`FieldFocus` scales its root) rather than copying it.
+  selection screen enlarges the real board (`FieldFocus` scales its root) rather than copying it; it also places cards
+  from a row onto one-card spaces (`Assign`) or onto one zone holding several (`PlaceInGroup`, a `LineZone`).
 - **HUD:** card details are built from parts (`Games/Shared/HUD/CardDetails/`, per-game scenes); activation buttons are
   gated by `IActivationGate`. Prompt panels sit in a `PromptLayer` (swipe down collapses, swipe up/tap restores) with
   `ResolvingSkillDetails` (the player's own skill pinned while it's activated or resolved).
