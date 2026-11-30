@@ -15,7 +15,7 @@ using ActivateSkillRequest = ArC.CardGames.Skills.ActivateSkillRequest;
 /// several are numbered, then OK); any other cards on the card selection screen (CardSelectScreen, through an
 /// ICardSelectionStrategy per kind of pick: counter blast, counter charge, heal, any other).
 /// </summary>
-public sealed class VanguardChoices(VanguardInput input)
+public sealed class VanguardChoices(VanguardInput input) : GameChoices
 {
     /// <summary>The prompts' wording, in one place.</summary>
     public static class Text
@@ -46,7 +46,7 @@ public sealed class VanguardChoices(VanguardInput input)
     /// Vanguard's own questions: the mulligan, a trigger's unit (on the trigger screen) and circles with Vanguard's hint;
     /// null for any other, which the shared prompts answer.
     /// </summary>
-    public async Task<IReadOnlyList<T>?> TryChoose<T>(Choosing<T> question)
+    public override async Task<IReadOnlyList<T>?> TryChoose<T>(Choosing<T> question)
     {
         if(question.Purpose is MulliganQuestion.Return && question is Choosing<CardBase> redraw)
         {
@@ -81,7 +81,7 @@ public sealed class VanguardChoices(VanguardInput input)
 
     // Units only: on the enlarged field. Anything else (the hand, the soul, the drop zone, the deck, the damage zone, or
     // several places at once): the card selection screen, by the first selection strategy that handles the question
-    public async Task<IReadOnlyList<CardBase>> ChooseCards(Choosing<CardBase> question)
+    public override async Task<IReadOnlyList<CardBase>?> ChooseCards(Choosing<CardBase> question)
     {
         if(question.Offered.Count == 0) return [];
 

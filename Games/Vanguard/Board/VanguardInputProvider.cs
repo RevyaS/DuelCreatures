@@ -20,7 +20,7 @@ using Godot;
 /// Vanguard's hints, cards to pick) go to VanguardChoices; a superior call is placed on the enlarged field. Long pressing
 /// a vanguard lists its soul; sounds follow the game.
 /// </summary>
-public partial class VanguardInputProvider : InputProvider<VanguardGameSession, VanguardPlayArea, VanguardBoardView>, IPlayerInput
+public partial class VanguardInputProvider : GameInputProvider<VanguardGameSession, VanguardPlayArea, VanguardBoardView, VanguardInput>, IPlayerInput
 {
     SelectFromCardList SelectFromCardListComponent = null!;
     SelectCardsComponent SelectCardsComponent = null!;
@@ -30,8 +30,6 @@ public partial class VanguardInputProvider : InputProvider<VanguardGameSession, 
     /// <summary>The location tags on cards offered to pick (VanguardCardTags.tres).</summary>
     [Export] public VanguardCardTags CardTags { get; set; } = null!;
 
-    VanguardInput? input;
-    VanguardChoices? choices;
     VanguardGuardPrompt? guard;
 
     public override void _Ready()
@@ -59,12 +57,9 @@ public partial class VanguardInputProvider : InputProvider<VanguardGameSession, 
         driver.LongPressed += OnLongPressed;
     }
 
-    protected override void OnActivated()
-    {
-        input = new(this, SelectFromCardListComponent, SelectCardsComponent, TriggerSelect, GuardScreen, CardTags);
-        choices = new(input);
-        guard = new(input);
-    }
+    protected override VanguardInput CreateInput() => new(this, SelectFromCardListComponent, SelectCardsComponent, TriggerSelect, GuardScreen, CardTags);
+    protected override GameChoices CreateChoices(VanguardInput input) => new VanguardChoices(input);
+    protected override void OnInputCreated(VanguardInput input) => guard = new(input);
 
     protected override void OnSkillStarted(SkillRun run) => Cue(VanguardSfx.SkillActivated);
 
@@ -100,24 +95,19 @@ public partial class VanguardInputProvider : InputProvider<VanguardGameSession, 
     // second drive check's power up sounds when that check is shown, not together with the first
     private void Cue(SfxCue cue)
     {
-        if(input is not { } current) return;
+        if(InputOrNull is not { } current) return;
         current.Presentation.Present(() => current.Presentation.PlaySfx(cue));
     }
 
     #region Questions
     protected override async Task<Request> Act(Offered offered, object where) => where switch
     {
-        RidePhase => await new VanguardRidePhaseStrategy(input!, offered).Answer(),
-        VanguardMainPhase => await new VanguardMainPhaseStrategy(input!, offered).Answer(),
-        VanguardAttackPhase => await new VanguardAttackPhaseStrategy(input!, offered).Answer(),
+        RidePhase => await new VanguardRidePhaseStrategy(Input, offered).Answer(),
+        VanguardMainPhase => await new VanguardMainPhaseStrategy(Input, offered).Answer(),
+        VanguardAttackPhase => await new VanguardAttackPhaseStrategy(Input, offered).Answer(),
         OpenWindow open when ReferenceEquals(open.Window, VanguardAttackPhase.GuardStep) => await guard!.Answer(offered, open),
         _ => await base.Act(offered, where),
     };
-
-    protected override async Task<IReadOnlyList<T>> Answer<T>(Choosing<T> question)
-        => await choices!.TryChoose(question) ?? await base.Answer(question);
-
-    protected override Task<IReadOnlyList<CardBase>> ChooseCards(Choosing<CardBase> question) => choices!.ChooseCards(question);
 
     /// <summary>Cards onto circles in one answer (a superior call): placed on the enlarged field (FieldSelectScreen).</summary>
     public async Task<IReadOnlyList<Placement<TCard, TSpace>>> Assign<TCard, TSpace>(Assigning<TCard, TSpace> question)

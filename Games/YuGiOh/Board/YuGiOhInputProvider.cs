@@ -18,7 +18,7 @@ using Godot;
 /// pick go to YuGiOhChoices (by their zones on the field, else the card selection screen); "Apply 1 of the following"
 /// shows on the card whose effect asks; the chain so far is kept for the responses.
 /// </summary>
-public partial class YuGiOhInputProvider : InputProvider<YuGiOhGameSession, YuGiOhPlayArea, YuGiOhBoardView>, IProvide<PresentationContext>
+public partial class YuGiOhInputProvider : GameInputProvider<YuGiOhGameSession, YuGiOhPlayArea, YuGiOhBoardView, YuGiOhInput>, IProvide<PresentationContext>
 {
     YuGiOhSwipeUpPicker SwipeUp = null!;
     // The board and the HUD rows under it: what the field selection screen enlarges (no container holds it)
@@ -27,8 +27,6 @@ public partial class YuGiOhInputProvider : InputProvider<YuGiOhGameSession, YuGi
     /// <summary>The location tags on cards offered to pick (YuGiOhCardTags.tres).</summary>
     [Export] public YuGiOhCardTags CardTags { get; set; } = null!;
 
-    YuGiOhInput? input;
-    YuGiOhChoices? choices;
     YuGiOhResponsesPrompt? responses;
 
     public YuGiOhInputProvider()
@@ -55,40 +53,37 @@ public partial class YuGiOhInputProvider : InputProvider<YuGiOhGameSession, YuGi
 
     protected override void OnShown(ArcDriver driver, YuGiOhGameSession session) => driver.BindAll<GameSession>(this, session);
 
-    protected override void OnActivated()
-    {
-        input = new(this, SwipeUp, CardTags);
-        choices = new(input);
-        responses = new(input);
-    }
+    protected override YuGiOhInput CreateInput() => new(this, SwipeUp, CardTags);
+    protected override GameChoices CreateChoices(YuGiOhInput input) => new YuGiOhChoices(input);
+    protected override void OnInputCreated(YuGiOhInput input) => responses = new(input);
 
-    protected override void OnSkillStarted(SkillRun run) => input?.Runs.Add(run);
-    protected override void OnSkillEnded(SkillRun run) => input?.Runs.Remove(run);
+    protected override void OnSkillStarted(SkillRun run) => InputOrNull?.Runs.Add(run);
+    protected override void OnSkillEnded(SkillRun run) => InputOrNull?.Runs.Remove(run);
 
     // The chain so far, for the responses
     protected override IEnumerable<IDisposable> Subscribe(EventBus eventBus) =>
     [
         eventBus.Subscribe<ChainLinkAdded>(added =>
         {
-            input?.Chain.Add(added.Link);
+            InputOrNull?.Chain.Add(added.Link);
             return Task.CompletedTask;
         }),
         eventBus.Subscribe<ChainLinkResolved>(resolved =>
         {
-            input?.Chain.Remove(resolved.Link);
+            InputOrNull?.Chain.Remove(resolved.Link);
             return Task.CompletedTask;
         }),
         eventBus.Subscribe<ChainResolved>(_ =>
         {
-            input?.Chain.Clear();
+            InputOrNull?.Chain.Clear();
             return Task.CompletedTask;
         }),
     ];
 
     protected override async Task<Request> Act(Offered offered, object where) => where switch
     {
-        YuGiOhMainPhase => await new YuGiOhMainPhaseStrategy(input!, offered).Answer(),
-        YuGiOhBattlePhase => await new YuGiOhBattlePhaseStrategy(input!, offered).Answer(),
+        YuGiOhMainPhase => await new YuGiOhMainPhaseStrategy(Input, offered).Answer(),
+        YuGiOhBattlePhase => await new YuGiOhBattlePhaseStrategy(Input, offered).Answer(),
         OpenWindow open when IsResponseWindow(open) => await responses!.Answer(offered, open),
         _ => await base.Act(offered, where),
     };
@@ -96,8 +91,6 @@ public partial class YuGiOhInputProvider : InputProvider<YuGiOhGameSession, YuGi
     private static bool IsResponseWindow(OpenWindow open)
         => ReferenceEquals(open.Window, YuGiOhWindows.Responses) || ReferenceEquals(open.Window, YuGiOhWindows.Priority) || ReferenceEquals(open.Window, YuGiOhWindows.Summon);
 
-    protected override Task<IReadOnlyList<CardBase>> ChooseCards(Choosing<CardBase> question) => choices!.ChooseCards(question);
-
     // "Apply 1 of the following": the card whose effect owns the step asking, among the effects being used (anyone's)
-    protected override CardBase? CardAsking(IQuestionPurpose purpose) => purpose is Step step ? input?.CardAsking(step) : null;
+    protected override CardBase? CardAsking(IQuestionPurpose purpose) => purpose is Step step ? InputOrNull?.CardAsking(step) : null;
 }

@@ -12,7 +12,7 @@ using ArC.CardGames.YuGiOh;
 /// on the enlarged field (FieldSelectScreen); cards anywhere else, or from several places at once, on the card selection
 /// screen (CardSelectScreen, tagged with where they are); zones on the board itself for the strategies' own picks.
 /// </summary>
-public sealed class YuGiOhChoices(YuGiOhInput input)
+public sealed class YuGiOhChoices(YuGiOhInput input) : GameChoices
 {
     readonly YuGiOhCardSelection cardSelection = new(input);
 
@@ -60,7 +60,7 @@ public sealed class YuGiOhChoices(YuGiOhInput input)
 
     // Cards all on the field: by their zones, on the enlarged field. Anywhere else, or several places at once: the card
     // selection screen
-    public async Task<IReadOnlyList<CardBase>> ChooseCards(Choosing<CardBase> question)
+    public override async Task<IReadOnlyList<CardBase>?> ChooseCards(Choosing<CardBase> question)
     {
         if(question.Offered.Count == 0) return [];
 

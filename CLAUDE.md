@@ -66,8 +66,10 @@ ArC session ── CardsMoved / CardTurned / DeckShuffled ──▶ ArcDriver �
 - **Per game** (`Games/<Game>/Input/`): `<Game>Input` (context, derives from `GameInput`, which reads the player, play
   areas, session, `InputBoard`, screens, card list and details from the provider; a game adds only its own screens), phase and window strategies that match a gesture to
   one of the offered requests (`Offered`), and `<Game>Choices` (answers `Choose`/`Confirm` by the question's shape).
-  The input provider (`Games/<Game>/Board/<Game>InputProvider.cs`) derives from `InputProvider<TSession, TPlayArea,
-  TBoardView>` (`Games/Shared/Board/InputProvider.cs`), which implements ArC's four questions after
+  `<Game>Choices` derives from `GameChoices` (each answer returns null to leave the question to the shared prompts).
+  The input provider (`Games/<Game>/Board/<Game>InputProvider.cs`) derives from `GameInputProvider<…, TInput>`, which
+  makes the input and choices (`CreateInput`, `CreateChoices`, `OnInputCreated`) and routes Choose/Confirm/ChooseCards
+  to the choices; it derives from `InputProvider<TSession, TPlayArea, TBoardView>` (`Games/Shared/Board/InputProvider.cs`), which implements ArC's four questions after
   `Presenter.WhenIdle()`, checks every answer with `Expect` and answers `Choose`/`Confirm` with the shared prompts by
   the question's shape. The game overrides `Act` (the strategy for `choice.Where`; an unknown one throws),
   `ChooseCards`, and `Answer` for its own questions, falling back to the base. A question with no gesture throws `UnansweredQuestion`.

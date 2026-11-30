@@ -2,11 +2,10 @@ using ArC.CardGames.Hololive;
 
 /// <summary>
 /// The human player of Hololive (see InputProvider for what every game does). The shared prompts answer every question
-/// by its shape; override Act for the phase strategies, and ChooseCards for cards to pick.
+/// HololiveChoices doesn't; override Act for the phase strategies.
 /// </summary>
-public partial class HololiveInputProvider : InputProvider<HololiveGameSession, HololivePlayArea, HololiveBoardView>
+public partial class HololiveInputProvider : GameInputProvider<HololiveGameSession, HololivePlayArea, HololiveBoardView, HololiveInput>
 {
-    HololiveInput? input;
-
-    protected override void OnActivated() => input = new(this);
+    protected override HololiveInput CreateInput() => new(this);
+    protected override GameChoices CreateChoices(HololiveInput input) => new HololiveChoices(input);
 }
