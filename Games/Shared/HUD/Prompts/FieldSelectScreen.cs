@@ -133,6 +133,9 @@ public partial class FieldSelectScreen : InputScreen, IFieldFit
         if(Engine.IsEditorHint()) return;
         header = GetNode<PromptHeader>("%Header");
         fieldFocus = GetNode<FieldFocus>("%FieldFocus");
+        // The field rect moves or resizes as the screen fills in (the row, the header, the buttons) or the layout changes:
+        // the board is fitted again to where it ends up
+        fieldFocus.ItemRectChanged += Refit;
         cardRow = GetNode<SelectionGrid>("%CardRow");
         buttons = GetNode<PromptButtons>("%Buttons");
         place = new DropChoice(PlaceText);
