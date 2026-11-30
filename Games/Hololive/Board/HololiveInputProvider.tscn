@@ -88,6 +88,10 @@ layout_mode = 1
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
+FieldZoom = 1.35
+FixedZoomCenter = true
+TopShare = 1.56
+FieldMarginTop = 25.0
 CardDetails = ExtResource("10_aaads")
 
 [node name="CardSelect" parent="HUD/Prompts" instance=ExtResource("10_8t5nu")]

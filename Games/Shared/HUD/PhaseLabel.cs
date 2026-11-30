@@ -11,6 +11,7 @@ using Godot;
 /// <see cref="TurnLabel"/>, or put one of these in each play area scene with <see cref="OnlyOnItsAreasTurn"/>, so
 /// the phase shows on the side of whoever is playing.
 /// </summary>
+[GlobalClass]
 public partial class PhaseLabel : Label, IBindable<GameSession>
 {
     /// <summary>
