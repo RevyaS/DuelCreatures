@@ -5,12 +5,17 @@ using ArC.CardGames.Setup;
 
 /// <summary>
 /// Hololive's own answers to Choose and Confirm: the mulligan's center and back stage are placed on the field selection
-/// screen (HololiveMulliganStrategy); every other question goes to the shared prompts.
+/// screen (HololiveMulliganStrategy), the cheer step's member is picked on it (HololiveCheerStrategy); every other question goes to the shared prompts.
 /// </summary>
 public sealed class HololiveChoices(HololiveInput input) : GameChoices
 {
     readonly HololiveMulliganStrategy mulligan = new(input);
+    readonly HololiveCheerStrategy cheer = new(input);
 
     public override async Task<IReadOnlyList<CardBase>?> ChooseCards(Choosing<CardBase> question)
-        => HololiveMulliganStrategy.Answers(question.Purpose) ? await mulligan.Answer(question) : await base.ChooseCards(question);
+    {
+        if(HololiveMulliganStrategy.Answers(question.Purpose)) return await mulligan.Answer(question);
+        if(HololiveCheerStrategy.Answers(question.Purpose)) return await cheer.Answer(question);
+        return await base.ChooseCards(question);
+    }
 }

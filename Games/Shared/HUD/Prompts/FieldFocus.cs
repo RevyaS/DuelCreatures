@@ -10,18 +10,52 @@ using Godot;
 /// taps stay the ones the input layer already uses, and whatever works from global positions (aim lines, card flights,
 /// drops) follows. Containers lay their children out again at will, so the board's root is moved, which no container
 /// holds. Put it on a Control of the screen's layout that lets presses through; the screen covers the rest of the board.
+/// The rect the board is fitted into is this one less its margins (set by the screen), outlined in the editor.
 /// </summary>
+[Tool]
 public partial class FieldFocus : Control
 {
     Control? board;
     Vector2 savedPosition, savedScale, savedPivot;
+    float zoom = 1f;
+    float marginTop, marginBottom, marginSides;
+    Color outlineColor = new(1f, 0.85f, 0.2f, 0.8f);
+
+    /// <summary>
+    /// How much more than fitting the board is enlarged: 1 fits the play areas into the rect; more zooms in on the offered
+    /// spaces, cropping the rest of the play areas (the board still covers the rect where it can).
+    /// </summary>
+    public float Zoom { get => zoom; set => zoom = Mathf.Max(value, 0.1f); }
+    /// <summary>Space kept free inside this rect, above the fitted board.</summary>
+    public float MarginTop { get => marginTop; set { marginTop = value; QueueRedraw(); } }
+    /// <summary>Space kept free inside this rect, below the fitted board.</summary>
+    public float MarginBottom { get => marginBottom; set { marginBottom = value; QueueRedraw(); } }
+    /// <summary>Space kept free inside this rect, left and right of the fitted board.</summary>
+    public float MarginSides { get => marginSides; set { marginSides = value; QueueRedraw(); } }
+    /// <summary>The fitted rect's outline, drawn in the editor only.</summary>
+    [Export] public Color OutlineColor { get => outlineColor; set { outlineColor = value; QueueRedraw(); } }
 
     public bool IsFocused => board is not null;
 
-    public override void _Ready() => MouseFilter = MouseFilterEnum.Ignore;
+    public override void _Ready()
+    {
+        MouseFilter = MouseFilterEnum.Ignore;
+        Resized += QueueRedraw;
+    }
 
-    /// <summary>Enlarges <paramref name="boardRoot"/> so that <paramref name="areas"/> (nodes inside it) fill this rect.</summary>
-    public void Focus(Control boardRoot, IReadOnlyCollection<Control> areas)
+    public override void _Draw()
+    {
+        if(Engine.IsEditorHint()) DrawRect(FitRect, OutlineColor, filled: false, width: 2f);
+    }
+
+    // This rect less the margins, in its own coordinates
+    Rect2 FitRect => new(new Vector2(MarginSides, MarginTop), new Vector2(Mathf.Max(Size.X - 2 * MarginSides, 1f), Mathf.Max(Size.Y - MarginTop - MarginBottom, 1f)));
+
+    /// <summary>
+    /// Enlarges <paramref name="boardRoot"/> so that <paramref name="areas"/> (nodes inside it) fill the fitted rect; with a
+    /// <see cref="Zoom"/> above 1, centred on <paramref name="spaces"/> (the offered spaces' views) where the areas allow.
+    /// </summary>
+    public void Focus(Control boardRoot, IReadOnlyCollection<Control> areas, IReadOnlyCollection<Control>? spaces = null)
     {
         if(areas.Count == 0) throw new ArgumentException($"{GetPath()}: nothing to focus on", nameof(areas));
         Release();
@@ -35,17 +69,26 @@ public partial class FieldFocus : Control
         var parent = boardRoot.GetParent() as CanvasItem
             ?? throw new InvalidOperationException($"{boardRoot.GetPath()} has no parent to be placed in");
         var toParent = parent.GetGlobalTransform().AffineInverse();
-        var target = BoundsOf(Corners(this).Select(corner => toParent * corner));
+        var fit = FitRect;
+        var target = BoundsOf(Corners(this, fit).Select(corner => toParent * corner));
 
         board = boardRoot;
         savedPosition = boardRoot.Position;
         savedScale = boardRoot.Scale;
         savedPivot = boardRoot.PivotOffset;
 
-        var scale = Mathf.Min(target.Size.X / bounds.Size.X, target.Size.Y / bounds.Size.Y);
+        var scale = Mathf.Min(target.Size.X / bounds.Size.X, target.Size.Y / bounds.Size.Y) * Zoom;
         boardRoot.PivotOffset = Vector2.Zero;
         boardRoot.Scale = new Vector2(scale, scale);
-        boardRoot.Position = target.GetCenter() - bounds.GetCenter() * scale;
+        var center = bounds.GetCenter();
+        if(Zoom > 1f && spaces is { Count: > 0 })
+        {
+            // On the spaces, but not past the areas' edges where the areas are larger than the rect
+            center = BoundsOf(spaces.SelectMany(space => Corners(space).Select(corner => toBoard * corner))).GetCenter();
+            center = new Vector2(Clamp(center.X, bounds.Position.X, bounds.End.X, target.Size.X / scale),
+                Clamp(center.Y, bounds.Position.Y, bounds.End.Y, target.Size.Y / scale));
+        }
+        boardRoot.Position = target.GetCenter() - center * scale;
     }
 
     /// <summary>Puts the board back as it was.</summary>
@@ -63,11 +106,16 @@ public partial class FieldFocus : Control
 
     public override void _ExitTree() => Release();
 
-    private static IEnumerable<Vector2> Corners(Control control)
+    // A centre on one axis keeping a view of `visible` inside [start, end] when it fits, else the middle
+    private static float Clamp(float center, float start, float end, float visible)
+        => end - start <= visible ? (start + end) / 2 : Mathf.Clamp(center, start + visible / 2, end - visible / 2);
+
+    private static IEnumerable<Vector2> Corners(Control control) => Corners(control, new Rect2(Vector2.Zero, control.Size));
+
+    private static IEnumerable<Vector2> Corners(Control control, Rect2 rect)
     {
         var transform = control.GetGlobalTransform();
-        var size = control.Size;
-        return [ transform * Vector2.Zero, transform * new Vector2(size.X, 0), transform * size, transform * new Vector2(0, size.Y) ];
+        return [ transform * rect.Position, transform * new Vector2(rect.End.X, rect.Position.Y), transform * rect.End, transform * new Vector2(rect.Position.X, rect.End.Y) ];
     }
 
     private static Rect2 BoundsOf(IEnumerable<Vector2> points)

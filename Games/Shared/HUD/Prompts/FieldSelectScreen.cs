@@ -36,6 +36,47 @@ public partial class FieldSelectScreen : InputScreen
     /// </summary>
     [Export] public bool EnlargesField { get; set; } = true;
 
+    float fieldZoom = 1f, topShare = 0.75f, fieldShare = 1.25f, fieldMarginTop, fieldMarginBottom, fieldMarginSides;
+    Color dropHoverTint = new(1f, 0.85f, 0.2f);
+
+    /// <summary>
+    /// How much more than fitting the board is enlarged: 1 fits the play areas holding the spaces into the field rect;
+    /// more zooms in on the offered spaces (set per game on its instance of this screen).
+    /// </summary>
+    [ExportGroup("Field")]
+    [Export(PropertyHint.Range, "1.0, 3.0, 0.05, or_greater")]
+    public float FieldZoom { get => fieldZoom; set { fieldZoom = value; ApplyLayout(); } }
+    /// <summary>The top area's share of the height (skill banner, details, header), against <see cref="FieldShare"/>.</summary>
+    [Export(PropertyHint.Range, "0.0, 4.0, 0.05, or_greater")]
+    public float TopShare { get => topShare; set { topShare = value; ApplyLayout(); } }
+    /// <summary>The field rect's share of the height, against <see cref="TopShare"/>; the bottom row and buttons take what they need.</summary>
+    [Export(PropertyHint.Range, "0.1, 4.0, 0.05, or_greater")]
+    public float FieldShare { get => fieldShare; set { fieldShare = value; ApplyLayout(); } }
+    /// <summary>Space kept free at the top of the field rect (outlined in the editor).</summary>
+    [Export] public float FieldMarginTop { get => fieldMarginTop; set { fieldMarginTop = value; ApplyLayout(); } }
+    /// <summary>Space kept free at the bottom of the field rect.</summary>
+    [Export] public float FieldMarginBottom { get => fieldMarginBottom; set { fieldMarginBottom = value; ApplyLayout(); } }
+    /// <summary>Space kept free left and right of the field rect.</summary>
+    [Export] public float FieldMarginSides { get => fieldMarginSides; set { fieldMarginSides = value; ApplyLayout(); } }
+    /// <summary>The tint of a card a dragged card would be dropped on (picking cards on the field).</summary>
+    [ExportGroup("")]
+    [Export] public Color DropHoverTint { get => dropHoverTint; set => dropHoverTint = value; }
+
+    // The layout follows the exports, in the editor too (looked up each time: fields reset after a C# rebuild)
+    private void ApplyLayout()
+    {
+        if(!IsInsideTree()) return;
+        if(GetNodeOrNull<Control>("%SwipeArea") is { } top) top.SizeFlagsStretchRatio = topShare;
+        if(GetNodeOrNull<FieldFocus>("%FieldFocus") is { } focus)
+        {
+            focus.SizeFlagsStretchRatio = fieldShare;
+            focus.Zoom = fieldZoom;
+            focus.MarginTop = fieldMarginTop;
+            focus.MarginBottom = fieldMarginBottom;
+            focus.MarginSides = fieldMarginSides;
+        }
+    }
+
     /// <summary>The spaces picked so far changed (in picking order), e.g. to preview what they'd do.</summary>
     public event Action<IReadOnlyList<ICardSpace>>? PicksChanged;
 
@@ -52,6 +93,7 @@ public partial class FieldSelectScreen : InputScreen
     ArcDriver? driver;
     Control? boardRoot;
     List<Control> focusAreas = [];
+    List<Control> focusSpaces = [];
     List<PlayAreaView> facing = [];
 
     /// <summary>A card in the row was tapped: show its details.</summary>
@@ -64,6 +106,7 @@ public partial class FieldSelectScreen : InputScreen
     public override void _Ready()
     {
         base._Ready();
+        ApplyLayout();
         if(Engine.IsEditorHint()) return;
         header = GetNode<PromptHeader>("%Header");
         fieldFocus = GetNode<FieldFocus>("%FieldFocus");
@@ -277,6 +320,124 @@ public partial class FieldSelectScreen : InputScreen
         }
     }
 
+    #region Picking cards on the field
+    /// <summary>
+    /// Between <paramref name="minimum"/> and <paramref name="maximum"/> of <paramref name="targets"/> (cards on the field,
+    /// in zones of one card or several), in the order picked; nothing when cancelled. The play areas holding them are
+    /// enlarged and they're tapped. With <paramref name="row"/> (e.g. the cheer to attach), the row shows what each pick
+    /// takes: a tap on a target picks it for the leftmost card left in the row, or a row card is dragged onto a target.
+    /// One pick answers at once (unless <see cref="ConfirmSinglePick"/>); several are counted, a tap on a picked card drops
+    /// it, then OK.
+    /// </summary>
+    public async Task<IReadOnlyList<TCard>> PickCardsOnField<TCard>(IReadOnlyList<TCard> targets, int minimum, int maximum, string hint, bool canCancel, IReadOnlyList<CardBase>? row = null)
+        where TCard : CardBase
+    {
+        var zoneOf = targets.ToDictionary(target => (CardBase)target, ZoneShowing, ReferenceEqualityComparer.Instance);
+        var zones = zoneOf.Values.Distinct(ReferenceEqualityComparer.Instance).Cast<ICardSpace>().ToList();
+        bool answersOnPick = maximum == 1 && !ConfirmSinglePick;
+        await Begin(hint, zones, withRow: row is not null);
+        var picked = new List<TCard>();
+        try
+        {
+            buttons.ShowsOk = !answersOnPick;
+            buttons.CanCancel = canCancel;
+            while(true)
+            {
+                bool roomLeft = picked.Count < maximum && (row is null || picked.Count < row.Count);
+                header.ShowCount(picked.Count, maximum);
+                buttons.CanConfirm = picked.Count >= minimum;
+                if(row is not null)
+                {
+                    foreach(var item in cardRow.Show(row.Skip(picked.Count))) item.Draggable = roomLeft;
+                }
+
+                using var scope = Input.Scope();
+                foreach(var zone in zones)
+                {
+                    scope.Cards(zone, card => card is TCard target && Refs.Has(targets, target) && (roomLeft || Refs.Has(picked, target)));
+                }
+                scope.Numbered(picked.Select(target => zoneOf[target]).OfType<ISingleSpace>().Cast<ICardSpace>());
+
+                // A row card dropped on a target that's still free
+                var dropped = new TaskCompletionSource<TCard>();
+                var dropTargets = row is null || !roomLeft ? [] : targets.Where(target => !Refs.Has(picked, target))
+                    .Select(target => new CardOnCardDrop(NodeShowing(target, zoneOf[target]), dragged => Refs.Has(row, dragged), DropHoverTint, () => dropped.TrySetResult(target)))
+                    .ToList();
+                foreach(var target in dropTargets) CardDrag.Register(target);
+                try
+                {
+                    var next = Next(scope);
+                    var first = await Task.WhenAny(next, dropped.Task);
+                    TCard? pick = null;
+                    if(first == dropped.Task) pick = await dropped.Task;
+                    else
+                    {
+                        var (gesture, button) = await next;
+                        switch(button, gesture)
+                        {
+                            case (PromptButton.Ok, _):
+                                return picked;
+                            case (PromptButton.Cancel, _):
+                                return [];
+                            case (_, CardClicked { Card: TCard card }) when Refs.Has(picked, card):
+                                Refs.Remove(picked, card);
+                                break;
+                            case (_, CardClicked { Card: TCard card }):
+                                pick = card;
+                                break;
+                        }
+                    }
+                    if(pick is null) continue;
+                    if(answersOnPick) return [ pick ];
+                    picked.Add(pick);
+                }
+                finally
+                {
+                    foreach(var target in dropTargets) target.Release();
+                }
+            }
+        }
+        finally
+        {
+            End();
+        }
+    }
+
+    // The zone on the board showing card
+    private ICardSpace ZoneShowing(CardBase card)
+        => Driver.Views.FirstOrDefault(view => view.Displayed.Cards.Any(shown => ReferenceEquals(shown.Card, card)))?.Space
+            ?? throw new InvalidOperationException($"{card} isn't shown on the board, so it can't be picked on the field");
+
+    // The card node showing card in zone's view
+    private Card NodeShowing(CardBase card, ICardSpace zone)
+        => ((Node)Driver.ViewOf(zone)).Descendants<Card>().FirstOrDefault(node => ReferenceEquals(node.CurrentCard, card))
+            ?? throw new InvalidOperationException($"{card} has no card node in {((Node)Driver.ViewOf(zone)).Name}");
+
+    /// <summary>A card on the board taking a dragged card onto itself: tinted while one it takes hovers, dropping picks it.</summary>
+    private sealed class CardOnCardDrop(Card node, Func<CardBase, bool> takes, Color hoverTint, Action dropped) : ICardDropTarget
+    {
+        readonly Color normal = node.Modulate;
+
+        public Control DropRegion => node;
+        public bool AcceptsCard(Card card) => card.CurrentCard is { } dragged && takes(dragged);
+        public void DropCard(Card card)
+        {
+            SetCardHovering(false);
+            dropped();
+        }
+        public void SetCardHovering(bool hovering)
+        {
+            if(GodotObject.IsInstanceValid(node)) node.Modulate = hovering ? hoverTint : normal;
+        }
+
+        public void Release()
+        {
+            CardDrag.Unregister(this);
+            SetCardHovering(false);
+        }
+    }
+    #endregion
+
     // Shows the zone as it is with placed after its cards, until the board is resynced
     private void PreviewGroup<TCard>(ICardSpace space, IReadOnlyList<TCard> placed) where TCard : CardBase
     {
@@ -326,6 +487,7 @@ public partial class FieldSelectScreen : InputScreen
             if(!focusAreas.Contains(view)) focusAreas.Add(view);
         }
         if(focusAreas.Contains(BoardRoot)) focusAreas = [ BoardRoot ];
+        focusSpaces = spaces.Select(space => Driver.ViewOf(space)).OfType<Control>().ToList();
         facing = focusAreas.OfType<PlayAreaView>().ToList();
 
         // Laid out first: the focus rect is where the screen's layout puts it
@@ -346,7 +508,7 @@ public partial class FieldSelectScreen : InputScreen
     {
         if(!EnlargesField || IsCollapsed || focusAreas.Count == 0) return;
         foreach(var area in facing) area.FaceViewer(true);
-        fieldFocus.Focus(BoardRoot, focusAreas);
+        fieldFocus.Focus(BoardRoot, focusAreas, focusSpaces);
     }
 
     private void ReleaseFocus()
