@@ -61,10 +61,7 @@ public partial class VanguardInputProvider : InputProvider<VanguardGameSession, 
 
     protected override void OnActivated()
     {
-        var presentation = new PresentationContext(Presenter, Board.Sfx, BoardSide.Player);
-        input = new(this, InputBoard, presentation, this, SelectFromCardListComponent, SelectCardsComponent, CardListComponent,
-            Screens.FieldSelect, Screens.CardSelect, Screens.SwipeUp, TriggerSelect, GuardScreen,
-            () => Session, ResolvingSkills, CardTags, CardDetails.Show);
+        input = new(this, SelectFromCardListComponent, SelectCardsComponent, TriggerSelect, GuardScreen, CardTags);
         choices = new(input);
         guard = new(input);
     }

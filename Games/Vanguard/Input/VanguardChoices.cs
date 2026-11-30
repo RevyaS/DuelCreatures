@@ -77,7 +77,7 @@ public sealed class VanguardChoices(VanguardInput input)
 
     // On the enlarged field (FieldSelectScreen): one, tap it; several, tap to number them, tap again to drop, then OK
     private async Task<List<ICardSpace>> ChooseZones(List<ICardSpace> candidates, int minimum, int maximum, string hint, bool canCancel)
-        => (await input.FieldSelect.ChooseZones(candidates, minimum, maximum, hint, canCancel)).ToList();
+        => (await input.Screens.FieldSelect.ChooseZones(candidates, minimum, maximum, hint, canCancel)).ToList();
 
     // Units only: on the enlarged field. Anything else (the hand, the soul, the drop zone, the deck, the damage zone, or
     // several places at once): the card selection screen, by the first selection strategy that handles the question

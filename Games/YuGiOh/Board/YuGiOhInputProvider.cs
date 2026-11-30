@@ -57,7 +57,7 @@ public partial class YuGiOhInputProvider : InputProvider<YuGiOhGameSession, YuGi
 
     protected override void OnActivated()
     {
-        input = new(this, InputBoard, this, CardListComponent, Screens, SwipeUp, CardTags, CardDetails.Show);
+        input = new(this, SwipeUp, CardTags);
         choices = new(input);
         responses = new(input);
     }

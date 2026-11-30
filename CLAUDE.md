@@ -63,7 +63,8 @@ ArC session ── CardsMoved / CardTurned / DeckShuffled ──▶ ArcDriver �
   swiped, long pressed, which buttons and details activations are offered, the hint). Gestures are game-term
   records (`CardDropped`, `Aimed`, `ZoneClicked`, …). `Prompts` has the shared prompts (`PickCards`, `Choose`,
   `DragOutOfCardList`, `ShowToInspect`).
-- **Per game** (`Games/<Game>/Input/`): `<Game>Input` (context), phase and window strategies that match a gesture to
+- **Per game** (`Games/<Game>/Input/`): `<Game>Input` (context, derives from `GameInput`, which reads the player, play
+  areas, session, `InputBoard`, screens, card list and details from the provider; a game adds only its own screens), phase and window strategies that match a gesture to
   one of the offered requests (`Offered`), and `<Game>Choices` (answers `Choose`/`Confirm` by the question's shape).
   The input provider (`Games/<Game>/Board/<Game>InputProvider.cs`) derives from `InputProvider<TSession, TPlayArea,
   TBoardView>` (`Games/Shared/Board/InputProvider.cs`), which implements ArC's four questions after

@@ -7,7 +7,7 @@ using ArC.CardGames.Setup;
 /// What Vanguard's card selection strategies share: the card selection screen (ScreenCardSelection), each card tagged
 /// with the zone holding it (VanguardCardTags). What sets the strategies apart is the facing indicator over each card.
 /// </summary>
-public abstract class VanguardCardSelection(VanguardInput input) : ScreenCardSelection(input.CardSelect)
+public abstract class VanguardCardSelection(VanguardInput input) : ScreenCardSelection(input.Screens.CardSelect)
 {
     protected VanguardInput Input => input;
 

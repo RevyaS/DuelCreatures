@@ -31,16 +31,16 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
     where TBoardView : BoardView<TSession, TPlayArea>
 {
     public TBoardView Board { get; private set; } = null!;
-    protected CardList CardListComponent { get; private set; } = null!;
-    protected CardDetailsOverlay CardDetails { get; private set; } = null!;
+    public CardList CardListComponent { get; private set; } = null!;
+    public CardDetailsOverlay CardDetails { get; private set; } = null!;
     /// <summary>The HUD slot showing both play areas' resolution zones (%Resolution), when the game's HUD has one.</summary>
     protected CardSlot? Resolution { get; private set; }
-    protected InputScreens Screens { get; private set; } = null!;
-    protected InputBoard InputBoard { get; private set; } = null!;
+    public InputScreens Screens { get; private set; } = null!;
+    public InputBoard InputBoard { get; private set; } = null!;
     protected ArcDriver? Driver { get; private set; }
 
     /// <summary>The player's skills being used, for every view of the skill asking (the pinned details, the screens' banners).</summary>
-    protected ResolvingSkills ResolvingSkills { get; } = new();
+    public ResolvingSkills ResolvingSkills { get; } = new();
 
     /// <summary>What the card details may activate: nothing, unless the current scope puts its gate in (InputScope.Activatable).</summary>
     public ActivationGateSlot Activations { get; } = new();
@@ -51,10 +51,14 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
 
     TSession? session;
     /// <summary>The session shown (<see cref="Show"/>).</summary>
-    protected TSession Session => session ?? throw new InvalidOperationException($"{Name} was asked about the game before it was shown");
+    public TSession Session => session ?? throw new InvalidOperationException($"{Name} was asked about the game before it was shown");
 
     // Board animations play from this queue; prompts wait until it's done
     public Presenter Presenter { get; } = new();
+
+    PresentationContext? presentation;
+    /// <summary>The board's presentation from the player's side, e.g. to play a sound in step with the board as the player acts.</summary>
+    public PresentationContext Presentation => presentation ??= new(Presenter, Board.Sfx, BoardSide.Player);
 
     // The zone whose cards CardListComponent is showing
     ICardSpace? listedZone;

@@ -6,4 +6,7 @@ using ArC.CardGames.Hololive;
 /// </summary>
 public partial class HololiveInputProvider : InputProvider<HololiveGameSession, HololivePlayArea, HololiveBoardView>
 {
+    HololiveInput? input;
+
+    protected override void OnActivated() => input = new(this);
 }
