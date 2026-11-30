@@ -46,6 +46,15 @@ public partial class FieldSelectScreen : InputScreen
     [ExportGroup("Field")]
     [Export(PropertyHint.Range, "1.0, 3.0, 0.05, or_greater")]
     public float FieldZoom { get => fieldZoom; set { fieldZoom = value; ApplyLayout(); } }
+    /// <summary>Off: a zoom above 1 centres on the offered spaces. On: on <see cref="FieldZoomCenter"/>.</summary>
+    [Export] public bool FixedZoomCenter { get => fixedZoomCenter; set { fixedZoomCenter = value; ApplyLayout(); } }
+    bool fixedZoomCenter;
+    /// <summary>
+    /// Where a zoom above 1 is centred when <see cref="FixedZoomCenter"/>, as a fraction of the enlarged play areas: 0,0
+    /// their top left, 0.5,0.5 their middle, 1,1 their bottom right (kept from showing past their edges).
+    /// </summary>
+    [Export] public Vector2 FieldZoomCenter { get => fieldZoomCenter; set { fieldZoomCenter = value; ApplyLayout(); } }
+    Vector2 fieldZoomCenter = new(0.5f, 0.5f);
     /// <summary>The top area's share of the height (skill banner, details, header), against <see cref="FieldShare"/>.</summary>
     [Export(PropertyHint.Range, "0.0, 4.0, 0.05, or_greater")]
     public float TopShare { get => topShare; set { topShare = value; ApplyLayout(); } }
@@ -77,6 +86,7 @@ public partial class FieldSelectScreen : InputScreen
         {
             focus.SizeFlagsStretchRatio = fieldShare;
             focus.Zoom = fieldZoom;
+            focus.ZoomCenter = fixedZoomCenter ? fieldZoomCenter : null;
             focus.MarginTop = fieldMarginTop;
             focus.MarginBottom = fieldMarginBottom;
             focus.MarginSides = fieldMarginSides;

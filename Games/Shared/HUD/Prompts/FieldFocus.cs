@@ -38,6 +38,12 @@ public partial class FieldFocus : Control
     /// <summary>The fitted rect's outline colour.</summary>
     [Export] public Color OutlineColor { get => outlineColor; set { outlineColor = value; QueueRedraw(); } }
 
+    /// <summary>
+    /// Where a zoom above 1 is centred, as a fraction of the focused play areas (0,0 their top left, 0.5,0.5 their middle,
+    /// 1,1 their bottom right); null centres on the offered spaces.
+    /// </summary>
+    public Vector2? ZoomCenter { get; set; }
+
     public bool IsFocused => board is not null;
 
     public override void _Ready()
@@ -84,10 +90,12 @@ public partial class FieldFocus : Control
         boardRoot.PivotOffset = Vector2.Zero;
         boardRoot.Scale = new Vector2(scale, scale);
         var center = bounds.GetCenter();
-        if(Zoom > 1f && spaces is { Count: > 0 })
+        if(Zoom > 1f && (ZoomCenter is not null || spaces is { Count: > 0 }))
         {
-            // On the spaces, but not past the areas' edges where the areas are larger than the rect
-            center = BoundsOf(spaces.SelectMany(space => Corners(space).Select(corner => toBoard * corner))).GetCenter();
+            // On the chosen point or the spaces, but not past the areas' edges where the areas are larger than the rect
+            center = ZoomCenter is { } fraction
+                ? bounds.Position + bounds.Size * fraction
+                : BoundsOf(spaces!.SelectMany(space => Corners(space).Select(corner => toBoard * corner))).GetCenter();
             center = new Vector2(Clamp(center.X, bounds.Position.X, bounds.End.X, target.Size.X / scale),
                 Clamp(center.Y, bounds.Position.Y, bounds.End.Y, target.Size.Y / scale));
         }
