@@ -1,0 +1,97 @@
+{
+  "Id": "BT01",
+  "Name": "Descent of the King of Knights",
+  "TicketCost": 100,
+  "PacksPerBox": 16,
+  "CardsPerPack": 7,
+  "BoxImage": "res://Assets/Gacha/TD01/Box.png",
+  "PackImages": [
+    "res://Assets/Gacha/TD01/Pack1.png",
+    "res://Assets/Gacha/TD01/Pack2.png"
+  ],
+  "Cards": {
+    /* Kagero 11 */
+    /* G3 */
+    "Kagero.DragonicOverlord": "RRR",
+    "Kagero.EmbodimentOfVictoryAleph": "RRR",
+    "Kagero.VortexDragon": "RR",
+    "Kagero.DragonMonkGoku": "RR",
+
+    /* G2 */
+    "Kagero.DragonKnightAleph": "RR",
+
+    /* G1 */
+    "Kagero.WyvernGuardBarri": "RR",
+    "Kagero.DragonMonkGojo": "C",
+    "Kagero.WyvernStrikeJarran": "C",
+    "Kagero.DemonicDragonMadonnaJoka": "C",
+
+    /* G0 */
+    "Kagero.LizardSoldierConroe": "RR",
+    "Kagero.EmbodimentOfSpearTahr": "R",
+
+    /* Nova Grappler 10 */
+    /* G3 */
+    "NovaGrappler.AsuraKaiser": "RRR",
+    "NovaGrappler.GoldRutile": "RR",
+    "NovaGrappler.DeathMetalDroid": "C",
+    
+    /* G2 */
+    "NovaGrappler.BrutalJack": "R",
+    "NovaGrappler.HungryDumpty": "C",
+    "NovaGrappler.SuperElectromagneticLifeformStorm": "C",
+
+    /* G1 */
+    "NovaGrappler.QueenOfHeart": "R",
+    "NovaGrappler.ClayDollMechanic": "C",
+    "NovaGrappler.BatteringMinotaur": "C",
+
+    /* G0 */
+    "NovaGrappler.LuckyGirl": "C",
+
+    /* OTT 11 */
+    /* G3 */
+    "OracleThinkTank.CEOAmaterasu": "RRR",
+    "OracleThinkTank.GoddessOfFlowDivinationSakuya": "RR",
+    "OracleThinkTank.MeteorBreakWizard": "R",
+
+    /* G2 */
+    "OracleThinkTank.MaidenOfLibra": "RR",
+    "OracleThinkTank.BattleSisterMocha": "R",
+    "OracleThinkTank.SwordDancerAngel": "C",
+
+    /* G1 */
+    "OracleThinkTank.BattleSisterCocoa": "RRR",
+    "OracleThinkTank.BattleSisterChocolat": "RR",
+    "OracleThinkTank.LuckBird": "C",
+    "OracleThinkTank.BattleSisterMaple": "C",
+
+    /* G0 */
+    "OracleThinkTank.MiracleKid": "C",
+
+
+    /* Royal Paladin 11 */
+    /* G3 */
+    "RoyalPaladin.KingOfKnightsAlfred": "RRR",
+    "RoyalPaladin.DemonSlayingKnightLohengrin": "RR",
+    "RoyalPaladin.SolitaryKnightGancelot": "RR",
+    "RoyalPaladin.KnightOfConvictionBors": "C",
+
+    /* G2 */
+    "RoyalPaladin.BlasterBlade": "RRR",
+    "RoyalPaladin.KnightOfTheHarpTristan": "C",
+
+    /* G1 */
+    "RoyalPaladin.FlashShieldIseult": "RRR",
+    "RoyalPaladin.LakeMaidenLien": "R",
+    "RoyalPaladin.Wingal": "C",
+
+    /* G0 */
+    "RoyalPaladin.Barcgal": "RRR",
+    "RoyalPaladin.FutureKnightLlew": "RR"
+  },
+  "BoxHits": {
+    "RRR": 4,
+    "RR": 12
+  }
+}
