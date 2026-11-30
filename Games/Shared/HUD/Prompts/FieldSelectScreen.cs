@@ -20,7 +20,7 @@ using Godot;
 /// Cancel shows when the question may be declined, and answers nothing. Give it the board with <see cref="Attach"/>.
 /// </summary>
 [Tool]
-public partial class FieldSelectScreen : InputScreen
+public partial class FieldSelectScreen : InputScreen, IFieldFit
 {
     /// <summary>The region shown on a space while a row card is dragged over it.</summary>
     [Export] public string PlaceText { get; set; } = "Place";
@@ -55,6 +55,8 @@ public partial class FieldSelectScreen : InputScreen
     /// </summary>
     [Export] public Vector2 FieldZoomCenter { get => fieldZoomCenter; set { fieldZoomCenter = value; ApplyLayout(); } }
     Vector2 fieldZoomCenter = new(0.5f, 0.5f);
+    Vector2? IFieldFit.ZoomCenter => fixedZoomCenter ? fieldZoomCenter : null;
+
     /// <summary>The top area's share of the height (skill banner, details, header), against <see cref="FieldShare"/>.</summary>
     [Export(PropertyHint.Range, "0.0, 4.0, 0.05, or_greater")]
     public float TopShare { get => topShare; set { topShare = value; ApplyLayout(); } }
@@ -85,12 +87,7 @@ public partial class FieldSelectScreen : InputScreen
         if(GetNodeOrNull<FieldFocus>("%FieldFocus") is { } focus)
         {
             focus.SizeFlagsStretchRatio = fieldShare;
-            focus.Zoom = fieldZoom;
-            focus.ZoomCenter = fixedZoomCenter ? fieldZoomCenter : null;
-            focus.MarginTop = fieldMarginTop;
-            focus.MarginBottom = fieldMarginBottom;
-            focus.MarginSides = fieldMarginSides;
-            focus.ShowFitRect = showFitRect;
+            focus.Redraw();
         }
         Refit();
     }

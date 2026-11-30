@@ -10,39 +10,35 @@ using Godot;
 /// taps stay the ones the input layer already uses, and whatever works from global positions (aim lines, card flights,
 /// drops) follows. Containers lay their children out again at will, so the board's root is moved, which no container
 /// holds. Put it on a Control of the screen's layout that lets presses through; the screen covers the rest of the board.
-/// The rect the board is fitted into is this one less its margins (set by the screen), outlined in the editor.
+/// The rect the board is fitted into is this one less the margins its screen gives (IFieldFit), outlined in the editor.
 /// </summary>
 [Tool]
 public partial class FieldFocus : Control
 {
     Control? board;
     Vector2 savedPosition, savedScale, savedPivot;
-    float zoom = 1f;
-    float marginTop, marginBottom, marginSides;
     Color outlineColor = new(1f, 0.85f, 0.2f, 0.8f);
 
-    /// <summary>
-    /// How much more than fitting the board is enlarged: 1 fits the play areas into the rect; more zooms in on the offered
-    /// spaces, cropping the rest of the play areas (the board still covers the rect where it can).
-    /// </summary>
-    public float Zoom { get => zoom; set => zoom = Mathf.Max(value, 0.1f); }
-    /// <summary>Space kept free inside this rect, above the fitted board.</summary>
-    public float MarginTop { get => marginTop; set { marginTop = value; QueueRedraw(); } }
-    /// <summary>Space kept free inside this rect, below the fitted board.</summary>
-    public float MarginBottom { get => marginBottom; set { marginBottom = value; QueueRedraw(); } }
-    /// <summary>Space kept free inside this rect, left and right of the fitted board.</summary>
-    public float MarginSides { get => marginSides; set { marginSides = value; QueueRedraw(); } }
-    /// <summary>Outlines the fitted rect while the game runs too (it's always outlined in the editor).</summary>
-    public bool ShowFitRect { get => showFitRect; set { showFitRect = value; QueueRedraw(); } }
-    bool showFitRect;
     /// <summary>The fitted rect's outline colour.</summary>
     [Export] public Color OutlineColor { get => outlineColor; set { outlineColor = value; QueueRedraw(); } }
 
-    /// <summary>
-    /// Where a zoom above 1 is centred, as a fraction of the focused play areas (0,0 their top left, 0.5,0.5 their middle,
-    /// 1,1 their bottom right); null centres on the offered spaces.
-    /// </summary>
-    public Vector2? ZoomCenter { get; set; }
+    // The fit, read from the screen holding this each time (none: fit exactly, no margins)
+    IFieldFit? Fit
+    {
+        get
+        {
+            for(var node = GetParent(); node is not null; node = node.GetParent())
+            {
+                if(node is IFieldFit fit) return fit;
+            }
+            return null;
+        }
+    }
+    float Zoom => Mathf.Max(Fit?.FieldZoom ?? 1f, 0.1f);
+    float MarginTop => Fit?.FieldMarginTop ?? 0f;
+    float MarginBottom => Fit?.FieldMarginBottom ?? 0f;
+    float MarginSides => Fit?.FieldMarginSides ?? 0f;
+    Vector2? ZoomCenter => Fit?.ZoomCenter;
 
     public bool IsFocused => board is not null;
 
@@ -52,9 +48,12 @@ public partial class FieldFocus : Control
         Resized += QueueRedraw;
     }
 
+    /// <summary>Draws the outline again, e.g. after the screen's fit changed.</summary>
+    public void Redraw() => QueueRedraw();
+
     public override void _Draw()
     {
-        if(Engine.IsEditorHint() || ShowFitRect) DrawRect(FitRect, OutlineColor, filled: false, width: 2f);
+        if(Engine.IsEditorHint() || Fit?.ShowFitRect == true) DrawRect(FitRect, OutlineColor, filled: false, width: 2f);
     }
 
     // This rect less the margins, in its own coordinates
