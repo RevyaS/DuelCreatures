@@ -5,13 +5,16 @@ using System.Threading.Tasks;
 using ArC.CardGames.Actions;
 using ArC.CardGames.Components;
 using ArC.CardGames.Hololive;
+using ArC.CardGames.Predefined.Common;
+using ArC.CardGames.Rules;
 
 /// <summary>
 /// The main phase by touch, for the turn player:
 /// <list type="bullet">
 /// <item>drag a Debut from the hand onto the back stage: <b>Place</b>;</item>
 /// <item>drag a member from the hand onto a member on stage (center, collab, back stage): <b>Bloom</b>;</item>
-/// <item>drag a mascot, tool or fan onto a member: <b>Attach</b>; drag any other support onto the resolution slot: <b>Play</b>;</item>
+/// <item>drag a mascot, tool or fan onto a member: <b>Attach</b>; drag any other support out of the hand onto the board
+/// (any zone but the hand, the resolution slot included): <b>Play</b>, or press its effect in its details;</item>
 /// <item>drag a back stage member onto the collab position: <b>Collab</b>; onto the center: <b>Baton Pass</b> (then pick the cheers to archive);</item>
 /// <item>tap a card for its details: activate an oshi or member skill there;</item>
 /// <item>Next Phase.</item>
@@ -57,12 +60,11 @@ public sealed class HololiveMainPhaseStrategy(HololiveInput input, Offered offer
         using(var scope = input.Board.Scope()
             .Drag(PlayArea.Hand, CanPlayFromHand)
             .Drag(PlayArea.Back, CanMoveFromBack)
-            .Activatable(offered.CanActivate)
+            .Activatable((card, from, skill) => offered.CanActivate(card, from, skill) || PlaysOf(card, skill).Any())
             .Button(BoardButton.NextPhase)
             .Hint(Text.Play))
         {
-            foreach(var position in Positions) scope.Drop(position, card => DropChoices(card, position));
-            scope.Drop(PlayArea.Resolution, card => CanPlay(card) ? [ Choices.Play ] : []);
+            foreach(var zone in DropZones) scope.Drop(zone, card => DropChoices(card, zone));
             gesture = await scope.Next();
         }
 
@@ -84,6 +86,8 @@ public sealed class HololiveMainPhaseStrategy(HololiveInput input, Offered offer
             case CardDropped { Card: var card } drop when ReferenceEquals(drop.Choice, Choices.Play):
                 return await PlaySupport(card);
 
+            case SkillActivated { Card: var card, Skill: var skill } when PlaysOf(card, skill).FirstOrDefault() is { } play:
+                return play;
             case SkillActivated activated:
                 return offered.Activation(activated.Card, activated.From, activated.Skill);
 
@@ -94,6 +98,13 @@ public sealed class HololiveMainPhaseStrategy(HololiveInput input, Offered offer
 
     // The stage's positions, where members are
     private IEnumerable<ICardSpace> Positions => [ PlayArea.Center, PlayArea.Collab, PlayArea.Back ];
+
+    // Where a dragged card can be let go: the stage positions, and for a support played, anywhere on the board but the hand
+    private IEnumerable<ICardSpace> DropZones => PlayArea.ZonesByName.Values
+        .Concat(input.OpponentPlayArea.ZonesByName.Values)
+        .Append(PlayArea.Resolution)
+        .Where(zone => zone is not Hand)
+        .Distinct(ReferenceEqualityComparer.Instance).Cast<ICardSpace>();
 
     // The members in a position (the back stage holds several)
     private static IEnumerable<CardInPlay> MembersIn(ICardSpace position) => position switch
@@ -113,6 +124,10 @@ public sealed class HololiveMainPhaseStrategy(HololiveInput input, Offered offer
 
     private bool CanPlay(CardBase card) => offered.Any<PlayAbilityRequest>(play => ReferenceEquals(play.Card, card));
 
+    // The offered plays of a support for this effect, pressed in its details
+    private IEnumerable<PlayAbilityRequest> PlaysOf(CardBase card, ISkill skill)
+        => offered.Of<PlayAbilityRequest>().Where(play => ReferenceEquals(play.Card, card) && (play.Effect is null || ReferenceEquals(play.Effect, skill)));
+
     private bool CanPlayFromHand(CardBase card)
         => offered.Any<PlaceMemberRequest>(place => ReferenceEquals(place.Card, card))
         || offered.Any<BloomMemberRequest>(bloom => ReferenceEquals(bloom.BloomCard, card))
@@ -123,9 +138,10 @@ public sealed class HololiveMainPhaseStrategy(HololiveInput input, Offered offer
         => offered.Any<CollabRequest>(collab => ReferenceEquals(collab.Card, card))
         || offered.Any<BatonPassOffer>(pass => ReferenceEquals(pass.NewCenter, card));
 
-    // What a card can be dropped on this position as: the offered requests with that card and position
+    // What a card can be dropped on this zone as: the offered requests with that card and zone; a support played, anywhere
     private IReadOnlyList<DropChoice> DropChoices(CardBase card, ICardSpace position)
     {
+        if(CanPlay(card)) return [ Choices.Play ];
         List<DropChoice> choices = [];
         if(position is BackPosition && offered.Any<PlaceMemberRequest>(place => ReferenceEquals(place.Card, card))) choices.Add(Choices.Place);
         if(Blooms(card, position).Any()) choices.Add(Choices.Bloom);

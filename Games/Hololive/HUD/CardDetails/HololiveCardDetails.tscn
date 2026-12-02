@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3 uid="uid://be83f3vlgf4x2"]
+[gd_scene load_steps=10 format=3 uid="uid://be83f3vlgf4x2"]
 
 [ext_resource type="Script" uid="uid://6j4h50chrgbd" path="res://Games/Hololive/HUD/CardDetails/HololiveCardDetails.cs" id="1_vkmai"]
 [ext_resource type="Script" uid="uid://c38elhebgw4u5" path="res://Games/Shared/HUD/CardDetails/CardNamePart.cs" id="2_5hc7f"]
@@ -8,6 +8,7 @@
 [ext_resource type="Script" uid="uid://tnlsxirdsxr8" path="res://Games/Shared/HUD/CardDetails/SkillTextPart.cs" id="10_rkw26"]
 [ext_resource type="Script" uid="uid://cj0mg7cnaije" path="res://Games/Shared/HUD/CardDetails/GrantedSkillsPart.cs" id="11_4gx4j"]
 [ext_resource type="Script" uid="uid://cpfrud3a3drqc" path="res://Games/Shared/HUD/CardDetails/ActivationListPart.cs" id="12_nw1jm"]
+[ext_resource type="Script" path="res://Games/Hololive/HUD/CardDetails/HololiveArtsPart.cs" id="13_arts"]
 
 [node name="HololiveCardDetails" type="PanelContainer"]
 offset_right = 491.0
@@ -60,6 +61,14 @@ FontSize = 32
 Label = "Level"
 Value = "1600"
 
+[node name="BatonPass" parent="MarginContainer/Content/HolomemDetails/StatsList" instance=ExtResource("3_teooj")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+FontSize = 32
+Label = "Baton Pass"
+Value = "1 Colorless"
+
 [node name="DetailList" type="HBoxContainer" parent="MarginContainer/Content/HolomemDetails"]
 layout_mode = 2
 
@@ -103,6 +112,10 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 7
 
+[node name="Arts" type="VBoxContainer" parent="MarginContainer/Content/SkillsScroll/SkillsList"]
+layout_mode = 2
+script = ExtResource("13_arts")
+
 [node name="Skills" type="RichTextLabel" parent="MarginContainer/Content/SkillsScroll/SkillsList"]
 layout_mode = 2
 size_flags_vertical = 3
@@ -110,6 +123,7 @@ theme_override_font_sizes/normal_font_size = 32
 text = "Ignition effect"
 fit_content = true
 script = ExtResource("10_rkw26")
+IncludeAttacks = false
 
 [node name="GrantedSkills" type="RichTextLabel" parent="MarginContainer/Content/SkillsScroll/SkillsList"]
 visible = false

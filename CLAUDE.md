@@ -167,9 +167,11 @@ Hololive (`HololiveMulliganStrategy`, `HololiveCheerStrategy`, `HololiveMainPhas
 - Mulligan: the field selection screen places the center Debut, then the back stage ones, OK. Cheer step: drag the
   cheer from the row onto a member (or tap the member).
 - Main: drag from the hand a Debut onto the back stage (**Place**), a member onto a member (**Bloom**), a mascot/tool/fan
-  onto a member (**Attach**), any other support onto the resolution slot (**Play**); drag a back member onto the collab
+  onto a member (**Attach**), any other support out of the hand onto the board, anywhere but the hand (**Play**),
+  or press its effect in its details; drag a back member onto the collab
   position (**Collab**) or the center (**Baton Pass**, then the cheers to archive). A drop on the back stage that fits
   several members asks which on the field selection screen. Skills from the card details. Next Phase.
+- Card details: a member's arts one per row, name left and damage right (`HololiveArtsPart`), and its Baton Pass cost.
 - Performance: drag from the center or collab onto the opponent's member (a back member only for arts that reach it);
   several arts on it: a list with each one's damage. Next Phase.
 - Next Phase / Confirm and the hint are in the input provider's `HUD/Controls`.

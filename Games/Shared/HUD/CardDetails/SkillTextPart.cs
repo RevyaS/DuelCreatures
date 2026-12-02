@@ -13,6 +13,8 @@ public partial class SkillTextPart : RichTextLabel, ICardDetailPart
 {
     [Export] public string NoSkillsText { get; set; } = "This card has no skills";
     [Export] public bool IncludeActivatedSkills { get; set; }
+    /// <summary>Whether attacks (AttackSkill, e.g. Hololive's arts) are listed here; off when a part of their own shows them.</summary>
+    [Export] public bool IncludeAttacks { get; set; } = true;
 
     public void Show(CardDetail detail)
     {
@@ -37,9 +39,11 @@ public partial class SkillTextPart : RichTextLabel, ICardDetailPart
         var readOnly = ActivationGates.ProvidedTo(this) is null;
         var buttons = this.DependOn<ISkillButtons>(SkillButtons.ManuallyActivated);
         var skills = detail.AllSkills.Except(detail.GrantedSkills)
+            .Where(skill => IncludeAttacks || skill is not ArC.CardGames.Skills.AttackSkill)
             .Where(skill => IncludeActivatedSkills || readOnly || !buttons.HasButton(skill, detail))
             .ToList();
         var hasOwnSkills = detail.AllSkills.Except(detail.GrantedSkills).Any();
+        // Attacks shown by their own part still count as skills: no "no skills" text under them
 
         Clear();
         // AddText (not BBCode): skill text has brackets like [AUTO]
