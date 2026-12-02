@@ -40,6 +40,19 @@ layout_mode = 2
 [node name="HololiveBoard" parent="Board" instance=ExtResource("1_pcm7o")]
 layout_mode = 2
 
+[node name="Buttons" type="HBoxContainer" parent="Board/HololiveBoard"]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+alignment = 2
+
+[node name="NextPhase" type="Button" parent="Board/HololiveBoard/Buttons"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 45
+text = "Next Phase"
+script = ExtResource("91_button")
+HideWhenUnavailable = true
+
 [node name="CardFlights" type="Control" parent="."]
 unique_name_in_owner = true
 layout_mode = 1
@@ -73,16 +86,12 @@ mouse_filter = 2
 
 [node name="Controls" type="VBoxContainer" parent="HUD"]
 layout_mode = 1
-anchors_preset = 3
-anchor_left = 1.0
+anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -520.0
-offset_top = -360.0
-offset_right = -20.0
-offset_bottom = -20.0
-grow_horizontal = 0
+offset_top = -49.0
+grow_horizontal = 2
 grow_vertical = 0
 alignment = 2
 
@@ -92,27 +101,6 @@ theme_override_font_sizes/font_size = 32
 horizontal_alignment = 1
 autowrap_mode = 3
 script = ExtResource("92_hint")
-
-[node name="Buttons" type="HBoxContainer" parent="HUD/Controls"]
-layout_mode = 2
-alignment = 2
-
-[node name="NextPhase" type="Button" parent="HUD/Controls/Buttons"]
-visible = false
-layout_mode = 2
-theme_override_font_sizes/font_size = 45
-text = "Next Phase"
-script = ExtResource("91_button")
-HideWhenUnavailable = true
-
-[node name="Confirm" type="Button" parent="HUD/Controls/Buttons"]
-visible = false
-layout_mode = 2
-theme_override_font_sizes/font_size = 45
-text = "Confirm"
-script = ExtResource("91_button")
-Kind = 2
-HideWhenUnavailable = true
 
 [node name="Prompts" type="Control" parent="HUD"]
 layout_mode = 1
