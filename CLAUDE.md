@@ -171,9 +171,10 @@ Hololive (`HololiveMulliganStrategy`, `HololiveCheerStrategy`, `HololiveMainPhas
   or press its effect in its details; drag a back member onto the collab
   position (**Collab**) or the center (**Baton Pass**, then the cheers to archive). A drop on the back stage that fits
   several members asks which on the field selection screen. Skills from the card details. Next Phase.
-- Card details: a member's arts one per row, name left and damage right (`HololiveArtsPart`), and its Baton Pass cost.
-- Performance: drag from the center or collab onto the opponent's member (a back member only for arts that reach it);
-  several arts on it: a list with each one's damage. Next Phase.
+- Card details: a member's arts one per row, name left and damage right (`HololiveArtsPart`), and its Baton Pass cost
+  on its own line under the tags.
+- Performance (no dragging): tap the center or collab, press an art in its details (one art = one attack); an art
+  that reaches several members asks which on the field selection screen (Cancel comes back). Next Phase.
 - Next Phase / Confirm and the hint are in the input provider's `HUD/Controls`.
 
 Vanguard (`VanguardMulliganStrategy`, `VanguardRidePhaseStrategy`, `VanguardMainPhaseStrategy`,

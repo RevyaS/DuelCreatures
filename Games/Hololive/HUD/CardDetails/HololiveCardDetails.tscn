@@ -61,14 +61,6 @@ FontSize = 32
 Label = "Level"
 Value = "1600"
 
-[node name="BatonPass" parent="MarginContainer/Content/HolomemDetails/StatsList" instance=ExtResource("3_teooj")]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-FontSize = 32
-Label = "Baton Pass"
-Value = "1 Colorless"
-
 [node name="DetailList" type="HBoxContainer" parent="MarginContainer/Content/HolomemDetails"]
 layout_mode = 2
 
@@ -86,6 +78,13 @@ size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 32
 text = "#ReGLOSS, #Baby"
 horizontal_alignment = 2
+
+[node name="BatonPass" parent="MarginContainer/Content/HolomemDetails" instance=ExtResource("3_teooj")]
+unique_name_in_owner = true
+layout_mode = 2
+FontSize = 32
+Label = "Baton Pass"
+Value = "1 Colorless"
 
 [node name="Limited" type="Label" parent="MarginContainer/Content"]
 visible = false
