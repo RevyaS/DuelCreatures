@@ -96,6 +96,9 @@ public sealed class ArcDriver : IDisposable
     /// <summary>The views shown, by zone.</summary>
     public IEnumerable<IZoneView> Views => shown.Values.Select(entry => entry.View);
 
+    /// <summary>Whether a view shows <paramref name="zone"/> (a play area may have zones its board doesn't show).</summary>
+    public bool Shows(ICardSpace zone) => shown.ContainsKey(zone);
+
     /// <summary>The view showing <paramref name="zone"/>; fails when no view shows it.</summary>
     public IZoneView ViewOf(ICardSpace zone) => shown.TryGetValue(zone, out var entry)
         ? entry.View

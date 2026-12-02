@@ -62,6 +62,9 @@ public sealed class InputBoard
 
     public IZoneView ViewOf(ICardSpace zone) => Driver.ViewOf(zone);
 
+    /// <summary>Whether the board shows <paramref name="zone"/>.</summary>
+    public bool Shows(ICardSpace zone) => Driver.Shows(zone);
+
     public BoardButtonView Button(BoardButton button) => buttons.TryGetValue(button, out var view)
         ? view
         : throw new InvalidOperationException($"The HUD has no {button} button: add a {nameof(BoardButtonView)} with Kind = {button}");

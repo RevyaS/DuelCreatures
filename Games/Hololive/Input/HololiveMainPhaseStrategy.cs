@@ -99,11 +99,12 @@ public sealed class HololiveMainPhaseStrategy(HololiveInput input, Offered offer
     // The stage's positions, where members are
     private IEnumerable<ICardSpace> Positions => [ PlayArea.Center, PlayArea.Collab, PlayArea.Back ];
 
-    // Where a dragged card can be let go: the stage positions, and for a support played, anywhere on the board but the hand
+    // Where a dragged card can be let go: the stage positions, and for a support played, anywhere on the board but the
+    // hand (only zones the board shows: a play area may have zones without a view)
     private IEnumerable<ICardSpace> DropZones => PlayArea.ZonesByName.Values
         .Concat(input.OpponentPlayArea.ZonesByName.Values)
         .Append(PlayArea.Resolution)
-        .Where(zone => zone is not Hand)
+        .Where(zone => zone is not Hand && input.Board.Shows(zone))
         .Distinct(ReferenceEqualityComparer.Instance).Cast<ICardSpace>();
 
     // The members in a position (the back stage holds several)
