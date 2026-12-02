@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3 uid="uid://bwqmaip1726tp"]
+[gd_scene load_steps=16 format=3 uid="uid://bwqmaip1726tp"]
 
 [ext_resource type="Script" uid="uid://c717xmg2ksesd" path="res://Games/Hololive/Board/HololiveInputProvider.cs" id="1_cy8l7"]
 [ext_resource type="PackedScene" uid="uid://bolhc3hj33vv" path="res://Games/Hololive/Board/HololiveBoardView.tscn" id="1_pcm7o"]
@@ -13,6 +13,8 @@
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/SwipeUpPicker.tscn" id="11_miok3"]
 [ext_resource type="PackedScene" path="res://Games/Shared/Board/Zones/CardSlot.tscn" id="12_ug78s"]
 [ext_resource type="Script" uid="uid://ch3mfwt2or72k" path="res://Games/Shared/HUD/CardDetailsOverlay.cs" id="90_overlay"]
+[ext_resource type="Script" uid="uid://wpkwmk8pl57r" path="res://Games/Shared/Input/BoardButtonView.cs" id="91_button"]
+[ext_resource type="Script" uid="uid://bdhn0i6xtl5f6" path="res://Games/Shared/Input/InputHintLabel.cs" id="92_hint"]
 
 [node name="HololiveInputProvider" type="Control"]
 layout_mode = 3
@@ -68,6 +70,49 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+
+[node name="Controls" type="VBoxContainer" parent="HUD"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -520.0
+offset_top = -360.0
+offset_right = -20.0
+offset_bottom = -20.0
+grow_horizontal = 0
+grow_vertical = 0
+alignment = 2
+
+[node name="InputHint" type="Label" parent="HUD/Controls"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1
+autowrap_mode = 3
+script = ExtResource("92_hint")
+
+[node name="Buttons" type="HBoxContainer" parent="HUD/Controls"]
+layout_mode = 2
+alignment = 2
+
+[node name="NextPhase" type="Button" parent="HUD/Controls/Buttons"]
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 45
+text = "Next Phase"
+script = ExtResource("91_button")
+HideWhenUnavailable = true
+
+[node name="Confirm" type="Button" parent="HUD/Controls/Buttons"]
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 45
+text = "Confirm"
+script = ExtResource("91_button")
+Kind = 2
+HideWhenUnavailable = true
 
 [node name="Prompts" type="Control" parent="HUD"]
 layout_mode = 1
