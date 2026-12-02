@@ -6,6 +6,4 @@ using ArC.CardGames.YuGiOh;
 public partial class YuGiOhBoardView : BoardView<YuGiOhGameSession, YuGiOhPlayArea>
 {
     protected override TwoPlayerBoard<YuGiOhPlayArea> BoardOf(YuGiOhGameSession session) => session.Game.Board;
-
-    protected override ICardSpace[] HiddenZones(YuGiOhPlayArea area) => WithoutResolution(area);
 }

@@ -58,15 +58,10 @@ public abstract partial class BoardView<TSession, TPlayArea> : Control, IProvide
 
     /// <summary>
     /// The zones of a play area that nothing on the board shows (e.g. Vanguard's soul, listed from the vanguard); none
-    /// unless the game says.
+    /// unless the game says. The optional zones every play area has (resolution, check zone) need no listing: a board
+    /// without a view for one binds without it, and fails if a card ever moves there.
     /// </summary>
     protected virtual ICardSpace[] HiddenZones(TPlayArea area) => [];
-
-    /// <summary>
-    /// <paramref name="hidden"/> and the play area's resolution zone, for a game whose cards never resolve there (its
-    /// ability cards have zones of their own), so it needs no %Resolution slot.
-    /// </summary>
-    protected static ICardSpace[] WithoutResolution(TPlayArea area, params ICardSpace[] hidden) => [area.Resolution, ..hidden];
 
     /// <summary>The play area's zones holding a second deck's cards (e.g. Hololive's cheer deck), shown in the style's SecondDeckSleeve.</summary>
     protected virtual IEnumerable<ICardSpace> SecondDeckZones(TPlayArea area) => [];

@@ -27,7 +27,7 @@ public sealed record ZoneBoundTwice(string Path, string Name, Type ZoneType) : B
 /// <code>
 /// var driver = new ArcDriver(session.EventBus, presenter, sfx);
 /// driver.Bind(PlayerHand, board.Player1Area.Hand, BoardSide.Player);   // views outside the naming convention
-/// driver.BindBoard(this, board, area => [ area.PendingMaterials ]);   // everything else, by name; hidden zones listed
+/// driver.BindBoard(this, board, area => [ area.PendingMaterials ]);   // everything else, by name; hidden zones listed (optional ones need no view)
 /// driver.Animate&lt;Called&gt;(MyMoves.ToCircle).Sound&lt;Called&gt;(MySfx.Call);  // how moves look and sound, by reason
 /// driver.Start();                                                      // fails listing every binding problem
 /// </code>
@@ -188,12 +188,28 @@ public sealed class ArcDriver : IDisposable
                 .ToDictionary();
             var views = ZoneCandidates(areaNode);
             var areaPath = $"{boardPath}/{areaName}";
+            // The core's optional zones need a view only when the game uses them: one left out fails on its first move
+            foreach(var (name, zone) in zones.Where(zone => IsOptional(zone.Value) && !views.ContainsKey(zone.Key)).ToList())
+            {
+                zones.Remove(name);
+                unshownOptional[zone] = $"{areaPath}/%{name}";
+            }
             foreach(var (name, zone, view) in Bindings.BindByName(zones, views, areaPath, report))
             {
                 Register(view, zone, side, areaPath, name, alreadyBound: true);
             }
         }
     }
+
+    /// <summary>
+    /// The zones every play area has (<see cref="PlayAreaBase"/>) that a game may never use: the resolution zone (a game
+    /// whose ability cards have zones of their own) and the core's check zone (a game without top card checks, or with a
+    /// check zone of its own). A board without a view for one binds without it; a card moving into or out of it fails.
+    /// </summary>
+    private static bool IsOptional(ICardSpace zone) => zone is ResolutionZone or CheckZone;
+
+    // The optional zones the board doesn't show, with the node that would show them
+    readonly Dictionary<ICardSpace, string> unshownOptional = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>
     /// Binds every node under <paramref name="root"/> that shows a <typeparamref name="TModel"/> (IBindable of it or
@@ -425,6 +441,11 @@ public sealed class ArcDriver : IDisposable
     // One ArC move: the zone it left and the zone it reached each get their change, with their content as of now
     private void OnCardsMoved(CardsMoved moved)
     {
+        foreach(var zone in new[] { moved.From, moved.To })
+        {
+            if(unshownOptional.TryGetValue(zone, out var node)) throw new InvalidOperationException(
+                $"{zone.GetType().Name} is used ({moved.Reason.GetType().Name} moved {string.Join(", ", moved.Cards.Select(card => card.Name))}) but the board doesn't show it: add {node}");
+        }
         var from = shown.GetValueOrDefault(moved.From);
         var to = shown.GetValueOrDefault(moved.To);
         if(from is not null) Apply(from, new ZoneCardsLeft(moved.Cards, to?.View, ZoneSnapshot.Of(moved.From)));
