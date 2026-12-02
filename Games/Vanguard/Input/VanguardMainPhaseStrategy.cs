@@ -37,7 +37,11 @@ public sealed class VanguardMainPhaseStrategy(VanguardInput input, Offered offer
             .Hint(Text.Play)
             .Drag(PlayArea.Hand, card => offered.Any<CallRequest>(call => ReferenceEquals(call.Card, card)));
         foreach(var circle in PlayArea.Rearguards) scope.Drop(circle, card => DropChoices(card, circle));
-        foreach(var swap in offered.Of<SwapRequest>()) scope.Drag(swap.From, _ => true);
+        foreach(var swap in offered.Of<SwapCardsRequest<VanguardCard>>())
+        {
+            if(swap.First is RearGuard { IsEmpty: false } first) scope.Drag(first, _ => true);
+            if(swap.Second is RearGuard { IsEmpty: false } second) scope.Drag(second, _ => true);
+        }
 
         switch(await scope.Next())
         {
@@ -48,9 +52,9 @@ public sealed class VanguardMainPhaseStrategy(VanguardInput input, Offered offer
             case CardDropped { To: RearGuard circle } drop when ReferenceEquals(drop.Choice, Choices.Call):
                 return offered.One<CallRequest>(call => ReferenceEquals(call.Card, drop.Card) && ReferenceEquals(call.Circle, circle), "Calling");
 
-            case CardDropped { From: RearGuard from } drop when ReferenceEquals(drop.Choice, Choices.Move):
-                // The game moves the unit to the other circle of its column
-                return offered.One<SwapRequest>(swap => ReferenceEquals(swap.From, from), "Moving");
+            case CardDropped { From: RearGuard from, To: RearGuard to } drop when ReferenceEquals(drop.Choice, Choices.Move):
+                // The two circles of the column trade their units
+                return offered.One<SwapCardsRequest<VanguardCard>>(swap => Swaps(swap, from, to), "Moving");
 
             case SkillActivated activated:
                 return offered.Activation(activated.Card, activated.From, activated.Skill);
@@ -64,7 +68,13 @@ public sealed class VanguardMainPhaseStrategy(VanguardInput input, Offered offer
     private IReadOnlyList<DropChoice> DropChoices(CardBase card, RearGuard circle)
     {
         if(offered.Any<CallRequest>(call => ReferenceEquals(call.Card, card) && ReferenceEquals(call.Circle, circle))) return [ Choices.Call ];
-        bool moves = offered.Any<SwapRequest>(swap => ReferenceEquals(swap.From.Card, card) && ReferenceEquals(PlayArea.GetOppositeRearguard(swap.From), circle));
+        bool moves = offered.Any<SwapCardsRequest<VanguardCard>>(swap =>
+            (ReferenceEquals(swap.First.Card, card) && ReferenceEquals(swap.Second, circle))
+            || (ReferenceEquals(swap.Second.Card, card) && ReferenceEquals(swap.First, circle)));
         return moves ? [ Choices.Move ] : [];
     }
+
+    // The swap trades exactly these two circles, in either order
+    private static bool Swaps(SwapCardsRequest<VanguardCard> swap, RearGuard a, RearGuard b)
+        => (ReferenceEquals(swap.First, a) && ReferenceEquals(swap.Second, b)) || (ReferenceEquals(swap.First, b) && ReferenceEquals(swap.Second, a));
 }

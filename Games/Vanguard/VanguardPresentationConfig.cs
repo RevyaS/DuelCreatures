@@ -1,3 +1,4 @@
+using ArC.CardGames.Actions;
 using System.Collections.Generic;
 using ArC.CardGames.Components;
 using ArC.CardGames.Vanguard;
@@ -72,7 +73,7 @@ public static class VanguardPresentationConfig
         .Animate<SuperiorCallRequest, ICardSpace, DropZone>(VanguardMoves.ToDropZone)
         .Animate<SuperiorCallRequest>(VanguardMoves.ToUnitCircle).Sound<SuperiorCallRequest, ICardSpace, RearGuard>(VanguardSfx.Call)
         .Animate<ForerunnerRequest>(VanguardMoves.ToUnitCircle)
-        .Animate<SwapRequest>(VanguardMoves.ToUnitCircle)
+        .Animate<SwapCardsRequest<VanguardCard>>(VanguardMoves.ToUnitCircle)
         .Animate<RetireRequest>(VanguardMoves.ToDropZone)
         // Guarding
         .Animate<CallGuardianRequest>(VanguardMoves.ToGuardZone)
@@ -80,11 +81,11 @@ public static class VanguardPresentationConfig
         // The battle moves the guardians and a hit rear-guard; a check reveals a card, then its trigger check sends it on
         .Animate<VanguardBattle, GuardZone, DropZone>(VanguardMoves.GuardToDropZone)
         .Animate<VanguardBattle, ICardSpace, DropZone>(VanguardMoves.ToDropZone)
-        .Animate<TriggerCheckRequest>(VanguardMoves.DeckToTriggerZone)
+        .Animate<CheckTopCardRequest>(VanguardMoves.DeckToTriggerZone)
         .Animate<TriggerCheck, TriggerZone, DamageZone>(VanguardMoves.TriggerToDamage)
         .Animate<TriggerCheck, DamageZone, DropZone>(VanguardMoves.ToDropZone)
         // Held to be read: drive and damage checks, and the opponent's guards
-        .Hold<TriggerCheckRequest>(CheckRevealHold, CheckReveal)
+        .Hold<CheckTopCardRequest>(CheckRevealHold, CheckReveal)
         .Hold<CallGuardianRequest>(GuardRevealHold, GuardReveal)
         .Hold<InterceptRequest>(GuardRevealHold, GuardReveal);
     // Drive checks into the hand, cards returned to the hand or deck: the shared hand and deck moves (ArcDriver's defaults)
