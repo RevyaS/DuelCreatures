@@ -1,3 +1,9 @@
+using ArC.CardGames;
+using ArC.CardGames.Flow;
+using ArC.CardGames.Predefined.Common;
+using ArC.CardGames.Rules;
+using ArC.CardGames.Skills;
+using ArC.CardGames.Stats;
 using ArC.CardGames.Actions;
 using System.Collections.Generic;
 using ArC.CardGames.Components;
@@ -41,8 +47,8 @@ public static class VanguardPresentationConfig
         [VanguardSfx.PhaseChangeButton] = SfxPath + "button_next_phase.ogg",
         [VanguardSfx.PowerUp] = SfxPath + "power_up.ogg",
         [VanguardSfx.CriticalUp] = SfxPath + "trigger_critical.ogg",
-        [VanguardSfx.Draw] = SfxPath + "card_draw.ogg",
-        [VanguardSfx.Shuffle] = SfxPath + "deck_shuffle.ogg",
+        [CommonSfx.Draw] = SfxPath + "card_draw.ogg",
+        [CommonSfx.Shuffle] = SfxPath + "deck_shuffle.ogg",
         [VanguardSfx.SkillActivated] = SfxPath + "skill.ogg",
     };
 
@@ -55,7 +61,7 @@ public static class VanguardPresentationConfig
     // Cues that come in bursts (the opening draws, several power ups at once): how close together each may play
     public static readonly Dictionary<SfxCue, SfxSpacing> SfxSpacings = new()
     {
-        [VanguardSfx.Draw] = new(Gap: 0.08f, MaxWaiting: 5),
+        [CommonSfx.Draw] = new(Gap: 0.08f, MaxWaiting: 5),
         [VanguardSfx.PowerUp] = new(Gap: 0.2f, MaxWaiting: 2),
         [VanguardSfx.CriticalUp] = new(Gap: 0.2f, MaxWaiting: 2),
     };
@@ -88,6 +94,21 @@ public static class VanguardPresentationConfig
         .Hold<CheckTopCardRequest>(CheckRevealHold, CheckReveal)
         .Hold<CallGuardianRequest>(GuardRevealHold, GuardReveal)
         .Hold<InterceptRequest>(GuardRevealHold, GuardReveal);
+
+    /// <summary>
+    /// Every sound a Vanguard game makes on its own, by event (the player's buttons and aims sound from their input;
+    /// rides and calls from their moves, above).
+    /// </summary>
+    public static BoardSounds VanguardSounds(this BoardSounds sounds) => sounds
+        .Common()
+        // The mulligan's draws (the opening hand, the redraw) are its phase's
+        .On<CardsMoved>(CommonSfx.Draw, moved => BoardSounds.IsDraw(moved) && moved.Reason is PhaseProcedure { Phase: MulliganPhase }, moved => moved.PlayArea)
+        .On<PhaseStartedEvent>(VanguardSfx.PhaseChange, started => started.Phase is VanguardAttackPhase or EndPhase)
+        .On<SkillUseStartedEvent>(VanguardSfx.SkillActivated, where: started => started.Run.PlayArea)
+        // A power up, not a guard's shield or a boost (the battle shows those)
+        .On<StatChanged<int>>(VanguardSfx.PowerUp, changed => ReferenceEquals(changed.Which, VanguardStats.Power)
+            && changed.New > changed.Old && changed.Cause is not (GuardShieldRequest or BoostRequest));
+
     // Drive checks into the hand, cards returned to the hand or deck: the shared hand and deck moves (ArcDriver's defaults)
 
     // Once, when a Vanguard board starts: its moves and sounds (its card scene is in VanguardStyle.tres)
@@ -119,7 +140,5 @@ public static class VanguardSfx
     public static readonly SfxCue PhaseChangeButton = new(nameof(PhaseChangeButton));
     public static readonly SfxCue PowerUp = new(nameof(PowerUp));
     public static readonly SfxCue CriticalUp = new(nameof(CriticalUp));
-    public static readonly SfxCue Draw = new(nameof(Draw));
-    public static readonly SfxCue Shuffle = new(nameof(Shuffle));
     public static readonly SfxCue SkillActivated = new(nameof(SkillActivated));
 }

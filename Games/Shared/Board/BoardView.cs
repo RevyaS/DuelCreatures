@@ -25,6 +25,7 @@ public abstract partial class BoardView<TSession, TPlayArea> : Control, IProvide
     TSession? session;
     PresentationContext? presentation;
     ArcDriver? driver;
+    BoardSounds? sounds;
 
     PresentationContext IProvide<PresentationContext>.Value() => presentation ?? throw NotShown<PresentationContext>();
     ArcDriver IProvide<ArcDriver>.Value() => driver ?? throw NotShown<ArcDriver>();
@@ -38,7 +39,12 @@ public abstract partial class BoardView<TSession, TPlayArea> : Control, IProvide
     {
         PlayerHand = GetNode<HandZone>($"%{nameof(PlayerHand)}");
         OppHand = GetNode<HandZone>($"%{nameof(OppHand)}");
+        // The shared sounds' streams; a game registers its own after this (BoardView._Ready first)
+        CommonSfx.Register();
+        GetNode<SfxPlayer>("%SfxPlayer").Listen(Sfx);
     }
+
+    public override void _ExitTree() => sounds?.Dispose();
 
     /// <summary>The play areas of <paramref name="session"/>'s game: player 1's, the human's, and player 2's.</summary>
     public (TPlayArea Player, TPlayArea Opponent) AreasOf(TSession session)
@@ -69,6 +75,12 @@ public abstract partial class BoardView<TSession, TPlayArea> : Control, IProvide
     protected virtual void Configure(ArcDriver driver, TSession session) {}
 
     /// <summary>
+    /// Which sounds the game's events play, all in one place (see <see cref="BoardSounds"/>): the common ones (a draw, a
+    /// shuffle) unless the game says otherwise.
+    /// </summary>
+    protected virtual void Sounds(BoardSounds sounds, TSession session) => sounds.Common();
+
+    /// <summary>
     /// Shows <paramref name="session"/> on this board (once its game has started, so every zone exists), face-down cards
     /// in <paramref name="sleeves"/>. <paramref name="resolution"/> shows both play areas' resolution zones (one slot on
     /// the HUD, outside the board); without it the board must show them itself.
@@ -87,6 +99,8 @@ public abstract partial class BoardView<TSession, TPlayArea> : Control, IProvide
         // Every other zone, and anything else in the play area scenes, by name
         driver.BindBoard(this, board, area => HiddenZones(area));
         Configure(driver, session);
+        sounds = new BoardSounds(session.EventBus, presenter, Sfx, board.Player1Area, board.Player2Area);
+        Sounds(sounds, session);
         driver.UseSleeves(sleeves, new[] { board.Player1Area, board.Player2Area }.SelectMany(SecondDeckZones));
         driver.Start();
         return driver;

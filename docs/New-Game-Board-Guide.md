@@ -68,9 +68,13 @@ scene passes `BoardSleeves.Defaults<MyCard>()`. A player picks with `DataManager
 **Moves and sounds** (copy `Games/Vanguard/VanguardPresentationConfig.cs`):
 
 - `Register()`: `PresentationConfig.Register(Moves, SfxStreams)`.
-- `CardMove`s with their `Transition`s, and `SfxCue`s with their streams.
+- `CardMove`s with their `Transition`s, and `SfxCue`s with their streams. Draw and shuffle are `CommonSfx` (streams in
+  `Assets/Shared/Sfx/`, registered by `BoardView`); a game may map them to its own files in its `SfxStreams`.
+- Sounds of the game's events, all in one list: override `BoardView.Sounds(BoardSounds, session)` (default
+  `sounds.Common()`: draw, shuffle) with `sounds.Common().On<TEvent>(cue, when, where)`, as `VanguardSounds` does. Only
+  the player's own input (a button, an aim) plays sounds from its code.
 - An extension like `ShowVanguardMoves(this ArcDriver driver)`: `driver.Animate<Called>(Moves.ToUnitCircle)
-  .Sound<Called>(Sfx.Call)` for each move reason, and `.Hold<TriggerCheckRequest>(seconds, sides)` for moves to read
+  .Sound<Called>(Sfx.Call)` for each move reason, and `.Hold<CheckTopCardRequest>(seconds, sides)` for moves to read
   before the game goes on. The most specific registered reason type wins. A reason that moves cards to several places
   (a request or procedure being resolved) is told apart by its zones: `.Animate<VanguardBattle, GuardZone, DropZone>(…)`,
   checked first. Moves to the hand and the deck have defaults.
@@ -213,7 +217,7 @@ what differs:
 - `Act(offered, where)`: the phase and window strategies (the default throws, naming the phase);
 - `ChooseCards`: cards to pick (on the field by their zones, else the card selection screen with the game's tags);
 - `Answer`/`AnswerConfirm`: its own questions (Vanguard's mulligan and triggers), then `base`;
-- `OnActivated` (make the game's `MyInput`), `OnShown`, `Subscribe` (sounds, a chain), `OnSkillStarted/Ended`,
+- `OnActivated` (make the game's `MyInput`), `OnShown`, `Subscribe` (a chain; sounds go in `BoardView.Sounds`), `OnSkillStarted/Ended`,
   `HintLabel`, `FieldRoot`, `CardAsking`, and the prompt texts (exports).
 
 Then copy `Games/Vanguard/Input/` (or `Games/YuGiOh/Input/`) for the strategies.

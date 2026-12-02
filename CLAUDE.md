@@ -87,6 +87,10 @@ ArC session ── CardsMoved / CardTurned / DeckShuffled ──▶ ArcDriver �
 - **HUD:** card details are built from parts (`Games/Shared/HUD/CardDetails/`, per-game scenes); activation buttons are
   gated by `IActivationGate`. Prompt panels sit in a `PromptLayer` (swipe down collapses, swipe up/tap restores) with
   `ResolvingSkillDetails` (the player's own skill pinned while it's activated or resolved).
+- **Sounds:** what the game's events play is one list per game, `BoardView.Sounds` (`BoardSounds.On<TEvent>(cue,
+  when, where)`, played in step with the board, on the side the event happened); `CommonSfx` (Draw, Shuffle) and
+  `sounds.Common()` are shared. Move sounds by reason are `ArcDriver.Sound`; only the player's input sounds from its code.
+  Every board scene has a `%SfxPlayer`.
 - **Looks:** `CardGameStyle` resources (`Games/<Game>/<Game>Style.tres`: card scene, art folder, default sleeve,
   sleeve choices), registered by card type in `Games/CardGames.cs`. Card faces: `CardFaceText` labels (unique names)
   bound and filled by the game's `Card` subclass (`FindNodes`, `ShowFace`), in `CardFacePanel`s; no script per text. Art: `res://Assets/Cards/<Game>/<CardNameWithoutSpacesOrPunctuation>.png` (`Assets/` is

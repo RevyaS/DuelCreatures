@@ -21,9 +21,10 @@ public partial class VanguardBoardView : BoardView<VanguardGameSession, Vanguard
         base._Ready();
         // Vanguard's moves, sounds and card scene for the shared components
         VanguardPresentationConfig.Register();
-        GetNode<SfxPlayer>("%SfxPlayer").Listen(Sfx);
         Player1Area = GetNode<VanguardPlayAreaView>($"%{nameof(Player1Area)}");
     }
+
+    protected override void Sounds(BoardSounds sounds, VanguardGameSession session) => sounds.VanguardSounds();
 
     protected override TwoPlayerBoard<VanguardPlayArea> BoardOf(VanguardGameSession session) => session.Game.Board;
 

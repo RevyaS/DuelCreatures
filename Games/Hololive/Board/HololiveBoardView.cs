@@ -13,5 +13,9 @@ public partial class HololiveBoardView : BoardView<HololiveGameSession, Hololive
 
     protected override void Configure(ArcDriver driver, HololiveGameSession session) => memberStates = new MemberStates(session, driver);
 
-    public override void _ExitTree() => memberStates?.Dispose();
+    public override void _ExitTree()
+    {
+        base._ExitTree();
+        memberStates?.Dispose();
+    }
 }

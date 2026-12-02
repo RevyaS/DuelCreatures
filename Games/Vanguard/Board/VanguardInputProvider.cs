@@ -61,44 +61,6 @@ public partial class VanguardInputProvider : GameInputProvider<VanguardGameSessi
     protected override GameChoices CreateChoices(VanguardInput input) => new VanguardChoices(input);
     protected override void OnInputCreated(VanguardInput input) => guard = new(input);
 
-    protected override void OnSkillStarted(SkillRun run) => Cue(VanguardSfx.SkillActivated);
-
-    // Sounds for what the game does
-    protected override IEnumerable<IDisposable> Subscribe(EventBus eventBus) =>
-    [
-        eventBus.Subscribe<PhaseStartedEvent>(phaseStarted => {
-            if(phaseStarted.Phase is VanguardAttackPhase or EndPhase) {
-                Cue(VanguardSfx.PhaseChange);
-            }
-        }),
-        eventBus.Subscribe<DeckShuffledEvent>(_ => {
-            Cue(VanguardSfx.Shuffle);
-        }),
-        eventBus.Subscribe<CardsMoved>(cardsMoved => {
-            // A draw's reason is its DrawRequest; the mulligan draws (the opening hand, the redraw) are its phase's
-            if(cardsMoved.From is Deck && cardsMoved.To is Hand
-                && cardsMoved.Reason is DrawRequest or PhaseProcedure { Phase: MulliganPhase }) {
-                Cue(VanguardSfx.Draw);
-            }
-        }),
-        eventBus.Subscribe<StatChanged<int>>(statChanged => {
-            if(ReferenceEquals(statChanged.Which, VanguardStats.Power)
-                && statChanged.New > statChanged.Old
-                && statChanged.Cause is not GuardShieldRequest
-                && statChanged.Cause is not BoostRequest) {
-                Cue(VanguardSfx.PowerUp);
-            }
-        }),
-    ];
-
-    // A sound for something the game did: played in step with the board (ArC runs ahead of what is shown), so e.g. the
-    // second drive check's power up sounds when that check is shown, not together with the first
-    private void Cue(SfxCue cue)
-    {
-        if(InputOrNull is not { } current) return;
-        current.Presentation.Present(() => current.Presentation.PlaySfx(cue));
-    }
-
     #region Questions
     protected override async Task<Request> Act(Offered offered, object where) => where switch
     {

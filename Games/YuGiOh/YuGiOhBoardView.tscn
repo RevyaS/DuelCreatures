@@ -7,6 +7,8 @@
 [ext_resource type="PackedScene" path="res://Games/Shared/Board/Zones/HandZone.tscn" id="2_hand"]
 [ext_resource type="PackedScene" path="res://Games/Shared/Board/Zones/CardBox.tscn" id="3_box"]
 
+[ext_resource type="PackedScene" path="res://Games/Shared/Audio/SfxPlayer.tscn" id="sfx_player"]
+
 [node name="YuGiOhBoardView" type="MarginContainer"]
 offset_right = 1080.0
 offset_bottom = 1372.0
@@ -107,3 +109,6 @@ layout_mode = 2
 mouse_filter = 2
 script = ExtResource("20_lines")
 IndicatorScene = ExtResource("21_indicator")
+
+[node name="SfxPlayer" parent="." instance=ExtResource("sfx_player")]
+unique_name_in_owner = true
