@@ -118,6 +118,7 @@ Inspectable = false
 HighlightColor = Color(1, 0.85, 0.2, 1)
 HighlightWidth = 4.0
 CardHighlightColor = Color(1, 0.85, 0.2, 1)
+ShowCount = true
 
 [node name="BackArea" type="HBoxContainer" parent="VBoxContainer"]
 layout_mode = 2
