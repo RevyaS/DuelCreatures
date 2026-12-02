@@ -96,7 +96,7 @@ public static class VanguardPresentationConfig
         .Hold<InterceptRequest>(GuardRevealHold, GuardReveal);
 
     /// <summary>
-    /// Every sound a Vanguard game makes on its own, by event (the player's buttons and aims sound from their input;
+    /// Every sound a Vanguard game makes on its own, by event (the player's buttons and the attack target sound from their input;
     /// rides and calls from their moves, above).
     /// </summary>
     public static BoardSounds VanguardSounds(this BoardSounds sounds) => sounds
@@ -107,7 +107,8 @@ public static class VanguardPresentationConfig
         .On<SkillUseStartedEvent>(VanguardSfx.SkillActivated, where: started => started.Run.PlayArea)
         // A power up, not a guard's shield or a boost (the battle shows those)
         .On<StatChanged<int>>(VanguardSfx.PowerUp, changed => ReferenceEquals(changed.Which, VanguardStats.Power)
-            && changed.New > changed.Old && changed.Cause is not (GuardShieldRequest or BoostRequest));
+            && changed.New > changed.Old && changed.Cause is not (GuardShieldRequest or BoostRequest))
+        .On<StatChanged<int>>(VanguardSfx.CriticalUp, changed => ReferenceEquals(changed.Which, VanguardStats.Critical) && changed.New > changed.Old);
 
     // Drive checks into the hand, cards returned to the hand or deck: the shared hand and deck moves (ArcDriver's defaults)
 
