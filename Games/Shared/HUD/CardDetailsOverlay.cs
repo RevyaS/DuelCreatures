@@ -8,7 +8,8 @@ using Godot;
 /// Control in the input provider scene and put the game's details scene (a CardDetailsView, the first one under it is
 /// used) under it, where details go over the board: no overlay scene per game. While an input screen is up, the
 /// details are fitted into its DetailsSpace instead, and presses go through to the screen (a tap on another card shows
-/// that one's details instead); they close with the screen. With <see cref="ClosesOnPressOutside"/> off (a board that
+/// that one's details instead); they close with the screen. While the screen is collapsed to look at the board, details
+/// show where they do over the board; collapsing or bringing the screen back closes the details shown. With <see cref="ClosesOnPressOutside"/> off (a board that
 /// leaves the details a space of their own, e.g. YuGiOh's), the details stay over the board until hidden or replaced,
 /// and presses elsewhere reach the board.
 /// </summary>
@@ -33,8 +34,17 @@ public partial class CardDetailsOverlay : Control
         homeOffsets = [ details.OffsetLeft, details.OffsetTop, details.OffsetRight, details.OffsetBottom ];
     }
 
-    public override void _EnterTree() => InputScreen.CurrentChanged += OnScreenChanged;
-    public override void _ExitTree() => InputScreen.CurrentChanged -= OnScreenChanged;
+    public override void _EnterTree()
+    {
+        InputScreen.CurrentChanged += OnScreenChanged;
+        PromptLayer.AnyCollapsedChanged += Hide;
+    }
+
+    public override void _ExitTree()
+    {
+        InputScreen.CurrentChanged -= OnScreenChanged;
+        PromptLayer.AnyCollapsedChanged -= Hide;
+    }
 
     // Details shown on a screen go with it
     private void OnScreenChanged()

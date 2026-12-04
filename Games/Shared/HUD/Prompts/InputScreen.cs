@@ -7,6 +7,7 @@ using Godot;
 /// its %SwipeArea shows the board, swiping up or tapping the bar returns, and collapsing never answers. Only one screen
 /// is up at a time: opening one while another is up is a bug and fails, naming the question the other is answering.
 /// Its subclass opens it with <see cref="UpdatePrompt"/> when a question comes and closes it with <see cref="Close"/>.
+/// A %ViewBoard button (a Button, optional in the layout) collapses the layer too.
 /// <para>
 /// Its skill banner (the ResolvingSkillDetails in its layout, if any) shows the game's <see cref="CardDetails"/> scene,
 /// instanced into it when the screen is ready; <see cref="ShowSkillBanner"/> previews it in the editor.
@@ -87,6 +88,7 @@ public abstract partial class InputScreen : Control, ICollapsiblePrompt
             throw new InvalidOperationException($"{GetPath()}: set {nameof(CardDetails)} to the game's card details scene, for its skill banner");
         }
         Hide();
+        if(GetNodeOrNull<BaseButton>("%ViewBoard") is { } viewBoard) viewBoard.Pressed += () => layer?.Collapse();
         for(var node = GetParent(); node is not null; node = node.GetParent())
         {
             if(node is not PromptLayer found) continue;

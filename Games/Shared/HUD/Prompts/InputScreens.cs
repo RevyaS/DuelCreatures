@@ -6,9 +6,10 @@ using Godot;
 /// <summary>
 /// The input screens every game's input provider has in its PromptLayer, by unique name: %FieldSelect (circles, zones,
 /// units on the enlarged field), %CardSelect (cards from anywhere else) and %SwipeUp (one skill or option). A card tapped
-/// on any of them shows its details (<see cref="Find"/>'s showDetails).
+/// on any of them shows its details (<see cref="Find"/>'s showDetails). %CardArrange (putting cards in order) is optional:
+/// a game whose cards are never ordered leaves it out.
 /// </summary>
-public sealed record InputScreens(FieldSelectScreen FieldSelect, CardSelectScreen CardSelect, SwipeUpPicker SwipeUp)
+public sealed record InputScreens(FieldSelectScreen FieldSelect, CardSelectScreen CardSelect, SwipeUpPicker SwipeUp, CardArrangeScreen? CardArrange)
 {
     /// <summary>The screens under <paramref name="owner"/>, a tapped card's details going to <paramref name="showDetails"/>.</summary>
     public static InputScreens Find(Node owner, Action<CardDetail> showDetails)
@@ -16,9 +17,11 @@ public sealed record InputScreens(FieldSelectScreen FieldSelect, CardSelectScree
         var screens = new InputScreens(
             owner.GetNode<FieldSelectScreen>($"%{nameof(FieldSelect)}"),
             owner.GetNode<CardSelectScreen>($"%{nameof(CardSelect)}"),
-            owner.GetNode<SwipeUpPicker>($"%{nameof(SwipeUp)}"));
+            owner.GetNode<SwipeUpPicker>($"%{nameof(SwipeUp)}"),
+            owner.GetNodeOrNull<CardArrangeScreen>($"%{nameof(CardArrange)}"));
         screens.FieldSelect.CardPressed += card => showDetails(new CardDetail(card));
         screens.CardSelect.CardPressed += card => showDetails(new CardDetail(card));
+        if(screens.CardArrange is { } arrange) arrange.CardPressed += card => showDetails(new CardDetail(card));
         return screens;
     }
 

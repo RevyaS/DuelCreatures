@@ -84,7 +84,7 @@ ArC session ── CardsMoved / CardTurned / DeckShuffled ──▶ ArcDriver �
   from a row onto one-card spaces (`Assign`) or onto one zone holding several (`PlaceInGroup`, a `LineZone`), and picks
   cards on the field, a row card dragged onto one or a tap giving it the leftmost (`PickCardsOnField`). `CardPromptScreen.tscn`
   has the card selection screen's layout for a question about cards answered by its buttons (cards only to read); a
-  game that uses it instances it itself (Hololive's `HololiveInput.CardPrompt`). Each game's
+  game that uses it instances it itself (Hololive's `HololiveInput.CardPrompt`). `CardArrangeScreen.tscn` (same layout) answers ArC's `Order` questions about cards (drag a card to its place, OK); a provider that has a `%CardArrange` gets it in `InputScreens.CardArrange` (Hololive has one). A screen's optional `%ViewBoard` button collapses the prompts (the card selection screen has one); while collapsed, card details show in their place over the board, not in the screen's `DetailsSpace`. Each game's
   instance sets the fit: `FieldZoom`, `TopShare`/`FieldShare`, `FieldMargin…` (outlined on `%FieldFocus` in the editor).
 - **HUD:** card details are built from parts (`Games/Shared/HUD/CardDetails/`, per-game scenes); activation buttons are
   gated by `IActivationGate`. Prompt panels sit in a `PromptLayer` (swipe down collapses, swipe up/tap restores) with
@@ -174,10 +174,11 @@ Hololive (`HololiveMulliganStrategy`, `HololiveCheerStrategy`, `HololiveMainPhas
   a mascot/tool/fan onto the member (**Attach**), any other support onto the board's `SkillActivationArea` (**Play**,
   `InputScope.DropToActivate`), or press its effect in its details; drag a back member onto the collab position
   (**Collab**) or the center (**Baton Pass**, then the cheers to archive). Skills from the card details. Next Phase.
-- Card details (`HololiveCardInspector.tscn`, at the top left, across from the Resolution): the card big
+- Card details (`HololiveCardInspector.tscn`, at the top left, across from the Resolution; its size is the root's `CardScale`): the card big
   (`HololiveInspectedCard`, a member in play with its state) with what's attached to it stacked behind; a swipe left or
   right turns the stack and the details show the card in front. A footer inside the card lists the arts, one per row:
-  cheer cost icons, name, damage (`HololiveArtsPart`), then the skills. The old `HololiveCardDetails.tscn` is the
+  cheer cost icons, name, damage (`HololiveArtsPart`), then the skills; the footer (`CardDetailsFooter`) is only as
+  tall as its rows, grows up from the card's bottom to `MaxShare` of it then scrolls, and hides with nothing to show. The old `HololiveCardDetails.tscn` is the
   screens' skill banner.
 - Performance (no dragging): tap the center or collab, press an art in its details (one art = one attack); an art
   that reaches several members asks which on the field selection screen (Cancel comes back). Next Phase.

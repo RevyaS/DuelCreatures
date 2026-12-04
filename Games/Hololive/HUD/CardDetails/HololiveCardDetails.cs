@@ -11,9 +11,36 @@ using Effect = ArC.CardGames.Skills.Effect;
 /// Hololive's card details: fills the card's values into the scene's unique-named nodes in <see cref="ShowValues"/>
 /// (%HP, %Level, %BatonPass, %Colors, %Tags), each optional: a layout that shows the card itself may leave them out.
 /// A support played from the hand has its effect as a button there (pressing it plays the card, when the game offers it).
+/// A layout showing the card big (an %Inspected HololiveInspectedCard) takes its size from <see cref="CardScale"/>, so
+/// it's set where the layout is instanced.
 /// </summary>
 public partial class HololiveCardDetails : CardDetailsView
 {
+    float cardScale = 0.7f;
+
+    /// <summary>The size of the card shown big (%Inspected, if the layout has it), a ratio of the card component's own size.</summary>
+    [Export(PropertyHint.Range, "0.05, 2.0, 0.01, or_greater")]
+    public float CardScale
+    {
+        get => cardScale;
+        set
+        {
+            cardScale = value;
+            if(IsInsideTree()) ApplyCardScale();
+        }
+    }
+
+    public override void _Ready()
+    {
+        base._Ready();
+        ApplyCardScale();
+    }
+
+    private void ApplyCardScale()
+    {
+        if(GetNodeOrNull<HololiveInspectedCard>("%Inspected") is { } inspected) inspected.CardScale = cardScale;
+    }
+
     /// <summary>How cheers of any colour read in a cost.</summary>
     [Export] public string ColorlessText { get; set; } = "Colorless";
     /// <summary>A cost of no cheers.</summary>

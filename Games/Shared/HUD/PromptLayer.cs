@@ -25,6 +25,8 @@ public partial class PromptLayer : Control
 
     /// <summary>The layer collapsed (true: the board shows) or came back up (false).</summary>
     public event System.Action<bool>? CollapsedChanged;
+    /// <summary>Any prompt layer collapsed or came back up.</summary>
+    public static event System.Action? AnyCollapsedChanged;
 
     public override void _Ready()
     {
@@ -64,6 +66,7 @@ public partial class PromptLayer : Control
         handle.MoveToFront();
         SlideTo(Size.Y - HandleHeight);
         CollapsedChanged?.Invoke(true);
+        AnyCollapsedChanged?.Invoke();
     }
 
     public void Expand()
@@ -72,6 +75,7 @@ public partial class PromptLayer : Control
         collapsed = false;
         SlideTo(0, () => handle.Visible = false);
         CollapsedChanged?.Invoke(false);
+        AnyCollapsedChanged?.Invoke();
     }
 
     bool HasContent => prompts.Any(prompt => prompt.IsShowing);
@@ -86,6 +90,7 @@ public partial class PromptLayer : Control
             handle.Visible = false;
             Position = Position with { Y = 0 };
             CollapsedChanged?.Invoke(false);
+            AnyCollapsedChanged?.Invoke();
         }
     }
 

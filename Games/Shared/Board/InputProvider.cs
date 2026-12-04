@@ -189,8 +189,21 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
         return Answered(await ResolvingSkills.Asking(() => AnswerConfirm(question)));
     }
 
-    // No game asks for an order yet
-    public virtual Task<IReadOnlyList<T>> Order<T>(Ordering<T> question) => throw new UnansweredQuestion(question.Purpose, question.Prompt, typeof(T), "ordering has no gesture yet");
+    /// <summary>Cards put in order on the card arrange screen (%CardArrange); anything else, or no such screen, has no gesture.</summary>
+    public virtual async Task<IReadOnlyList<T>> Order<T>(Ordering<T> question)
+    {
+        EnsureActivated();
+        await Presenter.WhenIdle();
+        if(!typeof(CardBase).IsAssignableFrom(typeof(T)))
+        {
+            throw new UnansweredQuestion(question.Purpose, question.Prompt, typeof(T), "only cards can be put in order");
+        }
+        var arrange = Screens.CardArrange
+            ?? throw new UnansweredQuestion(question.Purpose, question.Prompt, typeof(T), "the input provider has no %CardArrange screen");
+        var cards = question.Items.Cast<CardBase>().ToList();
+        var ordered = await ResolvingSkills.Asking(() => arrange.Arrange(cards, question.Prompt));
+        return Answered(question.Expect(ordered.Cast<T>().ToList()));
+    }
 
     /// <summary>
     /// The shared answer by the question's shape: zones on the field selection screen, cards by <see cref="ChooseCards"/>,
