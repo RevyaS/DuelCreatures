@@ -70,8 +70,11 @@ public partial class HololiveInspectedCard : Control, ICardDetailPart
             .Concat(member.Attached(HololiveAttachments.Cheers).Cards);
     }
 
+    // A member on the stage, with its state there; null for any other card (an oshi has no HP, damage or attachments)
     private static CardInPlay? InPlay(CardDetail detail)
-        => detail.From is IFieldSpace field ? field.CardsInPlay.FirstOrDefault(inPlay => ReferenceEquals(inPlay.Card, detail.Card)) : null;
+        => detail.Card is HololiveMemberCard && detail.From is IFieldSpace field
+            ? field.CardsInPlay.FirstOrDefault(inPlay => ReferenceEquals(inPlay.Card, detail.Card))
+            : null;
 
     private void Render()
     {
@@ -85,9 +88,10 @@ public partial class HololiveInspectedCard : Control, ICardDetailPart
             var node = CardScenes.Create(card);
             node.IgnoreMouse();
             AddChild(node);
+            // Listed at once, so it's sized and freed with the others whatever comes next
+            shown.Add(node);
             if(depth > 0) node.Modulate = BehindTint;
             else if(front == 0 && root is not null && InPlay(root) is { } member && node is HololiveCardComponent face) face.ShowInPlay(StateOf(member));
-            shown.Add(node);
         }
         if(CountLabel is { } count)
         {
