@@ -141,8 +141,8 @@ game whose components need the session adds `IProvide<TSession>` from `Session` 
   - `%SfxPlayer`.
   - Every play area has a `Resolution` zone (ability cards resolving with no zone to go to). One `CardSlot` named
 	`%Resolution` in the input provider's HUD shows both players' (`ArcDriver.BindShared`); it's hidden while empty.
-    It and the core's `CheckZone` (top card checks in a game without a check zone of its own) are optional: a board
-    without a view for one binds without it, and the driver throws on the first card moved there, naming the node to add.
+	It and the core's `CheckZone` (top card checks in a game without a check zone of its own) are optional: a board
+	without a view for one binds without it, and the driver throws on the first card moved there, naming the node to add.
 - **Script:** one method, called once the game has started:
 
 ```csharp
@@ -270,10 +270,10 @@ result. The game says only who plays and how to play again:
 
 ```csharp
 protected override SessionSetup<MyGameSession, MyServices> Build(Func<MyServices, IPlayerInput> player)
-    => new MySessionBuilder()
-        .Player1(new(playerDeck), player)
-        .Player2(opponentProfile, services => new MyBot(services.Game.Player2, services.DataQuery, Difficulty))
-        .Build();
+	=> new MySessionBuilder()
+		.Player1(new(playerDeck), player)
+		.Player2(opponentProfile, services => new MyBot(services.Game.Player2, services.DataQuery, Difficulty))
+		.Build();
 protected override void PlayNextGame() => GUIManager.Get(this).PlayMyGame(playerDeck);
 protected override IEnumerable<ChoiceDialog.Choice> DeckChoices() => …;   // each starts a game
 ```
