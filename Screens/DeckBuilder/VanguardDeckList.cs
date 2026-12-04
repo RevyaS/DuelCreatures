@@ -7,8 +7,8 @@ using Godot;
 /// <summary>A deck's overview: starter, clan, trigger counts and its cards per grade.</summary>
 public partial class VanguardDeckList : VBoxContainer
 {
-    const float StarterScale = 0.7f;
-    const float CardScale = 0.56f;
+    const float StarterScale = 0.35f;
+    const float CardScale = 0.28f;
     const int CardsPerRow = 5;
     const int FontSize = 32;
 

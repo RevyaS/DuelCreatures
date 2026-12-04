@@ -12,15 +12,15 @@ bg_color = Color(0, 0, 0, 0.6)
 script = ExtResource("2_01b6i")
 
 [node name="MarginContainer" parent="Border/Face" index="1"]
-theme_override_constants/margin_bottom = 69
+theme_override_constants/margin_bottom = 138
 
 [node name="LevelPanel" type="PanelContainer" parent="Border" index="2"]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -140.0
-offset_bottom = 56.0
+offset_left = -280.0
+offset_bottom = 112.0
 grow_horizontal = 0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_face")
@@ -29,7 +29,7 @@ script = ExtResource("5_panel")
 [node name="Level" type="Label" parent="Border/LevelPanel" index="0"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 72
+theme_override_font_sizes/font_size = 144
 text = "★4"
 horizontal_alignment = 1
 script = ExtResource("2_text")
@@ -41,7 +41,7 @@ anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -58.0
+offset_top = -116.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
@@ -55,7 +55,7 @@ layout_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 50
+theme_override_font_sizes/font_size = 100
 text = "1800"
 horizontal_alignment = 1
 script = ExtResource("2_text")
@@ -64,7 +64,7 @@ script = ExtResource("2_text")
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 50
+theme_override_font_sizes/font_size = 100
 text = "1000"
 horizontal_alignment = 1
 script = ExtResource("2_text")

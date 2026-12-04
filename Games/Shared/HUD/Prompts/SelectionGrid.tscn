@@ -10,7 +10,7 @@ offset_bottom = 560.0
 horizontal_scroll_mode = 0
 script = ExtResource("1_grid")
 ItemScene = ExtResource("2_item")
-CardScale = 0.8
+CardScale = 0.4
 VisibleRows = 1.0
 
 [node name="Items" type="HFlowContainer" parent="."]

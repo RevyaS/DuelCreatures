@@ -5,7 +5,7 @@ using Godot;
 /// <summary>A card shown big, with how many copies are owned and in the deck, and its details.</summary>
 public partial class VanguardCardInfo : VBoxContainer
 {
-    const float CardScale = 2.8f;
+    const float CardScale = 1.4f;
 
     Label Owned = null!;
     Control CardSlot = null!;

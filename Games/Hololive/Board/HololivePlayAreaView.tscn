@@ -79,7 +79,7 @@ CardHighlightColor = Color(1, 0.85, 0.2, 1)
 TargetColor = Color(1, 0.85, 0.2, 0.45)
 SwipeDistance = 60.0
 SwipeMaxTime = 0.35
-CardScale = 0.6
+CardScale = 0.3
 
 [node name="Center" parent="VBoxContainer/TopArea/MarginContainer/HBoxContainer" instance=ExtResource("3_bu7pr")]
 unique_name_in_owner = true
@@ -90,7 +90,7 @@ CardHighlightColor = Color(1, 0.85, 0.2, 1)
 TargetColor = Color(1, 0.85, 0.2, 0.45)
 SwipeDistance = 60.0
 SwipeMaxTime = 0.35
-CardScale = 0.6
+CardScale = 0.3
 
 [node name="Oshi" parent="VBoxContainer/TopArea/MarginContainer/HBoxContainer" instance=ExtResource("3_bu7pr")]
 unique_name_in_owner = true
@@ -101,7 +101,7 @@ CardHighlightColor = Color(1, 0.85, 0.2, 1)
 TargetColor = Color(1, 0.85, 0.2, 0.45)
 SwipeDistance = 60.0
 SwipeMaxTime = 0.35
-CardScale = 0.6
+CardScale = 0.3
 
 [node name="QuarterTurnContainer2" type="Container" parent="VBoxContainer/TopArea"]
 layout_mode = 2

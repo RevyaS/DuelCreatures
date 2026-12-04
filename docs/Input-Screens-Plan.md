@@ -41,7 +41,7 @@ Shared parts that make it (all scenes):
 | Asking skill | `SkillBanner.tscn` | The skill demanding the input, small: name + that skill's text only. It is a `ResolvingSkillDetails` holding a compact details scene per game (`VanguardSkillBanner.tscn`: `CardNamePart` + `SkillTextPart`). Not closable; goes when the skill finishes, as today. |
 | Prompt | `PromptHeader.tscn` | The hint text and a counter ("2 / 3"). Replaces `InputHintLabel` while a screen is up. |
 | Pick list | `SelectionGrid.tscn` | 1–3 rows of items (scrolls beyond), each an instance of its `[Export] PackedScene ItemScene` (`SelectableCard.tscn`). |
-| One card to pick | `SelectableCard.tscn` | Holds the game's card scene (from `CardGameStyle`) at `CardScale`, and `%Overlays`: a card-sized layer (300x420, scaled with the card) holding `%Badge`, `%Tag` and `%Facing`. A tap shows the card's details and, where cards are picked, picks or drops it (picked: outlined, `PickedOutline`; can't be picked now: tinted, `DimmedTint`). API in section 7. |
+| One card to pick | `SelectableCard.tscn` | Holds the game's card scene (from `CardGameStyle`) at `CardScale`, and `%Overlays`: a layer with a card's shape at its own size (300x420, scaled to the card's width) holding `%Badge`, `%Tag` and `%Facing`. A tap shows the card's details and, where cards are picked, picks or drops it (picked: outlined, `PickedOutline`; can't be picked now: tinted, `DimmedTint`). API in section 7. |
 | Number badge | `SelectionBadge.tscn` | The "1, 2, 3" pick number. **Extracted from `CardView.tscn`'s `BadgePanel`/`Badge`**, so the board circles and the grid show the same scene. |
 | Tag | `CardTagView.tscn` | Top right of the card: where it is ("Soul", "Drop", "Hand", …) or what it's for ("Intercept"). `%Icon` and `%Text`: shows the icon, the text, or both, whichever the tag has. Section 7. |
 | Facing | `FacingIndicator.tscn` | How the card will face once answered (counter blast: face down; counter charge: face up), one node per state (`%FaceDown`, `%FaceUp`). Section 7. |
@@ -372,7 +372,7 @@ public partial class SelectableCard : Control
 - **Two indicators, each a component to design:** the location (`CardTagView.tscn`: `%Panel` with `%Icon` and
   `%Text`, each shown when the tag has one; a tag with neither fails loudly) and the facing (`FacingIndicator.tscn`:
   `%FaceDown` and `%FaceUp`, each a node of its own; swap their shade and label for graphics). Both scenes' roots are
-  a card at the card component's own size (300x420) and sit in `SelectableCard`'s `%Overlays`, which scales with the
+  a card at the overlay layer's size (300x420) and sit in `SelectableCard`'s `%Overlays`, which scales with the
   card, so they're designed as on a full-size card and keep their proportions at any `CardScale`. The pick number
   (`SelectionBadge`) is in the same layer.
 - Per game, a resource with **one property per place and role**, not a dictionary of strings, so a missing one is a

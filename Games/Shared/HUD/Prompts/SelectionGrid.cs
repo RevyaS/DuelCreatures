@@ -18,7 +18,7 @@ public partial class SelectionGrid : ScrollContainer
     /// <summary>The scene shown per card; its root is a SelectableCard.</summary>
     [Export] public PackedScene ItemScene { get; set; } = null!;
     /// <summary>Each card's size, as a ratio of the card component's own size (SizeConstants.CardDefaultSize).</summary>
-    [Export(PropertyHint.Range, "0.05, 2.0, 0.01, or_greater")] public float CardScale { get; set; } = 0.8f;
+    [Export(PropertyHint.Range, "0.05, 2.0, 0.01, or_greater")] public float CardScale { get; set; } = 0.4f;
     /// <summary>The most rows of cards the grid grows to (e.g. 1.5 shows that there's more below); more scroll.</summary>
     [Export(PropertyHint.Range, "0.5, 3.0, 0.1, or_greater")] public float VisibleRows { get; set; } = 1;
 

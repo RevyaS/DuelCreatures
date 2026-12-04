@@ -48,7 +48,7 @@ offset_left = 0.0
 offset_top = 0.0
 offset_right = 0.0
 offset_bottom = 0.0
-scale = Vector2(0.45, 0.45)
+scale = Vector2(0.225, 0.225)
 
 [node name="CardContainer2" type="Control" parent="MarginContainer/Container"]
 layout_mode = 2
@@ -66,7 +66,7 @@ offset_left = 0.0
 offset_top = 0.0
 offset_right = 0.0
 offset_bottom = 0.0
-scale = Vector2(0.45, 0.45)
+scale = Vector2(0.225, 0.225)
 
 [node name="CardContainer3" type="Control" parent="MarginContainer/Container"]
 layout_mode = 2
@@ -84,7 +84,7 @@ offset_left = 0.0
 offset_top = 0.0
 offset_right = 0.0
 offset_bottom = 0.0
-scale = Vector2(0.45, 0.45)
+scale = Vector2(0.225, 0.225)
 
 [node name="CardContainer4" type="Control" parent="MarginContainer/Container"]
 layout_mode = 2
@@ -102,7 +102,7 @@ offset_left = 0.0
 offset_top = 0.0
 offset_right = 0.0
 offset_bottom = 0.0
-scale = Vector2(0.45, 0.45)
+scale = Vector2(0.225, 0.225)
 
 [node name="CardContainer5" type="Control" parent="MarginContainer/Container"]
 layout_mode = 2
@@ -120,7 +120,7 @@ offset_left = 0.0
 offset_top = 0.0
 offset_right = 0.0
 offset_bottom = 0.0
-scale = Vector2(0.45, 0.45)
+scale = Vector2(0.225, 0.225)
 
 [node name="CardContainer6" type="Control" parent="MarginContainer/Container"]
 layout_mode = 2
@@ -138,7 +138,7 @@ offset_left = 0.0
 offset_top = 0.0
 offset_right = 0.0
 offset_bottom = 0.0
-scale = Vector2(0.45, 0.45)
+scale = Vector2(0.225, 0.225)
 
 [node name="DropArea" type="Control" parent="."]
 unique_name_in_owner = true

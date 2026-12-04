@@ -10,8 +10,8 @@ using Godot;
 /// </summary>
 public partial class VanguardDeckBuilderScreen : Control
 {
-    const float PoolCardScale = 0.7f;
-    const float DeckCardScale = 0.7f;
+    const float PoolCardScale = 0.35f;
+    const float DeckCardScale = 0.35f;
     static readonly Color StarterOutline = new(1f, 0.8f, 0.2f);
 
     DataManager DataManager = null!;

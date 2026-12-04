@@ -139,7 +139,7 @@ theme_override_constants/separation = 16
 [node name="Row" parent="Layout/Bottom/Margin/Content" instance=ExtResource("6_row")]
 unique_name_in_owner = true
 layout_mode = 2
-CardScale = 0.7
+CardScale = 0.35
 VisibleRows = 1.0
 
 [node name="Buttons" parent="Layout/Bottom/Margin/Content" instance=ExtResource("7_buttons")]

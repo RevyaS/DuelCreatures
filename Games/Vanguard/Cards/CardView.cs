@@ -56,7 +56,7 @@ public partial class CardView : Control
 
         Badge = GetNode<SelectionBadge>($"%{nameof(Badge)}");
         // Follows the view's scale
-        Badge.SetFontSize(Mathf.Max(46, (int)(50 * scale)));
+        Badge.SetFontSize(Mathf.Max(46, (int)(100 * scale)));
     }
 
     /// <summary>A short text over the card's corner, eg; the copies in the deck. Null hides it.</summary>

@@ -75,7 +75,7 @@ layout_mode = 2
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-CardScale = 0.45
+CardScale = 0.225
 VisibleRows = 1.0
 
 [node name="Buttons" parent="Layout/SwipeArea/Margin/Content" instance=ExtResource("8_buttons")]

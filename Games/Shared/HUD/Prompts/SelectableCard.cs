@@ -6,7 +6,8 @@ using Godot;
 /// One card offered on an input screen, enlarged: the game's card scene (CardScenes.Create) in %CardSlot at
 /// <see cref="CardScale"/> (a ratio of the card component's own size, SizeConstants.CardDefaultSize, as every card
 /// holder sizes its cards; the slot is that big and the layout around it follows). Over the card, %Overlays is a layer
-/// the card component's own size (300x420), scaled with the card, so what's in it is designed as on a full-size card:
+/// with a card's shape at its own size (set in the scene, 300x420), scaled to the card's width, so what's in it is
+/// designed once at that size:
 /// its pick number (%Badge, a SelectionBadge), where it is or what it's for (%Tag, a CardTagView) and how it will face
 /// (%Facing, a FacingIndicator).
 /// <para>
@@ -184,7 +185,9 @@ public partial class SelectableCard : Control
     {
         var scale = new Vector2(CardScale, CardScale);
         CardSlot.CustomMinimumSize = SizeConstants.CardDefaultSize * CardScale;
-        Overlays.Scale = scale;
+        // The overlays keep the size they're designed at (a card's shape); they're scaled to the card's width
+        var overlaysWidth = Overlays.Size.X > 0 ? Overlays.Size.X : SizeConstants.CardDefaultSize.X;
+        Overlays.Scale = Vector2.One * (CardSlot.CustomMinimumSize.X / overlaysWidth);
         if(cardNode is not null) cardNode.Scale = scale;
     }
 }

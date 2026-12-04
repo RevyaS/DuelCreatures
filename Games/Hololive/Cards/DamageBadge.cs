@@ -11,7 +11,7 @@ using Godot;
 public partial class DamageBadge : Control, ICardFacePart
 {
     /// <summary>How far above the badge the counter starts falling, in the card's pixels.</summary>
-    [Export] public float DropHeight { get; set; } = 220;
+    [Export] public float DropHeight { get; set; } = 440;
     /// <summary>Seconds the counter takes to fall onto the badge.</summary>
     [Export] public float DropTime { get; set; } = 0.35f;
     /// <summary>Seconds the badge takes to count up to the new damage, once the counter lands.</summary>

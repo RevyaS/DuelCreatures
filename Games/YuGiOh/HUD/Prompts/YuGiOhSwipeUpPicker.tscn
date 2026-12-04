@@ -24,4 +24,4 @@ text = "Chain"
 [node name="Chain" parent="Layout/SwipeArea/Margin/Content/ChainSection" index="1" instance=ExtResource("4_grid")]
 unique_name_in_owner = true
 layout_mode = 2
-CardScale = 0.35
+CardScale = 0.175

@@ -32,7 +32,7 @@ HighlightWidth = 4.0
 CardHighlightColor = Color(1, 0.85, 0.2, 1)
 EmptyHeightPadding = 4.0
 HideCards = true
-CardScale = 0.55
+CardScale = 0.275
 Alignment = 1
 
 [node name="Control" type="Control" parent="Board/VBoxContainer2"]
@@ -64,12 +64,12 @@ alignment = 1
 [node name="ExtraMonsterZone1" parent="Board/MarginContainer/HBoxContainer" instance=ExtResource("3_box")]
 unique_name_in_owner = true
 layout_mode = 2
-CardScale = 0.38
+CardScale = 0.19
 
 [node name="ExtraMonsterZone2" parent="Board/MarginContainer/HBoxContainer" instance=ExtResource("3_box")]
 unique_name_in_owner = true
 layout_mode = 2
-CardScale = 0.38
+CardScale = 0.19
 
 [node name="VBoxContainer" type="VBoxContainer" parent="Board"]
 layout_mode = 2
@@ -101,7 +101,7 @@ HighlightColor = Color(1, 0.85, 0.2, 1)
 HighlightWidth = 4.0
 CardHighlightColor = Color(1, 0.85, 0.2, 1)
 EmptyHeightPadding = 4.0
-CardScale = 0.55
+CardScale = 0.275
 Alignment = 1
 
 [node name="BattleLines" type="Control" parent="."]

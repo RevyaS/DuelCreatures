@@ -8,7 +8,6 @@ using ArC.CardGames.Actions;
 using System.Collections.Generic;
 using ArC.CardGames.Components;
 using ArC.CardGames.Vanguard;
-using ArC.CardGames.Vanguard.Actions;
 using Godot;
 
 // Vanguard's presentation: its moves, sounds, holds and colors. The shared settings
@@ -68,11 +67,9 @@ public static class VanguardPresentationConfig
 
     /// <summary>How each kind of Vanguard move looks and sounds on a board shown by <paramref name="driver"/>.</summary>
     public static ArcDriver ShowVanguardMoves(this ArcDriver driver) => driver
-        // A ride: the new vanguard onto its circle (sounded), the old one into the soul
+        // A ride (a superior ride too): the new vanguard onto its circle (sounded), the old one into the soul
         .Animate<RideRequest, ICardSpace, Soul>(VanguardMoves.ToSoul)
         .Animate<RideRequest>(VanguardMoves.ToUnitCircle).Sound<RideRequest, ICardSpace, Vanguard>(VanguardSfx.Ride)
-        .Animate<SuperiorRideFromHandRequest, ICardSpace, Soul>(VanguardMoves.ToSoul)
-        .Animate<SuperiorRideFromHandRequest>(VanguardMoves.ToUnitCircle).Sound<SuperiorRideFromHandRequest, ICardSpace, Vanguard>(VanguardSfx.Ride)
         // A call: the called card onto its circle (sounded), an overcalled unit into the drop zone
         .Animate<CallRequest, ICardSpace, DropZone>(VanguardMoves.ToDropZone)
         .Animate<CallRequest>(VanguardMoves.ToUnitCircle).Sound<CallRequest, ICardSpace, RearGuard>(VanguardSfx.Call)
