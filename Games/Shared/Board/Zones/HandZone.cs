@@ -48,7 +48,7 @@ public partial class HandZone : CardLineDynamic, IZoneView, IBindable<GroupSpace
         };
     }
 
-    public event Action<IZoneView, CardBase, DropChoice>? CardDropped;
+    public event Action<IZoneView, CardBase, DropChoice, CardBase?>? CardDropped;
     public event Action<IZoneView, GestureDetector.SwipeDirection>? Swiped;
     public event Action<IZoneView, AimStep, Vector2>? Aiming;
 
@@ -66,7 +66,7 @@ public partial class HandZone : CardLineDynamic, IZoneView, IBindable<GroupSpace
         if(drops is null)
         {
             drops = DropChoicesOverlay.For(this);
-            drops.Dropped += (card, choice) => CardDropped?.Invoke(this, card, choice);
+            drops.Dropped += (card, choice, onto) => CardDropped?.Invoke(this, card, choice, onto);
         }
         drops.Offer(offer);
     }

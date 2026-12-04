@@ -74,7 +74,7 @@ public sealed class ArcDriver : IDisposable
     /// <summary>Any zone or card on the board was long pressed (the card, or null for the zone itself), e.g. to list what a zone hides under it.</summary>
     public event Action<IZoneView, CardBase?>? LongPressed;
     /// <summary>A card was dropped on a zone (IZoneView.OfferDrop), for input scopes.</summary>
-    public event Action<IZoneView, CardBase, DropChoice>? CardDropped;
+    public event Action<IZoneView, CardBase, DropChoice, CardBase?>? CardDropped;
     /// <summary>A zone was swiped (IZoneView.SetGestures), for input scopes.</summary>
     public event Action<IZoneView, GestureDetector.SwipeDirection>? Swiped;
     /// <summary>A drag from a zone moved (IZoneView.SetGestures), for input scopes.</summary>
@@ -249,7 +249,7 @@ public sealed class ArcDriver : IDisposable
         };
         zoneView.Clicked += (clicked, card) => OnClicked(clicked, card, side);
         zoneView.LongPressed += (pressed, card) => LongPressed?.Invoke(pressed, card);
-        zoneView.CardDropped += (target, card, choice) => CardDropped?.Invoke(target, card, choice);
+        zoneView.CardDropped += (target, card, choice, onto) => CardDropped?.Invoke(target, card, choice, onto);
         zoneView.Swiped += (swiped, direction) => Swiped?.Invoke(swiped, direction);
         zoneView.Aiming += (from, step, position) => Aiming?.Invoke(from, step, position);
 

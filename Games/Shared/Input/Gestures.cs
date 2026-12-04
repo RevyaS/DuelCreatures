@@ -27,8 +27,15 @@ public sealed record SkillActivated(CardBase Card, ICardSpace? From, ISkill Skil
 /// <summary>A card command's button in the card details was pressed (e.g. "Summon" on an Xyz monster in the Extra Deck).</summary>
 public sealed record CommandPressed(CardBase Card, ICardSpace? From, CardCommand Command) : IGesture;
 
-/// <summary><see cref="Card"/> was dragged from <see cref="From"/> and dropped on <see cref="To"/>, on the region of <see cref="Choice"/>.</summary>
-public sealed record CardDropped(CardBase Card, ICardSpace? From, ICardSpace To, DropChoice Choice) : IGesture;
+/// <summary>
+/// <see cref="Card"/> was dragged from <see cref="From"/> and dropped on <see cref="To"/>, on the region of
+/// <see cref="Choice"/>; <see cref="Onto"/> is the card of <see cref="To"/> it was let go on, in a zone that tells
+/// (a line of several cards, e.g. a back stage), else null.
+/// </summary>
+public sealed record CardDropped(CardBase Card, ICardSpace? From, ICardSpace To, DropChoice Choice, CardBase? Onto = null) : IGesture;
+
+/// <summary><see cref="Card"/> was dragged from <see cref="From"/> and let go on the board's SkillActivationArea, to use it.</summary>
+public sealed record CardDroppedToActivate(CardBase Card, ICardSpace? From) : IGesture;
 
 /// <summary><see cref="Zone"/> was swiped (a quick flick) in <see cref="Direction"/>.</summary>
 public sealed record ZoneSwiped(ICardSpace Zone, GestureDetector.SwipeDirection Direction) : IGesture;
@@ -71,8 +78,11 @@ public sealed class DropChoice(string label)
     public override string ToString() => label;
 }
 
-/// <summary>What a zone takes when a card is dropped on it: the choices for each card (none: it doesn't take that card).</summary>
-public sealed record DropOffer(Func<CardBase, IReadOnlyList<DropChoice>> ChoicesFor);
+/// <summary>
+/// What a zone takes when a card is dropped on it: the choices for each card, given the zone's card under the pointer
+/// (null over none, or in a zone that doesn't tell); none: it doesn't take that card there.
+/// </summary>
+public sealed record DropOffer(Func<CardBase, CardBase?, IReadOnlyList<DropChoice>> ChoicesFor);
 
 /// <summary>
 /// Something a card's details can offer to do with the card, beside its skills (e.g. "Summon" an Xyz monster from the

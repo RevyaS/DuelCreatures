@@ -17,7 +17,7 @@ public partial class CardSlot : CardArea, IShowsSeveralZones, IBindable<ISingleS
     public event Action<ZoneSnapshot>? Presented;
     public event Action<IZoneView, CardBase?>? Clicked;
     public event Action<IZoneView, CardBase?>? LongPressed;
-    public event Action<IZoneView, CardBase, DropChoice>? CardDropped;
+    public event Action<IZoneView, CardBase, DropChoice, CardBase?>? CardDropped;
     public event Action<IZoneView, GestureDetector.SwipeDirection>? Swiped;
     public event Action<IZoneView, AimStep, Vector2>? Aiming;
 
@@ -152,7 +152,7 @@ public partial class CardSlot : CardArea, IShowsSeveralZones, IBindable<ISingleS
         if(drops is null)
         {
             drops = DropChoicesOverlay.For(this);
-            drops.Dropped += (card, choice) => CardDropped?.Invoke(this, card, choice);
+            drops.Dropped += (card, choice, onto) => CardDropped?.Invoke(this, card, choice, onto);
         }
         drops.Offer(offer);
     }

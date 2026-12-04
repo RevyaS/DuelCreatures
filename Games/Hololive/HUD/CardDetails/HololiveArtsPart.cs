@@ -3,7 +3,8 @@ using ArC.CardGames.Hololive;
 using Godot;
 
 /// <summary>
-/// A member's arts, one row each: the art's name on the left, its damage on the right. The other skills stay with the
+/// A member's arts, one row each: its cheer cost (one icon per cheer, colourless last), the art's name, its damage on
+/// the right. A cost colour without an icon set shows as a dot of its colour. The other skills stay with the
 /// SkillTextPart (set its IncludeAttacks off). In a game (an IActivationGate is provided) each row is a button, enabled
 /// while the gate allows performing that art (the performance step); pressing it activates the art, which declares the
 /// attack. Hidden for cards without arts and while one skill is in focus.
@@ -13,6 +14,21 @@ public partial class HololiveArtsPart : VBoxContainer, ICardDetailPart
 {
     [Export] public int FontSize { get; set; } = 32;
     [Export] public Color DamageColor { get; set; } = Colors.White;
+    /// <summary>The cheer icons of a cost, by colour; one unset shows as a dot of the colour below.</summary>
+    [Export] public Texture2D? WhiteCheer { get; set; }
+    [Export] public Texture2D? GreenCheer { get; set; }
+    [Export] public Texture2D? RedCheer { get; set; }
+    [Export] public Texture2D? BlueCheer { get; set; }
+    [Export] public Texture2D? ColorlessCheer { get; set; }
+    [Export] public Color WhiteColor { get; set; } = new(0.95f, 0.95f, 0.95f);
+    [Export] public Color GreenColor { get; set; } = new(0.3f, 0.75f, 0.35f);
+    [Export] public Color RedColor { get; set; } = new(0.9f, 0.25f, 0.25f);
+    [Export] public Color BlueColor { get; set; } = new(0.25f, 0.5f, 0.95f);
+    [Export] public Color ColorlessColor { get; set; } = new(0.6f, 0.6f, 0.6f);
+    /// <summary>Each cheer icon's side, in pixels.</summary>
+    [Export] public int CostIconSize { get; set; } = 36;
+    /// <summary>Space between the cost and the name.</summary>
+    [Export] public int CostGap { get; set; } = 12;
 
     readonly List<(Button Button, HololiveArt Art)> buttons = [];
     CardDetail? detail;
@@ -43,6 +59,8 @@ public partial class HololiveArtsPart : VBoxContainer, ICardDetailPart
             buttons.Add((button, art));
         }
         var labels = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+        labels.AddThemeConstantOverride("separation", CostGap);
+        labels.AddChild(Cost(art.Cost));
         var name = new Label
         {
             Text = art.Name,
@@ -58,6 +76,42 @@ public partial class HololiveArtsPart : VBoxContainer, ICardDetailPart
         labels.AddChild(damage);
         row.AddChild(labels);
         return row;
+    }
+
+    // One icon per cheer: white, green, red, blue, then colourless
+    private Control Cost(CheerCost cost)
+    {
+        var icons = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore, SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        IEnumerable<(int Count, Texture2D? Icon, Color Color)> parts =
+        [
+            (cost.White, WhiteCheer, WhiteColor), (cost.Green, GreenCheer, GreenColor), (cost.Red, RedCheer, RedColor),
+            (cost.Blue, BlueCheer, BlueColor), (cost.Colorless, ColorlessCheer, ColorlessColor),
+        ];
+        foreach(var (count, icon, color) in parts)
+        {
+            for(int i = 0; i < count; i++) icons.AddChild(CheerIcon(icon, color));
+        }
+        return icons;
+    }
+
+    private Control CheerIcon(Texture2D? icon, Color color)
+    {
+        var size = new Vector2(CostIconSize, CostIconSize);
+        if(icon is not null)
+        {
+            return new TextureRect
+            {
+                Texture = icon, CustomMinimumSize = size, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = MouseFilterEnum.Ignore,
+            };
+        }
+        var dot = new Panel { CustomMinimumSize = size, MouseFilter = MouseFilterEnum.Ignore };
+        dot.AddThemeStyleboxOverride("panel", new StyleBoxFlat
+        {
+            BgColor = color, CornerRadiusTopLeft = CostIconSize, CornerRadiusTopRight = CostIconSize,
+            CornerRadiusBottomLeft = CostIconSize, CornerRadiusBottomRight = CostIconSize,
+        });
+        return dot;
     }
 
     private void OnPressed(HololiveArt art)

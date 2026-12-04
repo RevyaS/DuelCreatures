@@ -169,13 +169,16 @@ Hololive (`HololiveMulliganStrategy`, `HololiveCheerStrategy`, `HololiveMainPhas
 - Mulligan: "Redraw your hand?" on the **card prompt screen** (`CardPromptScreen`, Hololive's `%CardPrompt`: the hand
   to read, **Redraw | Keep**). Then the field selection screen places the center Debut, then the back stage ones, OK. Cheer step: drag the
   cheer from the row onto a member (or tap the member).
-- Main: drag from the hand a Debut onto the back stage (**Place**), a member onto a member (**Bloom**), a mascot/tool/fan
-  onto a member (**Attach**), any other support out of the hand onto the board, anywhere but the hand (**Play**),
-  or press its effect in its details; drag a back member onto the collab
-  position (**Collab**) or the center (**Baton Pass**, then the cheers to archive). A drop on the back stage that fits
-  several members asks which on the field selection screen. Skills from the card details. Next Phase.
-- Card details: a member's arts one per row, name left and damage right (`HololiveArtsPart`), and its Baton Pass cost
-  on its own line under the tags.
+- Main: drag from the hand a Debut onto the back stage (**Place**), a member onto the very member to bloom, a back
+  stage one included (**Bloom**; the drop knows the card under the finger: `CardDropped.Onto`, `ICardsUnderPointer`),
+  a mascot/tool/fan onto the member (**Attach**), any other support onto the board's `SkillActivationArea` (**Play**,
+  `InputScope.DropToActivate`), or press its effect in its details; drag a back member onto the collab position
+  (**Collab**) or the center (**Baton Pass**, then the cheers to archive). Skills from the card details. Next Phase.
+- Card details (`HololiveCardInspector.tscn`, at the top left, across from the Resolution): the card big
+  (`HololiveInspectedCard`, a member in play with its state) with what's attached to it stacked behind; a swipe left or
+  right turns the stack and the details show the card in front. A footer inside the card lists the arts, one per row:
+  cheer cost icons, name, damage (`HololiveArtsPart`), then the skills. The old `HololiveCardDetails.tscn` is the
+  screens' skill banner.
 - Performance (no dragging): tap the center or collab, press an art in its details (one art = one attack); an art
   that reaches several members asks which on the field selection screen (Cancel comes back). Next Phase.
 - Next Phase / Confirm and the hint are in the input provider's `HUD/Controls`.

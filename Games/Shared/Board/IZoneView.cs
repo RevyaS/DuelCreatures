@@ -46,8 +46,8 @@ public interface IZoneView : ICardLocation
     /// </summary>
     void SetGestures(bool swipes, bool aims);
 
-    /// <summary>A card was dropped on it, on <see cref="DropChoice"/>'s region (see <see cref="OfferDrop"/>).</summary>
-    event Action<IZoneView, CardBase, DropChoice>? CardDropped;
+    /// <summary>A card was dropped on it, on <see cref="DropChoice"/>'s region (see <see cref="OfferDrop"/>), onto one of its cards when it tells which (else null).</summary>
+    event Action<IZoneView, CardBase, DropChoice, CardBase?>? CardDropped;
 
     /// <summary>It was swiped (see <see cref="SetGestures"/>).</summary>
     event Action<IZoneView, GestureDetector.SwipeDirection>? Swiped;

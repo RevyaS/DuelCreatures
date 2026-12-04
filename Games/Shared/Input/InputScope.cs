@@ -28,7 +28,8 @@ public sealed class InputScope : InteractionScope
     readonly HashSet<ICardSpace> zones = new(ReferenceEqualityComparer.Instance);
     readonly HashSet<BoardButton> buttons = [];
     readonly HashSet<IZoneView> highlighted = new(ReferenceEqualityComparer.Instance);
-    readonly Dictionary<ICardSpace, Func<CardBase, IReadOnlyList<DropChoice>>> drops = new(ReferenceEqualityComparer.Instance);
+    readonly Dictionary<ICardSpace, Func<CardBase, CardBase?, IReadOnlyList<DropChoice>>> drops = new(ReferenceEqualityComparer.Instance);
+    Func<CardBase, bool>? toActivate;
     readonly Dictionary<ICardSpace, Func<GestureDetector.SwipeDirection, bool>> swipes = new(ReferenceEqualityComparer.Instance);
     readonly Dictionary<ICardSpace, Func<AimTarget, bool>> aims = new(ReferenceEqualityComparer.Instance);
     readonly Dictionary<ICardSpace, ICardSpace> aimVias = new(ReferenceEqualityComparer.Instance);
@@ -125,12 +126,35 @@ public sealed class InputScope : InteractionScope
     /// regions while it hovers (no choices: it doesn't take that card). Dropping is a CardDropped.
     /// </summary>
     public InputScope Drop(ICardSpace zone, Func<CardBase, IReadOnlyList<DropChoice>> choicesFor)
+        => Drop(zone, (card, _) => choicesFor(card));
+
+    /// <summary>
+    /// <paramref name="zone"/> takes dragged cards with choices that depend on which of its cards the pointer is over
+    /// (the second argument; null over none, or in a zone that doesn't tell, e.g. a one-card space). Dropping is a
+    /// CardDropped with that card as its Onto.
+    /// </summary>
+    public InputScope Drop(ICardSpace zone, Func<CardBase, CardBase?, IReadOnlyList<DropChoice>> choicesFor)
     {
         EnsureOpen();
         var view = board.ViewOf(zone);
         drops[zone] = choicesFor;
         view.OfferDrop(new DropOffer(choicesFor));
         OnDispose(() => view.OfferDrop(null));
+        return this;
+    }
+
+    /// <summary>
+    /// The cards <paramref name="allowed"/> accepts can be let go on the board's SkillActivationArea, to use them; that
+    /// is a CardDroppedToActivate. Fails on a board without one.
+    /// </summary>
+    public InputScope DropToActivate(Func<CardBase, bool> allowed)
+    {
+        EnsureOpen();
+        var area = board.ActivationArea
+            ?? throw new InvalidOperationException($"The board has no {nameof(SkillActivationArea)}: add one to the input provider's scene");
+        toActivate = allowed;
+        area.Offer(allowed);
+        OnDispose(() => area.Offer(null));
         return this;
     }
 
@@ -231,7 +255,8 @@ public sealed class InputScope : InteractionScope
         CardClicked click when zones.Contains(click.Zone) => new ZoneClicked(click.Zone),
         ZoneClicked click when zones.Contains(click.Zone) => click,
         ButtonPressed press when buttons.Contains(press.Button) => press,
-        CardDropped drop when drops.TryGetValue(drop.To, out var choicesFor) && choicesFor(drop.Card).Contains(drop.Choice) => drop,
+        CardDropped drop when drops.TryGetValue(drop.To, out var choicesFor) && choicesFor(drop.Card, drop.Onto).Contains(drop.Choice) => drop,
+        CardDroppedToActivate drop when toActivate?.Invoke(drop.Card) == true => drop,
         ZoneSwiped swipe when swipes.TryGetValue(swipe.Zone, out var allowed) && allowed(swipe.Direction) => swipe,
         Aimed aim when CanAim(aim.From, aim.Target) && ReferenceEquals(aim.Via, ViaOf(aim.From)) => aim,
         SkillActivated activation when activatable?.Invoke(activation.Card, activation.From, activation.Skill) == true => activation,

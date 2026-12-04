@@ -8,8 +8,8 @@ using Godot;
 using Effect = ArC.CardGames.Skills.Effect;
 
 /// <summary>
-/// Hololive's card details: fills the card's values into the scene's unique-named LabelValueContainers in
-/// <see cref="ShowValues"/> (e.g. <c>SetValue(GetNode&lt;LabelValueContainer&gt;("%HP"), member?.HP.ToString())</c>).
+/// Hololive's card details: fills the card's values into the scene's unique-named nodes in <see cref="ShowValues"/>
+/// (%HP, %Level, %BatonPass, %Colors, %Tags), each optional: a layout that shows the card itself may leave them out.
 /// A support played from the hand has its effect as a button there (pressing it plays the card, when the game offers it).
 /// </summary>
 public partial class HololiveCardDetails : CardDetailsView
@@ -22,11 +22,11 @@ public partial class HololiveCardDetails : CardDetailsView
     protected override void ShowValues(CardDetail detail)
     {
         var unit = detail.Card as HololiveMemberCard;
-        SetValue(GetNode<LabelValueContainer>("%HP"), unit?.HP.ToString());
-        SetValue(GetNode<LabelValueContainer>("%Level"), unit?.Level.GetEnumName());
-        SetValue(GetNode<LabelValueContainer>("%BatonPass"), unit is null ? null : CostText(unit.BatonPassCost));
-        SetValue(GetNode<Label>("%Colors"), string.Join(',', unit?.Colors.Select(c => c.GetEnumName()) ?? []));
-        SetValue(GetNode<Label>("%Tags"), string.Join(',', unit?.Tags.Select(c => $"#{c.GetEnumName()}") ?? []));
+        if(GetNodeOrNull<LabelValueContainer>("%HP") is { } hp) SetValue(hp, unit?.HP.ToString());
+        if(GetNodeOrNull<LabelValueContainer>("%Level") is { } level) SetValue(level, unit?.Level.GetEnumName());
+        if(GetNodeOrNull<LabelValueContainer>("%BatonPass") is { } batonPass) SetValue(batonPass, unit is null ? null : CostText(unit.BatonPassCost));
+        if(GetNodeOrNull<Label>("%Colors") is { } colors) SetValue(colors, string.Join(',', unit?.Colors.Select(c => c.GetEnumName()) ?? []));
+        if(GetNodeOrNull<Label>("%Tags") is { } tags) SetValue(tags, string.Join(',', unit?.Tags.Select(c => $"#{c.GetEnumName()}") ?? []));
     }
 
     public override bool HasButton(ISkill skill, CardDetail detail)

@@ -14,9 +14,11 @@ public sealed class InputBoard
     readonly List<InputScope> scopes = [];
     ArcDriver? driver;
 
-    public InputBoard(ActivationGateSlot activations, IEnumerable<BoardButtonView> buttonViews, InputHintLabel? hint = null, AimIndicatorLayer? aimLine = null)
+    public InputBoard(ActivationGateSlot activations, IEnumerable<BoardButtonView> buttonViews, InputHintLabel? hint = null, AimIndicatorLayer? aimLine = null, SkillActivationArea? activationArea = null)
     {
         Activations = activations;
+        ActivationArea = activationArea;
+        if(activationArea is not null) activationArea.Dropped += card => Gestures.Publish(new CardDroppedToActivate(card, ZoneShowing(card)));
         Hint = hint;
         AimLine = aimLine;
         if(hint is not null) hint.Text = string.Empty;
@@ -34,6 +36,8 @@ public sealed class InputBoard
     public InputHintLabel? Hint { get; }
     /// <summary>Where the line of a drag from a zone is drawn (InputScope.Aim); none in a HUD without one.</summary>
     public AimIndicatorLayer? AimLine { get; }
+    /// <summary>Where a card is let go to use it (InputScope.DropToActivate); none on a board without one.</summary>
+    public SkillActivationArea? ActivationArea { get; }
 
     /// <summary>Starts taking the gestures on the board <paramref name="driver"/> shows.</summary>
     public void Attach(ArcDriver driver)
@@ -49,9 +53,9 @@ public sealed class InputBoard
         {
             if(view.Space is { } zone && card is not null) Gestures.Publish(new CardLongPressed(card, zone));
         };
-        driver.CardDropped += (view, card, choice) =>
+        driver.CardDropped += (view, card, choice, onto) =>
         {
-            if(view.Space is { } zone) Gestures.Publish(new CardDropped(card, ZoneShowing(card), zone, choice));
+            if(view.Space is { } zone) Gestures.Publish(new CardDropped(card, ZoneShowing(card), zone, choice, onto));
         };
         driver.Swiped += (view, direction) =>
         {

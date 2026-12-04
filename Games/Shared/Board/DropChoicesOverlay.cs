@@ -13,6 +13,8 @@ using Godot;
 /// Activate        Set
 /// [      zone       ]
 /// </code>
+/// In a zone that tells which of its cards is under the pointer (ICardsUnderPointer, e.g. a line of several), the
+/// choices are the ones for that card, and the drop says it was let go on it.
 /// Any zone can have one: place a DropChoicesOverlay in the zone's scene to style it (colors, font, gaps), or the
 /// zone adds a default one when it first offers a drop. It never takes the mouse.
 /// </summary>
@@ -39,7 +41,7 @@ public partial class DropChoicesOverlay : Control, ICardDropTarget
     HBoxContainer row = null!;
 
     /// <summary>A card was dropped on the zone, on <see cref="DropChoice"/>'s region.</summary>
-    public event Action<CardBase, DropChoice>? Dropped;
+    public event Action<CardBase, DropChoice, CardBase?>? Dropped;
 
     /// <summary>The overlay of <paramref name="zone"/>: the one placed in its scene, or a new default one.</summary>
     public static DropChoicesOverlay For(Control zone)
@@ -90,7 +92,7 @@ public partial class DropChoicesOverlay : Control, ICardDropTarget
     public bool AcceptsCard(Card card)
     {
         if(offer is null || card.CurrentCard is not { } dragged) return false;
-        if(offer.ChoicesFor(dragged).Count == 0) return false;
+        if(offer.ChoicesFor(dragged, Onto()).Count == 0) return false;
         candidate = dragged;
         return true;
     }
@@ -99,7 +101,7 @@ public partial class DropChoicesOverlay : Control, ICardDropTarget
     {
         if(hovering && offer is not null && candidate is not null)
         {
-            ShowRegions(offer.ChoicesFor(candidate));
+            ShowRegions(offer.ChoicesFor(candidate, Onto()));
             Visible = true;
             SetProcess(true);
         }
@@ -112,13 +114,17 @@ public partial class DropChoicesOverlay : Control, ICardDropTarget
 
     public void DropCard(Card card)
     {
+        var onto = Onto();
+        if(offer is not null && card.CurrentCard is { } hovered) ShowRegions(offer.ChoicesFor(hovered, onto));
         var choice = ChoiceUnderPointer() ?? shownChoices.FirstOrDefault();
         SetCardHovering(false);
-        if(choice is not null && card.CurrentCard is { } dropped) Dropped?.Invoke(dropped, choice);
+        if(choice is not null && card.CurrentCard is { } dropped) Dropped?.Invoke(dropped, choice, onto);
     }
 
     public override void _Process(double delta)
     {
+        // The choices follow the card under the pointer
+        if(offer is not null && candidate is not null) ShowRegions(offer.ChoicesFor(candidate, Onto()));
         var hovered = ChoiceUnderPointer();
         for(int i = 0; i < regions.Count; i++)
         {
@@ -140,6 +146,9 @@ public partial class DropChoicesOverlay : Control, ICardDropTarget
             : region.Position.X + (region.Size.X - size.X) / 2;
         label.Position = new Vector2(x, -size.Y - LabelGap);
     }
+
+    // The zone's card under the pointer, in a zone that tells
+    private CardBase? Onto() => zone is ICardsUnderPointer cards ? cards.CardAt(GetGlobalMousePosition()) : null;
 
     private DropChoice? ChoiceUnderPointer()
     {

@@ -1,0 +1,114 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" uid="uid://6j4h50chrgbd" path="res://Games/Hololive/HUD/CardDetails/HololiveCardDetails.cs" id="1_details"]
+[ext_resource type="Script" path="res://Games/Hololive/HUD/CardDetails/HololiveInspectedCard.cs" id="2_inspected"]
+[ext_resource type="Script" uid="uid://ck6nmytry4jxa" path="res://Games/Shared/HUD/CardDetails/CardCommandsPart.cs" id="3_commands"]
+[ext_resource type="Script" uid="uid://65gypd8g8413" path="res://addons/rev_godot_core/Components/DragScrollContainer.cs" id="4_scroll"]
+[ext_resource type="Script" uid="uid://tnlsxirdsxr8" path="res://Games/Shared/HUD/CardDetails/SkillTextPart.cs" id="5_skills"]
+[ext_resource type="Script" uid="uid://cj0mg7cnaije" path="res://Games/Shared/HUD/CardDetails/GrantedSkillsPart.cs" id="6_granted"]
+[ext_resource type="Script" uid="uid://cpfrud3a3drqc" path="res://Games/Shared/HUD/CardDetails/ActivationListPart.cs" id="7_activations"]
+[ext_resource type="Script" uid="uid://dh5kl1cs5bu83" path="res://Games/Hololive/HUD/CardDetails/HololiveArtsPart.cs" id="8_arts"]
+[ext_resource type="Texture2D" uid="uid://dy0b6lrdv1f1t" path="res://Assets/Hololive/Cheers/TCG-ColorArtIcon-White.png" id="9_white"]
+[ext_resource type="Texture2D" uid="uid://1hjpp18hphn2" path="res://Assets/Hololive/Cheers/TCG-ColorArtIcon-Green.png" id="10_green"]
+[ext_resource type="Texture2D" uid="uid://dr55ri44lxqbb" path="res://Assets/Hololive/Cheers/TCG-ColorArtIcon-Red.png" id="11_red"]
+[ext_resource type="Texture2D" uid="uid://dvwkfwm0nxxhn" path="res://Assets/Hololive/Cheers/TCG-ColorArtIcon-Blue.png" id="12_blue"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_footer"]
+bg_color = Color(0.06, 0.07, 0.1, 0.88)
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[node name="HololiveCardInspector" type="Control"]
+custom_minimum_size = Vector2(490, 655)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 490.0
+offset_bottom = 655.0
+mouse_filter = 2
+script = ExtResource("1_details")
+
+[node name="Inspected" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("2_inspected")
+CardScale = 0.7
+
+[node name="Count" type="Label" parent="Inspected"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -120.0
+offset_bottom = 45.0
+grow_horizontal = 0
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 30
+text = "1 / 4"
+horizontal_alignment = 2
+
+[node name="Footer" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -270.0
+offset_right = 420.0
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_footer")
+
+[node name="Margin" type="MarginContainer" parent="Footer"]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 12
+
+[node name="Scroll" type="ScrollContainer" parent="Footer/Margin"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+script = ExtResource("4_scroll")
+
+[node name="List" type="VBoxContainer" parent="Footer/Margin/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Arts" type="VBoxContainer" parent="Footer/Margin/Scroll/List"]
+layout_mode = 2
+script = ExtResource("8_arts")
+FontSize = 30
+WhiteCheer = ExtResource("9_white")
+GreenCheer = ExtResource("10_green")
+RedCheer = ExtResource("11_red")
+BlueCheer = ExtResource("12_blue")
+CostIconSize = 34
+
+[node name="Skills" type="RichTextLabel" parent="Footer/Margin/Scroll/List"]
+layout_mode = 2
+theme_override_font_sizes/normal_font_size = 26
+text = "Ignition effect"
+fit_content = true
+script = ExtResource("5_skills")
+IncludeAttacks = false
+
+[node name="GrantedSkills" type="RichTextLabel" parent="Footer/Margin/Scroll/List"]
+visible = false
+layout_mode = 2
+theme_override_font_sizes/normal_font_size = 26
+fit_content = true
+script = ExtResource("6_granted")
+
+[node name="ActivationSkills" type="VBoxContainer" parent="Footer/Margin/Scroll/List"]
+layout_mode = 2
+script = ExtResource("7_activations")
+
+[node name="Commands" type="HBoxContainer" parent="Footer/Margin/Scroll/List"]
+visible = false
+layout_mode = 2
+script = ExtResource("3_commands")

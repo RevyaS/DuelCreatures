@@ -9,7 +9,7 @@ using Godot;
 /// or arrive rested. More cards than slots is an error.
 /// </summary>
 [Tool]
-public partial class LineZone : CardLineStatic, IZoneView, IBindable<GroupSpace>
+public partial class LineZone : CardLineStatic, IZoneView, IBindable<GroupSpace>, ICardsUnderPointer
 {
     public ICardSpace? Space { get; private set; }
 
@@ -44,7 +44,7 @@ public partial class LineZone : CardLineStatic, IZoneView, IBindable<GroupSpace>
         };
     }
 
-    public event Action<IZoneView, CardBase, DropChoice>? CardDropped;
+    public event Action<IZoneView, CardBase, DropChoice, CardBase?>? CardDropped;
     public event Action<IZoneView, GestureDetector.SwipeDirection>? Swiped;
     public event Action<IZoneView, AimStep, Vector2>? Aiming;
 
@@ -62,7 +62,7 @@ public partial class LineZone : CardLineStatic, IZoneView, IBindable<GroupSpace>
         if(drops is null)
         {
             drops = DropChoicesOverlay.For(this);
-            drops.Dropped += (card, choice) => CardDropped?.Invoke(this, card, choice);
+            drops.Dropped += (card, choice, onto) => CardDropped?.Invoke(this, card, choice, onto);
         }
         drops.Offer(offer);
     }
@@ -79,6 +79,9 @@ public partial class LineZone : CardLineStatic, IZoneView, IBindable<GroupSpace>
         OutlineCard = cards is null ? null : node => node.CurrentCard is { } card && cards(card) ? CardHighlightColor : null;
         Refresh();
     }
+
+    public CardBase? CardAt(Vector2 globalPoint)
+        => GetNonEmptyCards().FirstOrDefault(node => UnderPointer.Contains(node, globalPoint))?.CurrentCard;
 
     public void UseSleeve(DuelCreatures.Data.SleeveInfo sleeve) => SleeveInfo = sleeve;
 
