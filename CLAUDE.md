@@ -182,6 +182,9 @@ Hololive (`HololiveMulliganStrategy`, `HololiveCheerStrategy`, `HololiveMainPhas
   screens' skill banner.
 - Performance (no dragging): tap the center or collab, press an art in its details (one art = one attack); an art
   that reaches several members asks which on the field selection screen (Cancel comes back). Next Phase.
+- A member downed: the life card goes as a cheer to a member picked on the field selection screen (drag the life card
+  from the row onto it, or tap it; `HololiveLifeCheerStrategy`). An empty center: drag a back stage member onto the
+  center (**Center**) or tap it, on the board (`HololiveNewCenterStrategy`).
 - Next Phase / Confirm and the hint are in the input provider's `HUD/Controls`.
 - Members on the stage: the card shows its HP (with effects) in `%HP` and the damage on a badge (`DamageBadge`,
   `%Damage`); a rise drops a counter with the added damage onto the badge, then it counts up (`MemberStates` reads
