@@ -44,6 +44,19 @@ public partial class PromptButtons : Control
         return waiting.Task;
     }
 
+    /// <summary>
+    /// The buttons read <paramref name="okText"/> and <paramref name="cancelText"/> for one question (e.g. Redraw | Keep),
+    /// until <see cref="ResetTexts"/>.
+    /// </summary>
+    public void UseTexts(string okText, string cancelText)
+    {
+        Ok.Text = okText;
+        Cancel.Text = cancelText;
+    }
+
+    /// <summary>Back to the screen's own texts (<see cref="OkText"/>, <see cref="CancelText"/>).</summary>
+    public void ResetTexts() => UseTexts(OkText, CancelText);
+
     /// <summary>OK can be pressed.</summary>
     public bool CanConfirm
     {

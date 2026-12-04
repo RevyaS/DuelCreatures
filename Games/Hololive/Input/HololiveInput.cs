@@ -1,7 +1,15 @@
 using ArC.CardGames.Hololive;
+using Godot;
 
-/// <summary>Everything Hololive's strategies and prompts work with: what every game has (GameInput); Hololive's own screens go here.</summary>
-public sealed class HololiveInput(HololiveInputProvider player)
-    : GameInput<HololiveInputProvider, HololiveGameSession, HololivePlayArea, HololiveBoardView>(player)
+/// <summary>Everything Hololive's strategies and prompts work with: what every game has (GameInput) and Hololive's own screens.</summary>
+public sealed class HololiveInput : GameInput<HololiveInputProvider, HololiveGameSession, HololivePlayArea, HololiveBoardView>
 {
+    /// <summary>A question about cards answered by its buttons (the provider's %CardPrompt), e.g. "Redraw your hand?".</summary>
+    public CardPromptScreen CardPrompt { get; }
+
+    public HololiveInput(HololiveInputProvider player) : base(player)
+    {
+        CardPrompt = player.GetNode<CardPromptScreen>($"%{nameof(CardPrompt)}");
+        CardPrompt.CardPressed += card => ShowDetails(new CardDetail(card));
+    }
 }

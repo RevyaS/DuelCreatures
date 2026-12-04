@@ -82,7 +82,9 @@ ArC session ── CardsMoved / CardTurned / DeckShuffled ──▶ ArcDriver �
   `SelectionGrid`, `PromptHeader`, `PromptButtons`, `DetailsSpace`, `FieldFocus`); games add layouts. The field
   selection screen enlarges the real board (`FieldFocus` scales its root) rather than copying it; it also places cards
   from a row onto one-card spaces (`Assign`) or onto one zone holding several (`PlaceInGroup`, a `LineZone`), and picks
-  cards on the field, a row card dragged onto one or a tap giving it the leftmost (`PickCardsOnField`). Each game's
+  cards on the field, a row card dragged onto one or a tap giving it the leftmost (`PickCardsOnField`). `CardPromptScreen.tscn`
+  has the card selection screen's layout for a question about cards answered by its buttons (cards only to read); a
+  game that uses it instances it itself (Hololive's `HololiveInput.CardPrompt`). Each game's
   instance sets the fit: `FieldZoom`, `TopShare`/`FieldShare`, `FieldMargin…` (outlined on `%FieldFocus` in the editor).
 - **HUD:** card details are built from parts (`Games/Shared/HUD/CardDetails/`, per-game scenes); activation buttons are
   gated by `IActivationGate`. Prompt panels sit in a `PromptLayer` (swipe down collapses, swipe up/tap restores) with
@@ -164,7 +166,8 @@ YuGiOh (`YuGiOhMainPhaseStrategy`, `YuGiOhBattlePhaseStrategy`, `YuGiOhResponses
   board (numbered, Confirm).
 
 Hololive (`HololiveMulliganStrategy`, `HololiveCheerStrategy`, `HololiveMainPhaseStrategy`, `HololivePerformanceStrategy`):
-- Mulligan: the field selection screen places the center Debut, then the back stage ones, OK. Cheer step: drag the
+- Mulligan: "Redraw your hand?" on the **card prompt screen** (`CardPromptScreen`, Hololive's `%CardPrompt`: the hand
+  to read, **Redraw | Keep**). Then the field selection screen places the center Debut, then the back stage ones, OK. Cheer step: drag the
   cheer from the row onto a member (or tap the member).
 - Main: drag from the hand a Debut onto the back stage (**Place**), a member onto a member (**Bloom**), a mascot/tool/fan
   onto a member (**Attach**), any other support out of the hand onto the board, anywhere but the hand (**Play**),

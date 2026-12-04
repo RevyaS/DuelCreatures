@@ -1,16 +1,27 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using ArC.CardGames.Components;
+using ArC.CardGames.Hololive;
 using ArC.CardGames.Setup;
 
 /// <summary>
-/// Hololive's own answers to Choose and Confirm: the mulligan's center and back stage are placed on the field selection
-/// screen (HololiveMulliganStrategy), the cheer step's member is picked on it (HololiveCheerStrategy); every other question goes to the shared prompts.
+/// Hololive's own answers to Choose and Confirm: "Redraw your hand?" shows the hand on the card prompt screen (HololiveInput.CardPrompt) with
+/// <paramref name="redrawText"/> | <paramref name="keepText"/>; the mulligan's center and back stage are placed on the
+/// field selection screen (HololiveMulliganStrategy), the cheer step's member is picked on it (HololiveCheerStrategy);
+/// every other question goes to the shared prompts.
 /// </summary>
-public sealed class HololiveChoices(HololiveInput input) : GameChoices
+public sealed class HololiveChoices(HololiveInput input, string redrawText, string keepText) : GameChoices
 {
     readonly HololiveMulliganStrategy mulligan = new(input);
     readonly HololiveCheerStrategy cheer = new(input);
+
+    public override async Task<bool?> TryConfirm(Confirmation question) => question.Purpose switch
+    {
+        HololiveMulliganQuestion.Redraw => await input.CardPrompt.Confirm(
+            input.PlayArea.Hand.Cards.ToList(), question.Prompt, redrawText, keepText),
+        _ => null,
+    };
 
     public override async Task<IReadOnlyList<CardBase>?> ChooseCards(Choosing<CardBase> question)
     {

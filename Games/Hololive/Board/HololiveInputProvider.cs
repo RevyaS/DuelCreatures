@@ -8,8 +8,13 @@ using ArC.CardGames.Hololive;
 /// </summary>
 public partial class HololiveInputProvider : GameInputProvider<HololiveGameSession, HololivePlayArea, HololiveBoardView, HololiveInput>
 {
+    /// <summary>"Redraw your hand?": the answer that redraws (the card prompt screen's OK).</summary>
+    [Godot.Export] public string RedrawText { get; set; } = "Redraw";
+    /// <summary>"Redraw your hand?": the answer that keeps the hand (the card prompt screen's Cancel).</summary>
+    [Godot.Export] public string KeepText { get; set; } = "Keep";
+
     protected override HololiveInput CreateInput() => new(this);
-    protected override GameChoices CreateChoices(HololiveInput input) => new HololiveChoices(input);
+    protected override GameChoices CreateChoices(HololiveInput input) => new HololiveChoices(input, RedrawText, KeepText);
 
     protected override async Task<Request> Act(Offered offered, object where) => where switch
     {

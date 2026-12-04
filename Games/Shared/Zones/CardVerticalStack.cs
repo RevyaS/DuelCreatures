@@ -45,6 +45,22 @@ public partial class CardVerticalStack : PanelContainer, ICardLocation
         }
     }
 
+    private float _countRotation;
+    /// <summary>
+    /// The count's own turn in degrees, on top of the pile's: e.g. -90 in a pile a QuarterTurnContainer turns 90, so
+    /// the number reads upright. Applied after the pile lays the count out (containers reset a child's rotation).
+    /// </summary>
+    [Export(PropertyHint.Range, "-180, 180, 90")]
+    public float CountRotation
+    {
+        get => _countRotation;
+        set
+        {
+            _countRotation = value;
+            TurnCount();
+        }
+    }
+
     private SleeveInfo _sleeveInfo = null!;
     [Export]
     public SleeveInfo SleeveInfo
@@ -66,6 +82,7 @@ public partial class CardVerticalStack : PanelContainer, ICardLocation
         CardCount.Visible = ShowCount;
         CardCount.Text = CountValue.ToString();
 
+        TurnCount();
         cardContainer.CardScale = CardScale;
         cardContainer.SetSleeveInfo(SleeveInfo);
     }
@@ -77,6 +94,19 @@ public partial class CardVerticalStack : PanelContainer, ICardLocation
         PressArea = GetNode<PressArea>($"%{nameof(PressArea)}");
         PressArea.Pressed += OnPressed;
         Render();
+    }
+
+    public override void _Notification(int what)
+    {
+        if(what == NotificationSortChildren) TurnCount();
+    }
+
+    // Turns the count about its centre (after the container sorted it, which resets rotation)
+    private void TurnCount()
+    {
+        if(CardCount is null || !IsInstanceValid(CardCount)) return;
+        CardCount.PivotOffset = CardCount.Size / 2;
+        CardCount.RotationDegrees = CountRotation;
     }
 
     public Card? FindCardNode(CardBase card)
