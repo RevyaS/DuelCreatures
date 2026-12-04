@@ -89,9 +89,9 @@ public partial class CardDetailsOverlay : Control
         var bottomRight = toLocal * rect.End;
         if(details.OwnBounds is { } bounds && bounds.Size.X > 0 && bounds.Size.Y > 0)
         {
-            // Their own size, scaled to fit the space and centred in it
+            // Their own size, centred in the space; shrunk to fit a smaller one, never enlarged (the text keeps its size)
             var room = bottomRight - topLeft;
-            var scale = Mathf.Min(room.X / bounds.Size.X, room.Y / bounds.Size.Y);
+            var scale = Mathf.Min(1, Mathf.Min(room.X / bounds.Size.X, room.Y / bounds.Size.Y));
             var at = topLeft + (room - bounds.Size * scale) / 2 - bounds.Position * scale;
             var size = details.Size;
             SetEdges(details, [ 0, 0, 0, 0 ], [ at.X, at.Y, at.X + size.X, at.Y + size.Y ]);
