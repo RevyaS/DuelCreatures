@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3 uid="uid://cgjm4405f4o04"]
+[gd_scene load_steps=15 format=3 uid="uid://cgjm4405f4o04"]
 
 [ext_resource type="Script" uid="uid://6j4h50chrgbd" path="res://Games/Hololive/HUD/CardDetails/HololiveCardDetails.cs" id="1_details"]
 [ext_resource type="Script" uid="uid://bf2tllushgp6e" path="res://Games/Hololive/HUD/CardDetails/HololiveInspectedCard.cs" id="2_inspected"]
@@ -12,6 +12,7 @@
 [ext_resource type="Texture2D" uid="uid://1hjpp18hphn2" path="res://Assets/Hololive/Cheers/TCG-ColorArtIcon-Green.png" id="10_green"]
 [ext_resource type="Texture2D" uid="uid://dr55ri44lxqbb" path="res://Assets/Hololive/Cheers/TCG-ColorArtIcon-Red.png" id="11_red"]
 [ext_resource type="Texture2D" uid="uid://dvwkfwm0nxxhn" path="res://Assets/Hololive/Cheers/TCG-ColorArtIcon-Blue.png" id="12_blue"]
+[ext_resource type="Script" path="res://Games/Shared/HUD/CardDetails/CardDetailsFooter.cs" id="13_footer"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_footer"]
 bg_color = Color(0.06, 0.07, 0.1, 0.88)
@@ -54,12 +55,13 @@ horizontal_alignment = 2
 
 [node name="Footer" type="PanelContainer" parent="."]
 layout_mode = 1
-anchors_preset = -1
-anchor_top = 0.55
+anchors_preset = 12
+anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 0
+script = ExtResource("13_footer")
 theme_override_styles/panel = SubResource("StyleBoxFlat_footer")
 
 [node name="Margin" type="MarginContainer" parent="Footer"]
@@ -70,11 +72,13 @@ theme_override_constants/margin_right = 14
 theme_override_constants/margin_bottom = 12
 
 [node name="Scroll" type="ScrollContainer" parent="Footer/Margin"]
+unique_name_in_owner = true
 layout_mode = 2
 horizontal_scroll_mode = 0
 script = ExtResource("4_scroll")
 
 [node name="List" type="VBoxContainer" parent="Footer/Margin/Scroll"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 8
@@ -96,6 +100,7 @@ text = "Ignition effect"
 fit_content = true
 script = ExtResource("5_skills")
 IncludeAttacks = false
+NoSkillsText = ""
 
 [node name="GrantedSkills" type="RichTextLabel" parent="Footer/Margin/Scroll/List"]
 visible = false

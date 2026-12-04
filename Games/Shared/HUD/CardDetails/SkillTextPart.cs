@@ -50,6 +50,7 @@ public partial class SkillTextPart : RichTextLabel, ICardDetailPart
         AddText(skills.Count > 0
             ? string.Join("\n", skills.Select(interpreter.Describe))
             : hasOwnSkills ? string.Empty : NoSkillsText);
-        Visible = skills.Count > 0 || !hasOwnSkills;
+        // An empty NoSkillsText hides the part for a card without skills
+        Visible = skills.Count > 0 || !hasOwnSkills && NoSkillsText.Length > 0;
     }
 }
