@@ -6,8 +6,9 @@
 [ext_resource type="Script" uid="uid://d2f15galko8gy" path="res://Games/Shared/HUD/PressArea.cs" id="4_bpvqm"]
 
 [node name="CardVerticalStack" type="PanelContainer"]
-offset_right = 4.0
-offset_bottom = 4.0
+offset_right = 139.0
+offset_bottom = 193.0
+pivot_offset = Vector2(69.5, 96.5)
 script = ExtResource("1_84xpp")
 
 [node name="BG" type="ColorRect" parent="."]
@@ -29,8 +30,14 @@ script = ExtResource("1_lyp1o")
 metadata/_custom_type_script = "uid://bqw5phtur46nx"
 
 [node name="Card" parent="MarginContainer/CardContainer" instance=ExtResource("2_phta5")]
+custom_minimum_size = Vector2(300, 420)
 layout_mode = 1
-scale = Vector2(0.225, 0.225)
+offset_left = -150.0
+offset_top = -210.0
+offset_right = 150.0
+offset_bottom = 210.0
+scale = Vector2(0.45, 0.45)
+pivot_offset = Vector2(150, 210)
 
 [node name="PressArea" type="Control" parent="."]
 unique_name_in_owner = true

@@ -1,23 +1,39 @@
-[gd_resource type="Resource" script_class="HololiveCardTags" load_steps=14 format=3]
+[gd_resource type="Resource" script_class="HololiveCardTags" load_steps=14 format=3 uid="uid://bqhgglvhj5lat"]
 
-[ext_resource type="Script" path="res://Games/Hololive/HUD/Prompts/HololiveCardTags.cs" id="1_tags"]
-[ext_resource type="Script" path="res://Games/Shared/HUD/Prompts/CardTag.cs" id="2_tag"]
+[ext_resource type="Script" uid="uid://dmg77ub537kw" path="res://Games/Hololive/HUD/Prompts/HololiveCardTags.cs" id="1_tags"]
+[ext_resource type="Script" uid="uid://6lfgcqwhbgvn" path="res://Games/Shared/HUD/Prompts/CardTag.cs" id="2_tag"]
 
-[sub_resource type="Resource" id="Resource_Hand"]
+[sub_resource type="Resource" id="Resource_Archive"]
 script = ExtResource("2_tag")
-Text = "Hand"
+Text = "Archive"
 
-[sub_resource type="Resource" id="Resource_Deck"]
+[sub_resource type="Resource" id="Resource_Attached"]
 script = ExtResource("2_tag")
-Text = "Deck"
+Text = "Attached"
+
+[sub_resource type="Resource" id="Resource_Back"]
+script = ExtResource("2_tag")
+Text = "Back"
+
+[sub_resource type="Resource" id="Resource_Center"]
+script = ExtResource("2_tag")
+Text = "Center"
 
 [sub_resource type="Resource" id="Resource_CheerDeck"]
 script = ExtResource("2_tag")
 Text = "Cheer Deck"
 
-[sub_resource type="Resource" id="Resource_Archive"]
+[sub_resource type="Resource" id="Resource_Collab"]
 script = ExtResource("2_tag")
-Text = "Archive"
+Text = "Collab"
+
+[sub_resource type="Resource" id="Resource_Deck"]
+script = ExtResource("2_tag")
+Text = "Deck"
+
+[sub_resource type="Resource" id="Resource_Hand"]
+script = ExtResource("2_tag")
+Text = "Hand"
 
 [sub_resource type="Resource" id="Resource_HoloPower"]
 script = ExtResource("2_tag")
@@ -30,22 +46,6 @@ Text = "Life"
 [sub_resource type="Resource" id="Resource_Oshi"]
 script = ExtResource("2_tag")
 Text = "Oshi"
-
-[sub_resource type="Resource" id="Resource_Center"]
-script = ExtResource("2_tag")
-Text = "Center"
-
-[sub_resource type="Resource" id="Resource_Collab"]
-script = ExtResource("2_tag")
-Text = "Collab"
-
-[sub_resource type="Resource" id="Resource_Back"]
-script = ExtResource("2_tag")
-Text = "Back"
-
-[sub_resource type="Resource" id="Resource_Attached"]
-script = ExtResource("2_tag")
-Text = "Attached"
 
 [resource]
 script = ExtResource("1_tags")

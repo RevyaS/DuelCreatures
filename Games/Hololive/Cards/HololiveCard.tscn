@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://Games/Hololive/Cards/DamageBadge.tscn" id="12_damage"]
 
 [node name="HololiveCard" instance=ExtResource("1_2ky5x")]
+custom_minimum_size = Vector2(300, 420)
 script = ExtResource("4_card")
 
 [node name="LevelPanel" type="PanelContainer" parent="." index="1"]
