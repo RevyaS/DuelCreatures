@@ -7,8 +7,12 @@ public sealed class HololiveInput : GameInput<HololiveInputProvider, HololiveGam
     /// <summary>A question about cards answered by its buttons (the provider's %CardPrompt), e.g. "Redraw your hand?".</summary>
     public CardPromptScreen CardPrompt { get; }
 
-    public HololiveInput(HololiveInputProvider player) : base(player)
+    /// <summary>The location tags on cards offered to pick.</summary>
+    public HololiveCardTags CardTags { get; }
+
+    public HololiveInput(HololiveInputProvider player, HololiveCardTags cardTags) : base(player)
     {
+        CardTags = cardTags;
         CardPrompt = player.GetNode<CardPromptScreen>($"%{nameof(CardPrompt)}");
         CardPrompt.CardPressed += card => ShowDetails(new CardDetail(card));
     }

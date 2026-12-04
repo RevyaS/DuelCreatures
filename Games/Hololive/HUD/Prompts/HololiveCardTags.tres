@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="HololiveCardTags" load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://Games/Hololive/HUD/Prompts/HololiveCardTags.cs" id="1_tags"]
+[ext_resource type="Script" path="res://Games/Shared/HUD/Prompts/CardTag.cs" id="2_tag"]
+
+[sub_resource type="Resource" id="Resource_Hand"]
+script = ExtResource("2_tag")
+Text = "Hand"
+
+[sub_resource type="Resource" id="Resource_Deck"]
+script = ExtResource("2_tag")
+Text = "Deck"
+
+[sub_resource type="Resource" id="Resource_CheerDeck"]
+script = ExtResource("2_tag")
+Text = "Cheer Deck"
+
+[sub_resource type="Resource" id="Resource_Archive"]
+script = ExtResource("2_tag")
+Text = "Archive"
+
+[sub_resource type="Resource" id="Resource_HoloPower"]
+script = ExtResource("2_tag")
+Text = "Holo Power"
+
+[sub_resource type="Resource" id="Resource_Life"]
+script = ExtResource("2_tag")
+Text = "Life"
+
+[sub_resource type="Resource" id="Resource_Oshi"]
+script = ExtResource("2_tag")
+Text = "Oshi"
+
+[sub_resource type="Resource" id="Resource_Center"]
+script = ExtResource("2_tag")
+Text = "Center"
+
+[sub_resource type="Resource" id="Resource_Collab"]
+script = ExtResource("2_tag")
+Text = "Collab"
+
+[sub_resource type="Resource" id="Resource_Back"]
+script = ExtResource("2_tag")
+Text = "Back"
+
+[sub_resource type="Resource" id="Resource_Attached"]
+script = ExtResource("2_tag")
+Text = "Attached"
+
+[resource]
+script = ExtResource("1_tags")
+Hand = SubResource("Resource_Hand")
+Deck = SubResource("Resource_Deck")
+CheerDeck = SubResource("Resource_CheerDeck")
+Archive = SubResource("Resource_Archive")
+HoloPower = SubResource("Resource_HoloPower")
+Life = SubResource("Resource_Life")
+Oshi = SubResource("Resource_Oshi")
+Center = SubResource("Resource_Center")
+Collab = SubResource("Resource_Collab")
+Back = SubResource("Resource_Back")
+Attached = SubResource("Resource_Attached")

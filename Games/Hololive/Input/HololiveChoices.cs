@@ -9,12 +9,14 @@ using ArC.CardGames.Setup;
 /// Hololive's own answers to Choose and Confirm: "Redraw your hand?" shows the hand on the card prompt screen (HololiveInput.CardPrompt) with
 /// <paramref name="redrawText"/> | <paramref name="keepText"/>; the mulligan's center and back stage are placed on the
 /// field selection screen (HololiveMulliganStrategy), the cheer step's member is picked on it (HololiveCheerStrategy);
-/// every other question goes to the shared prompts.
+/// any other card pick goes to HololiveCardSelection (stage members on the field selection screen, the rest on the card
+/// selection screen); every other question goes to the shared prompts.
 /// </summary>
 public sealed class HololiveChoices(HololiveInput input, string redrawText, string keepText) : GameChoices
 {
     readonly HololiveMulliganStrategy mulligan = new(input);
     readonly HololiveCheerStrategy cheer = new(input);
+    readonly HololiveCardSelection cardSelection = new(input);
 
     public override async Task<bool?> TryConfirm(Confirmation question) => question.Purpose switch
     {
@@ -27,6 +29,6 @@ public sealed class HololiveChoices(HololiveInput input, string redrawText, stri
     {
         if(HololiveMulliganStrategy.Answers(question.Purpose)) return await mulligan.Answer(question);
         if(HololiveCheerStrategy.Answers(question.Purpose)) return await cheer.Answer(question);
-        return await base.ChooseCards(question);
+        return await cardSelection.Choose(question);
     }
 }

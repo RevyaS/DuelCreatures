@@ -13,7 +13,17 @@ public partial class HololiveInputProvider : GameInputProvider<HololiveGameSessi
     /// <summary>"Redraw your hand?": the answer that keeps the hand (the card prompt screen's Cancel).</summary>
     [Godot.Export] public string KeepText { get; set; } = "Keep";
 
-    protected override HololiveInput CreateInput() => new(this);
+    /// <summary>The location tags on cards offered to pick (HololiveCardTags.tres).</summary>
+    [Godot.Export] public HololiveCardTags CardTags { get; set; } = null!;
+
+    public override void _Ready()
+    {
+        base._Ready();
+        if(CardTags is null) throw new System.InvalidOperationException($"{GetPath()}: set {nameof(CardTags)} (HololiveCardTags.tres)");
+        CardTags.EnsureComplete();
+    }
+
+    protected override HololiveInput CreateInput() => new(this, CardTags);
     protected override GameChoices CreateChoices(HololiveInput input) => new HololiveChoices(input, RedrawText, KeepText);
 
     protected override async Task<Request> Act(Offered offered, object where) => where switch

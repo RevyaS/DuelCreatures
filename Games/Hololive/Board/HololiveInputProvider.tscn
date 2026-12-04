@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3 uid="uid://bwqmaip1726tp"]
+[gd_scene load_steps=18 format=3 uid="uid://bwqmaip1726tp"]
 
 [ext_resource type="Script" uid="uid://c717xmg2ksesd" path="res://Games/Hololive/Board/HololiveInputProvider.cs" id="1_cy8l7"]
 [ext_resource type="PackedScene" uid="uid://bolhc3hj33vv" path="res://Games/Hololive/Board/HololiveBoardView.tscn" id="1_pcm7o"]
@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" uid="uid://be83f3vlgf4x2" path="res://Games/Hololive/HUD/CardDetails/HololiveCardDetails.tscn" id="10_aaads"]
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/SwipeUpPicker.tscn" id="11_miok3"]
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/CardPromptScreen.tscn" id="13_cprompt"]
+[ext_resource type="Resource" path="res://Games/Hololive/HUD/Prompts/HololiveCardTags.tres" id="14_tags"]
 [ext_resource type="PackedScene" path="res://Games/Shared/Board/Zones/CardSlot.tscn" id="12_ug78s"]
 [ext_resource type="Script" uid="uid://ch3mfwt2or72k" path="res://Games/Shared/HUD/CardDetailsOverlay.cs" id="90_overlay"]
 [ext_resource type="Script" uid="uid://wpkwmk8pl57r" path="res://Games/Shared/Input/BoardButtonView.cs" id="91_button"]
@@ -25,6 +26,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_cy8l7")
+CardTags = ExtResource("14_tags")
 
 [node name="Board" type="VBoxContainer" parent="."]
 layout_mode = 1
