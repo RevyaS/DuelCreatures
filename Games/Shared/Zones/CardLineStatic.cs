@@ -2,9 +2,11 @@ using System;
 using System.Linq;
 using ArC.CardGames.Components;
 using Godot;
+using Orientation = ArC.CardGames.Components.Orientation;
 
 // A line of MaxCards slots. It always takes the room of MaxCards cards, but only filled
-// slots show, so Alignment places the cards within that room (e.g. centered).
+// slots show, so Alignment places the cards within that room (e.g. centered). Each card
+// stands or lies sideways on its own (Turn), and keeps it as the line closes gaps.
 [Tool]
 public partial class CardLineStatic : CardLine
 {
@@ -151,22 +153,35 @@ public partial class CardLineStatic : CardLine
             containers[removeIndex].RemoveCard();
         }
 
-        // Shift the following cards left to close the gap
+        // Shift the following cards left to close the gap, each keeping how it's turned
         for (int i = removeIndex; i < containers.Count - 1; i++)
         {
             var nextContainer = containers[i + 1];
             if(!nextContainer.HasCard) break;
 
             var nextCard = nextContainer.CurrentCard!;
+            var orientation = nextContainer.CardOrientation;
             nextContainer.RemoveCard();
             containers[i].AddCard(nextCard);
+            containers[i].ChangeOrientation(orientation);
         }
+        containers[^1].ChangeOrientation(Orientation.VERTICAL);
 
         lastIndex--;
         UpdateSlots();
     }
 
     public bool IsFull => lastIndex >= MaxCards;
+
+    /// <summary>How <paramref name="card"/> is turned: standing or sideways (e.g. a rested member).</summary>
+    public Orientation OrientationOf(Card card) => SlotOf(card).CardOrientation;
+
+    /// <summary>Stands <paramref name="card"/> up or lays it sideways; its slot widens to fit it.</summary>
+    public void Turn(Card card, Orientation orientation) => SlotOf(card).ChangeOrientation(orientation);
+
+    private CardContainer SlotOf(Card card)
+        => Container.GetChildren<CardContainer>().FirstOrDefault(slot => ReferenceEquals(slot.CurrentCard, card))
+            ?? throw new InvalidOperationException($"{GetPath()} doesn't hold {card.Name}");
 
     // Where the next card lands once it's shown: the filled cards plus it, placed by Alignment
     // (the empty slot itself is hidden, so it has no place of its own yet)

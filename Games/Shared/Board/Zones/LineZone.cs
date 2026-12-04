@@ -4,8 +4,9 @@ using ArC.CardGames.Components;
 using Godot;
 
 /// <summary>
-/// Several cards side by side in a fixed number of slots (MaxCards), e.g. a damage zone or a banish row. Cards keep
-/// their own facing, so one can be flipped face-down in place. More cards than slots is an error.
+/// Several cards side by side in a fixed number of slots (MaxCards), e.g. a damage zone, a banish row, a back stage.
+/// Cards keep their own facing and orientation, so one can be flipped face-down or rested (laid sideways) in place,
+/// or arrive rested. More cards than slots is an error.
 /// </summary>
 [Tool]
 public partial class LineZone : CardLineStatic, IZoneView, IBindable<GroupSpace>
@@ -97,7 +98,7 @@ public partial class LineZone : CardLineStatic, IZoneView, IBindable<GroupSpace>
     }
 
     public ZoneSnapshot Displayed => new(GetNonEmptyCards()
-        .Select(node => new CardSnapshot(node.CurrentCard, node.IsFront ? Facing.UP : Facing.DOWN))
+        .Select(node => new CardSnapshot(node.CurrentCard, node.IsFront ? Facing.UP : Facing.DOWN, OrientationOf(node)))
         .ToList(), null);
 
     public void Apply(ZoneChange change, PresentationContext? presentation)
@@ -129,6 +130,7 @@ public partial class LineZone : CardLineStatic, IZoneView, IBindable<GroupSpace>
                 {
                     var node = FindCardNode(turned.Card) ?? throw new InvalidOperationException($"{GetPath()} doesn't show {turned.Card.Name}, which was turned");
                     await ZonePresentation.Flip(presentation, node, after.IsFaceUp);
+                    Turn(node, after.Orientation);
                 });
                 break;
 
@@ -163,5 +165,6 @@ public partial class LineZone : CardLineStatic, IZoneView, IBindable<GroupSpace>
         AddCard(node);
         // AddCard shows new cards face up; this zone shows the card's own facing
         node.IsFront = card.IsFaceUp;
+        Turn(node, card.Orientation);
     }
 }

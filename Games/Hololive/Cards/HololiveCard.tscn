@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3 uid="uid://b1one43wkf42s"]
+[gd_scene load_steps=13 format=3 uid="uid://b1one43wkf42s"]
 
 [ext_resource type="PackedScene" uid="uid://b3rw6rjka7eon" path="res://Games/Shared/Cards/Card.tscn" id="1_2ky5x"]
 [ext_resource type="Script" uid="uid://dlx0iriqbw2l0" path="res://Games/Shared/Cards/CardFacePanel.cs" id="2_gnfnt"]
@@ -11,6 +11,7 @@
 [ext_resource type="Texture2D" uid="uid://dvwkfwm0nxxhn" path="res://Assets/Hololive/Cheers/TCG-ColorArtIcon-Blue.png" id="9_k3c2e"]
 [ext_resource type="Texture2D" uid="uid://bi41v2qljr6vg" path="res://Assets/Hololive/Cheers/TCG-ColorArtIcon-Yellow.png" id="10_3qqwh"]
 [ext_resource type="Texture2D" uid="uid://dgfiaq10ee8w1" path="res://Assets/Hololive/Cheers/TCG-ColorArtIcon-Purple.png" id="11_n40db"]
+[ext_resource type="PackedScene" path="res://Games/Hololive/Cards/DamageBadge.tscn" id="12_damage"]
 
 [node name="HololiveCard" instance=ExtResource("1_2ky5x")]
 script = ExtResource("4_card")
@@ -93,3 +94,18 @@ CheerImage = ExtResource("10_3qqwh")
 layout_mode = 2
 CheerColor = 5
 CheerImage = ExtResource("11_n40db")
+
+[node name="Damage" parent="." instance=ExtResource("12_damage")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -70.0
+offset_top = -70.0
+offset_right = 70.0
+offset_bottom = 70.0
+grow_horizontal = 2
+grow_vertical = 2

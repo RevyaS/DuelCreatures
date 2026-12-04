@@ -113,6 +113,7 @@ public static class ZoneDesync
         {
             if(!ReferenceEquals(shown.Cards[i].Card, expected.Cards[i].Card)) return $"card {i + 1} is {shown.Cards[i].Card.Name}, the zone has {expected.Cards[i].Card.Name}";
             if(shown.Cards[i].Facing != expected.Cards[i].Facing) return $"{expected.Cards[i].Card.Name} is shown face-{Lower(shown.Cards[i].Facing)}, it is face-{Lower(expected.Cards[i].Facing)}";
+            if(shown.Cards[i].Orientation != expected.Cards[i].Orientation) return $"{expected.Cards[i].Card.Name} is shown {Lower(shown.Cards[i].Orientation)}, it is {Lower(expected.Cards[i].Orientation)}";
         }
         // An empty zone may keep its last orientation; only a card's is shown
         if(expected.Count > 0 && expected.Orientation is { } orientation && shown.Orientation != orientation) return $"shown {Lower(shown.Orientation)}, the zone is {Lower(orientation)}";
