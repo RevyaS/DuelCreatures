@@ -30,14 +30,12 @@ script = ExtResource("1_lyp1o")
 metadata/_custom_type_script = "uid://bqw5phtur46nx"
 
 [node name="Card" parent="MarginContainer/CardContainer" instance=ExtResource("2_phta5")]
-custom_minimum_size = Vector2(300, 420)
 layout_mode = 1
 offset_left = -150.0
 offset_top = -210.0
 offset_right = 150.0
 offset_bottom = 210.0
-scale = Vector2(0.45, 0.45)
-pivot_offset = Vector2(150, 210)
+scale = Vector2(0.225, 0.225)
 
 [node name="PressArea" type="Control" parent="."]
 unique_name_in_owner = true
