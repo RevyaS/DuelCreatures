@@ -36,6 +36,9 @@ public partial class HololiveCardDetails : CardDetailsView
         ApplyCardScale();
     }
 
+    // Shown big, the details keep the card's size (and the cards stacked behind it) wherever they go
+    public override Rect2? OwnBounds => GetNodeOrNull<HololiveInspectedCard>("%Inspected")?.Bounds;
+
     private void ApplyCardScale()
     {
         if(GetNodeOrNull<HololiveInspectedCard>("%Inspected") is { } inspected) inspected.CardScale = cardScale;

@@ -72,7 +72,7 @@ ArC session ── CardsMoved / CardTurned / DeckShuffled ──▶ ArcDriver �
   to the choices; it derives from `InputProvider<TSession, TPlayArea, TBoardView>` (`Games/Shared/Board/InputProvider.cs`), which implements ArC's four questions after
   `Presenter.WhenIdle()`, checks every answer with `Expect` and answers `Choose`/`Confirm` with the shared prompts by
   the question's shape. The game overrides `Act` (the strategy for `choice.Where`; an unknown one throws),
-  `ChooseCards`, and `Answer` for its own questions, falling back to the base. A question with no gesture throws `UnansweredQuestion`.
+  `ChooseCards`, and `Answer` for its own questions, falling back to the base. Cards in play (`CardInPlay`) are asked by their cards (`ChooseCards`); one of any other values (e.g. `DeckEnd`) is a button each. A question with no gesture throws `UnansweredQuestion`.
 - **Input screens** (`Games/Shared/HUD/Prompts/`, `docs/Input-Screens-Plan.md`): a question can open an
   `InputScreen` over the board, in the `PromptLayer`, one at a time. The three shared screens have shared layouts
   (`SwipeUpPicker.tscn`, `CardSelectScreen.tscn`, `FieldSelectScreen.tscn`); each game's provider instances them and sets their
@@ -174,7 +174,8 @@ Hololive (`HololiveMulliganStrategy`, `HololiveCheerStrategy`, `HololiveMainPhas
   a mascot/tool/fan onto the member (**Attach**), any other support onto the board's `SkillActivationArea` (**Play**,
   `InputScope.DropToActivate`), or press its effect in its details; drag a back member onto the collab position
   (**Collab**) or the center (**Baton Pass**, then the cheers to archive). Skills from the card details. Next Phase.
-- Card details (`HololiveCardInspector.tscn`, at the top left, across from the Resolution; its size is the root's `CardScale`): the card big
+- Card details (`HololiveCardInspector.tscn`, at the top left, across from the Resolution; its size is the root's `CardScale`; on an input screen it keeps that size, scaled to fit the
+  screen's `DetailsSpace`, through `CardDetailsView.OwnBounds`): the card big
   (`HololiveInspectedCard`, a member in play with its state) with what's attached to it stacked behind; a swipe left or
   right turns the stack and the details show the card in front. A footer inside the card lists the arts, one per row:
   cheer cost icons, name, damage (`HololiveArtsPart`), then the skills; the footer (`CardDetailsFooter`) is only as

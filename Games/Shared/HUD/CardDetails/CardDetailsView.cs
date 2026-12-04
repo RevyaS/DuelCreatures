@@ -19,6 +19,12 @@ public partial class CardDetailsView : Control, IProvide<ISkillTextInterpreter>,
     /// Whether <paramref name="skill"/> is activated with a button in these details, for the card where it is now
     /// (<paramref name="detail"/>); otherwise it reads as text. Every effect the player activates, unless the game says.
     /// </summary>
+    /// <summary>
+    /// Null: the details fill whatever rect they're given (an input screen's DetailsSpace). Else they keep their own
+    /// size, drawn over this rect (relative to the view, e.g. with cards stacked outside it), and are scaled to fit.
+    /// </summary>
+    public virtual Rect2? OwnBounds => null;
+
     public virtual bool HasButton(ISkill skill, CardDetail detail) => SkillButtons.ManuallyActivated.HasButton(skill, detail);
 
     ISkillButtons IProvide<ISkillButtons>.Value() => this;

@@ -71,6 +71,19 @@ public partial class HololiveInspectedCard : Control, ICardDetailPart
 
     Vector2 CardSize => SizeConstants.CardDefaultSize * CardScale;
 
+    /// <summary>The card and the most cards behind it, relative to the part.</summary>
+    public Rect2 Bounds
+    {
+        get
+        {
+            var size = CardSize;
+            var reach = BehindOffset * size * MaxBehind;
+            var topLeft = new Vector2(Mathf.Min(0, reach.X), Mathf.Min(0, reach.Y));
+            var bottomRight = new Vector2(Mathf.Max(size.X, size.X + reach.X), Mathf.Max(size.Y, size.Y + reach.Y));
+            return new Rect2(topLeft, bottomRight - topLeft);
+        }
+    }
+
     public override void _Ready()
     {
         Fit();

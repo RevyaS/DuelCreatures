@@ -77,6 +77,7 @@ public partial class CardDetailsOverlay : Control
         onScreen = space is not null;
         // Over the board, a press anywhere else closes them; on a screen, presses reach the screen
         MouseFilter = onScreen || !ClosesOnPressOutside ? MouseFilterEnum.Ignore : MouseFilterEnum.Stop;
+        details.Scale = Vector2.One;
         if(space is null)
         {
             SetEdges(details, homeAnchors, homeOffsets);
@@ -86,6 +87,17 @@ public partial class CardDetailsOverlay : Control
         var rect = space.GetGlobalRect();
         var topLeft = toLocal * rect.Position;
         var bottomRight = toLocal * rect.End;
+        if(details.OwnBounds is { } bounds && bounds.Size.X > 0 && bounds.Size.Y > 0)
+        {
+            // Their own size, scaled to fit the space and centred in it
+            var room = bottomRight - topLeft;
+            var scale = Mathf.Min(room.X / bounds.Size.X, room.Y / bounds.Size.Y);
+            var at = topLeft + (room - bounds.Size * scale) / 2 - bounds.Position * scale;
+            var size = details.Size;
+            SetEdges(details, [ 0, 0, 0, 0 ], [ at.X, at.Y, at.X + size.X, at.Y + size.Y ]);
+            details.Scale = Vector2.One * scale;
+            return;
+        }
         SetEdges(details, [ 0, 0, 0, 0 ], [ topLeft.X, topLeft.Y, bottomRight.X, bottomRight.Y ]);
     }
 

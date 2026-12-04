@@ -206,8 +206,9 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
     }
 
     /// <summary>
-    /// The shared answer by the question's shape: zones on the field selection screen, cards by <see cref="ChooseCards"/>,
-    /// "choose one of" options and skills to resolve first on the swipe-up picker. A game overrides it for its own
+    /// The shared answer by the question's shape: zones on the field selection screen, cards (and cards in play, by their
+    /// cards) by <see cref="ChooseCards"/>, "choose one of" options and skills to resolve first on the swipe-up picker,
+    /// one of anything else (e.g. the top or the bottom of the deck) as a button each. A game overrides it for its own
     /// questions and calls this for the rest.
     /// </summary>
     protected virtual async Task<IReadOnlyList<T>> Answer<T>(Choosing<T> question)
@@ -233,6 +234,21 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
         {
             IReadOnlyList<ActivateSkillRequest> next = [ await SkillPicks.ChooseSkill(Screens.SwipeUp, skills, ChooseSkillToResolveText, CardDetails.Show) ];
             return (IReadOnlyList<T>)next;
+        }
+        // Cards in play (members, units with their state): picked by their cards, the purpose and quantity kept
+        if(typeof(T) == typeof(CardInPlay))
+        {
+            var inPlay = question.Offered.Cast<CardInPlay>().ToList();
+            var cards = new Choosing<CardBase>(inPlay.Select(one => one.Card).ToList(), question.Quantity, question.Prompt, question.Purpose, question.CanCancel);
+            if(cards.Offered.Count == 0) return [];
+            var picked = await ChooseCards(cards);
+            return picked.Select(card => inPlay.First(one => ReferenceEquals(one.Card, card))).Cast<T>().ToList();
+        }
+        // Anything else asked one of (e.g. the top or the bottom of the deck): a button each
+        if(question.Maximum == 1 && question.Minimum == 1)
+        {
+            var buttons = question.Offered.Select(item => new Prompts.Option<T>(item?.ToString() ?? "", item)).ToList();
+            return [ await Prompts.Choose(this, question.Prompt, buttons) ];
         }
         throw new UnansweredQuestion(question.Purpose, question.Prompt, typeof(T));
     }
