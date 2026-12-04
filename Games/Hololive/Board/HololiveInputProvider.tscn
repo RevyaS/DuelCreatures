@@ -11,9 +11,9 @@
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/CardSelectScreen.tscn" id="10_8t5nu"]
 [ext_resource type="PackedScene" uid="uid://be83f3vlgf4x2" path="res://Games/Hololive/HUD/CardDetails/HololiveCardDetails.tscn" id="10_aaads"]
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/SwipeUpPicker.tscn" id="11_miok3"]
-[ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/CardPromptScreen.tscn" id="13_cprompt"]
-[ext_resource type="Resource" path="res://Games/Hololive/HUD/Prompts/HololiveCardTags.tres" id="14_tags"]
 [ext_resource type="PackedScene" path="res://Games/Shared/Board/Zones/CardSlot.tscn" id="12_ug78s"]
+[ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/CardPromptScreen.tscn" id="13_cprompt"]
+[ext_resource type="Resource" uid="uid://bqhgglvhj5lat" path="res://Games/Hololive/HUD/Prompts/HololiveCardTags.tres" id="14_tags"]
 [ext_resource type="Script" uid="uid://ch3mfwt2or72k" path="res://Games/Shared/HUD/CardDetailsOverlay.cs" id="90_overlay"]
 [ext_resource type="Script" uid="uid://wpkwmk8pl57r" path="res://Games/Shared/Input/BoardButtonView.cs" id="91_button"]
 [ext_resource type="Script" uid="uid://bdhn0i6xtl5f6" path="res://Games/Shared/Input/InputHintLabel.cs" id="92_hint"]
@@ -41,6 +41,14 @@ custom_minimum_size = Vector2(0, 350)
 layout_mode = 2
 
 [node name="HololiveBoard" parent="Board" instance=ExtResource("1_pcm7o")]
+layout_mode = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="Board/HololiveBoard"]
+layout_mode = 2
+theme_override_constants/margin_bottom = 240
+
+[node name="SkillActivationArea" type="Control" parent="Board/HololiveBoard/MarginContainer"]
+custom_minimum_size = Vector2(0, 1000)
 layout_mode = 2
 
 [node name="Buttons" type="HBoxContainer" parent="Board/HololiveBoard"]
