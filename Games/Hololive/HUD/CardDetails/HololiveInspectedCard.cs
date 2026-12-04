@@ -12,18 +12,45 @@ using Godot;
 /// comes to the front and the details show it (an attached card's skills only to read); turning back to the member
 /// shows its details again. A member on the stage shows its state there (its HP, damage, cheers).
 /// <para>
-/// Sized like every card holder: the card is <see cref="CardScale"/> of the card component's own size, the cards behind
-/// are offset by <see cref="BehindOffset"/> (a ratio of that size) each, at most <see cref="MaxBehind"/> of them.
-/// %Count (a Label, optional) shows which card of how many is in front.
+/// The part is the front card: it fills the part, and the part, with the details scene holding it, is sized as a card
+/// at <see cref="CardScale"/> of the card component's own size, so the rest of the details (a footer, the count) are
+/// placed with anchors on the card. The cards behind are offset by <see cref="BehindOffset"/> (a ratio of the card's
+/// size) each, outside the card, at most <see cref="MaxBehind"/> of them. In the editor the card and the cards behind
+/// are outlined (<see cref="EditorOutline"/>). %Count (a Label, optional) shows which card of how many is in front.
 /// </para>
 /// </summary>
 [Tool]
 public partial class HololiveInspectedCard : Control, ICardDetailPart
 {
-    [Export(PropertyHint.Range, "0.05, 2.0, 0.01, or_greater")] public float CardScale { get; set; } = 0.7f;
+    float cardScale = 0.7f;
+    Vector2 behindOffset = new(0.05f, -0.035f);
+    int maxBehind = 3;
+
+    /// <summary>The card's size, a ratio of the card component's own size: the part and the details scene take it.</summary>
+    [Export(PropertyHint.Range, "0.05, 2.0, 0.01, or_greater")]
+    public float CardScale
+    {
+        get => cardScale;
+        set { cardScale = value; Fit(); }
+    }
+
     /// <summary>Each card behind is moved this much from the one in front, as a ratio of the card's size.</summary>
-    [Export] public Vector2 BehindOffset { get; set; } = new(0.05f, -0.035f);
-    [Export] public int MaxBehind { get; set; } = 3;
+    [Export]
+    public Vector2 BehindOffset
+    {
+        get => behindOffset;
+        set { behindOffset = value; QueueRedraw(); Layout(); }
+    }
+
+    [Export]
+    public int MaxBehind
+    {
+        get => maxBehind;
+        set { maxBehind = value; QueueRedraw(); }
+    }
+
+    /// <summary>Editor only: the outline of the card and of the cards behind it.</summary>
+    [Export] public Color EditorOutline { get; set; } = new(1f, 0.85f, 0.2f, 0.8f);
     /// <summary>The tint of the cards behind, so the front one stands out.</summary>
     [Export] public Color BehindTint { get; set; } = new(0.6f, 0.6f, 0.6f);
     /// <summary>How far a press has to move sideways to turn the stack, in pixels.</summary>
@@ -42,11 +69,42 @@ public partial class HololiveInspectedCard : Control, ICardDetailPart
 
     Label? CountLabel => GetNodeOrNull<Label>("%Count");
 
+    Vector2 CardSize => SizeConstants.CardDefaultSize * CardScale;
+
     public override void _Ready()
     {
+        Fit();
         if(Engine.IsEditorHint()) return;
         MouseFilter = MouseFilterEnum.Stop;
         Resized += Layout;
+    }
+
+    // The part and the details scene holding it (its parent, unless a container sizes it) take the card's size, from
+    // their top left corner
+    private void Fit()
+    {
+        if(!IsInsideTree()) return;
+        var size = CardSize;
+        if(GetParent() is Control holder && holder.GetParent() is not Container)
+        {
+            holder.CustomMinimumSize = size;
+            holder.Size = size;
+        }
+        CustomMinimumSize = size;
+        QueueRedraw();
+        Layout();
+    }
+
+    public override void _Draw()
+    {
+        if(!Engine.IsEditorHint()) return;
+        var size = CardSize;
+        var step = BehindOffset * size;
+        for(int depth = MaxBehind; depth >= 1; depth--)
+        {
+            DrawRect(new Rect2(step * depth, size), EditorOutline with { A = EditorOutline.A * 0.4f }, filled: false, width: 2);
+        }
+        DrawRect(new Rect2(Vector2.Zero, size), EditorOutline, filled: false, width: 4);
     }
 
     public void Show(CardDetail detail)
@@ -107,13 +165,12 @@ public partial class HololiveInspectedCard : Control, ICardDetailPart
         StatService.ValueOf(member, HololiveStats.Hp),
         StatService.ValueOf(member, HololiveStats.Damage));
 
-    // The front card at the bottom left of the part, the ones behind toward the top right
+    // The front card fills the part; the ones behind are offset from it, outside the part
     private void Layout()
     {
-        var cardSize = SizeConstants.CardDefaultSize * CardScale;
-        var step = BehindOffset * cardSize;
+        var step = BehindOffset * CardSize;
         var behind = shown.Count - 1;
-        var frontAt = new Vector2(0, Size.Y - cardSize.Y);
+        var frontAt = Vector2.Zero;
         for(int i = 0; i < shown.Count; i++)
         {
             var depth = behind - i;
