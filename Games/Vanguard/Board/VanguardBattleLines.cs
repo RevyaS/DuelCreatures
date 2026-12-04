@@ -1,3 +1,4 @@
+using ArC.CardGames.Actions;
 using System;
 using System.Collections.Generic;
 using ArC.CardGames.Vanguard;
@@ -30,9 +31,11 @@ public partial class VanguardBattleLines : ZoneLinesLayer, IBindable<VanguardGam
             var (from, to) = (ViewOf(boost.Booster), ViewOf(boost.Boosted));
             presentation.Present(() => Draw(from, to, BoostSpeed, BoostTextureScale));
         }));
-        subscriptions.Add(session.EventBus.Subscribe<AttackDeclared>(attack =>
+        // The core's declaration, published inside the battle: its circles are the battle's
+        subscriptions.Add(session.EventBus.Subscribe<AttackDeclaredEvent>(_ =>
         {
-            var (from, to) = (ViewOf(attack.Attacker), ViewOf(attack.Target));
+            if(session.Actions.Current<VanguardBattle>() is not { } battle) return;
+            var (from, to) = (ViewOf(battle.AttackerSpace), ViewOf(battle.TargetSpace!));
             presentation.Present(() =>
             {
                 presentation.PlaySfx(VanguardSfx.Target);
