@@ -249,4 +249,30 @@ public partial class CardLineStatic : CardLine
         // New cards arrive face up; afterwards the game owns the face (e.g. counter blast)
         card.IsFront = true;
     }
+
+    /// <summary>
+    /// Adds <paramref name="card"/> at <paramref name="index"/> (at most after the others), the cards from there on moving
+    /// one slot right, each keeping how it's turned: e.g. a bloomed member taking the place of the one it bloomed from.
+    /// </summary>
+    public void AddCard(Card card, int index)
+    {
+        index = Math.Clamp(index, 0, lastIndex);
+        AddCard(card);
+        var containers = Container.GetChildren<CardContainer>().ToList();
+        if(index == lastIndex - 1) return;
+        // Take it out of the last slot, move the cards from index on one slot right, put it at index
+        var last = containers[lastIndex - 1];
+        last.RemoveCard();
+        for(int i = lastIndex - 1; i > index; i--)
+        {
+            var moving = containers[i - 1].CurrentCard!;
+            var orientation = containers[i - 1].CardOrientation;
+            containers[i - 1].RemoveCard();
+            containers[i].AddCard(moving);
+            containers[i].ChangeOrientation(orientation);
+        }
+        containers[index].AddCard(card);
+        containers[index].ChangeOrientation(Orientation.VERTICAL);
+        UpdateSlots();
+    }
 }

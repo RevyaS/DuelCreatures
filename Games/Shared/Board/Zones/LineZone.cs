@@ -116,7 +116,9 @@ public partial class LineZone : CardLineStatic, IZoneView, IBindable<GroupSpace>
                 foreach(var arriving in arrived.Cards)
                 {
                     var card = ZonePresentation.Find(change.After, arriving);
-                    presentation.PresentArrival(card.Card, arrived.Move, this, arrived.From, () => Add(card), card.IsFaceUp);
+                    // At its place in the zone (a bloomed member takes the place of the one it bloomed from), not always last
+                    var index = IndexIn(change.After, arriving);
+                    presentation.PresentArrival(card.Card, arrived.Move, this, arrived.From, () => Add(card, index), card.IsFaceUp);
                 }
                 break;
 
@@ -166,10 +168,20 @@ public partial class LineZone : CardLineStatic, IZoneView, IBindable<GroupSpace>
         ZoneLayout.KeepCardHeight(this, CardScale, EmptyHeightPadding);
     }
 
-    private void Add(CardSnapshot card)
+    private static int IndexIn(ZoneSnapshot snapshot, CardBase card)
+    {
+        for(int i = 0; i < snapshot.Cards.Count; i++)
+        {
+            if(ReferenceEquals(snapshot.Cards[i].Card, card)) return i;
+        }
+        return snapshot.Cards.Count;
+    }
+
+    private void Add(CardSnapshot card, int? index = null)
     {
         var node = ZonePresentation.CreateNode(card);
-        AddCard(node);
+        if(index is { } at) AddCard(node, at);
+        else AddCard(node);
         // AddCard shows new cards face up; this zone shows the card's own facing
         node.IsFront = card.IsFaceUp;
         Turn(node, card.Orientation);
