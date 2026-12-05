@@ -23,3 +23,10 @@ visible = false
 layout_mode = 2
 theme_override_font_sizes/font_size = 36
 vertical_alignment = 1
+
+[node name="TurnOrder" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+vertical_alignment = 1

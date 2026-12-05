@@ -31,9 +31,10 @@ public partial class CardPromptScreen : InputScreen
 
     /// <summary>
     /// <paramref name="question"/> about <paramref name="cards"/>: true for <paramref name="yes"/> (OK), false for
-    /// <paramref name="no"/> (Cancel).
+    /// <paramref name="no"/> (Cancel). <paramref name="goesFirst"/>, when set (the mulligan), shows whether the player
+    /// goes first or second.
     /// </summary>
-    public async Task<bool> Confirm(IReadOnlyList<CardBase> cards, string question, string yes, string no)
+    public async Task<bool> Confirm(IReadOnlyList<CardBase> cards, string question, string yes, string no, bool? goesFirst = null)
     {
         UpdatePrompt(question);
         grid.Show(cards);
@@ -41,6 +42,7 @@ public partial class CardPromptScreen : InputScreen
         {
             header.Hint = question;
             header.HideCount();
+            header.ShowTurnOrder(goesFirst);
             buttons.UseTexts(yes, no);
             buttons.ShowsOk = true;
             buttons.CanConfirm = true;
@@ -49,6 +51,7 @@ public partial class CardPromptScreen : InputScreen
         }
         finally
         {
+            header.ShowTurnOrder(null);
             buttons.ResetTexts();
             grid.Clear();
             Close();

@@ -4,7 +4,6 @@ using ArC.CardGames.Vanguard;
 public sealed class VanguardInput(
     VanguardInputProvider player,
     SelectFromCardList cardPicker,
-    SelectCardsComponent handPicker,
     VanguardTriggerSelectScreen triggerSelect,
     VanguardGuardScreen guardScreen,
     VanguardCardTags cardTags)
@@ -12,8 +11,6 @@ public sealed class VanguardInput(
 {
     /// <summary>Picking cards from a list, then Confirm (a heal, a soul blast, cards from the hand for a skill).</summary>
     public SelectFromCardList CardPicker { get; } = cardPicker;
-    /// <summary>Picking cards by dragging them out of the hand into a panel (the mulligan).</summary>
-    public SelectCardsComponent HandPicker { get; } = handPicker;
     /// <summary>Where a trigger's unit is picked, with the battle on top.</summary>
     public VanguardTriggerSelectScreen TriggerSelect { get; } = triggerSelect;
     /// <summary>Where guardians and interceptors are picked.</summary>

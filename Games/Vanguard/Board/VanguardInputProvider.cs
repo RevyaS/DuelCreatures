@@ -23,7 +23,6 @@ using Godot;
 public partial class VanguardInputProvider : GameInputProvider<VanguardGameSession, VanguardPlayArea, VanguardBoardView, VanguardInput>, IPlayerInput
 {
     SelectFromCardList SelectFromCardListComponent = null!;
-    SelectCardsComponent SelectCardsComponent = null!;
     VanguardTriggerSelectScreen TriggerSelect = null!;
     VanguardGuardScreen GuardScreen = null!;
 
@@ -36,7 +35,6 @@ public partial class VanguardInputProvider : GameInputProvider<VanguardGameSessi
     {
         base._Ready();
         SelectFromCardListComponent = GetNode<SelectFromCardList>($"%{nameof(SelectFromCardListComponent)}");
-        SelectCardsComponent = GetNode<SelectCardsComponent>($"%{nameof(SelectCardsComponent)}");
         TriggerSelect = GetNode<VanguardTriggerSelectScreen>($"%{nameof(TriggerSelect)}");
         TriggerSelect.CardPressed += card => CardDetails.Show(new CardDetail(card));
         GuardScreen = GetNode<VanguardGuardScreen>($"%{nameof(GuardScreen)}");
@@ -45,7 +43,6 @@ public partial class VanguardInputProvider : GameInputProvider<VanguardGameSessi
         CardTags.EnsureComplete();
         // A card offered to pick (a heal, a soul blast, the mulligan): its details, to read before picking
         SelectFromCardListComponent.CardPressed += node => ShowDetails(node);
-        SelectCardsComponent.CardPressed += node => ShowDetails(node);
     }
 
     // The hint is the player's play area's (each play area scene has one under its phase label)
@@ -57,7 +54,7 @@ public partial class VanguardInputProvider : GameInputProvider<VanguardGameSessi
         driver.LongPressed += OnLongPressed;
     }
 
-    protected override VanguardInput CreateInput() => new(this, SelectFromCardListComponent, SelectCardsComponent, TriggerSelect, GuardScreen, CardTags);
+    protected override VanguardInput CreateInput() => new(this, SelectFromCardListComponent, TriggerSelect, GuardScreen, CardTags);
     protected override GameChoices CreateChoices(VanguardInput input) => new VanguardChoices(input);
     protected override void OnInputCreated(VanguardInput input) => guard = new(input);
 

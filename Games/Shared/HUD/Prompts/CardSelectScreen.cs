@@ -40,6 +40,7 @@ public partial class CardSelectScreen : InputScreen
         try
         {
             header.Hint = request.Hint;
+            header.ShowTurnOrder(request.GoesFirst);
             header.ListenToUpdates(selection);
             buttons.ShowsOk = true;
             buttons.CanCancel = request.CanCancel;
@@ -63,6 +64,7 @@ public partial class CardSelectScreen : InputScreen
         {
             selection.Changed -= ShowFacing;
             header.HideCount();
+            header.ShowTurnOrder(null);
             buttons.Unfollow();
             grid.Clear();
             Close();

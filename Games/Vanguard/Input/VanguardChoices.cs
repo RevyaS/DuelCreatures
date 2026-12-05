@@ -50,7 +50,7 @@ public sealed class VanguardChoices(VanguardInput input) : GameChoices
     {
         if(question.Purpose is MulliganQuestion.Return && question is Choosing<CardBase> redraw)
         {
-            return (IReadOnlyList<T>)await mulligan.Answer(redraw);
+            return (IReadOnlyList<T>)await mulligan.Choose(redraw);
         }
         if(question.Purpose is TriggerQuestion.Power or TriggerQuestion.Critical or TriggerQuestion.Stand && typeof(ICardSpace).IsAssignableFrom(typeof(T)))
         {

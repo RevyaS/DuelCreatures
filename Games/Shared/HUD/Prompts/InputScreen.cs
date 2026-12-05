@@ -12,6 +12,9 @@ using Godot;
 /// Its skill banner (the ResolvingSkillDetails in its layout, if any) shows the game's <see cref="CardDetails"/> scene,
 /// instanced into it when the screen is ready; <see cref="ShowSkillBanner"/> previews it in the editor.
 /// </para>
+/// <para>
+/// <see cref="CardScale"/> sizes the cards of its list (the SelectionGrid named %Grid, %Row or %CardRow in its layout).
+/// </para>
 /// </summary>
 [Tool]
 public abstract partial class InputScreen : Control, ICollapsiblePrompt
@@ -32,6 +35,29 @@ public abstract partial class InputScreen : Control, ICollapsiblePrompt
     {
         get => showSkillBanner;
         set { showSkillBanner = value; if(Engine.IsEditorHint()) PreviewBanner(); }
+    }
+
+    float cardScale;
+
+    /// <summary>
+    /// The size of the cards in the screen's list, as a ratio of the card component's own size; 0 keeps the list's own
+    /// CardScale (as set in the layout).
+    /// </summary>
+    [Export(PropertyHint.Range, "0.0, 2.0, 0.01, or_greater")] public float CardScale
+    {
+        get => cardScale;
+        set { cardScale = value; ApplyCardScales(); }
+    }
+
+    /// <summary>The screen's list of cards, which <see cref="CardScale"/> sizes; null if its layout has none.</summary>
+    protected SelectionGrid? CardGrid
+        => GetNodeOrNull<SelectionGrid>("%Grid") ?? GetNodeOrNull<SelectionGrid>("%Row") ?? GetNodeOrNull<SelectionGrid>("%CardRow");
+
+    /// <summary>Gives the screen's card lists their scales; a screen with another list sets its own scale too.</summary>
+    protected virtual void ApplyCardScales()
+    {
+        if(!IsNodeReady() || cardScale <= 0) return;
+        if(CardGrid is { } grid) grid.CardScale = cardScale;
     }
 
     ResolvingSkillDetails? Banner => this.Descendants<ResolvingSkillDetails>().FirstOrDefault();
@@ -77,6 +103,7 @@ public abstract partial class InputScreen : Control, ICollapsiblePrompt
 
     public override void _Ready()
     {
+        ApplyCardScales();
         if(Engine.IsEditorHint())
         {
             PreviewBanner();

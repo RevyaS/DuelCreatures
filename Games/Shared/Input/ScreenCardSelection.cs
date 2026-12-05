@@ -19,7 +19,10 @@ public abstract class ScreenCardSelection(CardSelectScreen screen) : ICardSelect
     /// <summary>The indicator over <paramref name="card"/>, picked or not. None by default.</summary>
     protected virtual FacingMark FacingOf(CardBase card, bool picked) => FacingMark.None;
 
-    /// <summary>Asks <paramref name="question"/> on the screen with <paramref name="hint"/> as its prompt.</summary>
-    protected Task<IReadOnlyList<CardBase>> Ask(Choosing<CardBase> question, string hint)
-        => screen.ChooseCards(new CardSelectRequest(question.Offered, question.Minimum, question.Maximum, hint, question.CanCancel, TagOf, FacingOf));
+    /// <summary>
+    /// Asks <paramref name="question"/> on the screen with <paramref name="hint"/> as its prompt; <paramref name="goesFirst"/>,
+    /// when set (the mulligan), shows whether the player goes first or second.
+    /// </summary>
+    protected Task<IReadOnlyList<CardBase>> Ask(Choosing<CardBase> question, string hint, bool? goesFirst = null)
+        => screen.ChooseCards(new CardSelectRequest(question.Offered, question.Minimum, question.Maximum, hint, question.CanCancel, TagOf, FacingOf, goesFirst));
 }

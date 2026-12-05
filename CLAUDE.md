@@ -86,6 +86,9 @@ ArC session ── CardsMoved / CardTurned / DeckShuffled ──▶ ArcDriver �
   has the card selection screen's layout for a question about cards answered by its buttons (cards only to read); a
   game that uses it instances it itself (Hololive's `HololiveInput.CardPrompt`). `CardArrangeScreen.tscn` (same layout) answers ArC's `Order` questions about cards (drag a card to its place, OK); a provider that has a `%CardArrange` gets it in `InputScreens.CardArrange` (Hololive has one). A screen's optional `%ViewBoard` button collapses the prompts (the card selection screen has one); while collapsed, card details show in their place over the board, not in the screen's `DetailsSpace`. Each game's
   instance sets the fit: `FieldZoom`, `TopShare`/`FieldShare`, `FieldMargin…` (outlined on `%FieldFocus` in the editor).
+  Every screen exports `CardScale` for its card list (`%Grid`/`%Row`/`%CardRow`; 0 keeps the list's own); YuGiOh's
+  picker also `ChainCardScale`. Card details without their own size (`OwnBounds`) take a `DetailsSpace`'s width and only
+  the height their text needs (`FitsText`, `Alignment`), so the rest of the screen stays visible.
 - **HUD:** card details are built from parts (`Games/Shared/HUD/CardDetails/`, per-game scenes); activation buttons are
   gated by `IActivationGate`. Prompt panels sit in a `PromptLayer` (swipe down collapses, swipe up/tap restores) with
   `ResolvingSkillDetails` (the player's own skill pinned while it's activated or resolved).
@@ -172,7 +175,7 @@ YuGiOh (`YuGiOhMainPhaseStrategy`, `YuGiOhBattlePhaseStrategy`, `YuGiOhResponses
 
 Hololive (`HololiveMulliganStrategy`, `HololiveCheerStrategy`, `HololiveMainPhaseStrategy`, `HololivePerformanceStrategy`):
 - Mulligan: "Redraw your hand?" on the **card prompt screen** (`CardPromptScreen`, Hololive's `%CardPrompt`: the hand
-  to read, **Redraw | Keep**). Then the field selection screen places the center Debut, then the back stage ones, OK. Cheer step: drag the
+  to read, **Redraw | Keep**; the header says whether you go first or second). Then the field selection screen places the center Debut, then the back stage ones, OK. Cheer step: drag the
   cheer from the row onto a member (or tap the member).
 - Main: drag from the hand a Debut onto the back stage (**Place**), a member onto the very member to bloom, a back
   stage one included (**Bloom**; the drop knows the card under the finger: `CardDropped.Onto`, `ICardsUnderPointer`),
@@ -184,7 +187,8 @@ Hololive (`HololiveMulliganStrategy`, `HololiveCheerStrategy`, `HololiveMainPhas
   (`HololiveInspectedCard`, a member in play with its state) with what's attached to it stacked behind; a swipe left or
   right turns the stack and the details show the card in front. A footer inside the card lists the arts, one per row:
   cheer cost icons, name, damage (`HololiveArtsPart`), then the skills as printed (`Skill.Text`, `PrintedSkillText`/`PrintedTextInterpreter`; a skill with no text isn't
-  listed), and last, at its right end, a member's baton pass cost (`HololiveBatonPassPart`); the inspector shows the
+  listed; the oshi's Oshi and SP Oshi skills are written in ArC as printed), and last a member's row with its tags at the
+  left (`#ReGLOSS`, `TagFormat`) and its baton pass cost at the right end (`HololiveBatonPassPart`); the inspector shows the
   card's cheers at `CheersScale` (smaller than on the board); the footer (`CardDetailsFooter`) is as tall as its rows: the first `RowsInside` (2) sit inside the card, more
   run on below the card's bottom edge; hidden with nothing to show. The old `HololiveCardDetails.tscn` is the
   screens' skill banner.
@@ -203,7 +207,8 @@ Hololive (`HololiveMulliganStrategy`, `HololiveCheerStrategy`, `HololiveMainPhas
 
 Vanguard (`VanguardMulliganStrategy`, `VanguardRidePhaseStrategy`, `VanguardMainPhaseStrategy`,
 `VanguardAttackPhaseStrategy`, `DefaultVanguardAnswers`, `VanguardGuardPrompt`):
-- Mulligan: drag cards from the hand into the selection panel (drag back out to keep), Confirm there.
+- Mulligan: the **card selection screen** with the hand (Hand tag): tap the cards to redraw (numbered), OK. The header
+  says whether you go first or second (`PromptHeader`'s `%TurnOrder`, `GameInput.GoesFirst`).
 - Ride: drag a card that can ride onto the vanguard (**Ride**); Next Phase not to ride.
 - Main: drag from the hand onto a rear-guard circle to call (**Call**, overcall allowed); drag a rear-guard onto the
   other circle of its column to move it (**Move**, the card follows the finger); [ACT] skills from the card details.

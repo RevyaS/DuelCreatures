@@ -74,6 +74,7 @@ public partial class CardDetailsOverlay : Control
     // Into the input screen's details space, or where the scene puts them with no screen up
     private void Place(DetailsSpace? space)
     {
+        placing++;
         onScreen = space is not null;
         // Over the board, a press anywhere else closes them; on a screen, presses reach the screen
         MouseFilter = onScreen || !ClosesOnPressOutside ? MouseFilterEnum.Ignore : MouseFilterEnum.Stop;
@@ -99,6 +100,39 @@ public partial class CardDetailsOverlay : Control
             return;
         }
         SetEdges(details, [ 0, 0, 0, 0 ], [ topLeft.X, topLeft.Y, bottomRight.X, bottomRight.Y ]);
+        if(space.FitsText) FitToText(space, topLeft, bottomRight);
+    }
+
+    int placing;
+
+    // Once laid out at the space's width (the text wraps then), only as tall as the text, up to the space's height
+    private async void FitToText(DetailsSpace space, Vector2 topLeft, Vector2 bottomRight)
+    {
+        var placed = ++placing;
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        if(placed != placing || !onScreen || !IsInstanceValid(details)) return;
+        var room = bottomRight.Y - topLeft.Y;
+        var height = Mathf.Min(TextHeight(details), room);
+        var top = space.Alignment switch
+        {
+            VerticalAlignment.Center => topLeft.Y + (room - height) / 2,
+            VerticalAlignment.Bottom => bottomRight.Y - height,
+            _ => topLeft.Y,
+        };
+        SetEdges(details, [ 0, 0, 0, 0 ], [ topLeft.X, top, bottomRight.X, top + height ]);
+    }
+
+    // The details' height with every scroll showing all it holds (a scroll's own minimum is only a floor)
+    private static float TextHeight(Control details)
+    {
+        var height = details.GetCombinedMinimumSize().Y;
+        foreach(var scroll in details.Descendants<ScrollContainer>().Where(scroll => scroll.IsVisibleInTree()))
+        {
+            var content = scroll.GetChildren().OfType<Control>().Where(child => child.Visible)
+                .Select(child => child.GetCombinedMinimumSize().Y).DefaultIfEmpty(0).Max();
+            height += Mathf.Max(0, content - scroll.GetCombinedMinimumSize().Y);
+        }
+        return height;
     }
 
     private static void SetEdges(Control control, float[] anchors, float[] offsets)

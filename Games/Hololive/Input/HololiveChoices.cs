@@ -30,7 +30,7 @@ public sealed class HololiveChoices(HololiveInput input, string redrawText, stri
     public override async Task<bool?> TryConfirm(Confirmation question) => question.Purpose switch
     {
         HololiveMulliganQuestion.Redraw => await input.CardPrompt.Confirm(
-            input.PlayArea.Hand.Cards.ToList(), question.Prompt, redrawText, keepText),
+            input.PlayArea.Hand.Cards.ToList(), question.Prompt, redrawText, keepText, input.GoesFirst),
         _ => null,
     };
 

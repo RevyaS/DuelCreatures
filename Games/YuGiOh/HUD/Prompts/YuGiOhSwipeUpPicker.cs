@@ -20,6 +20,21 @@ public partial class YuGiOhSwipeUpPicker : SwipeUpPicker, IFieldFit
     Vector2 fieldZoomCenter = new(0.5f, 0.5f);
 
     /// <summary>1 fits the shown play areas into %FieldFocus; more zooms in on <see cref="FieldZoomCenter"/>.</summary>
+    float chainCardScale;
+
+    /// <summary>The size of the cards in the chain (%Chain), as a ratio of the card component's; 0 keeps the layout's.</summary>
+    [Export(PropertyHint.Range, "0.0, 2.0, 0.01, or_greater")] public float ChainCardScale
+    {
+        get => chainCardScale;
+        set { chainCardScale = value; ApplyCardScales(); }
+    }
+
+    protected override void ApplyCardScales()
+    {
+        base.ApplyCardScales();
+        if(IsNodeReady() && chainCardScale > 0 && GetNodeOrNull<SelectionGrid>("%Chain") is { } chainGrid) chainGrid.CardScale = chainCardScale;
+    }
+
     [ExportGroup("Field")]
     [Export(PropertyHint.Range, "1.0, 3.0, 0.05, or_greater")]
     public float FieldZoom { get => fieldZoom; set { fieldZoom = value; Refit(); } }
