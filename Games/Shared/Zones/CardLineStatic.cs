@@ -105,17 +105,20 @@ public partial class CardLineStatic : CardLine
 
         var currentCards = Container.GetChildCount<CardContainer>();
 
-        if(initiation && MaxCards < currentCards)
+        if(initiation && MaxCards == 0)
         {
-            // Adopt the containers authored in the scene instead of tearing them down
+            // No MaxCards set: adopt the containers authored in the scene
             _maxCards = currentCards;
             return;
         }
 
         // Adding/removing nodes in the edited scene bypasses the editor's
-        // ownership and undo tracking, so only do it at runtime
+        // ownership and undo tracking, so only do it at runtime; the editor
+        // shows the first MaxCards containers instead
         if(Engine.IsEditorHint())
         {
+            var index = 0;
+            foreach(var slot in Container.GetChildren<CardContainer>()) slot.Visible = index++ < MaxCards;
             return;
         }
 
