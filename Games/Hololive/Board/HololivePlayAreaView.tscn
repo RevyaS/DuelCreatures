@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3 uid="uid://bjund6h2sjoob"]
+[gd_scene load_steps=9 format=3 uid="uid://bjund6h2sjoob"]
 
 [ext_resource type="PackedScene" path="res://Games/Shared/Board/Zones/StackZone.tscn" id="1_0e0ce"]
 [ext_resource type="Script" uid="uid://bxkfbgldole4n" path="res://Games/Shared/Components/QuarterTurnContainer.cs" id="1_4rwq2"]
@@ -7,13 +7,14 @@
 [ext_resource type="PackedScene" path="res://Games/Shared/Board/Zones/CardSlot.tscn" id="3_bu7pr"]
 [ext_resource type="Script" uid="uid://b3srrk0amiv8t" path="res://Games/Shared/HUD/PhaseLabel.cs" id="4_o7mfd"]
 [ext_resource type="PackedScene" path="res://Games/Shared/Board/Zones/HandZone.tscn" id="4_vg02k"]
+[ext_resource type="PackedScene" path="res://Games/Shared/Board/Zones/CardBox.tscn" id="6_nhwiw"]
 
 [node name="HololivePlayAreaView" type="MarginContainer"]
 anchors_preset = 10
 anchor_right = 1.0
 grow_horizontal = 2
-theme_override_constants/margin_left = 20
-theme_override_constants/margin_right = 20
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_right = 10
 script = ExtResource("1_cf1ek")
 
 [node name="BG" type="TextureRect" parent="."]
@@ -21,7 +22,7 @@ layout_mode = 2
 
 [node name="VBoxContainer" type="VBoxContainer" parent="."]
 layout_mode = 2
-theme_override_constants/separation = -150
+theme_override_constants/separation = -120
 
 [node name="TopArea" type="HBoxContainer" parent="VBoxContainer"]
 layout_mode = 2
@@ -34,7 +35,7 @@ metadata/_custom_type_script = "uid://bxkfbgldole4n"
 
 [node name="Life" parent="VBoxContainer/TopArea/QuarterTurnContainer" instance=ExtResource("4_vg02k")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(345.4, 193)
+custom_minimum_size = Vector2(274, 193)
 layout_mode = 2
 HighlightColor = Color(1, 0.85, 0.2, 1)
 HighlightWidth = 4.0
@@ -42,7 +43,7 @@ CardHighlightColor = Color(1, 0.85, 0.2, 1)
 TargetColor = Color(1, 0.85, 0.2, 0.35)
 EmptyHeightPadding = 4.0
 HideCards = true
-Spacing = -0.7
+Spacing = -0.8
 
 [node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/TopArea"]
 layout_mode = 2
@@ -65,8 +66,8 @@ OnlyOnItsAreasTurn = true
 
 [node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer/TopArea/MarginContainer"]
 layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
+size_flags_horizontal = 6
+size_flags_vertical = 0
 theme_override_constants/separation = 22
 alignment = 1
 
@@ -79,18 +80,15 @@ CardHighlightColor = Color(1, 0.85, 0.2, 1)
 TargetColor = Color(1, 0.85, 0.2, 0.45)
 SwipeDistance = 60.0
 SwipeMaxTime = 0.35
-CardScale = 0.3
+LiftHeight = 0.06
+LiftScale = 1.06
+LiftTime = 0.15
+CardScale = 0.24
 
-[node name="Center" parent="VBoxContainer/TopArea/MarginContainer/HBoxContainer" instance=ExtResource("3_bu7pr")]
+[node name="Center" parent="VBoxContainer/TopArea/MarginContainer/HBoxContainer" instance=ExtResource("6_nhwiw")]
 unique_name_in_owner = true
 layout_mode = 2
-HighlightColor = Color(1, 0.85, 0.2, 1)
-HighlightWidth = 4.0
-CardHighlightColor = Color(1, 0.85, 0.2, 1)
-TargetColor = Color(1, 0.85, 0.2, 0.45)
-SwipeDistance = 60.0
-SwipeMaxTime = 0.35
-CardScale = 0.3
+CardScale = 0.24
 
 [node name="Oshi" parent="VBoxContainer/TopArea/MarginContainer/HBoxContainer" instance=ExtResource("3_bu7pr")]
 unique_name_in_owner = true
@@ -101,7 +99,10 @@ CardHighlightColor = Color(1, 0.85, 0.2, 1)
 TargetColor = Color(1, 0.85, 0.2, 0.45)
 SwipeDistance = 60.0
 SwipeMaxTime = 0.35
-CardScale = 0.3
+LiftHeight = 0.06
+LiftScale = 1.06
+LiftTime = 0.15
+CardScale = 0.24
 
 [node name="QuarterTurnContainer2" type="Container" parent="VBoxContainer/TopArea"]
 layout_mode = 2
@@ -134,10 +135,11 @@ Inspectable = false
 HighlightColor = Color(1, 0.85, 0.2, 1)
 HighlightWidth = 4.0
 CardHighlightColor = Color(1, 0.85, 0.2, 1)
+CardScale = 0.15
 
 [node name="Back" parent="VBoxContainer/BackArea" instance=ExtResource("2_y8gbb")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 172)
+custom_minimum_size = Vector2(0, 188)
 layout_mode = 2
 size_flags_vertical = 8
 Inspectable = false
@@ -147,12 +149,13 @@ CardHighlightColor = Color(1, 0.85, 0.2, 1)
 EmptyHeightPadding = 4.0
 MaxCards = 5
 RoomForRested = true
-CardScale = 0.2
-Spacing = -0.2
+CardScale = 0.218
+Spacing = -0.15
+Alignment = 1
 
 [node name="VBoxContainer" type="VBoxContainer" parent="VBoxContainer/BackArea"]
 layout_mode = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 17
 
 [node name="Deck" parent="VBoxContainer/BackArea/VBoxContainer" instance=ExtResource("1_0e0ce")]
 unique_name_in_owner = true
@@ -162,7 +165,7 @@ Inspectable = false
 HighlightColor = Color(1, 0.85, 0.2, 1)
 HighlightWidth = 4.0
 CardHighlightColor = Color(1, 0.85, 0.2, 1)
-CardScale = 0.2
+CardScale = 0.18
 
 [node name="Archive" parent="VBoxContainer/BackArea/VBoxContainer" instance=ExtResource("1_0e0ce")]
 unique_name_in_owner = true
@@ -172,5 +175,5 @@ Inspectable = true
 HighlightColor = Color(1, 0.85, 0.2, 1)
 HighlightWidth = 4.0
 CardHighlightColor = Color(1, 0.85, 0.2, 1)
-CardScale = 0.2
+CardScale = 0.18
 ShowCount = true

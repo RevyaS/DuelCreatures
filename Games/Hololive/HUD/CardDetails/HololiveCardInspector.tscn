@@ -12,8 +12,8 @@
 [ext_resource type="Texture2D" uid="uid://1hjpp18hphn2" path="res://Assets/Hololive/Cheers/TCG-ColorArtIcon-Green.png" id="10_green"]
 [ext_resource type="Texture2D" uid="uid://dr55ri44lxqbb" path="res://Assets/Hololive/Cheers/TCG-ColorArtIcon-Red.png" id="11_red"]
 [ext_resource type="Texture2D" uid="uid://dvwkfwm0nxxhn" path="res://Assets/Hololive/Cheers/TCG-ColorArtIcon-Blue.png" id="12_blue"]
-[ext_resource type="Script" path="res://Games/Shared/HUD/CardDetails/CardDetailsFooter.cs" id="13_footer"]
-[ext_resource type="Script" path="res://Games/Hololive/HUD/CardDetails/HololiveBatonPassPart.cs" id="14_baton"]
+[ext_resource type="Script" uid="uid://f77vp1772iv0" path="res://Games/Shared/HUD/CardDetails/CardDetailsFooter.cs" id="13_footer"]
+[ext_resource type="Script" uid="uid://bfodbagkgbxy6" path="res://Games/Hololive/HUD/CardDetails/HololiveBatonPassPart.cs" id="14_baton"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_footer"]
 bg_color = Color(0.06, 0.07, 0.1, 0.88)
@@ -28,11 +28,11 @@ offset_right = 420.0
 offset_bottom = 588.0
 mouse_filter = 2
 script = ExtResource("1_details")
-CardScale = 0.7
 PrintedSkillText = true
 
 [node name="Inspected" type="Control" parent="."]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(420, 588)
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -40,7 +40,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("2_inspected")
-CardScale = 0.7
 
 [node name="Count" type="Label" parent="Inspected"]
 unique_name_in_owner = true
@@ -62,10 +61,12 @@ anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_top = -66.0
+offset_bottom = 16.0
 grow_horizontal = 2
 grow_vertical = 0
-script = ExtResource("13_footer")
 theme_override_styles/panel = SubResource("StyleBoxFlat_footer")
+script = ExtResource("13_footer")
 
 [node name="Margin" type="MarginContainer" parent="Footer"]
 layout_mode = 2
@@ -76,8 +77,10 @@ theme_override_constants/margin_bottom = 12
 
 [node name="Scroll" type="ScrollContainer" parent="Footer/Margin"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 60)
 layout_mode = 2
 horizontal_scroll_mode = 0
+vertical_scroll_mode = 0
 script = ExtResource("4_scroll")
 
 [node name="List" type="VBoxContainer" parent="Footer/Margin/Scroll"]
@@ -102,8 +105,8 @@ theme_override_font_sizes/normal_font_size = 26
 text = "Ignition effect"
 fit_content = true
 script = ExtResource("5_skills")
-IncludeAttacks = false
 NoSkillsText = ""
+IncludeAttacks = false
 
 [node name="GrantedSkills" type="RichTextLabel" parent="Footer/Margin/Scroll/List"]
 visible = false
