@@ -51,7 +51,11 @@ public partial class YuGiOhInputProvider : GameInputProvider<YuGiOhGameSession, 
     PresentationContext? hudPresentation;
     PresentationContext IProvide<PresentationContext>.Value() => hudPresentation ??= new(Presenter, Board.Sfx, BoardSide.Both);
 
-    protected override void OnShown(ArcDriver driver, YuGiOhGameSession session) => driver.BindAll<GameSession>(this, session);
+    protected override void OnShown(ArcDriver driver, YuGiOhGameSession session)
+    {
+        driver.BindAll<GameSession>(this, session);
+        SwipeUp.Attach(driver, FieldRoot);
+    }
 
     protected override YuGiOhInput CreateInput() => new(this, SwipeUp, CardTags);
     protected override GameChoices CreateChoices(YuGiOhInput input) => new YuGiOhChoices(input);

@@ -12,7 +12,8 @@ using ArC.CardGames.YuGiOh;
 /// YuGiOh's windows (chain responses, priority, a summon), on the swipe-up picker: one card per offered activation
 /// (tapped, it shows that effect); swipe the one to activate up out of the row, Cancel to pass. While a chain is
 /// building, its links are shown above, each card showing the effect it activated, to read without answering. A spell
-/// played from the hand that could go to several zones then asks for the zone (tap it on the board).
+/// played from the hand that could go to several zones then asks for the zone (tap it on the board). Above the prompt,
+/// the opponent's field is enlarged to read what's being responded to; in the damage step, both fields.
 /// </summary>
 public sealed class YuGiOhResponsesPrompt(YuGiOhInput input)
 {
@@ -40,10 +41,15 @@ public sealed class YuGiOhResponsesPrompt(YuGiOhInput input)
         }
         if(options.Count == 0) return offered.Pass;
 
-        using var shownChain = input.SwipeUp.ShowChain(input.Chain, link => input.ShowDetails(new CardDetail(link.Activation.Card) { Focus = link.Skill }));
-        var (picked, chosen) = await input.SwipeUp.PickOne(title,
-            options.Select(option => new SwipeUpOption<(CardBase Card, Request Request, ISkill? Skill)>(option.Card, option)).ToList(), canCancel: true,
-            option => input.ShowDetails(new CardDetail(option.Card) { Focus = option.Skill }));
+        (bool Picked, (CardBase Card, Request Request, ISkill? Skill) Chosen) answer;
+        using(input.SwipeUp.ShowField(FieldToRead()))
+        using(input.SwipeUp.ShowChain(input.Chain, link => input.ShowDetails(new CardDetail(link.Activation.Card) { Focus = link.Skill })))
+        {
+            answer = await input.SwipeUp.PickOne(title,
+                options.Select(option => new SwipeUpOption<(CardBase Card, Request Request, ISkill? Skill)>(option.Card, option)).ToList(), canCancel: true,
+                option => input.ShowDetails(new CardDetail(option.Card) { Focus = option.Skill }));
+        }
+        var (picked, chosen) = answer;
         if(!picked) return offered.Pass;
         if(chosen.Request is not PlayAbilityRequest play) return chosen.Request;
 
@@ -53,4 +59,9 @@ public sealed class YuGiOhResponsesPrompt(YuGiOhInput input)
         var zone = (await YuGiOhChoices.ChooseZones(input, plays.Select(candidate => (ICardSpace)candidate.To).ToList(), 1, 1, Text.Zone)).Single();
         return plays.First(candidate => ReferenceEquals(candidate.To, zone));
     }
+
+    // What the response is about: the opponent's field; in the damage step both, the battle being on both sides
+    private IReadOnlyCollection<PlayAreaBase> FieldToRead() => input.Session.Actions.IsResolving<DamageStep>()
+        ? [ input.OpponentPlayArea, input.PlayArea ]
+        : [ input.OpponentPlayArea ];
 }

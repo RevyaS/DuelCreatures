@@ -163,7 +163,9 @@ YuGiOh (`YuGiOhMainPhaseStrategy`, `YuGiOhBattlePhaseStrategy`, `YuGiOhResponses
 - Battle: drag from a monster onto the monster to attack; with no opponent monsters, onto the opponent's **hand**
   (direct attack). Next Phase / End Phase buttons.
 - Chain responses: swipe the effect up on the swipe-up picker, **Cancel** to pass; the chain so far is shown above the
-  prompt (`YuGiOhSwipeUpPicker`'s `%Chain`), tapping a link shows the effect it activated, without answering.
+  prompt (`YuGiOhSwipeUpPicker`'s `%Chain`, in the prompt band above the row), tapping a link shows the effect it activated,
+  without answering. The picker's top is see-through: the opponent's field is enlarged there (`ShowField`, `%FieldFocus`,
+  fitted by the picker's Field exports); in the damage step, both fields.
 - Searches, costs, materials asked by a question: the card selection screen; zones and field cards asked by a
   question: the field selection screen. Tributes and Xyz materials of a summon you started are still tapped on the
   board (numbered, Confirm).
