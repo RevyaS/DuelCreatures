@@ -6,7 +6,8 @@ using Godot;
 /// <summary>
 /// Several cards side by side in a fixed number of slots (MaxCards), e.g. a damage zone, a banish row, a back stage.
 /// Cards keep their own facing and orientation, so one can be flipped face-down or rested (laid sideways) in place,
-/// or arrive rested. More cards than slots is an error.
+/// or arrive rested. A card arriving on a full line takes an extra slot until one leaves (a bloom: the new member
+/// arrives before the old one goes under it).
 /// </summary>
 [Tool]
 public partial class LineZone : CardLineStatic, IZoneView, IBindable<GroupSpace>, ICardsUnderPointer

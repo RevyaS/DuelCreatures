@@ -188,6 +188,12 @@ public partial class CardLineStatic : CardLine
             containers[i].ChangeOrientation(orientation);
         }
         containers[^1].ChangeOrientation(Orientation.VERTICAL);
+        // An extra slot past MaxCards, taken by a card that arrived on a full line, goes once it's free
+        if(containers.Count > MaxCards && !containers[^1].HasCard)
+        {
+            Container.RemoveChild(containers[^1]);
+            containers[^1].QueueFree();
+        }
 
         lastIndex--;
         UpdateSlots();
@@ -227,9 +233,14 @@ public partial class CardLineStatic : CardLine
         return slot.GetCardGlobalTransformAt(new Rect2(x, 0, size.X, Container.Size.Y));
     }
 
+    /// <summary>
+    /// Adds <paramref name="card"/> after the others. A full line takes it in an extra slot for a moment: a card can
+    /// arrive before the one it replaces leaves (e.g. a bloom shows the new member, then the old one goes under it);
+    /// the extra slot goes once a card leaves.
+    /// </summary>
     public void AddCard(Card card)
     {
-        if(lastIndex == MaxCards) throw new InvalidOperationException("Already reached MAX amount of cards");
+        if(lastIndex >= Container.GetChildCount<CardContainer>()) Container.AddChild(new CardContainer());
 
         var container = Container.GetChild<CardContainer>(lastIndex++);
         container.AddCard(card);
