@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text.Json;
 using Godot;
+using YamlDotNet.Core;
+using YamlDotNet.Serialization;
+using YamlDotNet.Serialization.NamingConventions;
 
 /// <summary>
-/// A booster set, read from a json file in <see cref="GachaConfig.SetsDirectory"/>. Every set is one box:
+/// A booster set, read from a yaml file in <see cref="GachaConfig.SetsDirectory"/>. Every set is one box:
 /// <see cref="PacksPerBox"/> packs of <see cref="CardsPerPack"/> cards, with the box's hits spread over its packs.
 /// </summary>
 public sealed class GachaSet
@@ -30,24 +32,24 @@ public sealed class GachaSet
     public string GetPackImage(int packIndex) => PackImages.Length == 0 ? string.Empty : PackImages[packIndex % PackImages.Length];
 }
 
-/// <summary>A set json file, <see cref="Set"/> is null when it couldn't be read.</summary>
+/// <summary>A set yaml file, <see cref="Set"/> is null when it couldn't be read.</summary>
 public sealed record GachaSetFile(string Path, GachaSet? Set, string? Error);
 
 public static class GachaSets
 {
-    static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        PropertyNameCaseInsensitive = true,
-        ReadCommentHandling = JsonCommentHandling.Skip,
-        AllowTrailingCommas = true,
-    };
+    public const string Extension = ".yaml";
+
+    // Keys are the property names (Id, TicketCost, ...); an unknown key is an error, so a typo doesn't go unnoticed
+    static readonly IDeserializer Yaml = new DeserializerBuilder()
+        .WithNamingConvention(NullNamingConvention.Instance)
+        .Build();
 
     public static List<GachaSetFile> LoadAll(string directory = GachaConfig.SetsDirectory)
     {
         if(!DirAccess.DirExistsAbsolute(directory)) return [];
 
         return DirAccess.GetFilesAt(directory)
-            .Where(file => file.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
+            .Where(file => file.EndsWith(Extension, StringComparison.OrdinalIgnoreCase))
             .Order()
             .Select(file => Load(directory.PathJoin(file)))
             .ToList();
@@ -57,11 +59,11 @@ public static class GachaSets
     {
         try
         {
-            var json = Godot.FileAccess.GetFileAsString(path);
-            var set = JsonSerializer.Deserialize<GachaSet>(json, JsonOptions);
+            var yaml = Godot.FileAccess.GetFileAsString(path);
+            var set = Yaml.Deserialize<GachaSet?>(yaml);
             return set is null ? new(path, null, "The file is empty") : new(path, set, null);
         }
-        catch(JsonException exception)
+        catch(YamlException exception)
         {
             return new(path, null, exception.Message);
         }

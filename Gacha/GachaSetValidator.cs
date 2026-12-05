@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-/// <summary>Checks set json files against the card pool, the rarities and box rules of <see cref="GachaConfig"/>, and the images.</summary>
+/// <summary>Checks set yaml files against the card pool, the rarities and box rules of <see cref="GachaConfig"/>, and the images.</summary>
 public static class GachaSetValidator
 {
     /// <summary>Problems per file path, files without problems are left out.</summary>

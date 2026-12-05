@@ -5,7 +5,7 @@ using Godot;
 /// <summary>
 /// Dev scene, run it from the editor. Generate regenerates the original card pool from <see cref="CardRegistry.Game"/>,
 /// and adds new cards to the balanced pool while keeping the stats already edited there.
-/// Validate compares the game's card pool against ArC's, Validate Gacha Sets checks the set json files.
+/// Validate compares the game's card pool against ArC's, Validate Gacha Sets checks the set yaml files.
 /// </summary>
 public partial class DataGenerator : Control
 {

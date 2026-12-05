@@ -171,7 +171,7 @@ public partial class DataManager : Node
     #region Gacha
     List<GachaSetFile>? gachaSetFiles;
 
-    /// <summary>Every set json, read once.</summary>
+    /// <summary>Every set yaml, read once.</summary>
     public IReadOnlyList<GachaSetFile> GachaSetFiles => gachaSetFiles ??= GachaSets.LoadAll();
 
     /// <summary>Problems per set file. Without <paramref name="checkImages"/> missing images are left out, the game shows placeholders for them.</summary>

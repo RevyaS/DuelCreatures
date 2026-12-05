@@ -20,7 +20,7 @@ public static class GachaConfig
     public const string SetsDirectory = "res://Data/GachaSets";
 
     #region Rarities
-    // Lowest tier first. Ids are what the set json files use
+    // Lowest tier first. Ids are what the set yaml files use
     public static readonly Rarity Common = new("C", "Common", 0, [new("#a8743f")], DustTickets: 5);
     public static readonly Rarity Rare = new("R", "Rare", 1, [new("#c9d1d9")], DustTickets: 15);
     public static readonly Rarity DoubleRare = new("RR", "Double Rare", 2, [new("#f2c14e")], DustTickets: 50);
@@ -43,7 +43,7 @@ public static class GachaConfig
     // The rarity of hit slots no guarantee took
     public static readonly Rarity DefaultHitRarity = Rare;
 
-    // Guaranteed hits per box (rarity id -> packs), a set's json can override them with "Hits"
+    // Guaranteed hits per box (rarity id -> packs), a set's yaml can override them with "Hits"
     public static readonly IReadOnlyDictionary<string, int> DefaultBoxHits = new Dictionary<string, int>
     {
         [TripleRare.Id] = 1,
