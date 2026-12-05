@@ -76,6 +76,12 @@ public interface IZoneView : ICardLocation
     /// </summary>
     void SetTargeted(bool targeted) {}
 
+    /// <summary>
+    /// Shows its card lifted off the board (e.g. a monster that can still attack this battle phase), or set down again.
+    /// Zones whose cards never attack show nothing.
+    /// </summary>
+    void SetLifted(bool lifted) {}
+
     /// <summary>A drag from it started, moved, ended or was cancelled, at the global pointer position (see <see cref="SetGestures"/>).</summary>
     event Action<IZoneView, AimStep, Godot.Vector2>? Aiming;
 }

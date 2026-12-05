@@ -35,7 +35,12 @@ public sealed class HololivePerformanceStrategy(HololiveInput input, Offered off
         using(var scope = input.Board.Scope()
             .Activatable((card, _, skill) => skill is HololiveArt art && Performances(card, art).Any())
             .Button(BoardButton.NextPhase)
-            .Hint(Text.Perform))
+            .Hint(Text.Perform)
+            // The members that can still perform float; one that performed is set down
+            .Lift(offered.Of<AttackRequest<HololiveArt>>()
+                .Select(performance => input.PlayArea.FieldSpaceOf<PerformerPosition>(performance.Attacker))
+                .OfType<PerformerPosition>()
+                .Distinct(ReferenceEqualityComparer.Instance).Cast<ICardSpace>()))
         {
             gesture = await scope.Next();
         }

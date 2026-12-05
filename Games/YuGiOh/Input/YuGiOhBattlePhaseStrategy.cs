@@ -22,7 +22,9 @@ public sealed class YuGiOhBattlePhaseStrategy(YuGiOhInput input, Offered offered
         var attackers = offered.Of<AttackRequest>()
             .Select(attack => input.PlayArea.FieldSpaceOf<MonsterZone>(attack.Attacker))
             .OfType<MonsterZone>()
-            .Distinct(ReferenceEqualityComparer.Instance).Cast<MonsterZone>();
+            .Distinct(ReferenceEqualityComparer.Instance).Cast<MonsterZone>().ToList();
+        // The monsters that can still attack float; one that attacked is set down
+        scope.Lift(attackers);
         foreach(var attacker in attackers)
         {
             scope.Aim(attacker, target => AttackOn(attacker, target) is not null);

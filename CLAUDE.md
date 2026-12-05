@@ -136,6 +136,9 @@ Shared, both games:
 - Aiming (attacks): no line while searching; only a valid target under the finger shows the line (scale 0.4) and the
   target marker. Letting go anywhere else does nothing.
 - Every attack, including the opponent's and bots', stays drawn (line + target marker) from declaration to battle end.
+  Each one holds the board `AttackHold` (0.3s) once drawn (`YuGiOhBattleLines`, `HololiveBattleLines`, from
+  `PerformArtDeclaration` to `ArtPerformed`). In your battle phase / performance, the units that can still attack are
+  lifted off the board (`InputScope.Lift`, `CardSlot.SetLifted`) and set down once they attacked.
 - Skills, skill order, triggers, "choose one of" options (and YuGiOh's chain responses) are picked on the **swipe-up
   picker** (`SwipeUpPicker`, through `SkillPicks`): swipe a card up out of the row onto the space above to pick it, let
   go on the row to keep it there; tap a card for what it stands for; only **Cancel** declines, shown when the question

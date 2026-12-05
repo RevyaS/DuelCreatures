@@ -106,6 +106,26 @@ public partial class CardSlot : CardArea, IShowsSeveralZones, IBindable<ISingleS
 
     public void SetTargeted(bool targeted) => ShowTargeted(targeted);
 
+    /// <summary>How far a lifted card rises, as a ratio of its height (SetLifted).</summary>
+    [Export] public float LiftHeight { get; set; } = 0.06f;
+    /// <summary>How much a lifted card grows.</summary>
+    [Export] public float LiftScale { get; set; } = 1.06f;
+    /// <summary>Seconds to lift or set down.</summary>
+    [Export] public float LiftTime { get; set; } = 0.15f;
+
+    Tween? lifting;
+
+    // The card's face (its Border) rises and grows; the card node itself stays where the slot puts it
+    public void SetLifted(bool lifted)
+    {
+        if(Container.CurrentCard?.GetNodeOrNull<Control>("Border") is not { } face) return;
+        face.PivotOffset = face.Size / 2;
+        lifting?.Kill();
+        lifting = face.CreateTween().SetParallel();
+        lifting.TweenProperty(face, "position:y", lifted ? -face.Size.Y * LiftHeight : 0f, LiftTime);
+        lifting.TweenProperty(face, "scale", Vector2.One * (lifted ? LiftScale : 1f), LiftTime);
+    }
+
     public void SetPickNumber(int? number)
         => ZoneInput.ShowPickNumber(this, ref pickNumber, number);
 

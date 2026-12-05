@@ -93,6 +93,22 @@ public sealed class InputScope : InteractionScope
         return this;
     }
 
+    /// <summary>
+    /// Lifts the cards of <paramref name="raised"/> off the board (IZoneView.SetLifted) for as long as the scope lasts:
+    /// e.g. the units that can still attack, set down again once one attacks.
+    /// </summary>
+    public InputScope Lift(IEnumerable<ICardSpace> raised)
+    {
+        EnsureOpen();
+        foreach(var zone in raised)
+        {
+            var view = board.ViewOf(zone);
+            view.SetLifted(true);
+            OnDispose(() => view.SetLifted(false));
+        }
+        return this;
+    }
+
     /// <summary>Says what is asked, on the HUD's InputHintLabel (if it has one), for as long as the scope lasts.</summary>
     public InputScope Hint(string text)
     {

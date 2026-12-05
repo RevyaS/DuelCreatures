@@ -61,6 +61,6 @@ public partial class PhaseLabel : Label, IBindable<GameSession>
     private static string Describe(IPhase phase)
     {
         var words = Regex.Replace(phase.GetType().Name, "(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Za-z])(?=[0-9])", " ");
-        return Regex.Replace(words, "^(Yu Gi Oh|Vanguard) ", "");
+        return Regex.Replace(words, "^(Yu Gi Oh|Vanguard|Hololive) ", "");
     }
 }
