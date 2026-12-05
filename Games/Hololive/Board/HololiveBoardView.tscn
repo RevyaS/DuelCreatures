@@ -3,9 +3,9 @@
 [ext_resource type="PackedScene" uid="uid://bjund6h2sjoob" path="res://Games/Hololive/Board/HololivePlayAreaView.tscn" id="1_28cs1"]
 [ext_resource type="Script" uid="uid://btxmstl50pc0t" path="res://Games/Hololive/Board/HololiveBoardView.cs" id="1_qf8pf"]
 [ext_resource type="PackedScene" path="res://Games/Shared/Board/Zones/HandZone.tscn" id="1_w0l1d"]
-[ext_resource type="PackedScene" path="res://Games/Shared/Audio/SfxPlayer.tscn" id="sfx_player"]
-[ext_resource type="Script" path="res://Games/Hololive/Board/HololiveBattleLines.cs" id="20_lines"]
+[ext_resource type="Script" uid="uid://ciny1se2donb7" path="res://Games/Hololive/Board/HololiveBattleLines.cs" id="20_lines"]
 [ext_resource type="PackedScene" uid="uid://bj6jrhfey56is" path="res://Games/Shared/Vfx/AttackIndicator.tscn" id="21_indicator"]
+[ext_resource type="PackedScene" path="res://Games/Shared/Audio/SfxPlayer.tscn" id="sfx_player"]
 
 [node name="HololiveBoard" type="MarginContainer"]
 anchors_preset = 10
@@ -16,7 +16,7 @@ script = ExtResource("1_qf8pf")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="."]
 layout_mode = 2
-theme_override_constants/separation = 50
+theme_override_constants/separation = 80
 
 [node name="VBoxContainer" type="VBoxContainer" parent="VBoxContainer"]
 layout_mode = 2
@@ -35,7 +35,7 @@ CardScale = 0.275
 Alignment = 1
 
 [node name="Control" type="Control" parent="VBoxContainer/VBoxContainer"]
-custom_minimum_size = Vector2(0, 570)
+custom_minimum_size = Vector2(0, 481)
 layout_mode = 2
 
 [node name="Player2Area" parent="VBoxContainer/VBoxContainer/Control" instance=ExtResource("1_28cs1")]
@@ -43,9 +43,10 @@ unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_bottom = 1.0
+offset_right = -7.0
 grow_vertical = 2
 rotation = 3.1415927
-pivot_offset = Vector2(540, 285)
+pivot_offset = Vector2(536.5, 240.5)
 FlippedAppearance = true
 
 [node name="VBoxContainer2" type="VBoxContainer" parent="VBoxContainer"]

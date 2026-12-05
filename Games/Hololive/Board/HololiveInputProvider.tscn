@@ -16,10 +16,10 @@
 [ext_resource type="Resource" uid="uid://bqhgglvhj5lat" path="res://Games/Hololive/HUD/Prompts/HololiveCardTags.tres" id="14_tags"]
 [ext_resource type="Script" uid="uid://b8jqa3evqk4ny" path="res://Games/Shared/Input/SkillActivationArea.cs" id="15_activate"]
 [ext_resource type="PackedScene" uid="uid://cgjm4405f4o04" path="res://Games/Hololive/HUD/CardDetails/HololiveCardInspector.tscn" id="16_inspector"]
+[ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/CardArrangeScreen.tscn" id="17_arrange"]
 [ext_resource type="Script" uid="uid://ch3mfwt2or72k" path="res://Games/Shared/HUD/CardDetailsOverlay.cs" id="90_overlay"]
 [ext_resource type="Script" uid="uid://wpkwmk8pl57r" path="res://Games/Shared/Input/BoardButtonView.cs" id="91_button"]
 [ext_resource type="Script" uid="uid://bdhn0i6xtl5f6" path="res://Games/Shared/Input/InputHintLabel.cs" id="92_hint"]
-[ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/CardArrangeScreen.tscn" id="17_arrange"]
 
 [node name="HololiveInputProvider" type="Control"]
 layout_mode = 3
@@ -42,6 +42,7 @@ grow_vertical = 2
 [node name="Control" type="Control" parent="Board"]
 custom_minimum_size = Vector2(0, 350)
 layout_mode = 2
+size_flags_vertical = 3
 
 [node name="HololiveBoard" parent="Board" instance=ExtResource("1_pcm7o")]
 layout_mode = 2
@@ -70,6 +71,10 @@ theme_override_font_sizes/font_size = 45
 text = "Next Phase"
 script = ExtResource("91_button")
 HideWhenUnavailable = true
+
+[node name="Control2" type="Control" parent="Board"]
+custom_minimum_size = Vector2(0, 100)
+layout_mode = 2
 
 [node name="CardFlights" type="Control" parent="."]
 unique_name_in_owner = true
@@ -104,13 +109,10 @@ mouse_filter = 2
 
 [node name="Controls" type="VBoxContainer" parent="HUD"]
 layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
+anchors_preset = 10
 anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -49.0
+offset_bottom = 45.0
 grow_horizontal = 2
-grow_vertical = 0
 alignment = 2
 
 [node name="InputHint" type="Label" parent="HUD/Controls"]
@@ -133,6 +135,9 @@ CardHighlightColor = Color(1, 0.85, 0.2, 1)
 TargetColor = Color(1, 0.85, 0.2, 0.45)
 SwipeDistance = 60.0
 SwipeMaxTime = 0.35
+LiftHeight = 0.06
+LiftScale = 1.06
+LiftTime = 0.15
 CardScale = 0.65
 
 [node name="Prompts" type="Control" parent="HUD"]
@@ -172,7 +177,6 @@ visible = false
 layout_mode = 1
 CardDetails = ExtResource("10_aaads")
 
-
 [node name="CardArrange" parent="HUD/Prompts" instance=ExtResource("17_arrange")]
 unique_name_in_owner = true
 visible = false
@@ -200,7 +204,7 @@ script = ExtResource("90_overlay")
 visible = false
 layout_mode = 0
 offset_left = 60.0
-offset_top = 726.0
-offset_right = 540.0
-offset_bottom = 1398.0
-CardScale = 0.8
+offset_top = 902.0
+offset_right = 480.0
+offset_bottom = 1490.0
+CardScale = 1.0
