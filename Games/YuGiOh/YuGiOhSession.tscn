@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3 uid="uid://cay842l6pf63k"]
+[gd_scene load_steps=4 format=3 uid="uid://cay842l6pf63k"]
 
 [ext_resource type="Script" uid="uid://do6iso016d4ry" path="res://Games/YuGiOh/YuGiOhSession.cs" id="1_454td"]
 [ext_resource type="PackedScene" uid="uid://cdr3i0iyowbxf" path="res://Games/YuGiOh/Board/YuGiOhInputProvider.tscn" id="1_jttoj"]
+[ext_resource type="PackedScene" uid="uid://c7ql64mrmsoxm" path="res://Games/Shared/HUD/GameOverDialog.tscn" id="3_qkyw0"]
 
 [node name="YuGiOhSession" type="Control"]
 layout_mode = 3
@@ -15,3 +16,19 @@ script = ExtResource("1_454td")
 [node name="InputProviderComponent" parent="." instance=ExtResource("1_jttoj")]
 unique_name_in_owner = true
 layout_mode = 1
+
+[node name="HUD" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="GameOverDialog" parent="HUD" instance=ExtResource("3_qkyw0")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
