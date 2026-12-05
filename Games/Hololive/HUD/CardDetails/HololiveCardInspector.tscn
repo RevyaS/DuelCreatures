@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3 uid="uid://cgjm4405f4o04"]
+[gd_scene load_steps=16 format=3 uid="uid://cgjm4405f4o04"]
 
 [ext_resource type="Script" uid="uid://6j4h50chrgbd" path="res://Games/Hololive/HUD/CardDetails/HololiveCardDetails.cs" id="1_details"]
 [ext_resource type="Script" uid="uid://bf2tllushgp6e" path="res://Games/Hololive/HUD/CardDetails/HololiveInspectedCard.cs" id="2_inspected"]
@@ -13,6 +13,7 @@
 [ext_resource type="Texture2D" uid="uid://dr55ri44lxqbb" path="res://Assets/Hololive/Cheers/TCG-ColorArtIcon-Red.png" id="11_red"]
 [ext_resource type="Texture2D" uid="uid://dvwkfwm0nxxhn" path="res://Assets/Hololive/Cheers/TCG-ColorArtIcon-Blue.png" id="12_blue"]
 [ext_resource type="Script" path="res://Games/Shared/HUD/CardDetails/CardDetailsFooter.cs" id="13_footer"]
+[ext_resource type="Script" path="res://Games/Hololive/HUD/CardDetails/HololiveBatonPassPart.cs" id="14_baton"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_footer"]
 bg_color = Color(0.06, 0.07, 0.1, 0.88)
@@ -28,6 +29,7 @@ offset_bottom = 588.0
 mouse_filter = 2
 script = ExtResource("1_details")
 CardScale = 0.7
+PrintedSkillText = true
 
 [node name="Inspected" type="Control" parent="."]
 unique_name_in_owner = true
@@ -118,3 +120,8 @@ script = ExtResource("7_activations")
 visible = false
 layout_mode = 2
 script = ExtResource("3_commands")
+
+[node name="BatonPass" type="HBoxContainer" parent="Footer/Margin/Scroll/List"]
+layout_mode = 2
+alignment = 2
+script = ExtResource("14_baton")

@@ -38,9 +38,12 @@ public partial class SkillTextPart : RichTextLabel, ICardDetailPart
         // Effects with a button (the ActivationListPart's) aren't repeated here; read-only, there are no buttons
         var readOnly = ActivationGates.ProvidedTo(this) is null;
         var buttons = this.DependOn<ISkillButtons>(SkillButtons.ManuallyActivated);
+        // A skill the interpreter writes nothing for (e.g. no printed text) isn't listed
         var skills = detail.AllSkills.Except(detail.GrantedSkills)
             .Where(skill => IncludeAttacks || skill is not ArC.CardGames.Skills.AttackSkill)
             .Where(skill => IncludeActivatedSkills || readOnly || !buttons.HasButton(skill, detail))
+            .Select(interpreter.Describe)
+            .Where(text => text.Length > 0)
             .ToList();
         var hasOwnSkills = detail.AllSkills.Except(detail.GrantedSkills).Any();
         // Attacks shown by their own part still count as skills: no "no skills" text under them
@@ -48,7 +51,7 @@ public partial class SkillTextPart : RichTextLabel, ICardDetailPart
         Clear();
         // AddText (not BBCode): skill text has brackets like [AUTO]
         AddText(skills.Count > 0
-            ? string.Join("\n", skills.Select(interpreter.Describe))
+            ? string.Join("\n", skills)
             : hasOwnSkills ? string.Empty : NoSkillsText);
         // An empty NoSkillsText hides the part for a card without skills
         Visible = skills.Count > 0 || !hasOwnSkills && NoSkillsText.Length > 0;

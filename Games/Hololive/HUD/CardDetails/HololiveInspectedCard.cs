@@ -53,6 +53,8 @@ public partial class HololiveInspectedCard : Control, ICardDetailPart
     [Export] public Color EditorOutline { get; set; } = new(1f, 0.85f, 0.2f, 0.8f);
     /// <summary>The tint of the cards behind, so the front one stands out.</summary>
     [Export] public Color BehindTint { get; set; } = new(0.6f, 0.6f, 0.6f);
+    /// <summary>The scale of the cheers on the card (its Attachments), against the card's own: smaller on a big card.</summary>
+    [Export(PropertyHint.Range, "0.1, 2.0, 0.05")] public float CheersScale { get; set; } = 0.6f;
     /// <summary>How far a press has to move sideways to turn the stack, in pixels.</summary>
     [Export] public float SwipeDistance { get; set; } = 80;
     /// <summary>The count: {0} is the front card's place, {1} how many cards there are.</summary>
@@ -161,6 +163,12 @@ public partial class HololiveInspectedCard : Control, ICardDetailPart
             AddChild(node);
             // Listed at once, so it's sized and freed with the others whatever comes next
             shown.Add(node);
+            if(node.GetNodeOrNull<Control>("Attachments") is { } cheers)
+            {
+                // From their bottom left corner, where the card puts them
+                cheers.PivotOffset = new Vector2(0, cheers.Size.Y);
+                cheers.Scale = Vector2.One * CheersScale;
+            }
             if(depth > 0) node.Modulate = BehindTint;
             else if(front == 0 && root is not null && InPlay(root) is { } member && node is HololiveCardComponent face) face.ShowInPlay(StateOf(member));
         }

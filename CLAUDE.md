@@ -178,8 +178,10 @@ Hololive (`HololiveMulliganStrategy`, `HololiveCheerStrategy`, `HololiveMainPhas
   screen's `DetailsSpace`, through `CardDetailsView.OwnBounds`): the card big
   (`HololiveInspectedCard`, a member in play with its state) with what's attached to it stacked behind; a swipe left or
   right turns the stack and the details show the card in front. A footer inside the card lists the arts, one per row:
-  cheer cost icons, name, damage (`HololiveArtsPart`), then the skills; the footer (`CardDetailsFooter`) is only as
-  tall as its rows, grows up from the card's bottom to `MaxShare` of it then scrolls, and hides with nothing to show. The old `HololiveCardDetails.tscn` is the
+  cheer cost icons, name, damage (`HololiveArtsPart`), then the skills as printed (`Skill.Text`, `PrintedSkillText`/`PrintedTextInterpreter`; a skill with no text isn't
+  listed), and last, at its right end, a member's baton pass cost (`HololiveBatonPassPart`); the inspector shows the
+  card's cheers at `CheersScale` (smaller than on the board); the footer (`CardDetailsFooter`) is as tall as its rows: the first `RowsInside` (2) sit inside the card, more
+  run on below the card's bottom edge; hidden with nothing to show. The old `HololiveCardDetails.tscn` is the
   screens' skill banner.
 - Performance (no dragging): tap the center or collab, press an art in its details (one art = one attack); an art
   that reaches several members asks which on the field selection screen (Cancel comes back). Next Phase.

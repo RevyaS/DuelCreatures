@@ -78,8 +78,8 @@ public partial class HololiveArtsPart : VBoxContainer, ICardDetailPart
         return row;
     }
 
-    // One icon per cheer: white, green, red, blue, then colourless
-    private Control Cost(CheerCost cost)
+    /// <summary>A cost as icons, one per cheer: white, green, red, blue, then colourless (also the baton pass's).</summary>
+    public Control Cost(CheerCost cost)
     {
         var icons = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore, SizeFlagsVertical = SizeFlags.ShrinkCenter };
         IEnumerable<(int Count, Texture2D? Icon, Color Color)> parts =

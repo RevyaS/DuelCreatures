@@ -108,3 +108,9 @@ offset_right = 120.0
 offset_bottom = 140.0
 grow_horizontal = 0
 grow_vertical = 2
+
+[node name="MarginContainer" parent="Border/Face" index="1"]
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 0

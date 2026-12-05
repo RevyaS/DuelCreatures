@@ -18,6 +18,11 @@ public partial class HololiveCardDetails : CardDetailsView
 {
     float cardScale = 0.7f;
 
+    /// <summary>Skills read as printed on the card (Skill.Text); one with no text isn't listed.</summary>
+    [Export] public bool PrintedSkillText { get; set; }
+
+    protected override ISkillTextInterpreter SkillText => PrintedSkillText ? PrintedTextInterpreter.Instance : base.SkillText;
+
     /// <summary>The size of the card shown big (%Inspected, if the layout has it), a ratio of the card component's own size.</summary>
     [Export(PropertyHint.Range, "0.05, 2.0, 0.01, or_greater")]
     public float CardScale

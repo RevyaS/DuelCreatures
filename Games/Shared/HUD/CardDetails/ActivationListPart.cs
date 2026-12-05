@@ -37,7 +37,8 @@ public partial class ActivationListPart : VBoxContainer, ICardDetailPart
         {
             var button = new Button
             {
-                Text = interpreter.Describe(skill),
+                // A skill the interpreter writes nothing for still needs its button: it reads its name
+                Text = interpreter.Describe(skill) is { Length: > 0 } text ? text : SkillKindInterpreter.Instance.Describe(skill),
                 ClipText = true,
                 AutowrapMode = TextServer.AutowrapMode.WordSmart,
                 Alignment = HorizontalAlignment.Left,
