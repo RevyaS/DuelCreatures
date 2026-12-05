@@ -14,7 +14,8 @@ using Godot;
 /// [      zone       ]
 /// </code>
 /// In a zone that tells which of its cards is under the pointer (ICardsUnderPointer, e.g. a line of several), the
-/// choices are the ones for that card, and the drop says it was let go on it.
+/// choices are the ones for that card, the regions and labels cover that card only (so it's clear which one a drop is
+/// for, e.g. which member blooms), and the drop says it was let go on it.
 /// Any zone can have one: place a DropChoicesOverlay in the zone's scene to style it (colors, font, gaps), or the
 /// zone adds a default one when it first offers a drop. It never takes the mouse.
 /// </summary>
@@ -123,8 +124,10 @@ public partial class DropChoicesOverlay : Control, ICardDropTarget
 
     public override void _Process(double delta)
     {
-        // The choices follow the card under the pointer
-        if(offer is not null && candidate is not null) ShowRegions(offer.ChoicesFor(candidate, Onto()));
+        // The choices follow the card under the pointer, and cover that card
+        var onto = Onto();
+        if(offer is not null && candidate is not null) ShowRegions(offer.ChoicesFor(candidate, onto));
+        FitRow(onto);
         var hovered = ChoiceUnderPointer();
         for(int i = 0; i < regions.Count; i++)
         {
@@ -144,7 +147,23 @@ public partial class DropChoicesOverlay : Control, ICardDropTarget
         float x = index == 0 && regions.Count > 1 ? region.Position.X
             : index == regions.Count - 1 && regions.Count > 1 ? region.Position.X + region.Size.X - size.X
             : region.Position.X + (region.Size.X - size.X) / 2;
-        label.Position = new Vector2(x, -size.Y - LabelGap);
+        label.Position = new Vector2(row.Position.X + x, row.Position.Y - size.Y - LabelGap);
+    }
+
+    // Over the card under the pointer, in a zone that tells; else over the whole zone
+    private void FitRow(CardBase? onto)
+    {
+        if(onto is not null && zone is ICardsUnderPointer cards && cards.CardRect(onto) is { } rect)
+        {
+            var toLocal = GetGlobalTransform().AffineInverse();
+            var topLeft = toLocal * rect.Position;
+            var bottomRight = toLocal * rect.End;
+            row.SetAnchorsPreset(LayoutPreset.TopLeft);
+            row.Position = topLeft;
+            row.Size = bottomRight - topLeft;
+            return;
+        }
+        row.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
     }
 
     // The zone's card under the pointer, in a zone that tells

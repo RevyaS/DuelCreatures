@@ -190,7 +190,9 @@ Hololive (`HololiveMulliganStrategy`, `HololiveCheerStrategy`, `HololiveMainPhas
 - Members on the stage: the card shows its HP (with effects) in `%HP` and the damage on a badge (`DamageBadge`,
   `%Damage`); a rise drops a counter with the added damage onto the badge, then it counts up (`MemberStates` reads
   `HololiveStats.Damage`). A rested back member lies sideways in the back stage line (`LineZone` turns each card by
-  its `CardSnapshot.Orientation`, read from ArC's `OrientedGroupSpace`).
+  its `CardSnapshot.Orientation`, read from ArC's `OrientedGroupSpace`); the line (5 slots, `CardLineStatic.RoomForRested`)
+  keeps the room of 5 rested cards, so resting never widens it. Dragging a card over the back stage, the drop regions
+  and labels cover only the member under the finger (`ICardsUnderPointer.CardRect`), so it's clear which one blooms.
 
 Vanguard (`VanguardMulliganStrategy`, `VanguardRidePhaseStrategy`, `VanguardMainPhaseStrategy`,
 `VanguardAttackPhaseStrategy`, `DefaultVanguardAnswers`, `VanguardGuardPrompt`):

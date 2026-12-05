@@ -6,4 +6,7 @@ public interface ICardsUnderPointer
 {
     /// <summary>Its card at <paramref name="globalPoint"/>, or null when none is there.</summary>
     CardBase? CardAt(Vector2 globalPoint);
+
+    /// <summary>Where <paramref name="card"/> is shown, in global coordinates (its slot, upright or sideways), or null.</summary>
+    Rect2? CardRect(CardBase card);
 }

@@ -146,6 +146,8 @@ HighlightWidth = 4.0
 CardHighlightColor = Color(1, 0.85, 0.2, 1)
 EmptyHeightPadding = 4.0
 Spacing = -0.1
+RoomForRested = true
+MaxCards = 5
 
 [node name="VBoxContainer" type="VBoxContainer" parent="VBoxContainer/BackArea"]
 layout_mode = 2

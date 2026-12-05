@@ -7,6 +7,8 @@ using Orientation = ArC.CardGames.Components.Orientation;
 // A line of MaxCards slots. It always takes the room of MaxCards cards, but only filled
 // slots show, so Alignment places the cards within that room (e.g. centered). Each card
 // stands or lies sideways on its own (Turn), and keeps it as the line closes gaps.
+// With RoomForRested, the room is that of MaxCards cards lying sideways, so resting cards never
+// widen the line; standing cards still sit side by side, the room left over around them.
 [Tool]
 public partial class CardLineStatic : CardLine
 {
@@ -23,6 +25,19 @@ public partial class CardLineStatic : CardLine
             Render();
         } 
     }
+    bool roomForRested;
+    /// <summary>The line keeps the room of MaxCards sideways (rested) cards, so turning cards never widens it.</summary>
+    [Export]
+    public bool RoomForRested
+    {
+        get => roomForRested;
+        set
+        {
+            roomForRested = value;
+            Render();
+        }
+    }
+
     protected override void OnComponentsSet()
     {
         EvaluateContainers(true);
@@ -64,8 +79,12 @@ public partial class CardLineStatic : CardLine
         }
 
         var size = slot.GetCombinedMinimumSize();
-        var width = MaxCards * size.X + (MaxCards - 1) * CalculateSeparation();
-        Container.CustomMinimumSize = new Vector2(Mathf.Max(width, size.X), size.Y);
+        var card = SizeConstants.CardDefaultSize * CardScale;
+        // A sideways card is as wide as a card is tall; the row stays a standing card tall
+        var each = RoomForRested ? Mathf.Max(card.X, card.Y) : size.X;
+        var height = RoomForRested ? Mathf.Max(size.Y, card.Y) : size.Y;
+        var width = MaxCards * each + (MaxCards - 1) * CalculateSeparation();
+        Container.CustomMinimumSize = new Vector2(Mathf.Max(width, size.X), height);
     }
 
     private void EvaluateContainers(bool initiation = false)

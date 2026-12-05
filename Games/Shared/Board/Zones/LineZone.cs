@@ -83,6 +83,9 @@ public partial class LineZone : CardLineStatic, IZoneView, IBindable<GroupSpace>
     public CardBase? CardAt(Vector2 globalPoint)
         => GetNonEmptyCards().FirstOrDefault(node => UnderPointer.Contains(node, globalPoint))?.CurrentCard;
 
+    public Rect2? CardRect(CardBase card)
+        => FindCardNode(card)?.GetParent() is Control slot ? slot.GetGlobalRect() : null;
+
     public void UseSleeve(DuelCreatures.Data.SleeveInfo sleeve) => SleeveInfo = sleeve;
 
     public void Resync()
