@@ -1,12 +1,28 @@
-E 0:02:50:333   void Presenter+<RunAsync>d__22.MoveNext(): System.InvalidOperationException: Already reached MAX amount of cards
-   at CardLineStatic.AddCard(Card card) in /media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/Games/Shared/Zones/CardLineStatic.cs:line 232
-   at LineZone.Add(CardSnapshot card) in /media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/Games/Shared/Board/Zones/LineZone.cs:line 171
-   at LineZone.<>c__DisplayClass55_2.<Apply>b__3() in /media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/Games/Shared/Board/Zones/LineZone.cs:line 118
-   at CardMotion.ArriveAsync(PresentationContext context, CardBase card, Func`2 pickMove, ICardLocation destination, ICardLocation fallbackSource, Action place, Nullable`1 faceUp) in /media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/Games/Shared/Presentation/CardMotion.cs:line 60
-   at Presenter.RunAsync() in /media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/Games/Shared/Presentation/Presenter.cs:line 93
-  <C# Source>   Presenter.cs:93 @ void Presenter+<RunAsync>d__22.MoveNext()
+E 0:00:19:794   void SessionLoop+<Run>d__0.MoveNext(): The game stopped in WeissSchwarzAttackPhase, turn 2: System.InvalidOperationException: Operation is not valid due to the current state of the object.
+   at ArC.CardGames.WeissSchwarz.WeissSchwarzBattleRunner.Resolve(WeissSchwarzBattle battle, CardInPlay target) in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames.WeissSchwarz/Phases/WeissSchwarzAttackPhase.cs:line 150
+   at ArC.CardGames.Actions.BattleRunner`1.Run(TBattle battle) in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames/Base/Actions/Attacks.cs:line 237
+   at ArC.CardGames.Actions.GameActions.Run(Procedure procedure, Func`1 steps) in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames/Base/Actions/GameActions.cs:line 237
+   at ArC.CardGames.Actions.GameActions.DoOrComplete(Request chosen, IPlayerInput input) in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames/Base/Actions/GameActions.cs:line 343
+   at ArC.CardGames.Actions.ActionMenu.RunWhile(GameActions actions, PlayerProfile player, IPlayerInput input, Object where, Func`2 goesOn, Nullable`1 limit) in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames/Base/Actions/ActionMenu.cs:line 70
+   at ArC.CardGames.WeissSchwarz.WeissSchwarzAttackPhase.Execute(GameActions actions, PlayerProfile player, IPlayerInput input) in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames.WeissSchwarz/Phases/WeissSchwarzAttackPhase.cs:line 21
+   at ArC.CardGames.WeissSchwarz.WeissSchwarzGameSession.ExecuteGamePhase(IPhase phase) in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames.WeissSchwarz/Setup/WeissSchwarzGameSession.cs:line 59
+   at ArC.CardGames.Rules.TwoPlayerGameSession`3.ExecutePhaseCore() in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames/Base/Rules/TwoPlayerGameSession.cs:line 214
+   at ArC.CardGames.Rules.GameSession.<RunPhase>b__59_0() in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames/Base/Rules/GameSession.cs:line 193
+   at ArC.CardGames.Actions.GameActions.Run(Procedure procedure, Func`1 steps) in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames/Base/Actions/GameActions.cs:line 237
+   at ArC.CardGames.Rules.GameSession.RunPhase() in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames/Base/Rules/GameSession.cs:line 185
+   at ArC.CardGames.Rules.GameSession.ExecutePhase() in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames/Base/Rules/GameSession.cs:line 174
+   at SessionLoop.Run(GameSession session, Presenter presenter) in /media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/Games/Shared/Board/SessionLoop.cs:line 19
+  <C# Source>   SessionLoop.cs:19 @ void SessionLoop+<Run>d__0.MoveNext()
   <Stack Trace> GD.cs:366 @ void Godot.GD.PushError(string)
-                Presenter.cs:93 @ void Presenter+<RunAsync>d__22.MoveNext()
+                SessionLoop.cs:19 @ void SessionLoop+<Run>d__0.MoveNext()
+                :0 @ void System.Threading.ExecutionContext.RunInternal(System.Threading.ExecutionContext, System.Threading.ContextCallback, object)
+                :0 @ void System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1+AsyncStateMachineBox`1.MoveNext(System.Threading.Thread)
+                :0 @ void System.Threading.Tasks.AwaitTaskContinuation.RunCallback(System.Threading.ContextCallback, object, System.Threading.Tasks.Task&)
+                :0 @ void System.Threading.Tasks.Task.RunContinuations(object)
+                :0 @ bool System.Threading.Tasks.Task.TrySetResult()
+                :0 @ bool System.Threading.Tasks.TaskCompletionSource.TrySetResult()
+                :0 @ void System.Threading.Tasks.TaskCompletionSource.SetResult()
+                Presenter.cs:118 @ void Presenter+<RunAsync>d__22.MoveNext()
                 :0 @ void System.Threading.ExecutionContext.RunInternal(System.Threading.ExecutionContext, System.Threading.ContextCallback, object)
                 :0 @ void System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1+AsyncStateMachineBox`1.MoveNext(System.Threading.Thread)
                 :0 @ void System.Threading.Tasks.AwaitTaskContinuation.RunCallback(System.Threading.ContextCallback, object, System.Threading.Tasks.Task&)
