@@ -48,10 +48,11 @@ script = ExtResource("1_sbt3a")
 Turns = 1
 metadata/_custom_type_script = "uid://bxkfbgldole4n"
 
-[node name="Stock" parent="HBoxContainer/VBoxContainer/HBoxContainer/QuarterTurnContainer" instance=ExtResource("2_b6nv1")]
+[node name="Stock" parent="HBoxContainer/VBoxContainer/HBoxContainer/QuarterTurnContainer" instance=ExtResource("6_mindt")]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 8
+MaxCards = 10
 CardScale = 0.16
 Spacing = -0.4
 
@@ -87,7 +88,7 @@ script = ExtResource("1_sbt3a")
 Turns = 1
 metadata/_custom_type_script = "uid://bxkfbgldole4n"
 
-[node name="Level" parent="HBoxContainer/VBoxContainer/HBoxContainer/VBoxContainer/QuarterTurnContainer2" instance=ExtResource("5_sqg8h")]
+[node name="Level" parent="HBoxContainer/VBoxContainer/HBoxContainer/VBoxContainer/QuarterTurnContainer2" instance=ExtResource("6_mindt")]
 unique_name_in_owner = true
 layout_mode = 2
 MaxCards = 4

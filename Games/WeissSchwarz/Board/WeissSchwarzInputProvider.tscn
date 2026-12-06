@@ -1,10 +1,12 @@
-[gd_scene load_steps=10 format=3 uid="uid://8p3htna21pti"]
+[gd_scene load_steps=12 format=3 uid="uid://8p3htna21pti"]
 
 [ext_resource type="PackedScene" uid="uid://kkh5qys4xfc5" path="res://Games/WeissSchwarz/Board/WeissSchwarzBoardView.tscn" id="1_6xhtf"]
 [ext_resource type="Script" uid="uid://ch3mfwt2or72k" path="res://Games/Shared/HUD/CardDetailsOverlay.cs" id="2_g40pq"]
 [ext_resource type="Script" uid="uid://drtn24inxoxdt" path="res://Games/Shared/HUD/PromptLayer.cs" id="4_nlh7p"]
 [ext_resource type="PackedScene" uid="uid://cl0t7q61is3ro" path="res://Games/Shared/HUD/CardList.tscn" id="5_6agbq"]
-[ext_resource type="PackedScene" path="res://Games/Vanguard/HUD/CardDetailParts/VanguardCardDetails.tscn" id="7_ldblr"]
+[ext_resource type="Script" path="res://Games/WeissSchwarz/Board/WeissSchwarzInputProvider.cs" id="1_script"]
+[ext_resource type="Script" uid="uid://oevhg1o84cdb" path="res://Games/Shared/Presentation/CardFlightLayer.cs" id="3_flights"]
+[ext_resource type="Script" uid="uid://bdhn0i6xtl5f6" path="res://Games/Shared/Input/InputHintLabel.cs" id="92_hint"]
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/FieldSelectScreen.tscn" id="8_ckfgl"]
 [ext_resource type="PackedScene" uid="uid://c2yg8tg64eu62" path="res://Games/WeissSchwarz/HUD/WeissSchwarzCardDetails.tscn" id="9_ilble"]
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/CardSelectScreen.tscn" id="9_v5ib1"]
@@ -17,6 +19,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("1_script")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="."]
 layout_mode = 1
@@ -33,6 +36,17 @@ layout_mode = 2
 [node name="WeissSchwarzBoardView" parent="VBoxContainer" instance=ExtResource("1_6xhtf")]
 layout_mode = 2
 
+[node name="CardFlights" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_flights")
+
 [node name="HUD" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 15
@@ -41,6 +55,22 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+
+[node name="Controls" type="VBoxContainer" parent="HUD"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 45.0
+grow_horizontal = 2
+mouse_filter = 2
+alignment = 2
+
+[node name="InputHint" type="Label" parent="HUD/Controls"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1
+autowrap_mode = 3
+script = ExtResource("92_hint")
 
 [node name="Prompts" type="Control" parent="HUD"]
 layout_mode = 1
@@ -61,19 +91,19 @@ layout_mode = 1
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
-CardDetails = ExtResource("7_ldblr")
+CardDetails = ExtResource("9_ilble")
 
 [node name="CardSelect" parent="HUD/Prompts" instance=ExtResource("9_v5ib1")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
-CardDetails = ExtResource("7_ldblr")
+CardDetails = ExtResource("9_ilble")
 
 [node name="SwipeUp" parent="HUD/Prompts" instance=ExtResource("10_sy5nw")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
-CardDetails = ExtResource("7_ldblr")
+CardDetails = ExtResource("9_ilble")
 
 [node name="CardDetails" type="Control" parent="HUD"]
 unique_name_in_owner = true
