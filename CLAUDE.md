@@ -54,7 +54,8 @@ ArC session ── CardsMoved / CardTurned / DeckShuffled ──▶ ArcDriver �
   = the zone's property name), fails at startup listing every problem (`BindingException`), turns moves and turns
   into `ZoneChange`s, animates by move reason (`Animate<TReason>`, `Sound<TReason>`, `Hold<TReason>`), checks views
   against zones at every settle in debug builds (desync errors). Zone scenes: `CardSlot`, `CardBox`, `LineZone`,
-  `HandZone`, `StackZone` (`Zones/`). Play area scenes have a `PlayAreaView` root; `QuarterTurnContainer.FacesOwner`
+  `HandZone`, `StackZone` (`Zones/`). A zone needed only during a step (Weiss Schwarz's `CheckZone`, `DamageResolution`) gets a `ShowWhileHolding` child:
+  see-through and click-through while empty, keeping its place so cards still fly to it. Play area scenes have a `PlayAreaView` root; `QuarterTurnContainer.FacesOwner`
   keeps things upright on the far side.
 - **Binding:** extensions under a zone view bind to its zone (`IBindable<TZone>`); anything in a play area scene that
   shows the play area binds to it; session components bind via `driver.BindAll<GameSession>`. Context comes from
