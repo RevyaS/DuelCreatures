@@ -17,11 +17,10 @@
 [ext_resource type="Script" uid="uid://b8jqa3evqk4ny" path="res://Games/Shared/Input/SkillActivationArea.cs" id="15_activate"]
 [ext_resource type="PackedScene" uid="uid://cgjm4405f4o04" path="res://Games/Hololive/HUD/CardDetails/HololiveCardInspector.tscn" id="16_inspector"]
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/CardArrangeScreen.tscn" id="17_arrange"]
+[ext_resource type="PackedScene" path="res://Games/Shared/HUD/DiceRoll/DiceRollPanel.tscn" id="30_dice"]
 [ext_resource type="Script" uid="uid://ch3mfwt2or72k" path="res://Games/Shared/HUD/CardDetailsOverlay.cs" id="90_overlay"]
 [ext_resource type="Script" uid="uid://wpkwmk8pl57r" path="res://Games/Shared/Input/BoardButtonView.cs" id="91_button"]
 [ext_resource type="Script" uid="uid://bdhn0i6xtl5f6" path="res://Games/Shared/Input/InputHintLabel.cs" id="92_hint"]
-
-[ext_resource type="PackedScene" path="res://Games/Shared/HUD/DiceRoll/DiceRollPanel.tscn" id="30_dice"]
 
 [node name="HololiveInputProvider" type="Control"]
 layout_mode = 3
@@ -193,6 +192,7 @@ CardDetails = ExtResource("10_aaads")
 
 [node name="DiceRoll" parent="HUD" instance=ExtResource("30_dice")]
 unique_name_in_owner = true
+visible = false
 layout_mode = 1
 
 [node name="CardDetails" type="Control" parent="."]

@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3 uid="uid://bh76ehwp1yh6a"]
+[gd_scene load_steps=9 format=3 uid="uid://bh76ehwp1yh6a"]
 
 [ext_resource type="Script" uid="uid://n4g7n340i4pp" path="res://Games/YuGiOh/HUD/CardDetails/YuGiOhCardDetails.cs" id="1_root"]
 [ext_resource type="PackedScene" uid="uid://bd1411oyw560d" path="res://addons/rev_godot_core/Scenes/LabelValueContainer.tscn" id="2_value"]
@@ -7,7 +7,7 @@
 [ext_resource type="Script" uid="uid://cj0mg7cnaije" path="res://Games/Shared/HUD/CardDetails/GrantedSkillsPart.cs" id="9_granted"]
 [ext_resource type="Script" uid="uid://cpfrud3a3drqc" path="res://Games/Shared/HUD/CardDetails/ActivationListPart.cs" id="10_activations"]
 [ext_resource type="Script" uid="uid://ck6nmytry4jxa" path="res://Games/Shared/HUD/CardDetails/CardCommandsPart.cs" id="20_commands"]
-[ext_resource type="Script" uid="uid://65gypd8g8413" path="res://addons/rev_godot_core/Components/DragScrollContainer.cs" id="21_scroll"]
+[ext_resource type="Script" uid="uid://5ck3jukdyfsb" path="res://addons/rev_godot_core/Components/DragScrollContainer.cs" id="21_scroll"]
 
 [node name="YuGiOhCardDetails" type="PanelContainer"]
 offset_right = 900.0
