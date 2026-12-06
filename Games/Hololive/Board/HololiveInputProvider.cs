@@ -23,6 +23,10 @@ public partial class HololiveInputProvider : GameInputProvider<HololiveGameSessi
         CardTags.EnsureComplete();
     }
 
+    // Every die roll, both players', shown in step with the board (the HUD's %DiceRoll)
+    protected override void OnShown(ArcDriver driver, HololiveGameSession session)
+        => GetNode<DiceRollPanel>("%DiceRoll").Bind(session, PlayArea, new(Presenter, Board.Sfx, BoardSide.Both));
+
     protected override HololiveInput CreateInput() => new(this, CardTags);
     protected override GameChoices CreateChoices(HololiveInput input) => new HololiveChoices(input, RedrawText, KeepText);
 

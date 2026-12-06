@@ -18,9 +18,9 @@ public partial class GUIManager : Node
         ChangeScene<YuGiOhSession>("res://Games/YuGiOh/YuGiOhSession.tscn", session => session.Initialize(playerDeck, opponent));
     }
 
-    public void PlayHololiveGame(HololiveDeckBuilder playerDeck)
+    public void PlayHololiveGame(HololiveDeckChoice playerDeck, HololiveOpponentType opponent)
     {
-        ChangeScene<HololiveSession>("res://Games/Hololive/Board/HololiveSession.tscn", session => session.Initialize(playerDeck));
+        ChangeScene<HololiveSession>("res://Games/Hololive/Board/HololiveSession.tscn", session => session.Initialize(playerDeck, opponent));
     }
 
     public void OpenMainScreen()

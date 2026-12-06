@@ -8,7 +8,7 @@ using Godot;
 public partial class MainScreen : Control
 {
     TabContainer TabContainer = null!;
-    Control Vanguard = null!, YuGiOh = null!;
+    Control Vanguard = null!, YuGiOh = null!, Hololive = null!;
     VBoxNodeContainer? Deck, Opponent;
     ButtonGroup? DeckChoiceGroup, OpponentChoiceGroup;
     VBoxNodeContainer YuGiOhDeck = null!, YuGiOhOpponent = null!;
@@ -25,6 +25,10 @@ public partial class MainScreen : Control
     YuGiOhOpponentType YuGiOhOpponentSelected = YuGiOhOpponents.Random();
     YuGiOhDeckChoice? YuGiOhDeckSelected = null;
 
+    VBoxNodeContainer HololiveDeck = null!, HololiveOpponent = null!;
+    HololiveOpponentType HololiveOpponentSelected = HololiveOpponents.Random();
+    HololiveDeckChoice? HololiveDeckSelected = null;
+
     public override void _Ready()
     {
         Tickets = GetNode<Label>($"%{nameof(Tickets)}");
@@ -37,6 +41,9 @@ public partial class MainScreen : Control
         YuGiOh = GetNode<Control>($"%{nameof(YuGiOh)}");
         YuGiOhDeck = GetNode<VBoxNodeContainer>($"%{nameof(YuGiOhDeck)}");
         YuGiOhOpponent = GetNode<VBoxNodeContainer>($"%{nameof(YuGiOhOpponent)}");
+        Hololive = GetNode<Control>($"%{nameof(Hololive)}");
+        HololiveDeck = GetNode<VBoxNodeContainer>($"%{nameof(HololiveDeck)}");
+        HololiveOpponent = GetNode<VBoxNodeContainer>($"%{nameof(HololiveOpponent)}");
         TabContainer.TabChanged += _ => Render();
 
         PlayButton = GetNode<Button>($"%{nameof(PlayButton)}");
@@ -50,6 +57,11 @@ public partial class MainScreen : Control
         SetButtonGroup(yuGiOhOpponentGroup, YuGiOhOpponent.GetChildren<Button>());
         yuGiOhOpponentGroup.Pressed += YuGiOhOpponentChoicePressed;
         RenderYuGiOhDecks();
+
+        var hololiveOpponentGroup = new ButtonGroup();
+        SetButtonGroup(hololiveOpponentGroup, HololiveOpponent.GetChildren<Button>());
+        hololiveOpponentGroup.Pressed += HololiveOpponentChoicePressed;
+        RenderHololiveDecks();
 
         DataManager = DataManager.Get(this);
         DataManager.ProfileChanged += OnProfileChanged;
@@ -193,6 +205,7 @@ public partial class MainScreen : Control
     // The game of the open tab
     private bool VanguardTabOpen => ReferenceEquals(TabContainer.GetCurrentTabControl(), Vanguard);
     private bool YuGiOhTabOpen => ReferenceEquals(TabContainer.GetCurrentTabControl(), YuGiOh);
+    private bool HololiveTabOpen => ReferenceEquals(TabContainer.GetCurrentTabControl(), Hololive);
 
     private void PlayPressed()
     {
@@ -203,6 +216,10 @@ public partial class MainScreen : Control
         else if(YuGiOhTabOpen)
         {
             GUIManager.Get(this).PlayYuGiOhGame(YuGiOhDeckSelected!.Build(), YuGiOhOpponentSelected);
+        }
+        else if(HololiveTabOpen)
+        {
+            GUIManager.Get(this).PlayHololiveGame(HololiveDeckSelected!, HololiveOpponentSelected);
         }
         else
         {
@@ -231,6 +248,39 @@ public partial class MainScreen : Control
             };
             YuGiOhDeck.AddChild(button);
         }
+    }
+
+    // The Hololive decks are the fixed ones in HololiveDeckChoice.All
+    private void RenderHololiveDecks()
+    {
+        var group = new ButtonGroup();
+        foreach(var choice in HololiveDeckChoice.All)
+        {
+            var button = new Button
+            {
+                Text = choice.Label,
+                Theme = GUITheme,
+                ToggleMode = true,
+                ButtonGroup = group,
+                AutowrapMode = TextServer.AutowrapMode.WordSmart
+            };
+            button.Pressed += () =>
+            {
+                HololiveDeckSelected = choice;
+                Render();
+            };
+            HololiveDeck.AddChild(button);
+        }
+    }
+
+    // A Hololive opponent button is named like its HololiveOpponentType, or Random
+    private void HololiveOpponentChoicePressed(BaseButton button)
+    {
+        string name = button.Name;
+        HololiveOpponentSelected = name == "Random" ? HololiveOpponents.Random()
+            : Enum.TryParse<HololiveOpponentType>(name, out var opponent) ? opponent
+            : throw new NotSupportedException($"Opponent Not Supported {name}: name the button like a HololiveOpponentType");
+        Render();
     }
 
     // A YuGiOh opponent button is named like its YuGiOhOpponentType, or Random
@@ -273,7 +323,10 @@ public partial class MainScreen : Control
 
     private void Render()
     {
-        PlayButton!.Disabled = VanguardTabOpen ? DeckSelected is null : YuGiOhTabOpen ? YuGiOhDeckSelected is null : true;
+        PlayButton!.Disabled = VanguardTabOpen ? DeckSelected is null
+            : YuGiOhTabOpen ? YuGiOhDeckSelected is null
+            : HololiveTabOpen ? HololiveDeckSelected is null
+            : true;
 
         var profile = DataManager!.CurrentProfile;
         ProfileLabel!.Text = profile is null

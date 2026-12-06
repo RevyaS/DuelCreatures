@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3 uid="uid://bwqmaip1726tp"]
+[gd_scene load_steps=22 format=3 uid="uid://bwqmaip1726tp"]
 
 [ext_resource type="Script" uid="uid://c717xmg2ksesd" path="res://Games/Hololive/Board/HololiveInputProvider.cs" id="1_cy8l7"]
 [ext_resource type="PackedScene" uid="uid://bolhc3hj33vv" path="res://Games/Hololive/Board/HololiveBoardView.tscn" id="1_pcm7o"]
@@ -20,6 +20,8 @@
 [ext_resource type="Script" uid="uid://ch3mfwt2or72k" path="res://Games/Shared/HUD/CardDetailsOverlay.cs" id="90_overlay"]
 [ext_resource type="Script" uid="uid://wpkwmk8pl57r" path="res://Games/Shared/Input/BoardButtonView.cs" id="91_button"]
 [ext_resource type="Script" uid="uid://bdhn0i6xtl5f6" path="res://Games/Shared/Input/InputHintLabel.cs" id="92_hint"]
+
+[ext_resource type="PackedScene" path="res://Games/Shared/HUD/DiceRoll/DiceRollPanel.tscn" id="30_dice"]
 
 [node name="HololiveInputProvider" type="Control"]
 layout_mode = 3
@@ -188,6 +190,10 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 1
 CardDetails = ExtResource("10_aaads")
+
+[node name="DiceRoll" parent="HUD" instance=ExtResource("30_dice")]
+unique_name_in_owner = true
+layout_mode = 1
 
 [node name="CardDetails" type="Control" parent="."]
 unique_name_in_owner = true

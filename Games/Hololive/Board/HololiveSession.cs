@@ -1,28 +1,32 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using ArC.CardGames.Hololive;
-using ArC.CardGames.Hololive.Bots;
 using ArC.CardGames.Setup;
 
-/// <summary>A Hololive game against the Todoroki Hajime starter deck bot (see GameSessionView).</summary>
+/// <summary>A Hololive game against a deck bot (HololiveOpponents; see GameSessionView).</summary>
 public partial class HololiveSession : GameSessionView<HololiveGameSession, HololiveServices, HololivePlayArea, HololiveBoardView, HololiveInputProvider, HololiveCard>
 {
-    // Set by the main screen before the scene enters the tree; the default is for running the scene alone (F6)
-    HololiveDeckBuilder playerDeck = HajimeStarterDeckBot.HajimeStarterDeck;
+    // Set by the main screen before the scene enters the tree; the defaults are for running the scene alone (F6)
+    HololiveDeckChoice playerDeck = HololiveDeckChoice.All[0];
+    HololiveOpponentType opponent = HololiveOpponents.Random();
 
-    public void Initialize(HololiveDeckBuilder playerDeck) => this.playerDeck = playerDeck;
+    public void Initialize(HololiveDeckChoice playerDeck, HololiveOpponentType opponent)
+    {
+        this.playerDeck = playerDeck;
+        this.opponent = opponent;
+    }
 
     protected override SessionSetup<HololiveGameSession, HololiveServices> Build(Func<HololiveServices, IPlayerInput> player)
         => new HololiveSessionBuilder()
-            .Player1(new(playerDeck), player)
-            .Player2(HajimeStarterDeckBot.Profile(), services => new HajimeStarterDeckBot(services.Game.Player2, services.DataQuery, Difficulty))
+            .Player1(new(playerDeck.Build()), player)
+            .Player2(HololiveOpponents.ProfileOf(opponent), services => HololiveOpponents.Create(opponent, Difficulty, services))
             .WithLogger(new GodotLogger())
             .Build();
 
-    protected override void PlayNextGame() => GUIManager.Get(this).PlayHololiveGame(HajimeStarterDeckBot.HajimeStarterDeck);
+    // The same deck again, against a random opponent
+    protected override void PlayNextGame() => GUIManager.Get(this).PlayHololiveGame(playerDeck, HololiveOpponents.Random());
 
-    protected override IEnumerable<ChoiceDialog.Choice> DeckChoices() =>
-    [
-        new("Todoroki Hajime Starter Deck", () => GUIManager.Get(this).PlayHololiveGame(HajimeStarterDeckBot.HajimeStarterDeck), false),
-    ];
+    protected override IEnumerable<ChoiceDialog.Choice> DeckChoices() => HololiveDeckChoice.All
+        .Select(deck => new ChoiceDialog.Choice(deck.Label, () => GUIManager.Get(this).PlayHololiveGame(deck, HololiveOpponents.Random()), false));
 }

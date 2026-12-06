@@ -198,6 +198,12 @@ Hololive (`HololiveMulliganStrategy`, `HololiveCheerStrategy`, `HololiveMainPhas
   from the row onto it, or tap it; `HololiveLifeCheerStrategy`). An empty center: drag a back stage member onto the
   center (**Center**) or tap it, on the board (`HololiveNewCenterStrategy`).
 - Next Phase / Confirm and the hint are in the input provider's `HUD/Controls`.
+- Die rolls (ArC's `DieRolled`, both players'): the HUD's `%DiceRoll` (`DiceRollPanel.tscn`, shared, bound in
+  `HololiveInputProvider.OnShown`) pops up in step with the board, tumbles through faces, lands on the result, holds,
+  hides; the board waits meanwhile.
+- Main screen: the Hololive tab lists `HololiveDeckChoice.All` (Hajime hSD05, Sora hSD01, AZKi hSD01; decks in
+  `Cards/HololiveDeckFactory.cs`) and the opponents (`HololiveOpponents`: Random by default, or a deck bot named like
+  its `HololiveOpponentType`).
 - Members on the stage: the card shows its HP (with effects) in `%HP` and the damage on a badge (`DamageBadge`,
   `%Damage`); a rise drops a counter with the added damage onto the badge, then it counts up (`MemberStates` reads
   `HololiveStats.Damage`). A rested back member lies sideways in the back stage line (`LineZone` turns each card by
