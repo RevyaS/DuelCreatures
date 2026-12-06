@@ -1,1 +1,31 @@
+Vanguard:
+[Icons/Sfx]
 media/rev/DATA/Users/Files/Works/Personal Private Servers/Vanguard Zero/Original FIles/Texture2D Sprite
+
+Weiss Schwarz:
+[Icons]
+/media/rev/DATA/Users/Downloads/weiss-mse-plugin-master
+[Images]
+https://en.ws-tcg.com/cardlist/?cardno=NIK/S117-TE12&keyword=&keyword_or=&keyword_not=&keyword_type%5B0%5D=name&keyword_type%5B1%5D=feature&keyword_type%5B2%5D=text&keyword_type%5B3%5D=no&side=&title=189&category=&expansion_name=251&card_kind%5B0%5D=all&color%5B0%5D=all&level_s=&level_e=&power_s=&power_e=&soul_s=&soul_e=&cost_s=&cost_e=&trigger=&view=image
+https://ws-tcg.com/cardlist/search/?keyword=&keyword_or=&keyword_not=&keyword_type%5B%5D=all&title_number=%23%23NIK%23%23&expansion=493&card_kind=&level_s=&level_e=&power_s=&power_e=&color=&soul_s=&soul_e=&cost_s=&cost_e=&trigger=&option_counter=0&option_clock=0&parallel=0&show_page_count=30
+
+YGO:
+[Images]
+https://yugipedia.com/wiki/Card_Gallery:Primal_Being_Token
+[Sfx]
+/media/rev/DATA/Users/Files/Works/Personal Private Servers/YuGiOh Master Duel
+
+One Piece:
+[Images]
+https://drive.google.com/drive/folders/1w18aBFle3uMOSiD78B5O1sxTn6WI1hVq
+https://drive.google.com/drive/folders/12Y9o5_LzXtAry6tw042j7Fgk4eyyrmfj
+https://oppp.online/proxies/one-piece/st30
+
+Hololive:
+[Images]
+https://hololive-official-cardgame.com/cardlist/cardsearch/?expansion=hSD01
+https://en.hololive-official-cardgame.com/cardlist/
+
+Others:
+[Images]
+https://tcg-db.nikita.jp/
