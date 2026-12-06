@@ -1,5 +1,44 @@
-E 0:00:19:794   void SessionLoop+<Run>d__0.MoveNext(): The game stopped in WeissSchwarzAttackPhase, turn 2: System.InvalidOperationException: Operation is not valid due to the current state of the object.
-   at ArC.CardGames.WeissSchwarz.WeissSchwarzBattleRunner.Resolve(WeissSchwarzBattle battle, CardInPlay target) in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames.WeissSchwarz/Phases/WeissSchwarzAttackPhase.cs:line 150
+E 0:00:22:855   void ArcDriver+<>c__DisplayClass78_0.<OnSettled>b__2(): ArcDriver: /root/WeissSchwarzBotSession/InputProviderComponent/VBoxContainer/WeissSchwarzBoardView/VBoxContainer/VBoxContainer2/Control/Player1Area/HBoxContainer/HBoxContainer/VBoxContainer2/Deck doesn't match its zone: card 1 is Wings of Paradise, the zone has “Altruism”, Emma
+  <C# Source>   ArcDriver.cs:512 @ void ArcDriver+<>c__DisplayClass78_0.<OnSettled>b__2()
+  <Stack Trace> GD.cs:366 @ void Godot.GD.PushError(string)
+                ArcDriver.cs:512 @ void ArcDriver+<>c__DisplayClass78_0.<OnSettled>b__2()
+                Presenter.cs:68 @ System.Threading.Tasks.Task Presenter+<>c__DisplayClass19_0.<Enqueue>b__0()
+                Presenter.cs:93 @ void Presenter+<RunAsync>d__22.MoveNext()
+                :0 @ void System.Threading.ExecutionContext.RunInternal(System.Threading.ExecutionContext, System.Threading.ContextCallback, object)
+                :0 @ void System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1+AsyncStateMachineBox`1.MoveNext(System.Threading.Thread)
+                :0 @ void System.Threading.Tasks.AwaitTaskContinuation.RunCallback(System.Threading.ContextCallback, object, System.Threading.Tasks.Task&)
+                :0 @ void System.Threading.Tasks.Task.RunContinuations(object)
+                :0 @ void System.Runtime.CompilerServices.AsyncTaskMethodBuilder.SetResult()
+                CardMotion.cs:86 @ void CardMotion+<ArriveAsync>d__4.MoveNext()
+                :0 @ void System.Threading.ExecutionContext.RunInternal(System.Threading.ExecutionContext, System.Threading.ContextCallback, object)
+                :0 @ void System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1+AsyncStateMachineBox`1.MoveNext(System.Threading.Thread)
+                :0 @ void System.Threading.Tasks.AwaitTaskContinuation.RunCallback(System.Threading.ContextCallback, object, System.Threading.Tasks.Task&)
+                :0 @ void System.Threading.Tasks.Task.RunContinuations(object)
+                :0 @ void System.Runtime.CompilerServices.AsyncTaskMethodBuilder.SetResult()
+                CardMotion.cs:100 @ void CardMotion+<Fly>d__5.MoveNext()
+                :0 @ void System.Threading.ExecutionContext.RunInternal(System.Threading.ExecutionContext, System.Threading.ContextCallback, object)
+                :0 @ void System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1+AsyncStateMachineBox`1.MoveNext(System.Threading.Thread)
+                :0 @ void System.Threading.Tasks.AwaitTaskContinuation.RunCallback(System.Threading.ContextCallback, object, System.Threading.Tasks.Task&)
+                :0 @ void System.Threading.Tasks.Task.RunContinuations(object)
+                :0 @ void System.Runtime.CompilerServices.AsyncTaskMethodBuilder.SetResult()
+                CardFlightLayer.cs:34 @ void CardFlightLayer+<Fly>d__1.MoveNext()
+                :0 @ void System.Threading.ExecutionContext.RunInternal(System.Threading.ExecutionContext, System.Threading.ContextCallback, object)
+                :0 @ void System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1+AsyncStateMachineBox`1.MoveNext(System.Threading.Thread)
+                SignalAwaiter.cs:65 @ void Godot.SignalAwaiter.SignalCallback(nint, Godot.NativeInterop.godot_variant**, int, Godot.NativeInterop.godot_bool*)
+
+E 0:00:22:649   void SessionLoop+<Run>d__0.MoveNext(): The game stopped in WeissSchwarzAttackPhase, turn 2: System.InvalidOperationException: CheckZone is used (CheckTopCardRequest moved Wings of Paradise) but the board doesn't show it: add WeissSchwarzBoardView/Player1Area/%CheckZone
+   at ArcDriver.OnCardsMoved(CardsMoved moved) in /media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/Games/Shared/Board/ArcDriver.cs:line 449
+   at ArC.CardGames.Flow.EventBus.<>c__DisplayClass22_0`1.<Subscribe>b__0(TEvent gameEvent) in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames/Base/Flow/EventBus.cs:line 44
+   at ArC.CardGames.Flow.EventBus.<>c__DisplayClass21_0`1.<Subscribe>b__0(IGameEvent gameEvent) in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames/Base/Flow/EventBus.cs:line 35
+   at ArC.CardGames.Flow.EventBus.Publish[TEvent](TEvent gameEvent) in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames/Base/Flow/EventBus.cs:line 62
+   at ArC.CardGames.Components.PlayAreaBase.PublishMoved(IReadOnlyList`1 cards, ICardSpace from, ICardSpace to, IMoveReason reason) in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames/Base/Components/PlayAreaBase.cs:line 341
+   at ArC.CardGames.Components.PlayAreaBase.Arrive[TCard](IReadOnlyList`1 cards, Boolean asBatch, ICardSource from, ICardDestination`1 to, IMoveReason reason) in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames/Base/Components/PlayAreaBase.cs:line 615
+   at ArC.CardGames.Components.PlayAreaBase.MoveCore[TCard](IReadOnlyList`1 cards, Boolean asBatch, ICardSource from, ICardDestination`1 to, IMoveReason reason) in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames/Base/Components/PlayAreaBase.cs:line 548
+   at ArC.CardGames.Actions.GameActions.Perform(Request request) in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames/Base/Actions/GameActions.cs:line 279
+   at ArC.CardGames.Actions.GameActions.Perform(Request request) in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames/Base/Actions/GameActions.cs:line 281
+   at ArC.CardGames.Actions.CheckRunner`2.Run(TCheck check) in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames/Base/Actions/TopCardChecks.cs:line 66
+   at ArC.CardGames.Actions.GameActions.Run(Procedure procedure, Func`1 steps) in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames/Base/Actions/GameActions.cs:line 237
+   at ArC.CardGames.WeissSchwarz.WeissSchwarzBattleRunner.Resolve(WeissSchwarzBattle battle, CardInPlay target) in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames.WeissSchwarz/Phases/WeissSchwarzAttackPhase.cs:line 157
    at ArC.CardGames.Actions.BattleRunner`1.Run(TBattle battle) in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames/Base/Actions/Attacks.cs:line 237
    at ArC.CardGames.Actions.GameActions.Run(Procedure procedure, Func`1 steps) in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames/Base/Actions/GameActions.cs:line 237
    at ArC.CardGames.Actions.GameActions.DoOrComplete(Request chosen, IPlayerInput input) in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames/Base/Actions/GameActions.cs:line 343
