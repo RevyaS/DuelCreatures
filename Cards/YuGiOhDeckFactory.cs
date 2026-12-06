@@ -5,22 +5,22 @@ public static class YuGiOhDeckFactory
 {
     public static YuGiOhDeckBuilder ExosisterTacticalTryDeck => YuGiOhDeckBuilder.Create()
         // Monsters
-        .AddCards(Exosister.ExosisterMartha, 3)
-        .AddCards(Exosister.ExosisterElis, 3)
-        .AddCards(Exosister.ExosisterStella, 2)
-        .AddCards(Exosister.ExosisterSophia, 2)
-        .AddCards(Exosister.ExosisterIrene, 1)
-        .AddCards(Spirit.Aratama, 2)
-        .AddCards(Spirit.Sakitama, 2)
+        .AddCards(Exosisters.ExosisterMartha, 3)
+        .AddCards(Exosisters.ExosisterElis, 3)
+        .AddCards(Exosisters.ExosisterStella, 2)
+        .AddCards(Exosisters.ExosisterSophia, 2)
+        .AddCards(Exosisters.ExosisterIrene, 1)
+        .AddCards(Spirits.Aratama, 2)
+        .AddCards(Spirits.Sakitama, 2)
 
         // Spells
-        .AddCards(Exosister.ExosisterPax, 3)
-        .AddCards(Exosister.ExosisterArment, 1)
-        .AddCards(Exosister.ExosisterCarpedivem, 1)
+        .AddCards(Exosisters.ExosisterPax, 3)
+        .AddCards(Exosisters.ExosisterArment, 1)
+        .AddCards(Exosisters.ExosisterCarpedivem, 1)
 
         // Traps
-        .AddCards(Exosister.ExosisterReturnia, 2)
-        .AddCards(Exosister.ExosisterVadis, 2)
+        .AddCards(Exosisters.ExosisterReturnia, 2)
+        .AddCards(Exosisters.ExosisterVadis, 2)
 
         // Staple Spells
         .AddCards(Generic.TripleTacticsTalent, 2)
@@ -39,10 +39,10 @@ public static class YuGiOhDeckFactory
         .AddCards(Generic.GhostOgreAndSnowRabbit, 1)
         
         // XYZ Monsters
-        .AddCards(Exosister.ExosistersMagnifica, 2)
-        .AddCards(Exosister.ExosisterMikailis, 3)
-        .AddCards(Exosister.ExosisterKaspitell, 2)
-        .AddCards(Exosister.ExosisterAsophiel, 1)
-        .AddCards(Exosister.ExosisterGibrine, 1)
+        .AddCards(Exosisters.ExosistersMagnifica, 2)
+        .AddCards(Exosisters.ExosisterMikailis, 3)
+        .AddCards(Exosisters.ExosisterKaspitell, 2)
+        .AddCards(Exosisters.ExosisterAsophiel, 1)
+        .AddCards(Exosisters.ExosisterGibrine, 1)
         .AddCards(Generic.DivineArsenalAA_ZEUS_SkyThunder, 1);
 }
