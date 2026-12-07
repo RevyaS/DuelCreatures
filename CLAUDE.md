@@ -55,7 +55,9 @@ ArC session ── CardsMoved / CardTurned / DeckShuffled ──▶ ArcDriver �
   into `ZoneChange`s, animates by move reason (`Animate<TReason>`, `Sound<TReason>`, `Hold<TReason>`), checks views
   against zones at every settle in debug builds (desync errors). Zone scenes: `CardSlot`, `CardBox`, `LineZone`,
   `HandZone`, `StackZone` (`Zones/`). A zone needed only during a step (Weiss Schwarz's `CheckZone`, `DamageResolution`) gets a `ShowWhileHolding` child:
-  see-through and click-through while empty, keeping its place so cards still fly to it. Play area scenes have a `PlayAreaView` root; `QuarterTurnContainer.FacesOwner`
+  see-through and click-through while empty, keeping its place so cards still fly to it. `LineZone` exports
+  `HideCards` (every card shows its back) and `ShowCount` (its `%CardCount`). A card flying to or from a pile it isn't
+  shown in takes the zone's sleeve (`IZoneView.Sleeve`), so face-down flights show the side's sleeve. Play area scenes have a `PlayAreaView` root; `QuarterTurnContainer.FacesOwner`
   keeps things upright on the far side.
 - **Binding:** extensions under a zone view bind to its zone (`IBindable<TZone>`); anything in a play area scene that
   shows the play area binds to it; session components bind via `driver.BindAll<GameSession>`. Context comes from
@@ -99,7 +101,9 @@ ArC session ── CardsMoved / CardTurned / DeckShuffled ──▶ ArcDriver �
   Every board scene has a `%SfxPlayer`.
 - **Looks:** `CardGameStyle` resources (`Games/<Game>/<Game>Style.tres`: card scene, art folder, default sleeve,
   sleeve choices), registered by card type in `Games/CardGames.cs`. Card faces: `CardFaceText` labels (unique names)
-  bound and filled by the game's `Card` subclass (`FindNodes`, `ShowFace`), in `CardFacePanel`s; no script per text. Art: `res://Assets/Cards/<Game>/<CardNameWithoutSpacesOrPunctuation>.png` (`Assets/` is
+  bound and filled by the game's `Card` subclass (`FindNodes`, `ShowFace`), in `CardFacePanel`s; no script per text.
+  Icons on the face are `CardFaceIcon`s (`Show(bool)`/`Show(texture)`, hidden face down; e.g. Weiss Schwarz's trigger and
+  counter mark, the latter only on [COUNTER] cards). Art: `res://Assets/Cards/<Game>/<CardNameWithoutSpacesOrPunctuation>.png` (`Assets/` is
   git-ignored). The player's sleeve per game is saved in the profile (`DataManager.SleeveFor/ChooseSleeve`).
 
 ## What the client needs from ArC (re-map these in the migration)
@@ -170,6 +174,8 @@ YuGiOh (`YuGiOhMainPhaseStrategy`, `YuGiOhBattlePhaseStrategy`, `YuGiOhResponses
   prompt (`YuGiOhSwipeUpPicker`'s `%Chain`, in the prompt band above the row), tapping a link shows the effect it activated,
   without answering. The picker's top is see-through: the opponent's field is enlarged there (`ShowField`, `%FieldFocus`,
   fitted by the picker's Field exports); in the damage step, both fields.
+- Declare a card name (`Choosing<CardName>`, e.g. Crossout Designator): the card selection screen, one card per name,
+  with its `%Filter` (type to narrow by name; `CardSelectRequest.Filterable`, `YuGiOhCardNameDeclaration`).
 - Searches, costs, materials asked by a question: the card selection screen; zones and field cards asked by a
   question: the field selection screen. Tributes and Xyz materials of a summon you started are still tapped on the
   board (numbered, Confirm).

@@ -2,13 +2,16 @@ using ArC.CardGames.Components;
 using ArC.CardGames.WeissSchwarz;
 using Godot;
 using System;
+using System.Linq;
 
 public partial class WeissSchwarzCardComponent : Card
 {
     private const string TriggerTexturePath = "res://Assets/WeissSchwarz/Triggers/";
+    // How a skill's printed text marks it as usable in the counter step
+    private const string CounterKeyword = "[COUNTER]";
 
     CardFaceText PowerLabel = null!, SoulLabel = null!, LevelLabel = null!, CostLabel = null!;
-    TextureRect TriggerRect = null!, BackupRect = null!;
+    CardFaceIcon TriggerRect = null!, BackupRect = null!;
     public override WeissSchwarzCard CurrentCard => (WeissSchwarzCard)base.CurrentCard;
 
     protected override void FindNodes()
@@ -18,8 +21,8 @@ public partial class WeissSchwarzCardComponent : Card
         SoulLabel = GetNode<CardFaceText>($"%{nameof(SoulLabel)}");
         LevelLabel = GetNode<CardFaceText>($"%{nameof(LevelLabel)}");
         CostLabel = GetNode<CardFaceText>($"%{nameof(CostLabel)}");
-        TriggerRect = GetNode<TextureRect>($"%{nameof(TriggerRect)}");
-        BackupRect = GetNode<TextureRect>($"%{nameof(BackupRect)}");
+        TriggerRect = GetNode<CardFaceIcon>($"%{nameof(TriggerRect)}");
+        BackupRect = GetNode<CardFaceIcon>($"%{nameof(BackupRect)}");
     }
 
     protected override void ShowFace(CardBase card)
@@ -33,13 +36,17 @@ public partial class WeissSchwarzCardComponent : Card
         PowerLabel.Show(character?.Power);
         SoulLabel.Show(character?.Soul);
 
-        TriggerRect.Texture = ResourceLoader.Load<Texture2D>(TriggerTexturePath + weissCard.Trigger switch
+        // The counter mark: a [COUNTER] event, or a character with a [COUNTER] skill (a backup)
+        BackupRect.Show(eventCard?.IsCounter == true
+            || character?.Skills.Any(skill => skill.Text?.Contains(CounterKeyword) == true) == true);
+
+        TriggerRect.Show(ResourceLoader.Load<Texture2D>(TriggerTexturePath + weissCard.Trigger switch
         {
             WeissSchwarzTrigger.NONE => "none.png",
             WeissSchwarzTrigger.SOUL => "soul.png",
             WeissSchwarzTrigger.CHOICE => "choice.png",
             WeissSchwarzTrigger.COMEBACK => "door.png",
             _ => throw new NotImplementedException($"No icon for the {weissCard.Trigger} trigger")
-        });
+        }));
     }
 }

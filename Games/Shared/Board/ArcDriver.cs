@@ -277,7 +277,7 @@ public sealed class ArcDriver : IDisposable
     private static bool MaySee(IZoneView view, CardBase card, BoardSide side)
     {
         bool faceUp = view.Displayed.Cards.Any(shown => ReferenceEquals(shown.Card, card) && shown.IsFaceUp);
-        bool hidden = view is StackZone { HideCards: true } or HandZone { HideCards: true };
+        bool hidden = view is StackZone { HideCards: true } or HandZone { HideCards: true } or LineZone { HideCards: true };
         return faceUp || (side == BoardSide.Player && !hidden);
     }
 

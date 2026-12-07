@@ -129,7 +129,13 @@ public partial class CardSlot : CardArea, IShowsSeveralZones, IBindable<ISingleS
     public void SetPickNumber(int? number)
         => ZoneInput.ShowPickNumber(this, ref pickNumber, number);
 
-    public void UseSleeve(DuelCreatures.Data.SleeveInfo sleeve) => Container.SetSleeveInfo(sleeve);
+    public void UseSleeve(DuelCreatures.Data.SleeveInfo sleeve)
+    {
+        Sleeve = sleeve;
+        Container.SetSleeveInfo(sleeve);
+    }
+
+    public DuelCreatures.Data.SleeveInfo? Sleeve { get; private set; }
 
     /// <summary>How the slot shows it's targeted: a yellow block over it. A zone with its own target marks overrides this.</summary>
     protected virtual void ShowTargeted(bool targeted) => ZoneInput.ShowTargetBlock(this, ref targetBlock, TargetColor, targeted);

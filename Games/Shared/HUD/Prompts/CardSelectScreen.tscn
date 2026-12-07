@@ -100,6 +100,15 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 16
 
+[node name="Filter" type="LineEdit" parent="Layout/Bottom/Margin/Content"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+placeholder_text = "Type a card name"
+clear_button_enabled = true
+
 [node name="Grid" parent="Layout/Bottom/Margin/Content" instance=ExtResource("6_grid")]
 unique_name_in_owner = true
 layout_mode = 2

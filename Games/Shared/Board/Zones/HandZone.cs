@@ -86,6 +86,8 @@ public partial class HandZone : CardLineDynamic, IZoneView, IBindable<GroupSpace
 
     public void UseSleeve(DuelCreatures.Data.SleeveInfo sleeve) => SleeveInfo = sleeve;
 
+    public DuelCreatures.Data.SleeveInfo? Sleeve => SleeveInfo;
+
     public void Resync()
     {
         if(Space is GroupSpace space) Bind(space);

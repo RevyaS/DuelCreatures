@@ -70,7 +70,10 @@ public static class CardMotion
         SetHidden(sourceNode, true);
 
         var transition = PresentationConfig.TimingOf(pickMove(source));
-        var flight = Fly(flights, card, from.Value, destination, node, sourceNode, transition, faceUp);
+        // A pile shows only its top card, so a card arriving under it (or leaving from under it) has no node: the
+        // zones' own sleeve, so a face-down flight shows the side's sleeve, not the default one
+        var zoneSleeve = (destination as IZoneView)?.Sleeve ?? (source as IZoneView)?.Sleeve;
+        var flight = Fly(flights, card, from.Value, destination, node, sourceNode, transition, faceUp, zoneSleeve);
 
         // Staggered moves overlap: start the next one after the stagger, the queue
         // still waits for every flight before it counts as idle
@@ -86,10 +89,10 @@ public static class CardMotion
     }
 
     private static async Task Fly(CardFlightLayer flights, CardBase card, Transform2D from, ICardLocation destination,
-        Card? node, Card? sourceNode, Transition transition, bool? faceUp)
+        Card? node, Card? sourceNode, Transition transition, bool? faceUp, SleeveInfo? zoneSleeve)
     {
         var isFront = faceUp ?? (IsAlive(node) ? node!.IsFront : true);
-        SleeveInfo? sleeve = IsAlive(node) ? node!.SleeveInfo : IsAlive(sourceNode) ? sourceNode!.SleeveInfo : null;
+        SleeveInfo? sleeve = (IsAlive(node) ? node!.SleeveInfo : null) ?? (IsAlive(sourceNode) ? sourceNode!.SleeveInfo : null) ?? zoneSleeve;
 
         await flights.Fly(card, from,
             () => IsAlive(node) ? node!.GetGlobalTransform() : destination.GetCardTransform(card),

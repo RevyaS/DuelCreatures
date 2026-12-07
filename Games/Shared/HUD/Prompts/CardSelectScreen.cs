@@ -9,7 +9,9 @@ using ArC.CardGames.Components;
 /// tag) and, for a counter blast or charge, how it will face. A tap on a card shows its details in the %DetailsSpace;
 /// its select button picks it (numbered in picking order), again drops it; select buttons on unpicked cards are off once
 /// the most are picked. OK answers once the count fits; Cancel, shown when the question may be declined, answers
-/// nothing. Above, the asking skill (a ResolvingSkillDetails banner, if the layout has one) and the %Header.
+/// nothing. Above, the asking skill (a ResolvingSkillDetails banner, if the layout has one) and the %Header. A
+/// filterable request (e.g. "declare a card name") shows the layout's %Filter: typing keeps only the cards whose name
+/// has the text.
 /// </summary>
 [Tool]
 public partial class CardSelectScreen : InputScreen
@@ -17,6 +19,7 @@ public partial class CardSelectScreen : InputScreen
     PromptHeader header = null!;
     SelectionGrid grid = null!;
     PromptButtons buttons = null!;
+    LineEdit? filter;
 
     /// <summary>A card was tapped: show its details.</summary>
     public event Action<CardBase>? CardPressed;
@@ -28,6 +31,8 @@ public partial class CardSelectScreen : InputScreen
         header = GetNode<PromptHeader>("%Header");
         grid = GetNode<SelectionGrid>("%Grid");
         buttons = GetNode<PromptButtons>("%Buttons");
+        filter = GetNodeOrNull<LineEdit>("%Filter");
+        if(filter is not null) filter.Visible = false;
         grid.CardPressed += card => CardPressed?.Invoke(card.Card);
     }
 
@@ -48,6 +53,13 @@ public partial class CardSelectScreen : InputScreen
             foreach(var item in items) item.Tag = request.TagOf(item.Card);
             selection.Changed += ShowFacing;
             ShowFacing();
+            if(request.Filterable)
+            {
+                if(filter is null) throw new InvalidOperationException($"{GetPath()}: a filterable card selection needs a %Filter (LineEdit) in the layout");
+                filter.Text = string.Empty;
+                filter.Visible = true;
+                filter.TextChanged += Filter;
+            }
 
             while(true)
             {
@@ -63,11 +75,23 @@ public partial class CardSelectScreen : InputScreen
         finally
         {
             selection.Changed -= ShowFacing;
+            if(filter is not null)
+            {
+                filter.TextChanged -= Filter;
+                filter.Visible = false;
+            }
             header.HideCount();
             header.ShowTurnOrder(null);
             buttons.Unfollow();
             grid.Clear();
             Close();
+        }
+
+        // Picked cards stay shown, so the count on the header always matches what can be seen
+        void Filter(string text)
+        {
+            foreach(var item in items)
+                item.Visible = selection.IsPicked(item.Card) || item.Card.Name.Contains(text.Trim(), StringComparison.OrdinalIgnoreCase);
         }
 
         void ShowFacing()

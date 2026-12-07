@@ -1,9 +1,10 @@
-[gd_scene load_steps=8 format=3 uid="uid://cgrcur8q3jsom"]
+[gd_scene load_steps=9 format=3 uid="uid://cgrcur8q3jsom"]
 
 [ext_resource type="PackedScene" uid="uid://b3rw6rjka7eon" path="res://Games/Shared/Cards/Card.tscn" id="1_qlfnu"]
 [ext_resource type="Script" uid="uid://duwuobdojb67f" path="res://Games/WeissSchwarz/Cards/WeissSchwarzCardComponent.cs" id="2_0odqc"]
 [ext_resource type="Script" uid="uid://dlx0iriqbw2l0" path="res://Games/Shared/Cards/CardFacePanel.cs" id="3_0gqhu"]
 [ext_resource type="Script" uid="uid://h8fmiw4q5bli" path="res://Games/Shared/Cards/CardFaceText.cs" id="4_m75x4"]
+[ext_resource type="Script" path="res://Games/Shared/Cards/CardFaceIcon.cs" id="4_icon"]
 [ext_resource type="Texture2D" uid="uid://0wlyq6rb86h7" path="res://Assets/WeissSchwarz/Backup/back.png" id="5_devue"]
 [ext_resource type="Texture2D" uid="uid://vfxvmkn63rhw" path="res://Assets/WeissSchwarz/Triggers/choice.png" id="5_m75x4"]
 
@@ -51,6 +52,7 @@ metadata/_custom_type_script = "uid://h8fmiw4q5bli"
 
 [node name="BackupRect" type="TextureRect" parent="InfoPanel" index="1"]
 unique_name_in_owner = true
+script = ExtResource("4_icon")
 custom_minimum_size = Vector2(160, 160)
 layout_mode = 2
 texture = ExtResource("5_devue")
@@ -72,6 +74,7 @@ theme_override_styles/panel = SubResource("StyleBoxEmpty_devue")
 
 [node name="TriggerRect" type="TextureRect" parent="TriggerPanel" index="0"]
 unique_name_in_owner = true
+script = ExtResource("4_icon")
 custom_minimum_size = Vector2(160, 160)
 layout_mode = 2
 texture = ExtResource("5_m75x4")

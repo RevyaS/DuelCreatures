@@ -7,15 +7,44 @@ using Godot;
 /// Several cards side by side in a fixed number of slots (MaxCards), e.g. a damage zone, a banish row, a back stage.
 /// Cards keep their own facing and orientation, so one can be flipped face-down or rested (laid sideways) in place,
 /// or arrive rested. A card arriving on a full line takes an extra slot until one leaves (a bloom: the new member
-/// arrives before the old one goes under it).
+/// arrives before the old one goes under it). With HideCards (e.g. a stock) every card shows its back; with ShowCount
+/// the %CardCount label says how many it holds.
 /// </summary>
 [Tool]
-public partial class LineZone : CardLineStatic, IZoneView, IBindable<GroupSpace>, ICardsUnderPointer
+public partial class LineZone : CardLineStatic, IZoneView, IBindable<GroupSpace>, ICardsUnderPointer, IShowsPartOfZone
 {
     public ICardSpace? Space { get; private set; }
 
     /// <summary>Pressing a card asks to show the whole zone (<see cref="InspectRequested"/>).</summary>
     [Export] public bool Inspectable { get; set; }
+
+    private bool _hideCards;
+    /// <summary>Every card shows its back, whatever its facing in the game (e.g. a stock).</summary>
+    [Export]
+    public bool HideCards
+    {
+        get => _hideCards;
+        set
+        {
+            _hideCards = value;
+            Render();
+        }
+    }
+
+    private bool _showCount;
+    /// <summary>The %CardCount label shows how many cards it holds.</summary>
+    [Export]
+    public bool ShowCount
+    {
+        get => _showCount;
+        set
+        {
+            _showCount = value;
+            Render();
+        }
+    }
+
+    Label? count;
 
     public event Action<ZoneSnapshot>? Presented;
     public event Action<IZoneView>? InspectRequested;
@@ -89,6 +118,8 @@ public partial class LineZone : CardLineStatic, IZoneView, IBindable<GroupSpace>
 
     public void UseSleeve(DuelCreatures.Data.SleeveInfo sleeve) => SleeveInfo = sleeve;
 
+    public DuelCreatures.Data.SleeveInfo? Sleeve => SleeveInfo;
+
     public void Resync()
     {
         if(Space is GroupSpace space) Bind(space);
@@ -104,6 +135,12 @@ public partial class LineZone : CardLineStatic, IZoneView, IBindable<GroupSpace>
         }
     }
 
+    public ZoneSnapshot VisiblePart(ZoneSnapshot zone) => HideCards
+        ? zone with { Cards = zone.Cards.Select(card => card with { Facing = Facing.DOWN }).ToList() }
+        : zone;
+
+    public int? ShownTotal => null;
+
     public ZoneSnapshot Displayed => new(GetNonEmptyCards()
         .Select(node => new CardSnapshot(node.CurrentCard, node.IsFront ? Facing.UP : Facing.DOWN, OrientationOf(node)))
         .ToList(), null);
@@ -118,7 +155,7 @@ public partial class LineZone : CardLineStatic, IZoneView, IBindable<GroupSpace>
                     var card = ZonePresentation.Find(change.After, arriving);
                     // At its place in the zone (a bloomed member takes the place of the one it bloomed from), not always last
                     var index = IndexIn(change.After, arriving);
-                    presentation.PresentArrival(card.Card, arrived.Move, this, arrived.From, () => Add(card, index), card.IsFaceUp);
+                    presentation.PresentArrival(card.Card, arrived.Move, this, arrived.From, () => Add(card, index), !HideCards && card.IsFaceUp);
                 }
                 break;
 
@@ -130,6 +167,7 @@ public partial class LineZone : CardLineStatic, IZoneView, IBindable<GroupSpace>
                         presentation.Leaving(leaving, this);
                         RemoveCard(leaving);
                     }
+                    Refresh();
                 });
                 break;
 
@@ -138,7 +176,7 @@ public partial class LineZone : CardLineStatic, IZoneView, IBindable<GroupSpace>
                 presentation.Present(async () =>
                 {
                     var node = FindCardNode(turned.Card) ?? throw new InvalidOperationException($"{GetPath()} doesn't show {turned.Card.Name}, which was turned");
-                    await ZonePresentation.Flip(presentation, node, after.IsFaceUp);
+                    if(!HideCards) await ZonePresentation.Flip(presentation, node, after.IsFaceUp);
                     Turn(node, after.Orientation);
                 });
                 break;
@@ -166,6 +204,18 @@ public partial class LineZone : CardLineStatic, IZoneView, IBindable<GroupSpace>
     {
         base.RenderCore();
         ZoneLayout.KeepCardHeight(this, CardScale, EmptyHeightPadding);
+        count ??= GetNodeOrNull<Label>("%CardCount");
+        if(count is not null)
+        {
+            count.Visible = ShowCount;
+            count.Text = GetNonEmptyCards().Count().ToString();
+        }
+    }
+
+    // Runs whenever the line renders: HideCards turns every card's back up (each card keeps its facing otherwise)
+    protected override void ConfigureCard(Card card)
+    {
+        if(HideCards) card.IsFront = false;
     }
 
     private static int IndexIn(ZoneSnapshot snapshot, CardBase card)
@@ -183,7 +233,8 @@ public partial class LineZone : CardLineStatic, IZoneView, IBindable<GroupSpace>
         if(index is { } at) AddCard(node, at);
         else AddCard(node);
         // AddCard shows new cards face up; this zone shows the card's own facing
-        node.IsFront = card.IsFaceUp;
+        node.IsFront = !HideCards && card.IsFaceUp;
         Turn(node, card.Orientation);
+        Refresh();
     }
 }

@@ -17,4 +17,5 @@ public sealed record CardSelectRequest(
     bool CanCancel,
     Func<CardBase, CardTag?> TagOf,
     Func<CardBase, bool, FacingMark>? FacingOf = null,
-    bool? GoesFirst = null);
+    bool? GoesFirst = null,
+    bool Filterable = false);

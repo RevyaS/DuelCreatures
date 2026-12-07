@@ -15,6 +15,11 @@ using ArC.CardGames.YuGiOh;
 public sealed class YuGiOhChoices(YuGiOhInput input) : GameChoices
 {
     readonly YuGiOhCardSelection cardSelection = new(input);
+    readonly YuGiOhCardNameDeclaration cardName = new(input);
+
+    /// <summary>"Declare 1 card name": a card per name on the card selection screen, with a name filter.</summary>
+    public override async Task<IReadOnlyList<T>?> TryChoose<T>(Choosing<T> question)
+        => question is Choosing<CardName> names ? (IReadOnlyList<T>)await cardName.Answer(names) : null;
 
     /// <summary>The prompts' wording, in one place.</summary>
     public static class Text
