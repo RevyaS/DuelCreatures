@@ -58,6 +58,8 @@ custom_minimum_size = Vector2(0, 139)
 layout_mode = 2
 size_flags_vertical = 8
 Inspectable = false
+HideCards = true
+ShowCount = true
 HighlightColor = Color(1, 0.85, 0.2, 1)
 HighlightWidth = 4.0
 CardHighlightColor = Color(1, 0.85, 0.2, 1)
@@ -77,7 +79,7 @@ theme_override_constants/separation = 20
 [node name="QuarterTurnContainer" type="Container" parent="HBoxContainer/VBoxContainer/HBoxContainer/VBoxContainer"]
 layout_mode = 2
 script = ExtResource("1_sbt3a")
-Turns = 1
+Turns = 3
 metadata/_custom_type_script = "uid://bxkfbgldole4n"
 
 [node name="Climax" parent="HBoxContainer/VBoxContainer/HBoxContainer/VBoxContainer/QuarterTurnContainer" instance=ExtResource("4_txngy")]
@@ -105,6 +107,8 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 156)
 layout_mode = 2
 Inspectable = false
+HideCards = false
+ShowCount = false
 HighlightColor = Color(1, 0.85, 0.2, 1)
 HighlightWidth = 4.0
 CardHighlightColor = Color(1, 0.85, 0.2, 1)
@@ -169,6 +173,8 @@ custom_minimum_size = Vector2(0, 198)
 layout_mode = 2
 size_flags_vertical = 6
 Inspectable = false
+HideCards = false
+ShowCount = false
 HighlightColor = Color(1, 0.85, 0.2, 1)
 HighlightWidth = 4.0
 CardHighlightColor = Color(1, 0.85, 0.2, 1)
@@ -231,7 +237,7 @@ offset_top = 46.0
 offset_right = 828.0
 offset_bottom = 200.0
 script = ExtResource("1_sbt3a")
-Turns = 1
+Turns = 3
 metadata/_custom_type_script = "uid://bxkfbgldole4n"
 
 [node name="CheckZone" parent="Control/QuarterTurnContainer" instance=ExtResource("4_txngy")]
@@ -262,6 +268,8 @@ offset_right = 794.0
 offset_bottom = 447.0
 size_flags_horizontal = 4
 Inspectable = false
+HideCards = false
+ShowCount = false
 HighlightColor = Color(1, 0.85, 0.2, 1)
 HighlightWidth = 4.0
 CardHighlightColor = Color(1, 0.85, 0.2, 1)
