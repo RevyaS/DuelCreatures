@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="TextureSleeveInfo" load_steps=3 format=3 uid="uid://d3dqthabrqttx"]
+
+[ext_resource type="Texture2D" uid="uid://djagltjb6v1yq" path="res://Assets/CardSleeves/WeissSchwarz/default.jpg" id="1_tf4y8"]
+[ext_resource type="Script" uid="uid://dher6tmfm3ur1" path="res://Data/Resources/TextureSleeveInfo.cs" id="2_qj8s5"]
+
+[resource]
+script = ExtResource("2_qj8s5")
+Texture = ExtResource("1_tf4y8")
+metadata/_custom_type_script = "uid://dher6tmfm3ur1"
