@@ -19,12 +19,11 @@ public partial class VanguardBoardView : BoardView<VanguardGameSession, Vanguard
     public override void _Ready()
     {
         base._Ready();
-        // Vanguard's moves, sounds and card scene for the shared components
-        VanguardPresentationConfig.Register();
         Player1Area = GetNode<VanguardPlayAreaView>($"%{nameof(Player1Area)}");
     }
 
-    protected override void Sounds(BoardSounds sounds, VanguardGameSession session) => sounds.VanguardSounds();
+    // Vanguard's moves, sounds, volumes and holds
+    protected override GamePresentation Presentation { get; } = new VanguardPresentation();
 
     protected override TwoPlayerBoard<VanguardPlayArea> BoardOf(VanguardGameSession session) => session.Game.Board;
 
@@ -35,6 +34,5 @@ public partial class VanguardBoardView : BoardView<VanguardGameSession, Vanguard
     {
         // The phase and turn labels, the battle lines
         driver.BindAll<GameSession>(this, session);
-        driver.ShowVanguardMoves();
     }
 }

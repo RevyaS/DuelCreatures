@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 
 // Sounds every game has. Their streams default to the shared files (Assets/Shared/Sfx); a game may give its own
-// (e.g. VanguardPresentationConfig.SfxStreams) and BoardSounds.Common plays them.
+// (e.g. VanguardPresentation.SfxStreams) and BoardSounds.Common plays them.
 public static class CommonSfx
 {
     public static readonly SfxCue Draw = new(nameof(Draw));

@@ -95,9 +95,12 @@ ArC session ── CardsMoved / CardTurned / DeckShuffled ──▶ ArcDriver �
 - **HUD:** card details are built from parts (`Games/Shared/HUD/CardDetails/`, per-game scenes); activation buttons are
   gated by `IActivationGate`. Prompt panels sit in a `PromptLayer` (swipe down collapses, swipe up/tap restores) with
   `ResolvingSkillDetails` (the player's own skill pinned while it's activated or resolved).
-- **Sounds:** what the game's events play is one list per game, `BoardView.Sounds` (`BoardSounds.On<TEvent>(cue,
-  when, where)`, played in step with the board, on the side the event happened); `CommonSfx` (Draw, Shuffle) and
-  `sounds.Common()` are shared. Move sounds by reason are `ArcDriver.Sound`; only the player's input sounds from its code.
+- **Presentation and sounds:** each game has one `GamePresentation` (`Games/Shared/Presentation/`; `VanguardPresentation`,
+  `WeissSchwarzPresentation`, the others `DefaultPresentation`), returned by its `BoardView.Presentation`: its moves'
+  timings (`Moves`), sound files (`SfxStreams`), volumes (`SfxBalance`, a ratio per cue), burst spacing (`SfxSpacings`),
+  which move reasons animate, sound and hold (`ShowMoves`) and which events sound (`Sounds`: `BoardSounds.On<TEvent>(cue,
+  when, where)`, played in step with the board, on the side the event happened). The board registers it when ready and
+  applies it when it shows a game. `CommonSfx` (Draw, Shuffle) and `sounds.Common()` are shared. Move sounds by reason are `ArcDriver.Sound`; only the player's input sounds from its code.
   Every board scene has a `%SfxPlayer`.
 - **Looks:** `CardGameStyle` resources (`Games/<Game>/<Game>Style.tres`: card scene, art folder, default sleeve,
   sleeve choices), registered by card type in `Games/CardGames.cs`. Card faces: `CardFaceText` labels (unique names)
@@ -121,7 +124,7 @@ The rewrite may rename or reshape these; whatever replaces them must still give 
 - **Events the GUI listens to:** `PhaseStarted` (strategies, phase labels), YuGiOh `AttackDeclared`/`BattleEnded`,
   `SkillStarting`/`SkillFinished` (with `Owner`, `Step`), Vanguard `AttackDeclared`/`BoostDeclared`/`BattleEnded`,
   `SkillStarting`/`SkillFinished`.
-- **Move reasons** mapped to animations, sounds and pauses in `VanguardPresentationConfig.ShowVanguardMoves`. A new or
+- **Move reasons** mapped to animations, sounds and pauses in `VanguardPresentation.ShowMoves` (and `WeissSchwarzPresentation`). A new or
   renamed reason must be mapped again. YuGiOh maps none yet (its moves use `ArcDriver`'s defaults).
 - **Session builders** (`YuGiOhSessionBuilder`, `VanguardSessionBuilder`) taking each player's `IPlayerInput` lazily
   (ArC's `PlayerInputs`). The input providers implement `IPlayerInput` (the four questions) and keep their own

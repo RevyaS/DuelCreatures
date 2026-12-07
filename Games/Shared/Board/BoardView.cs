@@ -41,6 +41,8 @@ public abstract partial class BoardView<TSession, TPlayArea> : Control, IProvide
         OppHand = GetNode<HandZone>($"%{nameof(OppHand)}");
         // The shared sounds' streams; a game registers its own after this (BoardView._Ready first)
         CommonSfx.Register();
+        // The game's own timings and sounds, after the common ones (it may replace them)
+        Presentation.Register();
         GetNode<SfxPlayer>("%SfxPlayer").Listen(Sfx);
     }
 
@@ -69,11 +71,14 @@ public abstract partial class BoardView<TSession, TPlayArea> : Control, IProvide
     /// <summary>What only this game binds or sets up on the driver (move animations, session components), before it starts.</summary>
     protected virtual void Configure(ArcDriver driver, TSession session) {}
 
+    /// <summary>The game's timings, sounds and volumes (a GamePresentation); the shared ones unless the game says.</summary>
+    protected virtual GamePresentation Presentation { get; } = new DefaultPresentation();
+
     /// <summary>
     /// Which sounds the game's events play, all in one place (see <see cref="BoardSounds"/>): the common ones (a draw, a
     /// shuffle) unless the game says otherwise.
     /// </summary>
-    protected virtual void Sounds(BoardSounds sounds, TSession session) => sounds.Common();
+    protected virtual void Sounds(BoardSounds sounds, TSession session) => Presentation.Sounds(sounds);
 
     /// <summary>
     /// Shows <paramref name="session"/> on this board (once its game has started, so every zone exists), face-down cards
@@ -93,6 +98,7 @@ public abstract partial class BoardView<TSession, TPlayArea> : Control, IProvide
         if(resolution is not null) driver.BindShared(resolution, [board.Player1Area.Resolution, board.Player2Area.Resolution]);
         // Every other zone, and anything else in the play area scenes, by name
         driver.BindBoard(this, board, area => HiddenZones(area));
+        Presentation.ShowMoves(driver);
         Configure(driver, session);
         sounds = new BoardSounds(session.EventBus, presenter, Sfx, board.Player1Area, board.Player2Area);
         Sounds(sounds, session);

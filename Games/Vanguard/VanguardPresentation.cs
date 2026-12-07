@@ -10,21 +10,23 @@ using ArC.CardGames.Components;
 using ArC.CardGames.Vanguard;
 using Godot;
 
-// Vanguard's presentation: its moves, sounds, holds and colors. The shared settings
-// (who gets animations/Sfx, flips, shuffles, ...) are in PresentationConfig.
-public static class VanguardPresentationConfig
+/// <summary>
+/// Vanguard's presentation (see GamePresentation): its moves, sounds, volumes and holds. The shared settings (who gets
+/// animations/Sfx, flips, shuffles, ...) are in PresentationConfig.
+/// </summary>
+public sealed class VanguardPresentation : GamePresentation
 {
     // Drive/damage check "reveal" hold, separate from animations
-    public static BoardSide CheckReveal = BoardSide.Both;
-    public static float CheckRevealHold = 0.4f;
+    public BoardSide CheckReveal { get; init; } = BoardSide.Both;
+    public float CheckRevealHold { get; init; } = 0.4f;
 
     // How long each guard stays readable on the guardian circle before the battle goes on
     // (your own are placed by you, so by default only the opponent's hold)
-    public static BoardSide GuardReveal = BoardSide.Opponent;
-    public static float GuardRevealHold = 0.8f;
+    public BoardSide GuardReveal { get; init; } = BoardSide.Opponent;
+    public float GuardRevealHold { get; init; } = 0.8f;
 
     // transition: ...
-    public static readonly Dictionary<CardMove, Transition> Moves = new()
+    public override IReadOnlyDictionary<CardMove, Transition> Moves { get; } = new Dictionary<CardMove, Transition>
     {
         [VanguardMoves.DeckToTriggerZone] = new(0.30f, Easing.EaseOut),
         [VanguardMoves.TriggerToDamage]   = new(0.35f, Easing.EaseInOut),
@@ -37,7 +39,7 @@ public static class VanguardPresentationConfig
 
     private const string SfxPath = "res://Assets/Vanguard/Sfx/";
     // Sfx cue -> stream
-    public static readonly Dictionary<SfxCue, string> SfxStreams = new()
+    public override IReadOnlyDictionary<SfxCue, string> SfxStreams { get; } = new Dictionary<SfxCue, string>
     {
         [VanguardSfx.Ride] = SfxPath + "ride.ogg",
         [VanguardSfx.Call] = SfxPath + "call.ogg",
@@ -53,12 +55,12 @@ public static class VanguardPresentationConfig
 
     // Sfx cue -> how loud it plays, as a ratio of its file's volume (0 silent, 1 as recorded, 2 twice as loud);
     // cues left out play at 1
-    public static readonly Dictionary<SfxCue, float> SfxBalance = new()
+    public override IReadOnlyDictionary<SfxCue, float> SfxBalance { get; } = new Dictionary<SfxCue, float>
     {
     };
 
     // Cues that come in bursts (the opening draws, several power ups at once): how close together each may play
-    public static readonly Dictionary<SfxCue, SfxSpacing> SfxSpacings = new()
+    public override IReadOnlyDictionary<SfxCue, SfxSpacing> SfxSpacings { get; } = new Dictionary<SfxCue, SfxSpacing>
     {
         [CommonSfx.Draw] = new(Gap: 0.08f, MaxWaiting: 5),
         [VanguardSfx.PowerUp] = new(Gap: 0.2f, MaxWaiting: 2),
@@ -66,7 +68,7 @@ public static class VanguardPresentationConfig
     };
 
     /// <summary>How each kind of Vanguard move looks and sounds on a board shown by <paramref name="driver"/>.</summary>
-    public static ArcDriver ShowVanguardMoves(this ArcDriver driver) => driver
+    public override ArcDriver ShowMoves(ArcDriver driver) => driver
         // A ride (a superior ride too): the new vanguard onto its circle (sounded), the old one into the soul
         .Animate<RideRequest, ICardSpace, Soul>(VanguardMoves.ToSoul)
         .Animate<RideRequest>(VanguardMoves.ToUnitCircle).Sound<RideRequest, ICardSpace, Vanguard>(VanguardSfx.Ride)
@@ -96,7 +98,7 @@ public static class VanguardPresentationConfig
     /// Every sound a Vanguard game makes on its own, by event (the player's buttons and the attack target sound from their input;
     /// rides and calls from their moves, above).
     /// </summary>
-    public static BoardSounds VanguardSounds(this BoardSounds sounds) => sounds
+    public override BoardSounds Sounds(BoardSounds sounds) => sounds
         .Common()
         // The mulligan's draws (the opening hand, the redraw) are its phase's
         .On<CardsMoved>(CommonSfx.Draw, moved => BoardSounds.IsDraw(moved) && moved.Reason is PhaseProcedure { Phase: MulliganPhase }, moved => moved.PlayArea)
@@ -109,12 +111,6 @@ public static class VanguardPresentationConfig
 
     // Drive checks into the hand, cards returned to the hand or deck: the shared hand and deck moves (ArcDriver's defaults)
 
-    // Once, when a Vanguard board starts: its moves and sounds (its card scene is in VanguardStyle.tres)
-    public static void Register()
-    {
-        PresentationConfig.Register(Moves, SfxStreams, SfxSpacings);
-        AudioBalancer.Register(SfxBalance);
-    }
 }
 
 // Vanguard's own card movements (the shared ones are in CardMoves)

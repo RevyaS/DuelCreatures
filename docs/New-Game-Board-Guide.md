@@ -65,15 +65,17 @@ session passes `DataManager.BoardSleevesFor<MyCard>()` (the player's pick, the d
 scene passes `BoardSleeves.Defaults<MyCard>()`. A player picks with `DataManager.ChooseSleeve<MyCard>(sleeve)`
 (one of the style's `SleeveChoices`), saved in their profile.
 
-**Moves and sounds** (copy `Games/Vanguard/VanguardPresentationConfig.cs`):
+**Moves and sounds:** a `GamePresentation` subclass (copy `Games/WeissSchwarz/WeissSchwarzPresentation.cs`, or
+`Games/Vanguard/VanguardPresentation.cs` for a full one), returned by the board's `Presentation` override; the board
+registers it and applies it. Override what the game has:
 
-- `Register()`: `PresentationConfig.Register(Moves, SfxStreams)`.
-- `CardMove`s with their `Transition`s, and `SfxCue`s with their streams. Draw and shuffle are `CommonSfx` (streams in
+- `Moves`: `CardMove`s with their `Transition`s; `SfxStreams`: `SfxCue`s with their files; `SfxBalance`: a volume
+  ratio per cue (0 silent, 1 as recorded, 2 twice as loud); `SfxSpacings`: how close a burst of one cue may play. Draw and shuffle are `CommonSfx` (streams in
   `Assets/Shared/Sfx/`, registered by `BoardView`); a game may map them to its own files in its `SfxStreams`.
-- Sounds of the game's events, all in one list: override `BoardView.Sounds(BoardSounds, session)` (default
-  `sounds.Common()`: draw, shuffle) with `sounds.Common().On<TEvent>(cue, when, where)`, as `VanguardSounds` does. Only
+- Sounds of the game's events, all in one list: override `Sounds(BoardSounds)` (default `sounds.Common()`: draw,
+  shuffle) with `sounds.Common().On<TEvent>(cue, when, where)`, as `VanguardPresentation` does. Only
   the player's own input (a button, an aim) plays sounds from its code.
-- An extension like `ShowVanguardMoves(this ArcDriver driver)`: `driver.Animate<Called>(Moves.ToUnitCircle)
+- `ShowMoves(ArcDriver driver)`: `driver.Animate<Called>(Moves.ToUnitCircle)
   .Sound<Called>(Sfx.Call)` for each move reason, and `.Hold<CheckTopCardRequest>(seconds, sides)` for moves to read
   before the game goes on. The most specific registered reason type wins. A reason that moves cards to several places
   (a request or procedure being resolved) is told apart by its zones: `.Animate<VanguardBattle, GuardZone, DropZone>(…)`,

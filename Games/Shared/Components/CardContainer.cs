@@ -200,7 +200,9 @@ public partial class CardContainer : Control
         {
             Orientation.VERTICAL => 0,
             Orientation.HORIZONTAL => Mathf.Pi /2,
-            _ => throw new InvalidOperationException()
+            // Upside down (e.g. a Weiss Schwarz character that lost a battle)
+            Orientation.REVERSE => Mathf.Pi,
+            _ => throw new InvalidOperationException($"{GetPath()} can't show a card {orientation}")
         };
 
         return Mathf.DegToRad(ContainerRotation) + FlipRotation + orientationRotation;
