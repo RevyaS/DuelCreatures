@@ -1,12 +1,14 @@
-[gd_resource type="Resource" script_class="CardGameStyle" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="CardGameStyle" load_steps=5 format=3 uid="uid://br1oj87p65qgb"]
 
 [ext_resource type="Script" uid="uid://b8mwkjkvfrkb6" path="res://Data/Resources/CardGameStyle.cs" id="1_style"]
-[ext_resource type="PackedScene" path="res://Games/WeissSchwarz/Cards/WeissSchwarzCard.tscn" id="2_card"]
-[ext_resource type="Resource" uid="uid://cprca6flaorhc" path="res://Games/Vanguard/Sleeves/VanguardDefaultSleeve.tres" id="3_sleeve"]
+[ext_resource type="PackedScene" uid="uid://cgrcur8q3jsom" path="res://Games/WeissSchwarz/Cards/WeissSchwarzCard.tscn" id="2_card"]
+[ext_resource type="Resource" uid="uid://d3dqthabrqttx" path="res://Games/WeissSchwarz/Sleeves/Sleeves/WeissSchwarzDefaultSleeve.tres" id="2_nwwc4"]
+[ext_resource type="Script" uid="uid://md5r1ftbx525" path="res://Data/Resources/SleeveInfo.cs" id="3_nwwc4"]
 
 [resource]
 script = ExtResource("1_style")
 Id = "WeissSchwarz"
 CardScene = ExtResource("2_card")
 ArtFolder = "res://Assets/Cards/WeissSchwarz"
-DefaultSleeve = ExtResource("3_sleeve")
+DefaultSleeve = ExtResource("2_nwwc4")
+Sleeves = Array[ExtResource("3_nwwc4")]([])

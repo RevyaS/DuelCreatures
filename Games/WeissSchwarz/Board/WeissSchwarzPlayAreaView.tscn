@@ -7,7 +7,7 @@
 [ext_resource type="PackedScene" path="res://Games/Shared/Board/Zones/LineZone.tscn" id="6_mindt"]
 [ext_resource type="PackedScene" path="res://Games/Shared/Board/Zones/StackZone.tscn" id="7_mindt"]
 [ext_resource type="Script" uid="uid://b3srrk0amiv8t" path="res://Games/Shared/HUD/PhaseLabel.cs" id="8_68wod"]
-[ext_resource type="Script" path="res://Games/Shared/Board/Zones/ShowWhileHolding.cs" id="9_show"]
+[ext_resource type="Script" uid="uid://dgwuj8vte4otf" path="res://Games/Shared/Board/Zones/ShowWhileHolding.cs" id="9_show"]
 
 [node name="WeissSchwarzPlayAreaView" type="MarginContainer"]
 anchors_preset = 10
@@ -49,7 +49,7 @@ theme_override_constants/separation = 10
 layout_mode = 2
 size_flags_vertical = 8
 script = ExtResource("1_sbt3a")
-Turns = 1
+Turns = 3
 metadata/_custom_type_script = "uid://bxkfbgldole4n"
 
 [node name="Stock" parent="HBoxContainer/VBoxContainer/HBoxContainer/QuarterTurnContainer" instance=ExtResource("6_mindt")]
@@ -66,6 +66,7 @@ MaxCards = 10
 RoomForRested = false
 CardScale = 0.16
 Spacing = -0.65
+Alignment = 2
 
 [node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer/VBoxContainer/HBoxContainer"]
 layout_mode = 2
@@ -96,7 +97,7 @@ CardScale = 0.18
 [node name="QuarterTurnContainer2" type="Container" parent="HBoxContainer/VBoxContainer/HBoxContainer/VBoxContainer"]
 layout_mode = 2
 script = ExtResource("1_sbt3a")
-Turns = 1
+Turns = 3
 metadata/_custom_type_script = "uid://bxkfbgldole4n"
 
 [node name="Level" parent="HBoxContainer/VBoxContainer/HBoxContainer/VBoxContainer/QuarterTurnContainer2" instance=ExtResource("6_mindt")]
@@ -201,11 +202,12 @@ CardHighlightColor = Color(1, 0.85, 0.2, 1)
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 4
-HideCards = false
+HideCards = true
 Inspectable = false
 HighlightColor = Color(1, 0.85, 0.2, 1)
 HighlightWidth = 4.0
 CardHighlightColor = Color(1, 0.85, 0.2, 1)
+ShowCount = true
 
 [node name="WaitingRoom" parent="HBoxContainer/HBoxContainer/VBoxContainer2" instance=ExtResource("7_mindt")]
 unique_name_in_owner = true
@@ -217,6 +219,7 @@ Inspectable = false
 HighlightColor = Color(1, 0.85, 0.2, 1)
 HighlightWidth = 4.0
 CardHighlightColor = Color(1, 0.85, 0.2, 1)
+ShowCount = true
 
 [node name="Control" type="Control" parent="."]
 layout_mode = 2
@@ -246,6 +249,9 @@ LiftScale = 1.06
 LiftTime = 0.15
 CardScale = 0.25
 
+[node name="ShowWhileHolding" type="Node" parent="Control/QuarterTurnContainer/CheckZone"]
+script = ExtResource("9_show")
+
 [node name="DamageResolution" parent="Control" instance=ExtResource("6_mindt")]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 214)
@@ -266,9 +272,6 @@ CardScale = 0.25
 Spacing = -0.65
 Alignment = 1
 ShowBackground = false
-
-[node name="ShowWhileHolding" type="Node" parent="Control/QuarterTurnContainer/CheckZone"]
-script = ExtResource("9_show")
 
 [node name="ShowWhileHolding" type="Node" parent="Control/DamageResolution"]
 script = ExtResource("9_show")

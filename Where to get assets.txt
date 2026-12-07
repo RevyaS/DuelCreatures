@@ -29,3 +29,12 @@ https://en.hololive-official-cardgame.com/cardlist/
 Others:
 [Images]
 https://tcg-db.nikita.jp/
+
+[Watermark removal]
+/media/rev/DATA/Users/Files/Works/Python/WatermarkRemover
+
+```
+python learn_watermark.py ~/Pictures/watermarked_data -t "Sample" -o ~/Pictures/watermarked_clean/sample_watermark.png --cpu --match 0.5
+
+python remove_watermark.py "/media/rev/DATA/Users/Files/Works/Personal Private Servers/Weiss Schwarz/NIKKE/TD" -t "Sample" -o "/media/rev/DATA/Users/Files/Works/Personal Private Servers/Weiss Schwarz/NIKKE/TD/WM_Removed" --overlay  "/media/rev/DATA/Users/Files/Works/Personal Private Servers/Weiss Schwarz/sample_watermark.png" --cpu --edge-repair 1 --despeckle 5
+```
