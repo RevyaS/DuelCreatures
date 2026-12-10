@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3 uid="uid://8p3htna21pti"]
+[gd_scene load_steps=15 format=3 uid="uid://8p3htna21pti"]
 
 [ext_resource type="PackedScene" uid="uid://kkh5qys4xfc5" path="res://Games/WeissSchwarz/Board/WeissSchwarzBoardView.tscn" id="1_6xhtf"]
 [ext_resource type="Script" uid="uid://ch3mfwt2or72k" path="res://Games/Shared/HUD/CardDetailsOverlay.cs" id="2_g40pq"]
@@ -15,7 +15,6 @@
 [ext_resource type="Script" uid="uid://dy0qllpcj4gug" path="res://Games/Shared/Input/AimIndicatorLayer.cs" id="20_aim"]
 [ext_resource type="PackedScene" uid="uid://bj6jrhfey56is" path="res://Games/Shared/Vfx/AttackIndicator.tscn" id="21_arrow"]
 [ext_resource type="PackedScene" path="res://Games/Shared/Input/AimChoicesOverlay.tscn" id="22_choices"]
-[ext_resource type="Script" uid="uid://wpkwmk8pl57r" path="res://Games/Shared/Input/BoardButtonView.cs" id="91_button"]
 
 [node name="WeissSchwarzInputProvider" type="Control"]
 layout_mode = 3
@@ -88,14 +87,6 @@ theme_override_font_sizes/font_size = 32
 horizontal_alignment = 1
 autowrap_mode = 3
 script = ExtResource("92_hint")
-
-[node name="NextPhase" type="Button" parent="HUD/Controls"]
-layout_mode = 2
-size_flags_horizontal = 8
-theme_override_font_sizes/font_size = 45
-text = "Next Phase"
-script = ExtResource("91_button")
-HideWhenUnavailable = true
 
 [node name="Prompts" type="Control" parent="HUD"]
 layout_mode = 1
