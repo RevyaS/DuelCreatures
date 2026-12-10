@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="WeissSchwarzCardTags" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://Games/WeissSchwarz/HUD/Prompts/WeissSchwarzCardTags.cs" id="1_tags"]
+[ext_resource type="Script" uid="uid://6lfgcqwhbgvn" path="res://Games/Shared/HUD/Prompts/CardTag.cs" id="2_tag"]
+
+[sub_resource type="Resource" id="Resource_Hand"]
+script = ExtResource("2_tag")
+Text = "Hand"
+
+[sub_resource type="Resource" id="Resource_Deck"]
+script = ExtResource("2_tag")
+Text = "Deck"
+
+[sub_resource type="Resource" id="Resource_WaitingRoom"]
+script = ExtResource("2_tag")
+Text = "Waiting Room"
+
+[sub_resource type="Resource" id="Resource_Memory"]
+script = ExtResource("2_tag")
+Text = "Memory"
+
+[sub_resource type="Resource" id="Resource_Level"]
+script = ExtResource("2_tag")
+Text = "Level"
+
+[sub_resource type="Resource" id="Resource_Stock"]
+script = ExtResource("2_tag")
+Text = "Stock"
+
+[sub_resource type="Resource" id="Resource_Clock"]
+script = ExtResource("2_tag")
+Text = "Clock"
+
+[sub_resource type="Resource" id="Resource_Climax"]
+script = ExtResource("2_tag")
+Text = "Climax"
+
+[sub_resource type="Resource" id="Resource_Stage"]
+script = ExtResource("2_tag")
+Text = "Stage"
+
+[sub_resource type="Resource" id="Resource_Resolution"]
+script = ExtResource("2_tag")
+Text = "Resolution"
+
+[resource]
+script = ExtResource("1_tags")
+Hand = SubResource("Resource_Hand")
+Deck = SubResource("Resource_Deck")
+WaitingRoom = SubResource("Resource_WaitingRoom")
+Memory = SubResource("Resource_Memory")
+Level = SubResource("Resource_Level")
+Stock = SubResource("Resource_Stock")
+Clock = SubResource("Resource_Clock")
+Climax = SubResource("Resource_Climax")
+Stage = SubResource("Resource_Stage")
+Resolution = SubResource("Resource_Resolution")

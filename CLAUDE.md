@@ -226,7 +226,10 @@ Hololive (`HololiveMulliganStrategy`, `HololiveCheerStrategy`, `HololiveMainPhas
   and labels cover only the member under the finger (`ICardsUnderPointer.CardRect`), so it's clear which one blooms.
 
 Weiss Schwarz (`WeissSchwarzMainPhaseStrategy`, `WeissSchwarzClimaxPhaseStrategy`, `WeissSchwarzAttackPhaseStrategy`,
-`WeissSchwarzCounterStepPrompt`; mulligan, clock, level up and encore go to the shared prompts):
+`WeissSchwarzCounterStepPrompt`, `WeissSchwarzCardSelection`):
+- Mulligan: the card selection screen with the hand (Hand tag), tap to redraw, OK; the header says first or second.
+  Other card picks: stage characters on the field selection screen, the rest on the card selection screen, tagged
+  (`WeissSchwarzCardTags.tres`, the provider's `CardTags`). Other Choose/Confirm questions go to the shared prompts.
 - Main: drag a character from the hand onto a stage position (**Play**); drag a stage character onto another position
   (**Move**, they swap); events and [ACT] skills from the card details. Next Phase.
 - Climax: drag a climax onto the climax zone (**Play**), or Next Phase.

@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3 uid="uid://8p3htna21pti"]
+[gd_scene load_steps=17 format=3 uid="uid://8p3htna21pti"]
 
 [ext_resource type="PackedScene" uid="uid://kkh5qys4xfc5" path="res://Games/WeissSchwarz/Board/WeissSchwarzBoardView.tscn" id="1_6xhtf"]
 [ext_resource type="Script" uid="uid://ch3mfwt2or72k" path="res://Games/Shared/HUD/CardDetailsOverlay.cs" id="2_g40pq"]
@@ -16,6 +16,7 @@
 [ext_resource type="PackedScene" uid="uid://bj6jrhfey56is" path="res://Games/Shared/Vfx/AttackIndicator.tscn" id="21_arrow"]
 [ext_resource type="PackedScene" path="res://Games/Shared/Input/AimChoicesOverlay.tscn" id="22_choices"]
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/CardArrangeScreen.tscn" id="23_arrange"]
+[ext_resource type="Resource" path="res://Games/WeissSchwarz/HUD/Prompts/WeissSchwarzCardTags.tres" id="24_tags"]
 
 [node name="WeissSchwarzInputProvider" type="Control"]
 layout_mode = 3
@@ -25,6 +26,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_script")
+CardTags = ExtResource("24_tags")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="."]
 layout_mode = 1
