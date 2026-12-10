@@ -105,7 +105,7 @@ public sealed class InputBoard
     {
         if(from.Space is not { } fromZone || Current is not { } scope || !scope.CanAimFrom(fromZone))
         {
-            AimLine?.HideLine();
+            HideAim();
             Target(null);
             return;
         }
@@ -117,6 +117,15 @@ public sealed class InputBoard
 
         var target = aimingTargets ? TargetAt(fromZone, pointer, via) : null;
         var accepted = target is not null && scope.CanAim(fromZone, target) ? target : null;
+        // A target with choices splits into them; between them, nothing is targeted
+        var choices = accepted is null ? [] : scope.ChoicesOf(fromZone, accepted);
+        DropChoice? choice = null;
+        if(choices.Count > 0 && step is AimStep.Start or AimStep.Move or AimStep.End)
+        {
+            choice = AimLine?.ShowChoices(ControlOf(accepted!), choices, pointer);
+            if(choice is null) accepted = null;
+        }
+        else AimLine?.HideChoices();
         var start = CenterOf((Control)from);
         switch(step)
         {
@@ -138,15 +147,21 @@ public sealed class InputBoard
                 }
                 break;
             case AimStep.End:
-                AimLine?.HideLine();
+                HideAim();
                 Target(null);
-                if(accepted is not null) Gestures.Publish(new Aimed(fromZone, accepted, via));
+                if(accepted is not null) Gestures.Publish(new Aimed(fromZone, accepted, via, choice));
                 break;
             case AimStep.Cancel:
-                AimLine?.HideLine();
+                HideAim();
                 Target(null);
                 break;
         }
+    }
+
+    private void HideAim()
+    {
+        AimLine?.HideLine();
+        AimLine?.HideChoices();
     }
 
     private void Target(IZoneView? view)

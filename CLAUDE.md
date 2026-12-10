@@ -221,6 +221,12 @@ Hololive (`HololiveMulliganStrategy`, `HololiveCheerStrategy`, `HololiveMainPhas
   keeps the room of 5 rested cards, so resting never widens it. Dragging a card over the back stage, the drop regions
   and labels cover only the member under the finger (`ICardsUnderPointer.CardRect`), so it's clear which one blooms.
 
+Weiss Schwarz (`WeissSchwarzAttackPhaseStrategy`; other phases not written yet):
+- Attack: drag from a center character onto the position across from it. With a character there the box splits
+  (`InputScope.Aim` with choices, `AimChoicesOverlay.tscn` on the `AimIndicatorLayer`'s `ChoicesScene`): **Side**
+  (upper half, label above) | **Front** (lower half, label below); empty: the whole box is **Direct**. The region under
+  the finger is yellow. Next Phase.
+
 Vanguard (`VanguardMulliganStrategy`, `VanguardRidePhaseStrategy`, `VanguardMainPhaseStrategy`,
 `VanguardAttackPhaseStrategy`, `DefaultVanguardAnswers`, `VanguardGuardPrompt`):
 - Mulligan: the **card selection screen** with the hand (Hand tag): tap the cards to redraw (numbered), OK. The header

@@ -32,6 +32,7 @@ public sealed class InputScope : InteractionScope
     Func<CardBase, bool>? toActivate;
     readonly Dictionary<ICardSpace, Func<GestureDetector.SwipeDirection, bool>> swipes = new(ReferenceEqualityComparer.Instance);
     readonly Dictionary<ICardSpace, Func<AimTarget, bool>> aims = new(ReferenceEqualityComparer.Instance);
+    readonly Dictionary<ICardSpace, Func<AimTarget, IReadOnlyList<DropChoice>>> aimChoices = new(ReferenceEqualityComparer.Instance);
     readonly Dictionary<ICardSpace, ICardSpace> aimVias = new(ReferenceEqualityComparer.Instance);
     readonly List<(ICardSpace Zone, Func<CardBase, bool> Allowed)> longPresses = [];
     Func<CardBase, ICardSpace?, ISkill, bool>? activatable;
@@ -214,9 +215,30 @@ public sealed class InputScope : InteractionScope
         return this;
     }
 
+    /// <summary>
+    /// A drag from <paramref name="zone"/> can be let go on the targets <paramref name="choicesFor"/> gives choices for
+    /// (none: not a target): the target splits into a region per choice (AimChoicesOverlay: the first above, the last
+    /// below), and letting go on one is an Aimed with that choice.
+    /// </summary>
+    public InputScope Aim(ICardSpace zone, Func<AimTarget, IReadOnlyList<DropChoice>> choicesFor)
+    {
+        Aim(zone, target => choicesFor(target).Count > 0);
+        aimChoices[zone] = choicesFor;
+        return this;
+    }
+
+    /// <summary>The choices a drag from <paramref name="from"/> offers on <paramref name="target"/>; none for an aim without choices.</summary>
+    internal IReadOnlyList<DropChoice> ChoicesOf(ICardSpace from, AimTarget target)
+        => aimChoices.TryGetValue(from, out var choicesFor) ? choicesFor(target) : [];
+
     internal bool CanAimFrom(ICardSpace zone) => aims.ContainsKey(zone);
     internal ICardSpace? ViaOf(ICardSpace zone) => aimVias.GetValueOrDefault(zone);
     internal bool CanAim(ICardSpace from, AimTarget target) => aims.TryGetValue(from, out var canTarget) && canTarget(target);
+
+    // An aim with choices is let go on one of them; one without, on none
+    private bool ChoiceFits(Aimed aim) => ChoicesOf(aim.From, aim.Target) is { Count: > 0 } choices
+        ? aim.Choice is not null && choices.Contains(aim.Choice)
+        : aim.Choice is null;
 
     private void UpdateGestures(ICardSpace zone)
     {
@@ -274,7 +296,7 @@ public sealed class InputScope : InteractionScope
         CardDropped drop when drops.TryGetValue(drop.To, out var choicesFor) && choicesFor(drop.Card, drop.Onto).Contains(drop.Choice) => drop,
         CardDroppedToActivate drop when toActivate?.Invoke(drop.Card) == true => drop,
         ZoneSwiped swipe when swipes.TryGetValue(swipe.Zone, out var allowed) && allowed(swipe.Direction) => swipe,
-        Aimed aim when CanAim(aim.From, aim.Target) && ReferenceEquals(aim.Via, ViaOf(aim.From)) => aim,
+        Aimed aim when CanAim(aim.From, aim.Target) && ReferenceEquals(aim.Via, ViaOf(aim.From)) && ChoiceFits(aim) => aim,
         SkillActivated activation when activatable?.Invoke(activation.Card, activation.From, activation.Skill) == true => activation,
         CommandPressed command when commands?.Invoke(command.Card, command.From).Contains(command.Command) == true => command,
         _ => null,

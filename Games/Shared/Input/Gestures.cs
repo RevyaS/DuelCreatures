@@ -42,9 +42,10 @@ public sealed record ZoneSwiped(ICardSpace Zone, GestureDetector.SwipeDirection 
 
 /// <summary>
 /// A drag from <see cref="From"/> was let go on <see cref="Target"/> (e.g. an attack), passing first over
-/// <see cref="Via"/> when the scope asked for that (e.g. a boost: from the booster, over the unit it boosts).
+/// <see cref="Via"/> when the scope asked for that (e.g. a boost: from the booster, over the unit it boosts), on the
+/// target's region for <see cref="Choice"/> when the scope offered choices there (e.g. "Side" | "Front").
 /// </summary>
-public sealed record Aimed(ICardSpace From, AimTarget Target, ICardSpace? Via = null) : IGesture;
+public sealed record Aimed(ICardSpace From, AimTarget Target, ICardSpace? Via = null, DropChoice? Choice = null) : IGesture;
 
 /// <summary>What a drag from a zone was let go on (<see cref="Aimed"/>).</summary>
 public abstract record AimTarget;
@@ -68,8 +69,8 @@ public enum BoardButton
 }
 
 /// <summary>
-/// One region a zone splits into while a card is dragged over it (e.g. "Summon" | "Set"): dropping the card on that
-/// region is a CardDropped with this choice. A game declares its choices once and matches them by reference; the label
+/// One region a zone splits into while a card is dragged over it (e.g. "Summon" | "Set"), or an aim's target while
+/// the line reaches it (e.g. "Side" | "Front"): letting go on that region is a CardDropped (or Aimed) with this choice. A game declares its choices once and matches them by reference; the label
 /// is what the region shows.
 /// </summary>
 public sealed class DropChoice(string label)

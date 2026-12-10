@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using Godot;
 
 /// <summary>
@@ -15,8 +17,29 @@ public partial class AimIndicatorLayer : Control
     /// <summary>How fast the line's arrows move along it (progress per second).</summary>
     [Export] public float Speed { get; set; } = 1.6f;
 
+    /// <summary>The box over a target whose aim offers choices (an AimChoicesOverlay scene, e.g. Side | Front).</summary>
+    [Export] public PackedScene? ChoicesScene { get; set; }
+
     AttackIndicator? line;
     AttackIndicator? secondLine;
+    AimChoicesOverlay? choices;
+
+    /// <summary>
+    /// Shows <paramref name="offered"/> over <paramref name="target"/> and returns the one under
+    /// <paramref name="pointer"/>, or null between them. Fails without a ChoicesScene.
+    /// </summary>
+    public DropChoice? ShowChoices(Control target, IReadOnlyList<DropChoice> offered, Vector2 pointer)
+    {
+        if(choices is null)
+        {
+            if(ChoicesScene is null) throw new InvalidOperationException($"{Name} has no {nameof(ChoicesScene)}: set one to aim with choices");
+            choices = ChoicesScene.Instantiate<AimChoicesOverlay>();
+            AddChild(choices);
+        }
+        return choices.Show(target, offered, pointer);
+    }
+
+    public void HideChoices() => choices?.Hide();
 
     public override void _Ready()
     {
