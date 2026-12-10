@@ -169,6 +169,9 @@ Shared, both games:
   is asked.
 
 YuGiOh (`YuGiOhMainPhaseStrategy`, `YuGiOhBattlePhaseStrategy`, `YuGiOhResponsesPrompt`, `YuGiOhChoices`):
+- Main Phase marks what can be used (`InputScope.Usable`, the zones' highlight): hand cards that can be played or
+  activated, field cards with an effect or a Set card's activation, and as a whole the piles holding one (Extra Deck
+  when an Xyz Summon is offered, Graveyard, banished, Deck).
 - Drag a monster from the hand onto a monster zone: the zone splits into **Summon | Set** labels in its top corners.
 - Drag a spell onto a spell & trap zone: **Activate | Set**; a trap: **Set** only.
 - Swipe a monster left for Defense Position, right for Attack Position (right on a face-down one Flip Summons).

@@ -60,6 +60,7 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, Offered offered)
             foreach(var zone in PlayArea.MonsterZones) scope.Drop(zone, card => MonsterChoices(card, zone));
             foreach(var zone in PlayArea.SpellAndTrapZones.Append<SpellAndTrapSpace>(PlayArea.FieldZone)) scope.Drop(zone, card => SpellTrapChoices(card, zone));
             foreach(var zone in PlayArea.ControlledMonsterZones) scope.Swipe(zone, direction => SwipeAction(zone, direction) is not null);
+            MarkUsable(scope);
             gesture = await scope.Next();
         }
 
@@ -168,6 +169,30 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, Offered offered)
             }
         }
     }
+    #endregion
+
+    #region Usable marks
+    // Marks what can be used now: the hand cards that can be played or activated, the field cards with an effect or a
+    // Set card's activation, and the piles (Extra Deck, Graveyard, banished, Deck) holding a card with one
+    private void MarkUsable(InputScope scope)
+    {
+        scope.Usable(PlayArea.Hand, card => CanPlayFromHand(card) || HasActivation(card, PlayArea.Hand));
+        var places = offered.Of<ActivateSkillRequest>().Select(activation => activation.From)
+            .Concat(offered.Of<ActivateSetRequest>().Select(activation => (ICardSpace)activation.Zone))
+            .Concat(offered.Any<XyzSummonRequest>(_ => true) ? [ PlayArea.ExtraMonsterDeck ] : [])
+            .Where(place => !ReferenceEquals(place, PlayArea.Hand))
+            .Distinct(ReferenceEqualityComparer.Instance).Cast<ICardSpace>();
+        ICardSpace[] field = [ ..PlayArea.ControlledMonsterZones, ..PlayArea.SpellAndTrapZones, PlayArea.FieldZone ];
+        foreach(var place in places)
+        {
+            // A field card is marked itself; a pile whose cards don't show (Extra Deck, Graveyard, ...) as a whole
+            if(Refs.Has(field, place)) scope.Usable(place, card => HasActivation(card, place) || CommandsFor(card, place).Any());
+            else scope.Usable(place);
+        }
+    }
+
+    private bool HasActivation(CardBase card, ICardSpace from)
+        => offered.Any<ActivateSkillRequest>(activation => ReferenceEquals(activation.Card, card) && ReferenceEquals(activation.From, from));
     #endregion
 
     // A spell can be activated or Set, a trap only Set: as the offered requests say for this card and zone

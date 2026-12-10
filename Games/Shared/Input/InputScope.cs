@@ -26,6 +26,7 @@ public sealed class InputScope : InteractionScope
     readonly InputBoard board;
     readonly List<(ICardSpace Zone, Func<CardBase, bool> Allowed)> cards = [];
     readonly HashSet<ICardSpace> zones = new(ReferenceEqualityComparer.Instance);
+    readonly List<(ICardSpace Zone, Func<CardBase, bool>? Cards)> usable = [];
     readonly HashSet<BoardButton> buttons = [];
     readonly HashSet<IZoneView> highlighted = new(ReferenceEqualityComparer.Instance);
     readonly Dictionary<ICardSpace, Func<CardBase, CardBase?, IReadOnlyList<DropChoice>>> drops = new(ReferenceEqualityComparer.Instance);
@@ -47,6 +48,20 @@ public sealed class InputScope : InteractionScope
     }
 
     #region Taps and buttons
+    /// <summary>
+    /// Marks what the player can use from <paramref name="zone"/> (highlighted while the scope lasts; taps stay as
+    /// they are): the cards <paramref name="cards"/> accepts, or, when null, the zone itself (a pile whose cards
+    /// don't show, e.g. the Extra Deck).
+    /// </summary>
+    public InputScope Usable(ICardSpace zone, Func<CardBase, bool>? cards = null)
+    {
+        EnsureOpen();
+        usable.Add((zone, cards));
+        Highlight(zone);
+        return this;
+    }
+
+
     /// <summary>The cards of <paramref name="zone"/> that <paramref name="allowed"/> accepts (every card when null) can be tapped.</summary>
     public InputScope Cards(ICardSpace zone, Func<CardBase, bool>? allowed = null)
     {
@@ -306,12 +321,17 @@ public sealed class InputScope : InteractionScope
     {
         var view = board.ViewOf(zone);
         if(highlighted.Add(view)) OnDispose(() => view.SetHighlight(false, null));
-        view.SetHighlight(zones.Any(offered => ReferenceEquals(board.ViewOf(offered), view)), CardsAllowedIn(view));
+        bool whole = zones.Any(offered => ReferenceEquals(board.ViewOf(offered), view))
+            || usable.Any(mark => mark.Cards is null && ReferenceEquals(board.ViewOf(mark.Zone), view));
+        view.SetHighlight(whole, CardsAllowedIn(view));
     }
 
+    // The cards a tap may pick or that are marked usable in the view; null when none are
     private Func<CardBase, bool>? CardsAllowedIn(IZoneView view)
     {
-        var rules = cards.Where(rule => ReferenceEquals(board.ViewOf(rule.Zone), view)).Select(rule => rule.Allowed).ToList();
+        var rules = cards.Where(rule => ReferenceEquals(board.ViewOf(rule.Zone), view)).Select(rule => rule.Allowed)
+            .Concat(usable.Where(mark => mark.Cards is not null && ReferenceEquals(board.ViewOf(mark.Zone), view)).Select(mark => mark.Cards!))
+            .ToList();
         return rules.Count == 0 ? null : card => rules.Any(allowed => allowed(card));
     }
 
