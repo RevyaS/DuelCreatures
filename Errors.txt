@@ -1,32 +1,26 @@
-E 0:00:33:709   void Presenter+<RunAsync>d__22.MoveNext(): System.InvalidOperationException: Operation is not valid due to the current state of the object.
-   at CardContainer.CalculateCardRotation(Orientation orientation) in /media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/Games/Shared/Components/CardContainer.cs:line 203
-   at CardContainer.Render() in /media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/Games/Shared/Components/CardContainer.cs:line 145
-   at CardContainer.ChangeOrientation(Orientation orientation) in /media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/Games/Shared/Components/CardContainer.cs:line 271
-   at CardSlot.Render(ZoneSnapshot snapshot) in /media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/Games/Shared/Board/Zones/CardSlot.cs:line 269
-   at CardSlot.<>c__DisplayClass93_1.<<Apply>b__3>d.MoveNext() in /media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/Games/Shared/Board/Zones/CardSlot.cs:line 243
---- End of stack trace from previous location ---
-   at Presenter.RunAsync() in /media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/Games/Shared/Presentation/Presenter.cs:line 93
-  <C# Source>   Presenter.cs:93 @ void Presenter+<RunAsync>d__22.MoveNext()
-  <Stack Trace> GD.cs:366 @ void Godot.GD.PushError(string)
-                Presenter.cs:93 @ void Presenter+<RunAsync>d__22.MoveNext()
-                :0 @ void System.Threading.ExecutionContext.RunInternal(System.Threading.ExecutionContext, System.Threading.ContextCallback, object)
-                :0 @ void System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1+AsyncStateMachineBox`1.MoveNext(System.Threading.Thread)
-                :0 @ void System.Threading.Tasks.AwaitTaskContinuation.RunCallback(System.Threading.ContextCallback, object, System.Threading.Tasks.Task&)
-                :0 @ void System.Threading.Tasks.Task.RunContinuations(object)
-                :0 @ void System.Runtime.CompilerServices.AsyncTaskMethodBuilder.SetResult()
-                CardMotion.cs:89 @ void CardMotion+<ArriveAsync>d__4.MoveNext()
-                :0 @ void System.Threading.ExecutionContext.RunInternal(System.Threading.ExecutionContext, System.Threading.ContextCallback, object)
-                :0 @ void System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1+AsyncStateMachineBox`1.MoveNext(System.Threading.Thread)
-                :0 @ void System.Threading.Tasks.AwaitTaskContinuation.RunCallback(System.Threading.ContextCallback, object, System.Threading.Tasks.Task&)
-                :0 @ void System.Threading.Tasks.Task.RunContinuations(object)
-                :0 @ void System.Runtime.CompilerServices.AsyncTaskMethodBuilder.SetResult()
-                CardMotion.cs:103 @ void CardMotion+<Fly>d__5.MoveNext()
-                :0 @ void System.Threading.ExecutionContext.RunInternal(System.Threading.ExecutionContext, System.Threading.ContextCallback, object)
-                :0 @ void System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1+AsyncStateMachineBox`1.MoveNext(System.Threading.Thread)
-                :0 @ void System.Threading.Tasks.AwaitTaskContinuation.RunCallback(System.Threading.ContextCallback, object, System.Threading.Tasks.Task&)
-                :0 @ void System.Threading.Tasks.Task.RunContinuations(object)
-                :0 @ void System.Runtime.CompilerServices.AsyncTaskMethodBuilder.SetResult()
-                CardFlightLayer.cs:34 @ void CardFlightLayer+<Fly>d__1.MoveNext()
-                :0 @ void System.Threading.ExecutionContext.RunInternal(System.Threading.ExecutionContext, System.Threading.ContextCallback, object)
-                :0 @ void System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1+AsyncStateMachineBox`1.MoveNext(System.Threading.Thread)
-                SignalAwaiter.cs:65 @ void Godot.SignalAwaiter.SignalCallback(nint, Godot.NativeInterop.godot_variant**, int, Godot.NativeInterop.godot_bool*)
+E 0:00:01:921   InputBoard..ctor(ActivationGateSlot, System.Collections.Generic.IEnumerable`1[BoardButtonView], InputHintLabel, AimIndicatorLayer, SkillActivationArea): System.InvalidOperationException: Two HUD buttons are NextPhase (NextPhase and NextPhase)
+  <C# Error>    System.InvalidOperationException
+  <C# Source>   InputBoard.cs:27 @ InputBoard..ctor(ActivationGateSlot, System.Collections.Generic.IEnumerable`1[BoardButtonView], InputHintLabel, AimIndicatorLayer, SkillActivationArea)
+  <Stack Trace> InputBoard.cs:27 @ InputBoard..ctor(ActivationGateSlot, System.Collections.Generic.IEnumerable`1[BoardButtonView], InputHintLabel, AimIndicatorLayer, SkillActivationArea)
+                InputProvider.cs:89 @ void InputProvider`3._Ready()
+                Node.cs:2660 @ bool Godot.Node.InvokeGodotClassMethod(Godot.NativeInterop.godot_string_name&, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant&)
+                CanvasItem.cs:1758 @ bool Godot.CanvasItem.InvokeGodotClassMethod(Godot.NativeInterop.godot_string_name&, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant&)
+                Control.cs:3433 @ bool Godot.Control.InvokeGodotClassMethod(Godot.NativeInterop.godot_string_name&, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant&)
+                InputProvider(Of TSession, TPlayArea, TBoardView)_ScriptMethods.generated.cs:98 @ bool InputProvider`3.InvokeGodotClassMethod(Godot.NativeInterop.godot_string_name&, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant&)
+                GameInputProvider(Of TSession, TPlayArea, TBoardView, TInput)_ScriptMethods.generated.cs:38 @ bool GameInputProvider`4.InvokeGodotClassMethod(Godot.NativeInterop.godot_string_name&, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant&)
+                CSharpInstanceBridge.cs:24 @ Godot.NativeInterop.godot_bool Godot.Bridge.CSharpInstanceBridge.Call(nint, Godot.NativeInterop.godot_string_name*, Godot.NativeInterop.godot_variant**, int, Godot.NativeInterop.godot_variant_call_error*, Godot.NativeInterop.godot_variant*)
+
+E 0:00:03:703   void InputProvider`3.Show(TSession, BoardSleeves): System.NullReferenceException: Object reference not set to an instance of an object.
+  <C# Error>    System.NullReferenceException
+  <C# Source>   InputProvider.cs:115 @ void InputProvider`3.Show(TSession, BoardSleeves)
+  <Stack Trace> InputProvider.cs:115 @ void InputProvider`3.Show(TSession, BoardSleeves)
+                GameSessionView.cs:63 @ void GameSessionView`6+<Play>d__16.MoveNext()
+                :0 @ void System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw()
+                :0 @ void System.Runtime.CompilerServices.TaskAwaiter.ThrowForNonSuccess(System.Threading.Tasks.Task)
+                :0 @ void System.Runtime.CompilerServices.TaskAwaiter.HandleNonSuccessAndDebuggerNotification(System.Threading.Tasks.Task, System.Threading.Tasks.ConfigureAwaitOptions)
+                GameSessionView.cs:37 @ void GameSessionView`6+<_Ready>d__10.MoveNext()
+                :0 @ void System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw()
+                :0 @ void System.Threading.Tasks.Task+<>c.<ThrowAsync>b__128_0(object)
+                GodotSynchronizationContext.cs:51 @ void Godot.GodotSynchronizationContext.ExecutePendingContinuations()
+                GodotTaskScheduler.cs:76 @ void Godot.GodotTaskScheduler.Activate()
+                ScriptManagerBridge.cs:84 @ void Godot.Bridge.ScriptManagerBridge.FrameCallback()
