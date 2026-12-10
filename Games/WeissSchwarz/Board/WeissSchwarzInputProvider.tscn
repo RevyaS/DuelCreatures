@@ -9,7 +9,7 @@
 [ext_resource type="Script" uid="uid://bdhn0i6xtl5f6" path="res://Games/Shared/Input/InputHintLabel.cs" id="92_hint"]
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/FieldSelectScreen.tscn" id="8_ckfgl"]
 [ext_resource type="PackedScene" uid="uid://c2yg8tg64eu62" path="res://Games/WeissSchwarz/HUD/WeissSchwarzCardDetails.tscn" id="9_ilble"]
-[ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/CardSelectScreen.tscn" id="9_v5ib1"]
+[ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/CardSelectSheet.tscn" id="9_v5ib1"]
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/SwipeUpPicker.tscn" id="10_sy5nw"]
 
 [ext_resource type="Script" uid="uid://dy0qllpcj4gug" path="res://Games/Shared/Input/AimIndicatorLayer.cs" id="20_aim"]

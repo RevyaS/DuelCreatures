@@ -78,7 +78,9 @@ ArC session ── CardsMoved / CardTurned / DeckShuffled ──▶ ArcDriver �
   `ChooseCards`, and `Answer` for its own questions, falling back to the base. Cards in play (`CardInPlay`) are asked by their cards (`ChooseCards`); one of any other values (e.g. `DeckEnd`) is a button each. A question with no gesture throws `UnansweredQuestion`.
 - **Input screens** (`Games/Shared/HUD/Prompts/`, `docs/Input-Screens-Plan.md`): a question can open an
   `InputScreen` over the board, in the `PromptLayer`, one at a time. The three shared screens have shared layouts
-  (`SwipeUpPicker.tscn`, `CardSelectScreen.tscn`, `FieldSelectScreen.tscn`); each game's provider instances them and sets their
+  (`SwipeUpPicker.tscn`, `CardSelectScreen.tscn`, `FieldSelectScreen.tscn`); the card selection screen has two more
+  layouts: `CardSelectSheet.tscn` (only the bottom; the board shows above and its cards can be tapped for details,
+  Weiss Schwarz's) and `CardSelectOverBoard.tscn` (a `%FieldFocus` above enlarges the whole board, `CardSelectScreen.Attach`); each game's provider instances them and sets their
   `CardDetails` to its card details scene (the skill banner; `ShowSkillBanner` previews it in the editor); YuGiOh's
   swipe-up picker is its own scene for the chain. Providers find them with `InputScreens`;
   card picks share `ScreenCardSelection`, skill picks `SkillPicks`. Built from shared part scenes (`SelectableCard`,
