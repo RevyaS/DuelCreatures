@@ -7,8 +7,9 @@ using Godot;
 /// <summary>
 /// The card's skills, one row each (%Rows), with their keywords linked: tapping a keyword opens %KeywordPopup with
 /// its meaning. In a game (an IActivationGate provided), a skill activated from the details where the card is now
-/// (ISkillButtons) is picked by tapping its row (shown darker, tap again to drop it) and used with %Activate at the
-/// bottom, enabled only while the gate allows the picked skill. Read-only (no gate, e.g. the deck builder) there's
+/// (ISkillButtons) is picked by tapping its row (shown darker, tap again to drop it) and used with the details'
+/// %Activate button (a Button in the details scene, outside the scroll, so it stays in place), shown only while a skill
+/// is picked and enabled only while the gate allows it. Read-only (no gate, e.g. the deck builder) there's
 /// nothing to pick and no button. Skills granted by effects are the GrantedSkillsPart's, unless they're activated
 /// from here. Replaces a SkillTextPart with an ActivationListPart. Styled in SkillListPart.tscn.
 /// </summary>
@@ -41,8 +42,9 @@ public partial class SkillListPart : VBoxContainer, ICardDetailPart
 
     public override void _Ready()
     {
-        FindNodes();
+        // In the editor the part may be open on its own, with no details scene holding the button
         if(Engine.IsEditorHint()) return;
+        FindNodes();
         activate.Pressed += OnActivate;
     }
 
@@ -50,7 +52,9 @@ public partial class SkillListPart : VBoxContainer, ICardDetailPart
     private void FindNodes()
     {
         rows = GetNode<VBoxContainer>("%Rows");
-        activate = GetNode<Button>("%Activate");
+        // The details scene's button (the part's own Owner holds it), outside the scrolled skills
+        activate = Owner?.GetNodeOrNull<Button>("%Activate")
+            ?? throw new System.InvalidOperationException($"{GetPath()}: the card details scene needs an %Activate button (outside the skills' scroll)");
         popup = GetNode<KeywordPopup>("%KeywordPopup");
     }
 
@@ -100,7 +104,6 @@ public partial class SkillListPart : VBoxContainer, ICardDetailPart
                 AddRow(null, new CardText(NoSkillsText), pickable: false);
         }
 
-        activate.Visible = shown.Any(row => row.Pickable);
         Visible = shown.Count > 0;
         Refresh();
     }
@@ -153,6 +156,7 @@ public partial class SkillListPart : VBoxContainer, ICardDetailPart
     {
         foreach(var row in shown.Where(row => row.Pickable))
             row.Style.BgColor = ReferenceEquals(row, picked) ? PickedColor : PickableColor;
+        activate.Visible = picked is not null;
         activate.Disabled = detail is null || gate is null || picked is null || !gate.CanActivate(detail.Card, detail.From, picked.Skill);
     }
 
