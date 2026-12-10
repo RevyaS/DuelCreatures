@@ -221,7 +221,13 @@ Hololive (`HololiveMulliganStrategy`, `HololiveCheerStrategy`, `HololiveMainPhas
   keeps the room of 5 rested cards, so resting never widens it. Dragging a card over the back stage, the drop regions
   and labels cover only the member under the finger (`ICardsUnderPointer.CardRect`), so it's clear which one blooms.
 
-Weiss Schwarz (`WeissSchwarzAttackPhaseStrategy`; other phases not written yet):
+Weiss Schwarz (`WeissSchwarzMainPhaseStrategy`, `WeissSchwarzClimaxPhaseStrategy`, `WeissSchwarzAttackPhaseStrategy`,
+`WeissSchwarzCounterStepPrompt`; mulligan, clock, level up and encore go to the shared prompts):
+- Main: drag a character from the hand onto a stage position (**Play**); drag a stage character onto another position
+  (**Move**, they swap); events and [ACT] skills from the card details. Next Phase.
+- Climax: drag a climax onto the climax zone (**Play**), or Next Phase.
+- Counter step: the backups and counter events on the swipe-up picker, Cancel passes.
+- Trigger/damage order (`Order`): the card arrange screen (`%CardArrange`).
 - Attack: drag from a center character onto the position across from it. With a character there the box splits
   (`InputScope.Aim` with choices, `AimChoicesOverlay.tscn` on the `AimIndicatorLayer`'s `ChoicesScene`): **Side**
   (upper half, label above) | **Front** (lower half, label below); empty: the whole box is **Direct**. The region under

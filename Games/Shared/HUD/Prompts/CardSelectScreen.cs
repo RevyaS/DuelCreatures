@@ -75,7 +75,8 @@ public partial class CardSelectScreen : InputScreen
         finally
         {
             selection.Changed -= ShowFacing;
-            if(filter is not null)
+            // Only a filterable request connected it (Godot complains about removing a connection it doesn't have)
+            if(filter is not null && request.Filterable)
             {
                 filter.TextChanged -= Filter;
                 filter.Visible = false;

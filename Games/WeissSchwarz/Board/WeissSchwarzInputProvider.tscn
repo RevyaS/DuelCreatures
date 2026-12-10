@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3 uid="uid://8p3htna21pti"]
+[gd_scene load_steps=16 format=3 uid="uid://8p3htna21pti"]
 
 [ext_resource type="PackedScene" uid="uid://kkh5qys4xfc5" path="res://Games/WeissSchwarz/Board/WeissSchwarzBoardView.tscn" id="1_6xhtf"]
 [ext_resource type="Script" uid="uid://ch3mfwt2or72k" path="res://Games/Shared/HUD/CardDetailsOverlay.cs" id="2_g40pq"]
@@ -15,6 +15,7 @@
 [ext_resource type="Script" uid="uid://dy0qllpcj4gug" path="res://Games/Shared/Input/AimIndicatorLayer.cs" id="20_aim"]
 [ext_resource type="PackedScene" uid="uid://bj6jrhfey56is" path="res://Games/Shared/Vfx/AttackIndicator.tscn" id="21_arrow"]
 [ext_resource type="PackedScene" path="res://Games/Shared/Input/AimChoicesOverlay.tscn" id="22_choices"]
+[ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/CardArrangeScreen.tscn" id="23_arrange"]
 
 [node name="WeissSchwarzInputProvider" type="Control"]
 layout_mode = 3
@@ -110,6 +111,12 @@ layout_mode = 1
 CardDetails = ExtResource("9_ilble")
 
 [node name="CardSelect" parent="HUD/Prompts" instance=ExtResource("9_v5ib1")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+CardDetails = ExtResource("9_ilble")
+
+[node name="CardArrange" parent="HUD/Prompts" instance=ExtResource("23_arrange")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1

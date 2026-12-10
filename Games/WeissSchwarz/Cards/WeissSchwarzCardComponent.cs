@@ -38,7 +38,7 @@ public partial class WeissSchwarzCardComponent : Card
 
         // The counter mark: a [COUNTER] event, or a character with a [COUNTER] skill (a backup)
         BackupRect.Show(eventCard?.IsCounter == true
-            || character?.Skills.Any(skill => skill.Text?.Contains(CounterKeyword) == true) == true);
+            || character?.Skills.Any(skill => skill.Text?.ToString().Contains(CounterKeyword) == true) == true);
 
         TriggerRect.Show(ResourceLoader.Load<Texture2D>(TriggerTexturePath + weissCard.Trigger switch
         {

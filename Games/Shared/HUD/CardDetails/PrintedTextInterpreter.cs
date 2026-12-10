@@ -9,5 +9,5 @@ public sealed class PrintedTextInterpreter : ISkillTextInterpreter
 {
     public static PrintedTextInterpreter Instance { get; } = new();
 
-    public string Describe(ISkill skill) => skill is Skill { Text: { } text } ? text : string.Empty;
+    public string Describe(ISkill skill) => skill is Skill { Text: { } text } ? text.ToString() : string.Empty;
 }
