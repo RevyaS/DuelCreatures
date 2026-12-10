@@ -159,7 +159,7 @@ Shared, both games:
   `YuGiOhCardTags`). Several: tap to pick (numbered), tap again to drop, **OK** to finish.
 - Card details list every skill, an ability card's effects included (`CardDetail.AllSkills`: a spell or trap is its
   effect).
-- `SkillListPart.tscn` (Weiss Schwarz's details so far; the others still use `SkillTextPart` + `ActivationListPart`):
+- `SkillListPart.tscn` (Weiss Schwarz, YuGiOh, Vanguard details, which read skills as printed: `PrintedTextInterpreter`; Hololive keeps `SkillTextPart` + `ActivationListPart`):
   one row per skill, keywords (ArC's `CardText`/`Keyword`, through `ISkillTextInterpreter.TextOf`) linked; a tapped
   keyword opens `KeywordPopup.tscn` with its meaning. A skill usable from the details is picked by tapping its row
   (darker), and **Activate** at the bottom uses it.

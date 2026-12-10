@@ -1,11 +1,10 @@
-[gd_scene load_steps=9 format=3 uid="uid://bh76ehwp1yh6a"]
+[gd_scene load_steps=8 format=3 uid="uid://bh76ehwp1yh6a"]
 
 [ext_resource type="Script" uid="uid://n4g7n340i4pp" path="res://Games/YuGiOh/HUD/CardDetails/YuGiOhCardDetails.cs" id="1_root"]
 [ext_resource type="PackedScene" uid="uid://bd1411oyw560d" path="res://addons/rev_godot_core/Scenes/LabelValueContainer.tscn" id="2_value"]
 [ext_resource type="Script" uid="uid://c38elhebgw4u5" path="res://Games/Shared/HUD/CardDetails/CardNamePart.cs" id="3_name"]
-[ext_resource type="Script" uid="uid://tnlsxirdsxr8" path="res://Games/Shared/HUD/CardDetails/SkillTextPart.cs" id="8_skills"]
+[ext_resource type="PackedScene" path="res://Games/Shared/HUD/CardDetails/SkillListPart.tscn" id="8_skills"]
 [ext_resource type="Script" uid="uid://cj0mg7cnaije" path="res://Games/Shared/HUD/CardDetails/GrantedSkillsPart.cs" id="9_granted"]
-[ext_resource type="Script" uid="uid://cpfrud3a3drqc" path="res://Games/Shared/HUD/CardDetails/ActivationListPart.cs" id="10_activations"]
 [ext_resource type="Script" uid="uid://ck6nmytry4jxa" path="res://Games/Shared/HUD/CardDetails/CardCommandsPart.cs" id="20_commands"]
 [ext_resource type="Script" uid="uid://5ck3jukdyfsb" path="res://addons/rev_godot_core/Components/DragScrollContainer.cs" id="21_scroll"]
 
@@ -89,13 +88,8 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 7
 
-[node name="Skills" type="RichTextLabel" parent="MarginContainer/Content/SkillsScroll/SkillsList"]
+[node name="Skills" parent="MarginContainer/Content/SkillsScroll/SkillsList" instance=ExtResource("8_skills")]
 layout_mode = 2
-size_flags_vertical = 3
-theme_override_font_sizes/normal_font_size = 32
-text = "Ignition effect"
-fit_content = true
-script = ExtResource("8_skills")
 
 [node name="GrantedSkills" type="RichTextLabel" parent="MarginContainer/Content/SkillsScroll/SkillsList"]
 visible = false
@@ -104,7 +98,3 @@ size_flags_vertical = 3
 theme_override_font_sizes/normal_font_size = 32
 fit_content = true
 script = ExtResource("9_granted")
-
-[node name="ActivationSkills" type="VBoxContainer" parent="MarginContainer/Content/SkillsScroll/SkillsList"]
-layout_mode = 2
-script = ExtResource("10_activations")

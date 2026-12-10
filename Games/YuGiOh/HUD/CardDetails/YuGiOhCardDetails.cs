@@ -3,9 +3,9 @@ using ArC.CardGames.YuGiOh;
 using Godot;
 
 /// <summary>
-/// YuGiOh's card details: fills the card's values (%Level, %Attack, %Defense, %CardType). Skills read as their names
-/// (SkillKindInterpreter) until the rewritten ArC's skills have text. Every effect the player activates has a button; a
-/// Set card is activated with the details' Activate command and a spell from the hand by dropping it on a zone
+/// YuGiOh's card details: fills the card's values (%Level, %Attack, %Defense, %CardType). Skills read as printed, keywords
+/// linked (PrintedTextInterpreter, SkillListPart); one with no text written reads its name when it can be used. A Set
+/// card is activated with the details' Activate command and a spell from the hand by dropping it on a zone
 /// (YuGiOhMainPhaseStrategy).
 /// </summary>
 public partial class YuGiOhCardDetails : CardDetailsView
@@ -14,6 +14,8 @@ public partial class YuGiOhCardDetails : CardDetailsView
     [Export] public string RankLabel { get; set; } = "Rank";
     [Export] public string SpellSuffix { get; set; } = "Spell";
     [Export] public string TrapSuffix { get; set; } = "Trap";
+
+    protected override ISkillTextInterpreter SkillText => PrintedTextInterpreter.Instance;
 
     protected override void ShowValues(CardDetail detail)
     {

@@ -1,11 +1,10 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://Games/Vanguard/HUD/CardDetailParts/VanguardCardDetails.cs" id="1_root"]
 [ext_resource type="PackedScene" uid="uid://bd1411oyw560d" path="res://addons/rev_godot_core/Scenes/LabelValueContainer.tscn" id="2_value"]
 [ext_resource type="Script" path="res://Games/Shared/HUD/CardDetails/CardNamePart.cs" id="3_name"]
-[ext_resource type="Script" path="res://Games/Shared/HUD/CardDetails/SkillTextPart.cs" id="10_skills"]
+[ext_resource type="PackedScene" path="res://Games/Shared/HUD/CardDetails/SkillListPart.tscn" id="10_skills"]
 [ext_resource type="Script" path="res://Games/Shared/HUD/CardDetails/GrantedSkillsPart.cs" id="11_granted"]
-[ext_resource type="Script" path="res://Games/Shared/HUD/CardDetails/ActivationListPart.cs" id="12_activations"]
 [ext_resource type="Script" path="res://Games/Shared/HUD/CardDetails/CardCommandsPart.cs" id="20_commands"]
 [ext_resource type="Script" path="res://addons/rev_godot_core/Components/DragScrollContainer.cs" id="21_scroll"]
 
@@ -121,13 +120,8 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 7
 
-[node name="Skills" type="RichTextLabel" parent="MarginContainer/Content/SkillsScroll/SkillsList"]
+[node name="Skills" parent="MarginContainer/Content/SkillsScroll/SkillsList" instance=ExtResource("10_skills")]
 layout_mode = 2
-size_flags_vertical = 3
-theme_override_font_sizes/normal_font_size = 32
-text = "[AUTO]:[Counter Blast (2)] When this unit is placed on (VC), you may pay the cost. If you do, choose one of your opponent's rear-guards, and retire it."
-fit_content = true
-script = ExtResource("10_skills")
 
 [node name="GrantedSkills" type="RichTextLabel" parent="MarginContainer/Content/SkillsScroll/SkillsList"]
 visible = false
@@ -136,7 +130,3 @@ size_flags_vertical = 3
 theme_override_font_sizes/normal_font_size = 32
 fit_content = true
 script = ExtResource("11_granted")
-
-[node name="ActivationSkills" type="VBoxContainer" parent="MarginContainer/Content/SkillsScroll/SkillsList"]
-layout_mode = 2
-script = ExtResource("12_activations")

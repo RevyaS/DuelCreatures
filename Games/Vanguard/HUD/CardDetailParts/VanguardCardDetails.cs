@@ -3,13 +3,15 @@ using Godot;
 
 /// <summary>
 /// Vanguard's card details: fills a unit's values (%Grade, %Power, %Critical, %Guard, %UnitType, %SkillIcon). Skills
-/// read as their names (SkillKindInterpreter) until the rewritten ArC's skills have a Vanguard text.
+/// read as printed, keywords linked (PrintedTextInterpreter, SkillListPart).
 /// </summary>
 public partial class VanguardCardDetails : CardDetailsView
 {
     [Export] public string NormalUnitLabel { get; set; } = "Normal Unit";
     /// <summary>A trigger unit's text; {0} is the trigger ("Critical").</summary>
     [Export] public string TriggerUnitFormat { get; set; } = "Trigger Unit: {0}";
+
+    protected override ISkillTextInterpreter SkillText => PrintedTextInterpreter.Instance;
 
     protected override void ShowValues(CardDetail detail)
     {
