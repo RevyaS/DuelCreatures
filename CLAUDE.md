@@ -159,6 +159,10 @@ Shared, both games:
   `YuGiOhCardTags`). Several: tap to pick (numbered), tap again to drop, **OK** to finish.
 - Card details list every skill, an ability card's effects included (`CardDetail.AllSkills`: a spell or trap is its
   effect).
+- `SkillListPart.tscn` (Weiss Schwarz's details so far; the others still use `SkillTextPart` + `ActivationListPart`):
+  one row per skill, keywords (ArC's `CardText`/`Keyword`, through `ISkillTextInterpreter.TextOf`) linked; a tapped
+  keyword opens `KeywordPopup.tscn` with its meaning. A skill usable from the details is picked by tapping its row
+  (darker), and **Activate** at the bottom uses it.
 - The player's own skill is pinned while it's activated or resolved; prompts collapse with a swipe down (chevron bar),
   return with a swipe up or tap.
 - Next Phase / Confirm buttons appear only while offered (`BoardButtonView.HideWhenUnavailable`); the hint says what

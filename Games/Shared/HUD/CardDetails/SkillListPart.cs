@@ -1,0 +1,172 @@
+using System.Collections.Generic;
+using System.Linq;
+using ArC.CardGames.Rules;
+using ArC.CardGames.Skills;
+using Godot;
+
+/// <summary>
+/// The card's skills, one row each (%Rows), with their keywords linked: tapping a keyword opens %KeywordPopup with
+/// its meaning. In a game (an IActivationGate provided), a skill activated from the details where the card is now
+/// (ISkillButtons) is picked by tapping its row (shown darker, tap again to drop it) and used with %Activate at the
+/// bottom, enabled only while the gate allows the picked skill. Read-only (no gate, e.g. the deck builder) there's
+/// nothing to pick and no button. Skills granted by effects are the GrantedSkillsPart's, unless they're activated
+/// from here. Replaces a SkillTextPart with an ActivationListPart. Styled in SkillListPart.tscn.
+/// </summary>
+[Tool]
+public partial class SkillListPart : VBoxContainer, ICardDetailPart
+{
+    [Export] public string NoSkillsText { get; set; } = "This card has no skills";
+    /// <summary>Whether attacks (AttackSkill, e.g. Hololive's arts) are listed here; off when a part of their own shows them.</summary>
+    [Export] public bool IncludeAttacks { get; set; } = true;
+    [Export] public int FontSize { get; set; } = 32;
+    [Export] public Color KeywordColor { get; set; } = new(1f, 0.85f, 0.2f);
+    /// <summary>A row's background: a skill that can be picked, the picked one (darker), and one only to read.</summary>
+    [Export] public Color PickableColor { get; set; } = new(1f, 1f, 1f, 0.08f);
+    [Export] public Color PickedColor { get; set; } = new(0f, 0f, 0f, 0.55f);
+    [Export] public Color TextRowColor { get; set; } = new(0f, 0f, 0f, 0f);
+    [Export] public int RowPadding { get; set; } = 6;
+
+    VBoxContainer rows = null!;
+    Button activate = null!;
+    KeywordPopup popup = null!;
+    readonly List<Row> shown = [];
+    CardDetail? detail;
+    IActivationGate? gate;
+    Row? picked;
+
+    sealed record Row(ISkill Skill, PanelContainer Panel, StyleBoxFlat Style, bool Pickable, List<Keyword> Keywords)
+    {
+        public bool OverKeyword { get; set; }
+    }
+
+    public override void _Ready()
+    {
+        FindNodes();
+        if(Engine.IsEditorHint()) return;
+        activate.Pressed += OnActivate;
+    }
+
+    // Looked up again on every show: a C# rebuild resets fields in the editor
+    private void FindNodes()
+    {
+        rows = GetNode<VBoxContainer>("%Rows");
+        activate = GetNode<Button>("%Activate");
+        popup = GetNode<KeywordPopup>("%KeywordPopup");
+    }
+
+    public void Show(CardDetail detail)
+    {
+        FindNodes();
+        this.detail = detail;
+        rows.FreeChildren();
+        shown.Clear();
+        picked = null;
+        popup.Hide();
+
+        var interpreter = this.DependOn<ISkillTextInterpreter>(SkillKindInterpreter.Instance);
+        var provided = ActivationGates.ProvidedTo(this);
+        UseGate(detail.IsFocused ? null : provided);
+
+        if(detail.FocusText is { } focusText)
+        {
+            // One part of a skill (e.g. a "Choose one of" option)
+            AddRow(null, new CardText(focusText), pickable: false);
+        }
+        else if(detail.Focus is { } focus)
+        {
+            // One effect, whatever its kind (e.g. the effect a card stands for in a list to pick from)
+            AddRow(focus, interpreter.TextOf(focus), pickable: false);
+        }
+        else
+        {
+            var buttons = this.DependOn<ISkillButtons>(SkillButtons.ManuallyActivated);
+            var own = detail.AllSkills.Except(detail.GrantedSkills).ToHashSet(ReferenceEqualityComparer.Instance);
+            foreach(var skill in detail.AllSkills)
+            {
+                if(!IncludeAttacks && skill is AttackSkill) continue;
+                bool pickable = gate is not null && buttons.HasButton(skill, detail);
+                // Granted skills read in the GrantedSkillsPart, unless they're used from here
+                if(!own.Contains(skill) && !pickable) continue;
+                var text = interpreter.TextOf(skill);
+                // A skill with no text is left out, unless it's used from here: then it reads its name
+                if(text.Parts.Count == 0)
+                {
+                    if(!pickable) continue;
+                    text = new CardText(SkillKindInterpreter.Instance.Describe(skill));
+                }
+                AddRow(skill, text, pickable);
+            }
+            if(shown.Count == 0 && !detail.AllSkills.Except(detail.GrantedSkills).Any() && NoSkillsText.Length > 0)
+                AddRow(null, new CardText(NoSkillsText), pickable: false);
+        }
+
+        activate.Visible = shown.Any(row => row.Pickable);
+        Visible = shown.Count > 0;
+        Refresh();
+    }
+
+    private void AddRow(ISkill? skill, CardText text, bool pickable)
+    {
+        var style = new StyleBoxFlat
+        {
+            BgColor = pickable ? PickableColor : TextRowColor,
+            ContentMarginLeft = RowPadding, ContentMarginRight = RowPadding,
+            ContentMarginTop = RowPadding, ContentMarginBottom = RowPadding,
+        };
+        var panel = new PanelContainer { MouseFilter = pickable ? MouseFilterEnum.Stop : MouseFilterEnum.Pass };
+        panel.AddThemeStyleboxOverride("panel", style);
+        var label = new RichTextLabel { FitContent = true, ScrollActive = false, BbcodeEnabled = false, MouseFilter = MouseFilterEnum.Pass };
+        label.AddThemeFontSizeOverride("normal_font_size", FontSize);
+        panel.AddChild(label);
+        rows.AddChild(panel);
+
+        var row = new Row(skill!, panel, style, pickable && skill is not null, []);
+        CardTextWriter.Write(label, text, KeywordColor, row.Keywords);
+        label.MetaClicked += meta => OnKeyword(row, meta);
+        // A tap on a keyword opens it and doesn't pick the row
+        label.MetaHoverStarted += _ => row.OverKeyword = true;
+        label.MetaHoverEnded += _ => row.OverKeyword = false;
+        if(row.Pickable) panel.GuiInput += input => OnRowInput(row, input);
+        shown.Add(row);
+    }
+
+    private void OnKeyword(Row row, Variant meta)
+    {
+        if(CardTextWriter.KeywordOf(meta, row.Keywords) is { } keyword) popup.ShowKeyword(keyword, GetViewport().GetMousePosition());
+    }
+
+    private void OnRowInput(Row row, InputEvent input)
+    {
+        if(input is not InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: false } || row.OverKeyword) return;
+        picked = ReferenceEquals(picked, row) ? null : row;
+        Refresh();
+    }
+
+    private void OnActivate()
+    {
+        if(detail is null || gate is null || picked is null || !gate.CanActivate(detail.Card, detail.From, picked.Skill)) return;
+        gate.Activate(detail.Card, detail.From, picked.Skill);
+    }
+
+    // The picked row darker; Activate enabled exactly while the gate allows the picked skill
+    private void Refresh()
+    {
+        foreach(var row in shown.Where(row => row.Pickable))
+            row.Style.BgColor = ReferenceEquals(row, picked) ? PickedColor : PickableColor;
+        activate.Disabled = detail is null || gate is null || picked is null || !gate.CanActivate(detail.Card, detail.From, picked.Skill);
+    }
+
+    private void UseGate(IActivationGate? next)
+    {
+        if(ReferenceEquals(gate, next)) return;
+        if(gate is not null) gate.Changed -= Refresh;
+        gate = next;
+        if(gate is not null) gate.Changed += Refresh;
+    }
+
+    public override void _ExitTree()
+    {
+        if(gate is not null) gate.Changed -= Refresh;
+        gate = null;
+    }
+}

@@ -1,13 +1,12 @@
-[gd_scene load_steps=9 format=3 uid="uid://c2yg8tg64eu62"]
+[gd_scene load_steps=8 format=3 uid="uid://c2yg8tg64eu62"]
 
 [ext_resource type="Script" uid="uid://b0cm7bnrf74kf" path="res://Games/WeissSchwarz/HUD/WeissSchwarzCardDetails.cs" id="1_ad56w"]
 [ext_resource type="Script" uid="uid://c38elhebgw4u5" path="res://Games/Shared/HUD/CardDetails/CardNamePart.cs" id="2_hoyoy"]
 [ext_resource type="PackedScene" uid="uid://bd1411oyw560d" path="res://addons/rev_godot_core/Scenes/LabelValueContainer.tscn" id="3_5kpqn"]
 [ext_resource type="Script" uid="uid://ck6nmytry4jxa" path="res://Games/Shared/HUD/CardDetails/CardCommandsPart.cs" id="4_4pobn"]
 [ext_resource type="Script" uid="uid://5ck3jukdyfsb" path="res://addons/rev_godot_core/Components/DragScrollContainer.cs" id="5_euknn"]
-[ext_resource type="Script" uid="uid://tnlsxirdsxr8" path="res://Games/Shared/HUD/CardDetails/SkillTextPart.cs" id="6_j75xb"]
+[ext_resource type="PackedScene" path="res://Games/Shared/HUD/CardDetails/SkillListPart.tscn" id="6_j75xb"]
 [ext_resource type="Script" uid="uid://cj0mg7cnaije" path="res://Games/Shared/HUD/CardDetails/GrantedSkillsPart.cs" id="7_l2qbw"]
-[ext_resource type="Script" uid="uid://cpfrud3a3drqc" path="res://Games/Shared/HUD/CardDetails/ActivationListPart.cs" id="8_ydcoj"]
 
 [node name="WeissSchwarzCardDetails" type="PanelContainer"]
 offset_right = 900.0
@@ -110,13 +109,8 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 7
 
-[node name="Skills" type="RichTextLabel" parent="MarginContainer/Content/SkillsScroll/SkillsList"]
+[node name="Skills" parent="MarginContainer/Content/SkillsScroll/SkillsList" instance=ExtResource("6_j75xb")]
 layout_mode = 2
-size_flags_vertical = 3
-theme_override_font_sizes/normal_font_size = 32
-text = "Ignition effect"
-fit_content = true
-script = ExtResource("6_j75xb")
 
 [node name="GrantedSkills" type="RichTextLabel" parent="MarginContainer/Content/SkillsScroll/SkillsList"]
 visible = false
@@ -125,7 +119,3 @@ size_flags_vertical = 3
 theme_override_font_sizes/normal_font_size = 32
 fit_content = true
 script = ExtResource("7_l2qbw")
-
-[node name="ActivationSkills" type="VBoxContainer" parent="MarginContainer/Content/SkillsScroll/SkillsList"]
-layout_mode = 2
-script = ExtResource("8_ydcoj")

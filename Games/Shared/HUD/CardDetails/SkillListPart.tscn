@@ -1,0 +1,26 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Games/Shared/HUD/CardDetails/SkillListPart.cs" id="1_list"]
+[ext_resource type="PackedScene" path="res://Games/Shared/HUD/CardDetails/KeywordPopup.tscn" id="2_popup"]
+
+[node name="SkillListPart" type="VBoxContainer"]
+offset_right = 880.0
+offset_bottom = 120.0
+size_flags_horizontal = 3
+theme_override_constants/separation = 7
+script = ExtResource("1_list")
+
+[node name="Rows" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Activate" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+disabled = true
+text = "Activate"
+
+[node name="KeywordPopup" parent="." instance=ExtResource("2_popup")]
+unique_name_in_owner = true
