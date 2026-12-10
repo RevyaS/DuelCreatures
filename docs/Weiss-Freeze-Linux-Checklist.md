@@ -11,8 +11,8 @@ kay wala ni mahitabo.
 I-paste ni sa matag terminal nga imong ablihan:
 
 ```bash
-GODOT=/path/to/godot              # ang Godot executable (Mono/.NET version)
-PROJECT=/path/to/DuelCreatures    # ang folder nga naay project.godot
+GODOT=/media/rev/DATA/Program_Files_Linux/Godot_v4.5.1-stable_mono_linux_x86_64/Godot_v4.5.1-stable_mono_linux.x86_64 # Godot executable (Mono)
+PROJECT="/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/" # ang folder nga naay project.godot
 ```
 
 ## 1. Sa dili pa i-run: mga monitor
