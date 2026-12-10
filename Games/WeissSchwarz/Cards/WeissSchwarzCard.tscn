@@ -12,6 +12,7 @@
 
 [node name="WeissSchwarzCard" instance=ExtResource("1_qlfnu")]
 script = ExtResource("2_0odqc")
+TurnLandscapeArt = true
 
 [node name="InfoPanel" type="VBoxContainer" parent="." index="1"]
 unique_name_in_owner = true

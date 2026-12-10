@@ -37,6 +37,13 @@ public abstract partial class CardBaseComponent : Control
     }
 
     private Texture2D texture = null!;
+
+    /// <summary>
+    /// Art wider than it is tall (e.g. Weiss Schwarz's climaxes) is turned a quarter in <see cref="LandscapeArtTurn"/>,
+    /// so it fills the upright card instead of being cropped.
+    /// </summary>
+    [Export] public bool TurnLandscapeArt { get; set; }
+    [Export] public ClockDirection LandscapeArtTurn { get; set; } = ClockDirection.Clockwise;
     [Export]
     public Texture2D Texture
     {
@@ -149,7 +156,7 @@ public abstract partial class CardBaseComponent : Control
     {
         Face.Visible = _isFront;
         FaceColor.Color = _faceColor;
-        Front.Texture = texture;
+        Front.Texture = TurnLandscapeArt ? TurnedArt.Of(texture, LandscapeArtTurn) : texture;
         Border.Color = _outline ?? defaultBorderColor;
 
         SetSleeveInfo(_sleeveInfo);
