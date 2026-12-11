@@ -229,6 +229,7 @@ ShowCount = true
 
 [node name="Control" type="Control" parent="."]
 layout_mode = 2
+mouse_filter = 2
 
 [node name="QuarterTurnContainer" type="Container" parent="Control"]
 layout_mode = 0
