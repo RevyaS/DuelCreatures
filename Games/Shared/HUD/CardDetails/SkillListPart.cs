@@ -7,7 +7,7 @@ using Godot;
 /// <summary>
 /// The card's skills, one row each (%Rows), with their keywords linked: tapping a keyword opens %KeywordPopup with
 /// its meaning. In a game (an IActivationGate provided), a skill activated from the details where the card is now
-/// (ISkillButtons) is picked by tapping its row (shown darker, tap again to drop it) and used with the details'
+/// (ISkillButtons) and that the gate allows now is picked by tapping its row (rows that can't be used now only read) (shown darker, tap again to drop it) and used with the details'
 /// %Activate button (a Button in the details scene, outside the scroll, so it stays in place), shown only while a skill
 /// is picked and enabled only while the gate allows it. Read-only (no gate, e.g. the deck builder) there's
 /// nothing to pick and no button. Skills granted by effects are the GrantedSkillsPart's, unless they're activated
@@ -112,11 +112,11 @@ public partial class SkillListPart : VBoxContainer, ICardDetailPart
     {
         var style = new StyleBoxFlat
         {
-            BgColor = pickable ? PickableColor : TextRowColor,
+            BgColor = TextRowColor,
             ContentMarginLeft = RowPadding, ContentMarginRight = RowPadding,
             ContentMarginTop = RowPadding, ContentMarginBottom = RowPadding,
         };
-        var panel = new PanelContainer { MouseFilter = pickable ? MouseFilterEnum.Stop : MouseFilterEnum.Pass };
+        var panel = new PanelContainer { MouseFilter = MouseFilterEnum.Pass };
         panel.AddThemeStyleboxOverride("panel", style);
         var label = new RichTextLabel { FitContent = true, ScrollActive = false, BbcodeEnabled = false, MouseFilter = MouseFilterEnum.Pass };
         label.AddThemeFontSizeOverride("normal_font_size", FontSize);
@@ -140,7 +140,7 @@ public partial class SkillListPart : VBoxContainer, ICardDetailPart
 
     private void OnRowInput(Row row, InputEvent input)
     {
-        if(input is not InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: false } || row.OverKeyword) return;
+        if(input is not InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: false } || row.OverKeyword || !CanUse(row)) return;
         picked = ReferenceEquals(picked, row) ? null : row;
         Refresh();
     }
@@ -151,13 +151,22 @@ public partial class SkillListPart : VBoxContainer, ICardDetailPart
         gate.Activate(detail.Card, detail.From, picked.Skill);
     }
 
-    // The picked row darker; Activate enabled exactly while the gate allows the picked skill
+    // Whether the row's skill can be activated now: only then can its row be picked
+    private bool CanUse(Row row) => row.Pickable && detail is not null && gate is not null && gate.CanActivate(detail.Card, detail.From, row.Skill);
+
+    // Rows that can be used now take taps (the picked one darker); the others only read. A pick that can't be used any
+    // more is dropped. Activate shows while a skill is picked.
     private void Refresh()
     {
-        foreach(var row in shown.Where(row => row.Pickable))
-            row.Style.BgColor = ReferenceEquals(row, picked) ? PickedColor : PickableColor;
+        if(picked is not null && !CanUse(picked)) picked = null;
+        foreach(var row in shown)
+        {
+            bool usable = CanUse(row);
+            row.Panel.MouseFilter = usable ? MouseFilterEnum.Stop : MouseFilterEnum.Pass;
+            row.Style.BgColor = !usable ? TextRowColor : ReferenceEquals(row, picked) ? PickedColor : PickableColor;
+        }
         activate.Visible = picked is not null;
-        activate.Disabled = detail is null || gate is null || picked is null || !gate.CanActivate(detail.Card, detail.From, picked.Skill);
+        activate.Disabled = picked is null;
     }
 
     private void UseGate(IActivationGate? next)

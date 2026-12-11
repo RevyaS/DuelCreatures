@@ -163,9 +163,9 @@ Shared, both games:
   effect).
 - `SkillListPart.tscn` (Weiss Schwarz, YuGiOh, Vanguard details, which read skills as printed: `PrintedTextInterpreter`; Hololive keeps `SkillTextPart` + `ActivationListPart`):
   one row per skill, keywords (ArC's `CardText`/`Keyword`, through `ISkillTextInterpreter.TextOf`) linked; a tapped
-  keyword opens `KeywordPopup.tscn` with its meaning. A skill usable from the details is picked by tapping its row
-  (darker), and the details' **Activate** button (`%Activate`, outside the skills' scroll, shown only while a skill is
-  picked) uses it. Commands (e.g. **Xyz Summon**) stack above it: `CardCommandsPart`
+  keyword opens `KeywordPopup.tscn` with its meaning. A skill that can be activated now is picked by tapping its row
+  (darker; other rows only read), and the details' **Activate** button (`%Activate`, in `Outside/Actions`, below the
+  details panel so the text keeps its room; shown only while a skill is picked) uses it. Commands (e.g. **Xyz Summon**) stack above it: `CardCommandsPart`
   uses the Buttons placed under it in the details scene (styled there), one per command.
 - The player's own skill is pinned while it's activated or resolved; prompts collapse with a swipe down (chevron bar),
   return with a swipe up or tap.

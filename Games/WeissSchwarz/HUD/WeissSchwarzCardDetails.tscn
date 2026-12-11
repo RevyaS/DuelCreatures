@@ -115,23 +115,36 @@ theme_override_font_sizes/normal_font_size = 32
 fit_content = true
 script = ExtResource("7_l2qbw")
 
-[node name="Actions" type="VBoxContainer" parent="MarginContainer/Content"]
+[node name="Outside" type="Control" parent="."]
 layout_mode = 2
+mouse_filter = 2
+
+[node name="Actions" type="VBoxContainer" parent="Outside"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 12.0
+offset_bottom = 12.0
+grow_horizontal = 2
+grow_vertical = 1
+mouse_filter = 2
 theme_override_constants/separation = 12
 
-[node name="Commands" type="VBoxContainer" parent="MarginContainer/Content/Actions"]
+[node name="Commands" type="VBoxContainer" parent="Outside/Actions"]
 visible = false
 layout_mode = 2
 script = ExtResource("4_4pobn")
 theme_override_constants/separation = 12
 
-[node name="Command" type="Button" parent="MarginContainer/Content/Actions/Commands"]
+[node name="Command" type="Button" parent="Outside/Actions/Commands"]
 custom_minimum_size = Vector2(0, 80)
 layout_mode = 2
 theme_override_font_sizes/font_size = 36
 text = "Xyz Summon"
 
-[node name="Activate" type="Button" parent="MarginContainer/Content/Actions"]
+[node name="Activate" type="Button" parent="Outside/Actions"]
 unique_name_in_owner = true
 visible = false
 custom_minimum_size = Vector2(0, 80)

@@ -60,8 +60,13 @@ public partial class CardDetailsOverlay : Control
     {
         if(!onScreen || !Visible || !ZoneInput.IsClick(e)) return;
         var position = e is InputEventScreenTouch touch ? touch.Position : GetGlobalMousePosition();
-        if(!details.GetGlobalRect().HasPoint(position)) Hide();
+        if(!Holds(position)) Hide();
     }
+
+    // On the details, or on one of their buttons shown outside them (e.g. Activate, below the panel)
+    private bool Holds(Vector2 position)
+        => details.GetGlobalRect().HasPoint(position)
+            || details.Descendants<BaseButton>().Any(button => button.IsVisibleInTree() && button.GetGlobalRect().HasPoint(position));
 
     public void Show(CardDetail detail)
     {
