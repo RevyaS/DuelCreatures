@@ -10,6 +10,12 @@ using Godot;
 /// </summary>
 public partial class ResolvingSkillDetails : Control, ICollapsiblePrompt
 {
+    /// <summary>
+    /// Shown only while the skill asks something (hidden while the board plays what an answer started). Off: shown for as
+    /// long as the skill is used (YuGiOh's, over the board where card details show; inspected cards' details cover it).
+    /// </summary>
+    [Export] public bool OnlyWhileAsking { get; set; } = true;
+
     CardDetailsView? details;
     ResolvingSkills? source;
 
@@ -49,7 +55,7 @@ public partial class ResolvingSkillDetails : Control, ICollapsiblePrompt
     private void Refresh()
     {
         if(!IsNodeReady()) return;
-        if(source?.Current is not { } current || !source.IsAsking || SteppedAside)
+        if(source?.Current is not { } current || (OnlyWhileAsking && !source.IsAsking) || SteppedAside)
         {
             Hide();
             return;

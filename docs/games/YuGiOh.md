@@ -3,7 +3,7 @@
 The behaviour spec for YuGiOh's input (see CLAUDE.md for the shared scenarios). YuGiOh (`YuGiOhMainPhaseStrategy`, `YuGiOhBattlePhaseStrategy`, `YuGiOhResponsesPrompt`, `YuGiOhChoices`):
 
 - Main Phase marks what can be activated (`InputScope.Usable`, the zones' highlight): hand cards with an effect usable
-  from the hand or a spell that can be activated (not cards that can only be summoned or Set, traps included),
+  from the hand (not spells, nor cards that can only be summoned or Set, traps included),
   field cards with an effect or a Set card's activation, and as a whole the piles holding one (Extra Deck
   when an Xyz Summon is offered, Graveyard, banished, Deck).
 - Drag a monster from the hand onto a monster zone: the zone splits into **Summon | Set** labels in its top corners.
@@ -27,3 +27,6 @@ The behaviour spec for YuGiOh's input (see CLAUDE.md for the shared scenarios). 
 - Searches, costs, materials asked by a question: the card selection screen; zones and field cards asked by a
   question: the field selection screen. Tributes and Xyz materials of a summon you started are still tapped on the
   board (numbered, Confirm).
+- The skill being used (yours) shows at the top, where card details show (`%ResolvingSkill`, at the provider's root,
+  `OnlyWhileAsking` off): from activation until it's done, not closable, not in the prompt layer. Tapping a card shows
+  its details over it; closing them shows the skill again.

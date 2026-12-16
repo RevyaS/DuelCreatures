@@ -172,13 +172,12 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, Offered offered)
     #endregion
 
     #region Usable marks
-    // Marks what can be used now: the hand cards that activate (effects, spells), the field cards with an effect or a
+    // Marks what can be used now: the hand cards with an effect usable there, the field cards with an effect or a
     // Set card's activation, and the piles (Extra Deck, Graveyard, banished, Deck) holding a card with one
     private void MarkUsable(InputScope scope)
     {
-        // Only what activates: a hand effect, or a spell activated from the hand; a card that can only be summoned or Set isn't marked
-        scope.Usable(PlayArea.Hand, card => HasActivation(card, PlayArea.Hand)
-            || offered.Any<PlayAbilityRequest>(play => ReferenceEquals(play.Card, card)));
+        // Only a card with an effect usable from the hand; spells, and cards that can only be summoned or Set, aren't marked
+        scope.Usable(PlayArea.Hand, card => HasActivation(card, PlayArea.Hand));
         var places = offered.Of<ActivateSkillRequest>().Select(activation => activation.From)
             .Concat(offered.Of<ActivateSetRequest>().Select(activation => (ICardSpace)activation.Zone))
             .Concat(offered.Any<XyzSummonRequest>(_ => true) ? [ PlayArea.ExtraMonsterDeck ] : [])

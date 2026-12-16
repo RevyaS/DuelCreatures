@@ -139,33 +139,6 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 1
 
-[node name="ResolvingSkill" type="Control" parent="HUD/Prompts"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -450.0
-offset_top = -640.0
-offset_right = 450.0
-offset_bottom = -220.0
-grow_horizontal = 2
-grow_vertical = 0
-script = ExtResource("31_resolving")
-
-[node name="Details" parent="HUD/Prompts/ResolvingSkill" instance=ExtResource("32_details")]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_right = 0.0
-offset_bottom = 0.0
-grow_horizontal = 2
-grow_vertical = 2
-
 [node name="FieldSelect" parent="HUD/Prompts" instance=ExtResource("33_field")]
 unique_name_in_owner = true
 visible = false
@@ -182,6 +155,31 @@ CardDetails = ExtResource("32_details")
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
+
+[node name="ResolvingSkill" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = 500.0
+grow_horizontal = 2
+mouse_filter = 2
+script = ExtResource("31_resolving")
+OnlyWhileAsking = false
+
+[node name="Details" parent="ResolvingSkill" instance=ExtResource("32_details")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="CardDetails" type="Control" parent="."]
 unique_name_in_owner = true
