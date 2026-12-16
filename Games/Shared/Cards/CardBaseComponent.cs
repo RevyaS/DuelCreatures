@@ -92,6 +92,8 @@ public abstract partial class CardBaseComponent : Control
     }
 
     ColorRect Border = null!;
+    // Drawn over the card while it has an outline: the Border itself is covered by the face and the back
+    ReferenceRect OutlineRect = null!;
     Color defaultBorderColor = Colors.Black;
 
     private Color? _outline = null;
@@ -142,6 +144,7 @@ public abstract partial class CardBaseComponent : Control
         Back = GetNode<BackgroundRect>($"%{nameof(Back)}");
         Border = GetNode<ColorRect>($"%{nameof(Border)}");
         defaultBorderColor = Border.Color;
+        OutlineRect = GetNode<ReferenceRect>("%Outline");
         nodesFound = true;
     }
 
@@ -158,6 +161,8 @@ public abstract partial class CardBaseComponent : Control
         FaceColor.Color = _faceColor;
         Front.Texture = TurnLandscapeArt ? TurnedArt.Of(texture, LandscapeArtTurn) : texture;
         Border.Color = _outline ?? defaultBorderColor;
+        OutlineRect.Visible = _outline is not null;
+        if(_outline is { } outline) OutlineRect.BorderColor = outline;
 
         SetSleeveInfo(_sleeveInfo);
     }
