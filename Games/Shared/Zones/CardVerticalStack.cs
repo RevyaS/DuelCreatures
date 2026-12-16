@@ -78,6 +78,7 @@ public partial class CardVerticalStack : PanelContainer, ICardLocation
     protected void Render()
     {
         if(!IsInsideTree() || !IsNodeReady()) return;
+        FindNodes();
         BeforeRender();
         CardCount.Visible = ShowCount;
         CardCount.Text = CountValue.ToString();
@@ -87,11 +88,17 @@ public partial class CardVerticalStack : PanelContainer, ICardLocation
         cardContainer.SetSleeveInfo(SleeveInfo);
     }
 
-    public override void _Ready()
+    // Looked up on every render: a C# rebuild in the editor resets these fields on a node that is already ready.
+    private void FindNodes()
     {
         CardCount = GetNode<Label>($"%{nameof(CardCount)}");
         cardContainer = GetNode<CardContainer>($"%{nameof(CardContainer)}");
         PressArea = GetNode<PressArea>($"%{nameof(PressArea)}");
+    }
+
+    public override void _Ready()
+    {
+        FindNodes();
         PressArea.Pressed += OnPressed;
         Render();
     }
