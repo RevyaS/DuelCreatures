@@ -1,0 +1,29 @@
+# YuGiOh: input scenarios to keep
+
+The behaviour spec for YuGiOh's input (see CLAUDE.md for the shared scenarios). YuGiOh (`YuGiOhMainPhaseStrategy`, `YuGiOhBattlePhaseStrategy`, `YuGiOhResponsesPrompt`, `YuGiOhChoices`):
+
+- Main Phase marks what can be activated (`InputScope.Usable`, the zones' highlight): hand cards with an effect usable
+  from the hand or a spell that can be activated (not cards that can only be summoned or Set, traps included),
+  field cards with an effect or a Set card's activation, and as a whole the piles holding one (Extra Deck
+  when an Xyz Summon is offered, Graveyard, banished, Deck).
+- Drag a monster from the hand onto a monster zone: the zone splits into **Summon | Set** labels in its top corners.
+- Drag a spell onto a spell & trap zone: **Activate | Set**; a trap: **Set** only.
+- "Attack or Defense Position?" (ArC's `BattlePositionQuestion`, which names the zone): two buttons over that zone
+  (`PositionChoice.tscn`, the provider's `PositionChoiceScene`): **Attack** centred on the zone's left edge, **Defense**
+  on its right edge; their looks are set in the scene, their size is `ButtonScale` (ratio of the zone's width), the room
+  above the zone `Gap`.
+- Swipe a monster left for Defense Position, right for Attack Position (right on a face-down one Flip Summons).
+- Effects: tap the card, press the effect in its details; a Set card: press **Activate** in its details. Xyz Summon:
+  open your Extra Deck list, press the monster, press **Xyz Summon** in its details, then tap materials (numbered,
+  Confirm). A tribute summon: drop the monster on a zone, then tap the tributes (numbered, Confirm).
+- Battle: drag from a monster onto the monster to attack; with no opponent monsters, onto the opponent's **hand**
+  (direct attack). Next Phase / End Phase buttons.
+- Chain responses: swipe the effect up on the swipe-up picker, **Cancel** to pass; the chain so far is shown above the
+  prompt (`YuGiOhSwipeUpPicker`'s `%Chain`, in the prompt band above the row), tapping a link shows the effect it activated,
+  without answering. The picker's top is see-through: the opponent's field is enlarged there (`ShowField`, `%FieldFocus`,
+  fitted by the picker's Field exports); in the damage step, both fields.
+- Declare a card name (`Choosing<CardName>`, e.g. Crossout Designator): the card selection screen, one card per name,
+  with its `%Filter` (type to narrow by name; `CardSelectRequest.Filterable`, `YuGiOhCardNameDeclaration`).
+- Searches, costs, materials asked by a question: the card selection screen; zones and field cards asked by a
+  question: the field selection screen. Tributes and Xyz materials of a summon you started are still tapped on the
+  board (numbered, Confirm).
