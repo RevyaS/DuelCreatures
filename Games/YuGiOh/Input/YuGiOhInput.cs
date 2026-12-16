@@ -8,13 +8,16 @@ using ArC.CardGames.YuGiOh;
 public sealed class YuGiOhInput(
     YuGiOhInputProvider player,
     YuGiOhSwipeUpPicker swipeUp,
-    YuGiOhCardTags cardTags)
+    YuGiOhCardTags cardTags,
+    Godot.PackedScene positionChoice)
     : GameInput<YuGiOhInputProvider, YuGiOhGameSession, YuGiOhPlayArea, YuGiOhBoardView>(player)
 {
     /// <summary>Where one effect or option is picked by swiping its card up, the chain shown above while responding.</summary>
     public YuGiOhSwipeUpPicker SwipeUp { get; } = swipeUp;
     /// <summary>The location tags on cards offered to pick.</summary>
     public YuGiOhCardTags CardTags { get; } = cardTags;
+    /// <summary>Makes the Attack | Defense buttons asked over a summon's zone.</summary>
+    public Godot.PackedScene PositionChoice { get; } = positionChoice;
 
     /// <summary>The links of the chain building now, first to last (kept by the input provider from the chain events).</summary>
     public List<ChainLink> Chain { get; } = [];

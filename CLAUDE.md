@@ -178,6 +178,10 @@ YuGiOh (`YuGiOhMainPhaseStrategy`, `YuGiOhBattlePhaseStrategy`, `YuGiOhResponses
   when an Xyz Summon is offered, Graveyard, banished, Deck).
 - Drag a monster from the hand onto a monster zone: the zone splits into **Summon | Set** labels in its top corners.
 - Drag a spell onto a spell & trap zone: **Activate | Set**; a trap: **Set** only.
+- "Attack or Defense Position?" (ArC's `BattlePositionQuestion`, which names the zone): two buttons over that zone
+  (`PositionChoice.tscn`, the provider's `PositionChoiceScene`): **Attack** centred on the zone's left edge, **Defense**
+  on its right edge; their looks are set in the scene, their size is `ButtonScale` (ratio of the zone's width), the room
+  above the zone `Gap`.
 - Swipe a monster left for Defense Position, right for Attack Position (right on a face-down one Flip Summons).
 - Effects: tap the card, press the effect in its details; a Set card: press **Activate** in its details. Xyz Summon:
   open your Extra Deck list, press the monster, press **Xyz Summon** in its details, then tap materials (numbered,

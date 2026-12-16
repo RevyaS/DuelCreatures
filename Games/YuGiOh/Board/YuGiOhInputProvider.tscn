@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3 uid="uid://cdr3i0iyowbxf"]
+[gd_scene load_steps=18 format=3 uid="uid://cdr3i0iyowbxf"]
 
 [ext_resource type="Script" uid="uid://bhfky186db8q7" path="res://Games/YuGiOh/Board/YuGiOhInputProvider.cs" id="1_qtv2h"]
 [ext_resource type="PackedScene" uid="uid://ca1mvs1wcc75x" path="res://Games/YuGiOh/YuGiOhBoardView.tscn" id="1_qxasj"]
@@ -17,6 +17,8 @@
 [ext_resource type="PackedScene" uid="uid://st3pn8iqwu71" path="res://Games/YuGiOh/HUD/Prompts/YuGiOhSwipeUpPicker.tscn" id="36_swipe"]
 [ext_resource type="Script" uid="uid://ch3mfwt2or72k" path="res://Games/Shared/HUD/CardDetailsOverlay.cs" id="90_overlay"]
 
+[ext_resource type="PackedScene" path="res://Games/YuGiOh/HUD/Prompts/PositionChoice.tscn" id="40_position"]
+
 [node name="YuGiOhInputProvider" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -26,6 +28,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_qtv2h")
 CardTags = ExtResource("35_tags")
+PositionChoiceScene = ExtResource("40_position")
 
 [node name="BoardLayout" type="VBoxContainer" parent="."]
 unique_name_in_owner = true

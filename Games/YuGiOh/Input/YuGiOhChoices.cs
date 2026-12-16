@@ -17,9 +17,39 @@ public sealed class YuGiOhChoices(YuGiOhInput input) : GameChoices
     readonly YuGiOhCardSelection cardSelection = new(input);
     readonly YuGiOhCardNameDeclaration cardName = new(input);
 
-    /// <summary>"Declare 1 card name": a card per name on the card selection screen, with a name filter.</summary>
-    public override async Task<IReadOnlyList<T>?> TryChoose<T>(Choosing<T> question)
-        => question is Choosing<CardName> names ? (IReadOnlyList<T>)await cardName.Answer(names) : null;
+    /// <summary>
+    /// "Declare 1 card name": a card per name on the card selection screen, with a name filter. "Attack or Defense
+    /// Position?": the two buttons over the zone the monster is summoned to.
+    /// </summary>
+    public override async Task<IReadOnlyList<T>?> TryChoose<T>(Choosing<T> question) => question switch
+    {
+        Choosing<CardName> names => (IReadOnlyList<T>)await cardName.Answer(names),
+        Choosing<BattlePosition> { Purpose: BattlePositionQuestion asked } positions => (IReadOnlyList<T>?)await ChoosePosition(positions, asked),
+        _ => null,
+    };
+
+    // Attack answers face-up Attack; Defense, face-up Defense (or face-down when that's the only Defense offered)
+    private async Task<IReadOnlyList<BattlePosition>?> ChoosePosition(Choosing<BattlePosition> question, BattlePositionQuestion asked)
+    {
+        BattlePosition? Offered(BattlePosition position) => question.Offered.Contains(position) ? position : null;
+        var attack = Offered(BattlePosition.FaceUpAttack);
+        var defense = Offered(BattlePosition.FaceUpDefense) ?? Offered(BattlePosition.FaceDownDefense);
+        if(attack is null && defense is null) return null;
+
+        // A child of the zone, so it follows the zone wherever the board puts it
+        var zone = (Godot.Control)input.ViewOf(asked.Zone);
+        var buttons = input.PositionChoice.Instantiate<PositionChoice>();
+        zone.AddChild(buttons);
+        try
+        {
+            using var scope = input.Board.Scope().Hint(question.Prompt);
+            return [ await buttons.Ask(zone, attack, defense) ];
+        }
+        finally
+        {
+            buttons.QueueFree();
+        }
+    }
 
     /// <summary>The prompts' wording, in one place.</summary>
     public static class Text
