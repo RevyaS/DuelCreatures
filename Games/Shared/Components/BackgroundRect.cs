@@ -94,6 +94,7 @@ public partial class BackgroundRect : MarginContainer
     private void Render()
     {
         if(!IsNodeReady()) return;
+        FindNodes();
         MarginContainer.AddThemeConstantOverride("margin_left", _marginLeft);
         MarginContainer.AddThemeConstantOverride("margin_right", _marginRight);
         MarginContainer.AddThemeConstantOverride("margin_top", _marginTop);
@@ -104,11 +105,13 @@ public partial class BackgroundRect : MarginContainer
         TextureRect.Visible = TextureMode;
     }
 
-    public override void _Ready()
+    // Looked up on every render: a C# rebuild in the editor resets these fields on a node that is already ready.
+    private void FindNodes()
     {
         ColorRect = GetNode<ColorRect>($"%{nameof(ColorRect)}");
         TextureRect = GetNode<TextureRect>($"%{nameof(TextureRect)}");
         MarginContainer = GetNode<MarginContainer>($"%{nameof(MarginContainer)}");
-        Render();
     }
+
+    public override void _Ready() => Render();
 }
