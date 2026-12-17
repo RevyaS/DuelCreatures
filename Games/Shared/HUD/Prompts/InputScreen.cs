@@ -56,7 +56,8 @@ public abstract partial class InputScreen : Control, ICollapsiblePrompt
     /// <summary>Gives the screen's card lists their scales; a screen with another list sets its own scale too.</summary>
     protected virtual void ApplyCardScales()
     {
-        if(!IsNodeReady() || cardScale <= 0) return;
+        // Inside the tree, not ready: _Ready applies them, before the node counts as ready
+        if(!IsInsideTree() || cardScale <= 0) return;
         if(CardGrid is { } grid) grid.CardScale = cardScale;
     }
 

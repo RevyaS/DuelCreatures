@@ -32,7 +32,7 @@ public partial class YuGiOhSwipeUpPicker : SwipeUpPicker, IFieldFit
     protected override void ApplyCardScales()
     {
         base.ApplyCardScales();
-        if(IsNodeReady() && chainCardScale > 0 && GetNodeOrNull<SelectionGrid>("%Chain") is { } chainGrid) chainGrid.CardScale = chainCardScale;
+        if(IsInsideTree() && chainCardScale > 0 && GetNodeOrNull<SelectionGrid>("%Chain") is { } chainGrid) chainGrid.CardScale = chainCardScale;
     }
 
     [ExportGroup("Field")]
