@@ -95,6 +95,18 @@ public partial class YuGiOhInputProvider : GameInputProvider<YuGiOhGameSession, 
         _ => await base.Act(offered, where),
     };
 
+    /// <summary>
+    /// Cards onto zones in one answer (e.g. Exosister Stella's Special Summon: the card and its zone): placed on the
+    /// enlarged field (FieldSelectScreen), a row card dragged onto a zone, or a tap giving a zone the leftmost card.
+    /// </summary>
+    public async Task<IReadOnlyList<Placement<TCard, TSpace>>> Assign<TCard, TSpace>(Assigning<TCard, TSpace> question)
+        where TCard : CardBase
+        where TSpace : class, ISingleSpace, ICardDestination<TCard>
+    {
+        await Presenter.WhenIdle();
+        return question.Expect(await ResolvingSkills.Asking(() => Screens.FieldSelect.Assign(question)));
+    }
+
     private static bool IsResponseWindow(OpenWindow open)
         => ReferenceEquals(open.Window, YuGiOhWindows.Responses) || ReferenceEquals(open.Window, YuGiOhWindows.Priority) || ReferenceEquals(open.Window, YuGiOhWindows.Summon);
 

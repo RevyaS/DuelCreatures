@@ -30,3 +30,6 @@ The behaviour spec for YuGiOh's input (see CLAUDE.md for the shared scenarios). 
 - The skill being used (yours) shows at the top, where card details show (`%ResolvingSkill`, at the provider's root,
   `OnlyWhileAsking` off): from activation until it's done, not closable, not in the prompt layer. Tapping a card shows
   its details over it; closing them shows the skill again.
+- Cards onto zones in one answer (ArC's `Assign`, e.g. Exosister Stella's Special Summon after its card is chosen): the
+  field selection screen (`YuGiOhInputProvider.Assign`, `FieldSelectScreen.Assign`): drag a row card onto a zone, or tap a
+  zone to give it the leftmost card; tap a placed card to take it back; OK.
