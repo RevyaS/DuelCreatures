@@ -22,10 +22,13 @@ public partial class YuGiOhSwipeUpPicker : SwipeUpPicker, IFieldFit
     /// <summary>1 fits the shown play areas into %FieldFocus; more zooms in on <see cref="FieldZoomCenter"/>.</summary>
     float chainCardScale;
 
-    /// <summary>The size of the cards in the chain (%Chain), as a ratio of the card component's; 0 keeps the layout's.</summary>
+    /// <summary>
+    /// The size of the cards in the chain (%Chain), as a ratio of the card component's. Until set, it reads %Chain's own
+    /// CardScale (as set in the layout), so the inspector shows the size in use.
+    /// </summary>
     [Export(PropertyHint.Range, "0.0, 2.0, 0.01, or_greater")] public float ChainCardScale
     {
-        get => chainCardScale;
+        get => chainCardScale > 0 || !IsInsideTree() ? chainCardScale : GetNodeOrNull<SelectionGrid>("%Chain")?.CardScale ?? 0;
         set { chainCardScale = value; ApplyCardScales(); }
     }
 
