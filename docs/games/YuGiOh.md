@@ -18,6 +18,9 @@ The behaviour spec for YuGiOh's input (see CLAUDE.md for the shared scenarios). 
   Confirm). A tribute summon: drop the monster on a zone, then tap the tributes (numbered, Confirm).
 - Battle: drag from a monster onto the monster to attack; with no opponent monsters, onto the opponent's **hand**
   (direct attack). Next Phase / End Phase buttons.
+- The responses prompt's title says what is about to happen (`YuGiOhResponsesPrompt.Text`): the newest chain link
+  ("Your opponent's X activated (Chain Link 2). Respond?"), the phase ending ("Your Main Phase 1 is ending. Activate an
+  effect?"), the attack declared ("Your opponent's X attacks Y / you directly"), the monster about to be summoned.
 - Chain responses: swipe the effect up on the swipe-up picker, **Cancel** to pass; the chain so far is shown above the
   prompt (`YuGiOhSwipeUpPicker`'s `%Chain`, in the prompt band above the row), tapping a link shows the effect it activated,
   without answering. The picker's top is see-through: the opponent's field is enlarged there (`ShowField`, `%FieldFocus`,

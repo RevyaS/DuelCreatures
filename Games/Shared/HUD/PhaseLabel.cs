@@ -58,7 +58,7 @@ public partial class PhaseLabel : Label, IBindable<GameSession>
     }
 
     // "YuGiOhMainPhase1" -> "Main Phase 1": the type's name in words, without the game's prefix
-    private static string Describe(IPhase phase)
+    public static string Describe(IPhase phase)
     {
         var words = Regex.Replace(phase.GetType().Name, "(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Za-z])(?=[0-9])", " ");
         return Regex.Replace(words, "^(Yu Gi Oh|Vanguard|Hololive) ", "");
