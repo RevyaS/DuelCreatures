@@ -6,37 +6,29 @@ using ArC.CardGames.YuGiOh;
 using Godot;
 
 /// <summary>
-/// YuGiOh's presentation: activations (a card lies back, rises with the activation sound, then goes on: <see cref="Lying"/>,
-/// <see cref="Rise"/>), cards activated from the hand shown to both players first, and Xyz Summons (the monster waits above
+/// YuGiOh's presentation: activations (a card rises with the activation sound, then goes on: <see cref="Rise"/>), cards activated from the hand shown to both players first, and Xyz Summons (the monster waits above
 /// its zone while its materials gather, then lands). See YuGiOhActivations, which plays them.
 /// </summary>
 public sealed class YuGiOhPresentation : GamePresentation
 {
-    /// <summary>How an activated card lies back before it rises.</summary>
-    public CardPose Lying { get; init; } = new(Scale: 1.05f, Upright: 0.7f);
-
-    /// <summary>How long an activated card on the field takes to lie back (<see cref="Lying"/>).</summary>
-    public Transition LieBack { get; init; } = new(0.15f, Easing.EaseOut);
-
     /// <summary>
-    /// An activated card rising (the activation sound plays as it starts), then lying back down and resting: from
-    /// <see cref="Lying"/> to the rest. A card on the field, and a spell played from the hand once over its zone.
+    /// An activated card rising (the activation sound plays as it starts), staying up a moment, then back down where it
+    /// rests. A card on the field, and a spell played from the hand once over its zone.
     /// </summary>
-    public PoseFrames Rise { get; init; } = new(new(0.9f, Easing.EaseInOut),
-        new(0.0f, Scale: 1.05f, Upright: 0.7f),
-        new(0.4f, Lift: new(0, -0.25f), Scale: 1.3f, Upright: 0.95f),
-        new(0.7f, Lift: new(0, -0.25f), Scale: 1.3f, Upright: 0.95f),
-        new(0.85f, Scale: 1.05f, Upright: 0.7f),
+    public PoseFrames Rise { get; init; } = new(new(0.8f, Easing.EaseInOut),
+        new(0.0f),
+        new(0.4f, Lift: new(0, -0.25f), Scale: 1.3f),
+        new(0.75f, Lift: new(0, -0.25f), Scale: 1.3f),
         new(1.0f));
 
     /// <summary>
     /// A card activated from the hand (not played onto a zone, e.g. a monster's effect discarding it) rising where it's shown
-    /// (<see cref="RevealScale"/>), from <see cref="Lying"/>; it stays in its last pose until it goes where the game sends it.
+    /// (<see cref="RevealScale"/>); it stays in its last pose until it goes where the game sends it.
     /// </summary>
     public PoseFrames RiseFromHand { get; init; } = new(new(0.6f, Easing.EaseInOut),
-        new(0.0f, Scale: 1.05f, Upright: 0.7f),
-        new(0.6f, Lift: new(0, -0.2f), Scale: 1.25f, Upright: 0.95f),
-        new(1.0f, Lift: new(0, -0.2f), Scale: 1.25f, Upright: 0.95f));
+        new(0.0f),
+        new(0.6f, Lift: new(0, -0.2f), Scale: 1.25f),
+        new(1.0f, Lift: new(0, -0.2f), Scale: 1.25f));
 
     /// <summary>A card activated from the hand going to where it's shown, turning face up on the way if it was hidden.</summary>
     public Transition RevealFromHand { get; init; } = new(0.35f, Easing.EaseOut);

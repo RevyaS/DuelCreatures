@@ -11,12 +11,12 @@ using Godot;
 /// <summary>
 /// Plays YuGiOh's activations and Xyz Summons on the board, in step with it (timings and poses: <see cref="YuGiOhPresentation"/>):
 /// <list type="bullet">
-/// <item>A card activated where it is (a trap just turned face up, a spell, a monster's effect): it lies back, rises with the
-/// activation sound, and lies back down.</item>
+/// <item>A card activated where it is (a trap just turned face up, a spell, a monster's effect): it rises with the
+/// activation sound, and goes back down.</item>
 /// <item>A card activated from the hand: it comes out of the hand to the middle of its player's field, turning face up if it
-/// was hidden, lies there, rises, and stays up until it goes where the game sends it (e.g. the Graveyard, as a cost).</item>
+/// was hidden, rises, and stays up until it goes where the game sends it (e.g. the Graveyard, as a cost).</item>
 /// <item>A spell played from the hand (<see cref="YuGiOhMoves.PlayFromHand"/>): it turns face up on its way over its zone,
-/// rises there and lies down on it; it isn't activated again in place.</item>
+/// rises there and goes down onto it; it isn't activated again in place.</item>
 /// <item>An Xyz Summon (<see cref="YuGiOhMoves.XyzSummon"/>): the materials stay shown where they were while the monster rises
 /// above its zone, then they go to the zone and the monster lands on them.</item>
 /// </list>
@@ -83,7 +83,7 @@ public sealed class YuGiOhActivations : IDisposable
         else context.Present(() => ActivateInPlace(card, view, context));
     }
 
-    // Lies back, rises with the activation sound, lies back down where it is
+    // Rises with the activation sound, goes back down where it is
     private async Task ActivateInPlace(CardBase card, IZoneView view, PresentationContext context)
     {
         if(shownOnTheWay.Remove(card)) return;
@@ -94,7 +94,6 @@ public sealed class YuGiOhActivations : IDisposable
         var copy = flights.CreateCopy(card, rest, true, view.Sleeve);
         SetHidden(node, true);
 
-        await flights.Travel(copy, rest, () => rest, look.LieBack, weight => CardPose.Lerp(CardPose.Rest, look.Lying, weight));
         context.PlaySfx(YuGiOhSfx.Activation);
         await flights.PlayPoses(copy, () => rest, look.Rise);
 
@@ -102,7 +101,7 @@ public sealed class YuGiOhActivations : IDisposable
         SetHidden(node, false);
     }
 
-    // Out of the hand to the middle of the field, turning face up, lying; rises and stays up until the card moves on
+    // Out of the hand to the middle of the field, turning face up; rises and stays up until the card moves on
     private async Task RevealFromHand(CardBase card, IZoneView hand, PlayAreaBase area, PresentationContext context)
     {
         if(Flights is not { } flights || !Presenter.Animates(context.Side)) return;
@@ -114,7 +113,7 @@ public sealed class YuGiOhActivations : IDisposable
         var copy = flights.CreateCopy(card, from, startsFaceUp, hand.Sleeve);
         SetHidden(node, true);
 
-        await flights.Travel(copy, from, () => shownAt, look.RevealFromHand, Revealing(copy, !startsFaceUp, look.Lying));
+        await flights.Travel(copy, from, () => shownAt, look.RevealFromHand, Revealing(copy, !startsFaceUp));
         context.PlaySfx(YuGiOhSfx.Activation);
         await flights.PlayPoses(copy, () => shownAt, look.RiseFromHand);
 
@@ -132,24 +131,22 @@ public sealed class YuGiOhActivations : IDisposable
         driver.ContextFor(BoardSide.Both).Present(() => presenter.Sightings.Unpark(card));
     }
 
-    // A spell from the hand: over its zone face up, rises there, lies down on it
+    // A spell from the hand: over its zone face up, rises there, goes down onto it
     private async Task PlayFromHand(CardFlight flight)
     {
         var flips = !flight.StartsFaceUp;
         if(flips) flight.Copy.IsFront = false;
-        await flight.Layer.Travel(flight.Copy, flight.From, flight.To, flight.Timing, Revealing(flight.Copy, flips, look.Lying));
+        await flight.Layer.Travel(flight.Copy, flight.From, flight.To, flight.Timing, Revealing(flight.Copy, flips));
         shownOnTheWay.Add(flight.Card);
         flight.Context.PlaySfx(YuGiOhSfx.Activation);
         await flight.Layer.PlayPoses(flight.Copy, flight.To, look.Rise);
     }
 
-    // Towards `end`, turning over halfway when `flips` (narrowing to its edge, then showing its face)
-    private static Func<float, CardPose> Revealing(Card copy, bool flips, CardPose end) => weight =>
+    // Turning over on the way when `flips` (narrowing to its edge, then showing its face)
+    private static Func<float, CardPose>? Revealing(Card copy, bool flips) => !flips ? null : weight =>
     {
-        var pose = CardPose.Lerp(CardPose.Rest, end, weight);
-        if(!flips) return pose;
         if(weight >= 0.5f && GodotObject.IsInstanceValid(copy)) copy.IsFront = true;
-        return pose with { Width = pose.Width * Mathf.Abs(Mathf.Cos(Mathf.Pi * weight)) };
+        return CardPose.Rest with { Width = Mathf.Abs(Mathf.Cos(Mathf.Pi * weight)) };
     };
 
     // The middle of the player's field, upright, RevealScale big

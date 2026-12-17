@@ -36,13 +36,13 @@ The behaviour spec for YuGiOh's input (see CLAUDE.md for the shared scenarios). 
 
 ## Animations (`YuGiOhActivations`, `YuGiOhPresentation`, `YuGiOhBattleLines`)
 
-- An activation (`SkillUseStartedEvent`): the card lies back (`Lying`), rises with `YuGiOhSfx.Activation` and lies back
-  down (`Rise`), on a copy over the board. A Set trap or spell turns face up first (its `CardTurned` flip).
+- An activation (`SkillUseStartedEvent`): the card rises with `YuGiOhSfx.Activation` and goes back down (`Rise`), on a
+  copy over the board. A Set trap or spell turns face up first (its `CardTurned` flip).
 - Activated from the hand (a monster's effect): the card comes out of the hand to the middle of its player's field
-  (`RevealScale`), turning face up on the way if the hand hid it, lies, rises (`RiseFromHand`) and stays up until it
+  (`RevealScale`), turning face up on the way if the hand hid it, rises (`RiseFromHand`) and stays up until it
   moves on (parked: it flies to e.g. the Graveyard from there), or goes back once the activation is done.
 - A spell played from the hand (`YuGiOhMoves.PlayFromHand`): turns face up on its way over its zone, rises there and
-  lies down on it; one the player dragged onto its zone rises in place.
+  goes down onto it; one the player dragged onto its zone rises in place.
 - Xyz Summon (`YuGiOhMoves.XyzSummon`): the materials stay shown where they were; the monster rises from the Extra Deck to
   above its zone (`XyzHoverHeight`, higher than a monster lifted to attack), the materials go to the zone
   (`XyzGather`), then it lands on them fast (`XyzLand`).
