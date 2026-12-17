@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using ArC.CardGames.Components;
 using Godot;
@@ -9,6 +10,25 @@ public class CardSightings
     record Sighting(ICardLocation Location, Transform2D? LeftAt, bool LeftWhileDragged);
 
     readonly Dictionary<CardBase, Sighting> seen = new(ReferenceEqualityComparer.Instance);
+    readonly Dictionary<CardBase, (Transform2D At, Action Release)> parked = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>
+    /// <paramref name="card"/> is shown at <paramref name="at"/> (global) by something outside its zone (e.g. held up while
+    /// it's activated from the hand): its next arrival flies from there, and <paramref name="release"/> takes that showing away.
+    /// </summary>
+    public void Park(CardBase card, Transform2D at, Action release)
+    {
+        Unpark(card);
+        parked[card] = (at, release);
+    }
+
+    /// <summary>Takes away what shows <paramref name="card"/> parked (<see cref="Park"/>), returning where it was; null when it isn't parked.</summary>
+    public Transform2D? Unpark(CardBase card)
+    {
+        if(!parked.Remove(card, out var shown)) return null;
+        shown.Release();
+        return shown.At;
+    }
 
     public void Arrived(CardBase card, ICardLocation location)
     {

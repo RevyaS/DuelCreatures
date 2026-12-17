@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using ArC.CardGames.Components;
 using ArC.CardGames.YuGiOh;
 using Godot;
@@ -17,6 +18,18 @@ public partial class YuGiOhBattleLines : ZoneLinesLayer, IBindable<YuGiOhGameSes
     /// <summary>Seconds the board waits once an attack is drawn, so it can be seen (a bot's too).</summary>
     [Export] public float AttackHold { get; set; } = 0.3f;
 
+    /// <summary>
+    /// The attacking monster lunges at what it attacks once the line is drawn: it turns to face it while drawing back
+    /// (<see cref="LungeWindBack"/>), dashes most of the way there (<see cref="LungeReach"/>), and goes back. Seconds in all.
+    /// </summary>
+    [Export] public float LungeTime { get; set; } = 0.5f;
+    /// <summary>How far the monster draws back before it dashes, in its own heights.</summary>
+    [Export] public float LungeWindBack { get; set; } = 0.15f;
+    /// <summary>How far the dash goes, as a ratio of the way to what it attacks.</summary>
+    [Export] public float LungeReach { get; set; } = 0.7f;
+    /// <summary>How big the monster grows while it lunges.</summary>
+    [Export] public float LungeScale { get; set; } = 1.15f;
+
     readonly List<IDisposable> subscriptions = [];
 
     public void Bind(YuGiOhGameSession session)
@@ -31,14 +44,49 @@ public partial class YuGiOhBattleLines : ZoneLinesLayer, IBindable<YuGiOhGameSes
             // A direct attack is on the defending player: their hand stands for them
             ICardSpace target = attack.Target is { } monster ? monster : board.OpponentAreaOf(attack.PlayArea).Hand;
             var (from, to) = (driver.ViewOf(attack.Attacker), driver.ViewOf(target));
+            var side = driver.SideOf(attack.PlayArea);
             presentation.Present(async () =>
             {
                 Draw((Control)from, (Control)to, Speed, TextureScale);
                 Target(to);
+                if(Presenter.Animates(side)) await Lunge(from, (Control)to, presentation.Presenter.Flights);
                 await ToSignal(GetTree().CreateTimer(AttackHold), SceneTreeTimer.SignalName.Timeout);
             });
         }));
         subscriptions.Add(session.EventBus.Subscribe<BattleEnded>(_ => presentation.Present(Clear)));
+    }
+
+    // A copy of the attacker turns to face the target, draws back, dashes at it and goes back; the monster shows again after
+    private async Task Lunge(IZoneView attacker, Control target, CardFlightLayer? flights)
+    {
+        if(flights is null || attacker.Displayed.Cards.Count == 0) return;
+        var shown = attacker.Displayed.Cards[0];
+        var node = attacker.FindCardNode(shown.Card);
+        if(node is null) return;
+
+        var rest = node.GetGlobalTransform();
+        var size = SizeConstants.CardDefaultSize;
+        var center = rest * (size / 2);
+        var toTarget = target.GetGlobalRect().GetCenter() - center;
+        var height = rest.Y.Length() * size.Y;
+        if(toTarget == Vector2.Zero || height <= 0) return;
+
+        // The card's top towards the target
+        var up = -rest.Y.Normalized();
+        var facing = Mathf.RadToDeg(up.AngleTo(toTarget));
+        var away = -toTarget.Normalized() * LungeWindBack;
+        var reach = toTarget * LungeReach / height;
+        var frames = new PoseFrames(new(LungeTime, Easing.EaseInOut),
+            new(0.0f),
+            new(0.35f, Lift: away, RotationDeg: facing, Scale: LungeScale),
+            new(0.55f, Lift: reach, RotationDeg: facing, Scale: LungeScale),
+            new(1.0f));
+
+        var copy = flights.CreateCopy(shown.Card, rest, node.IsFront, node.SleeveInfo);
+        node.Modulate = Colors.Transparent;
+        await flights.PlayPoses(copy, () => rest, frames);
+        copy.QueueFree();
+        if(IsInstanceValid(node)) node.Modulate = Colors.White;
     }
 
     private void Unbind()

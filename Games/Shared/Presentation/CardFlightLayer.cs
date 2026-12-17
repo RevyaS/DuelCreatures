@@ -12,12 +12,17 @@ public partial class CardFlightLayer : Control
     const string CardScenePath = "res://Games/Shared/Cards/Card.tscn";
 
     // Flies a copy of `card` from `from` to wherever `to` says (re-read every frame, so it
-    // follows a destination that's still moving, e.g. a hand re-spacing its cards)
+    // follows a destination that's still moving, e.g. a hand re-spacing its cards); along `path` when the move has one
     public async Task Fly(CardBase card, Transform2D from, Func<Transform2D> to, Transition transition,
-        bool faceUp, SleeveInfo? sleeve)
+        bool faceUp, SleeveInfo? sleeve, Func<Card, Task>? path = null)
     {
-        var copy = CreateCopy(CardScenes.Create(card), faceUp, sleeve);
-        Place(copy, from);
+        var copy = CreateCopy(card, from, faceUp, sleeve);
+        if(path is not null)
+        {
+            await path(copy);
+            copy.QueueFree();
+            return;
+        }
 
         var tween = CreateTween();
         if(transition.Delay > 0)
@@ -123,6 +128,72 @@ public partial class CardFlightLayer : Control
 
         await ToSignal(tween, Tween.SignalName.Finished);
     }
+
+    /// <summary>A copy of <paramref name="card"/> shown at <paramref name="at"/> (global) above the board; the caller frees it.</summary>
+    public Card CreateCopy(CardBase card, Transform2D at, bool faceUp, SleeveInfo? sleeve)
+    {
+        var copy = CreateCopy(CardScenes.Create(card), faceUp, sleeve);
+        Place(copy, at);
+        return copy;
+    }
+
+    /// <summary>Shows <paramref name="copy"/> in <paramref name="pose"/> about <paramref name="rest"/> (global).</summary>
+    public void Pose(Control copy, Transform2D rest, CardPose pose) => Place(copy, Posed(rest, pose));
+
+    /// <summary>The global transform of a card resting at <paramref name="rest"/> once in <paramref name="pose"/> (about its centre).</summary>
+    public static Transform2D Posed(Transform2D rest, CardPose pose)
+    {
+        var size = SizeConstants.CardDefaultSize;
+        var center = size / 2;
+        var shape = new Transform2D(Mathf.DegToRad(pose.RotationDeg), new Vector2(pose.Scale * pose.Width, pose.Scale * pose.Upright), 0, Vector2.Zero);
+        var local = new Transform2D(0, center) * shape * new Transform2D(0, -center);
+        var lift = pose.Lift * rest.Y.Length() * size.Y;
+        return new Transform2D(0, lift) * rest * local;
+    }
+
+    /// <summary>
+    /// Takes <paramref name="copy"/> through <paramref name="frames"/> about <paramref name="rest"/> (re-read every frame);
+    /// <paramref name="onFrame"/> runs as each pose (by index) is reached.
+    /// </summary>
+    public async Task PlayPoses(Control copy, Func<Transform2D> rest, PoseFrames frames, Action<int>? onFrame = null)
+    {
+        var poses = frames.Poses;
+        if(poses.Length == 0) return;
+        Pose(copy, rest(), poses[0]);
+        if(poses.Length < 2) return;
+
+        var timing = frames.Timing;
+        var tween = CreateTween();
+        if(timing.Delay > 0) tween.TweenInterval(timing.Delay);
+        for(int i = 1; i < poses.Length; i++)
+        {
+            var (from, to) = (poses[i - 1], poses[i]);
+            tween.TweenMethod(Callable.From<float>(weight =>
+                {
+                    if(IsInstanceValid(copy)) Pose(copy, rest(), CardPose.Lerp(from, to, weight));
+                }), 0f, 1f, Duration((to.At - from.At) * timing.Duration))
+                .SetTrans(timing.Ease.ToTransitionType())
+                .SetEase(timing.Ease.ToEaseType());
+            if(onFrame is not null)
+            {
+                var frameIndex = i;
+                tween.TweenCallback(Callable.From(() => onFrame(frameIndex)));
+            }
+        }
+        await ToSignal(tween, Tween.SignalName.Finished);
+    }
+
+    /// <summary>
+    /// Moves <paramref name="copy"/> from <paramref name="from"/> to <paramref name="to"/> (global, re-read every frame) over
+    /// <paramref name="transition"/>, shaped on the way by <paramref name="pose"/> (of the eased weight, 0 to 1), if given.
+    /// </summary>
+    public Task Travel(Control copy, Transform2D from, Func<Transform2D> to, Transition transition, Func<float, CardPose>? pose = null)
+        => Animate(transition, weight =>
+        {
+            if(!IsInstanceValid(copy)) return;
+            var at = from.InterpolateWith(to(), weight);
+            Place(copy, pose is null ? at : Posed(at, pose(weight)));
+        });
 
     public SignalAwaiter Wait(float seconds)
     {

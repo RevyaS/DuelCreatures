@@ -26,6 +26,14 @@ public class Presenter
     // Where card flights are drawn; without one, moves just apply their end state
     public CardFlightLayer? Flights { get; set; }
 
+    readonly Dictionary<CardMove, CardPath> paths = [];
+
+    /// <summary>Cards moving as <paramref name="move"/> fly along <paramref name="path"/> instead of straight to where they go.</summary>
+    public void UsePath(CardMove move, CardPath path) => paths[move] = path;
+
+    /// <summary>The path cards moving as <paramref name="move"/> fly along (<see cref="UsePath"/>); null: straight.</summary>
+    public CardPath? PathOf(CardMove move) => paths.GetValueOrDefault(move);
+
     // Animations that outlive their step (staggered moves); the queue isn't idle until they end
     public void Track(Task animation)
     {

@@ -98,12 +98,16 @@ ArC session ── CardsMoved / CardTurned / DeckShuffled ──▶ ArcDriver �
   gated by `IActivationGate`. Prompt panels sit in a `PromptLayer` (swipe down collapses, swipe up/tap restores) with
   `ResolvingSkillDetails` (the player's own skill pinned while it's activated or resolved).
 - **Presentation and sounds:** each game has one `GamePresentation` (`Games/Shared/Presentation/`; `VanguardPresentation`,
-  `WeissSchwarzPresentation`, the others `DefaultPresentation`), returned by its `BoardView.Presentation`: its moves'
+  `WeissSchwarzPresentation`, `YuGiOhPresentation`, the others `DefaultPresentation`), returned by its `BoardView.Presentation`: its moves'
   timings (`Moves`), sound files (`SfxStreams`), volumes (`SfxBalance`, a ratio per cue), burst spacing (`SfxSpacings`),
   which move reasons animate, sound and hold (`ShowMoves`) and which events sound (`Sounds`: `BoardSounds.On<TEvent>(cue,
   when, where)`, played in step with the board, on the side the event happened). The board registers it when ready and
   applies it when it shows a game. `CommonSfx` (Draw, Shuffle) and `sounds.Common()` are shared. Move sounds by reason are `ArcDriver.Sound`; only the player's input sounds from its code.
   Every board scene has a `%SfxPlayer`.
+  A move that isn't straight from A to B flies along a `CardPath` (`Presenter.UsePath(move, path)`: it gets the flight's
+  copy, ends and timing; `CardFlightLayer.Travel`/`PlayPoses` move it through `CardPose`s: lift, turn, scale, turned over
+  (`Width`), lying back (`Upright`)). A card held up outside its zone is parked (`CardSightings.Park`): its next arrival
+  flies from there.
 - **Looks:** `CardGameStyle` resources (`Games/<Game>/<Game>Style.tres`: card scene, art folder, default sleeve,
   sleeve choices), registered by card type in `Games/CardGames.cs`. Card faces: `CardFaceText` labels (unique names)
   bound and filled by the game's `Card` subclass (`FindNodes`, `ShowFace`), in `CardFacePanel`s; no script per text.
@@ -127,7 +131,9 @@ The rewrite may rename or reshape these; whatever replaces them must still give 
   `SkillStarting`/`SkillFinished` (with `Owner`, `Step`), Vanguard `AttackDeclared`/`BoostDeclared`/`BattleEnded`,
   `SkillStarting`/`SkillFinished`.
 - **Move reasons** mapped to animations, sounds and pauses in `VanguardPresentation.ShowMoves` (and `WeissSchwarzPresentation`). A new or
-  renamed reason must be mapped again. YuGiOh maps none yet (its moves use `ArcDriver`'s defaults).
+  renamed reason must be mapped again. YuGiOh maps a spell played from the hand and an Xyz Summon (`YuGiOhPresentation`),
+  flown along paths (`Presenter.UsePath`, `CardPath`) by `YuGiOhActivations`, which also reads `SkillUseStartedEvent`
+  (activation animations), `ChainLinkAdded`/`SkillUseEndedEvent` and moves into a `Transit` (Xyz materials).
 - **Session builders** (`YuGiOhSessionBuilder`, `VanguardSessionBuilder`) taking each player's `IPlayerInput` lazily
   (ArC's `PlayerInputs`). The input providers implement `IPlayerInput` (the four questions) and keep their own
   `PlayArea`/`OpponentPlayArea`, set by `Activate`.

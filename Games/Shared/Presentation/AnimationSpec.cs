@@ -69,3 +69,31 @@ public static class EasingExtensions
         _ => Tween.EaseType.Out,
     };
 }
+
+/// <summary>
+/// One pose of a card relative to where it rests, about the card's centre. <paramref name="Lift"/> moves it on the screen, in
+/// its own heights (negative Y is up); <paramref name="RotationDeg"/> turns it; <paramref name="Scale"/> grows it;
+/// <paramref name="Width"/> narrows it (0: edge on, halfway through a turn over); <paramref name="Upright"/> shortens it
+/// (1 standing, below 1 lying back as if on a table seen from in front). <paramref name="At"/> is where it is in its
+/// <see cref="PoseFrames"/>, from 0 to 1.
+/// </summary>
+public record CardPose(float At = 0, Vector2 Lift = default, float RotationDeg = 0, float Scale = 1, float Width = 1, float Upright = 1)
+{
+    /// <summary>The card as it rests.</summary>
+    public static readonly CardPose Rest = new();
+
+    public static CardPose Lerp(CardPose from, CardPose to, float weight) => new(
+        Mathf.Lerp(from.At, to.At, weight),
+        from.Lift.Lerp(to.Lift, weight),
+        Mathf.Lerp(from.RotationDeg, to.RotationDeg, weight),
+        Mathf.Lerp(from.Scale, to.Scale, weight),
+        Mathf.Lerp(from.Width, to.Width, weight),
+        Mathf.Lerp(from.Upright, to.Upright, weight));
+}
+
+/// <summary>Like <c>@keyframes</c> of <see cref="CardPose"/>s: the card goes through them in order, over the timing.</summary>
+public record PoseFrames(Transition Timing, params CardPose[] Poses)
+{
+    /// <summary>Its last pose: where it ends.</summary>
+    public CardPose End => Poses.Length > 0 ? Poses[^1] : CardPose.Rest;
+}

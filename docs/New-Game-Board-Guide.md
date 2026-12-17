@@ -80,6 +80,10 @@ registers it and applies it. Override what the game has:
   before the game goes on. The most specific registered reason type wins. A reason that moves cards to several places
   (a request or procedure being resolved) is told apart by its zones: `.Animate<VanguardBattle, GuardZone, DropZone>(…)`,
   checked first. Moves to the hand and the deck have defaults.
+- A move with more to it than a flight (shown on the way, waiting for other cards): give its `CardMove` a path,
+  `presenter.UsePath(move, flight => …)` (`CardPath`, `CardFlight`), moving `flight.Copy` with `CardFlightLayer.Travel` and
+  `PlayPoses` (`CardPose`, `PoseFrames`). Animations not tied to a move (an activation) are presented from the game's
+  events, on a copy (`CardFlightLayer.CreateCopy`) with the card's node hidden meanwhile. See `YuGiOhActivations`.
 
 ## 2. Play area scene
 

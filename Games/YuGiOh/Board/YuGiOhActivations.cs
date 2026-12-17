@@ -1,0 +1,227 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using ArC.CardGames.Components;
+using ArC.CardGames.Predefined.Common;
+using ArC.CardGames.Skills;
+using ArC.CardGames.YuGiOh;
+using Godot;
+
+/// <summary>
+/// Plays YuGiOh's activations and Xyz Summons on the board, in step with it (timings and poses: <see cref="YuGiOhPresentation"/>):
+/// <list type="bullet">
+/// <item>A card activated where it is (a trap just turned face up, a spell, a monster's effect): it lies back, rises with the
+/// activation sound, and lies back down.</item>
+/// <item>A card activated from the hand: it comes out of the hand to the middle of its player's field, turning face up if it
+/// was hidden, lies there, rises, and stays up until it goes where the game sends it (e.g. the Graveyard, as a cost).</item>
+/// <item>A spell played from the hand (<see cref="YuGiOhMoves.PlayFromHand"/>): it turns face up on its way over its zone,
+/// rises there and lies down on it; it isn't activated again in place.</item>
+/// <item>An Xyz Summon (<see cref="YuGiOhMoves.XyzSummon"/>): the materials stay shown where they were while the monster rises
+/// above its zone, then they go to the zone and the monster lands on them.</item>
+/// </list>
+/// </summary>
+public sealed class YuGiOhActivations : IDisposable
+{
+    readonly YuGiOhGameSession session;
+    readonly ArcDriver driver;
+    readonly YuGiOhPresentation look;
+    readonly Presenter presenter;
+    readonly List<IDisposable> subscriptions = [];
+
+    // Spells whose activation their flight from the hand already showed
+    readonly HashSet<CardBase> shownOnTheWay = new(ReferenceEqualityComparer.Instance);
+    // Xyz materials that left their zones and haven't gone under their monster yet: as the game moved them, and as shown
+    readonly List<CardBase> gathering = [];
+    readonly Dictionary<CardBase, IReadOnlyList<CardBase>> materialsOf = new(ReferenceEqualityComparer.Instance);
+    readonly Dictionary<CardBase, Card> shownMaterials = new(ReferenceEqualityComparer.Instance);
+
+    public YuGiOhActivations(YuGiOhGameSession session, ArcDriver driver, YuGiOhPresentation look)
+    {
+        this.session = session;
+        this.driver = driver;
+        this.look = look;
+        presenter = driver.ContextFor(BoardSide.Both).Presenter;
+        presenter.UsePath(YuGiOhMoves.PlayFromHand, PlayFromHand);
+        presenter.UsePath(YuGiOhMoves.XyzSummon, XyzSummon);
+
+        var events = session.EventBus;
+        subscriptions.Add(events.Subscribe<SkillUseStartedEvent>(started =>
+        {
+            OnActivated(started.Run);
+            return Task.CompletedTask;
+        }));
+        // Activated from the hand: once its costs are paid the card is wherever they sent it; if it's still in the hand, it goes back
+        subscriptions.Add(events.Subscribe<ChainLinkAdded>(added =>
+        {
+            LetGo(added.Link.Run);
+            return Task.CompletedTask;
+        }));
+        subscriptions.Add(events.Subscribe<SkillUseEndedEvent>(ended =>
+        {
+            LetGo(ended.Run);
+            return Task.CompletedTask;
+        }));
+        subscriptions.Add(events.Subscribe<CardsMoved>(moved =>
+        {
+            OnMoved(moved);
+            return Task.CompletedTask;
+        }));
+    }
+
+    private CardFlightLayer? Flights => presenter.Flights;
+
+    #region Activations
+    private void OnActivated(SkillRun run)
+    {
+        var (card, from) = (run.Activation.Card, run.Activation.From);
+        if(!driver.Shows(from)) return;
+        var area = session.PlayAreaOf(run.Player);
+        var context = driver.ContextFor(driver.SideOf(area));
+        var view = driver.ViewOf(from);
+        if(from is Hand) context.Present(() => RevealFromHand(card, view, area, context));
+        else context.Present(() => ActivateInPlace(card, view, context));
+    }
+
+    // Lies back, rises with the activation sound, lies back down where it is
+    private async Task ActivateInPlace(CardBase card, IZoneView view, PresentationContext context)
+    {
+        if(shownOnTheWay.Remove(card)) return;
+        if(Flights is not { } flights || !Presenter.Animates(context.Side)) return;
+
+        var node = view.FindCardNode(card);
+        var rest = node?.GetGlobalTransform() ?? view.GetCardTransform(card);
+        var copy = flights.CreateCopy(card, rest, true, view.Sleeve);
+        SetHidden(node, true);
+
+        await flights.Travel(copy, rest, () => rest, look.LieBack, weight => CardPose.Lerp(CardPose.Rest, look.Lying, weight));
+        context.PlaySfx(YuGiOhSfx.Activation);
+        await flights.PlayPoses(copy, () => rest, look.Rise);
+
+        copy.QueueFree();
+        SetHidden(node, false);
+    }
+
+    // Out of the hand to the middle of the field, turning face up, lying; rises and stays up until the card moves on
+    private async Task RevealFromHand(CardBase card, IZoneView hand, PlayAreaBase area, PresentationContext context)
+    {
+        if(Flights is not { } flights || !Presenter.Animates(context.Side)) return;
+
+        var node = hand.FindCardNode(card);
+        var from = node?.GetGlobalTransform() ?? hand.GetCardTransform(card);
+        var startsFaceUp = node?.IsFront ?? false;
+        var shownAt = RevealSpot(area);
+        var copy = flights.CreateCopy(card, from, startsFaceUp, hand.Sleeve);
+        SetHidden(node, true);
+
+        await flights.Travel(copy, from, () => shownAt, look.RevealFromHand, Revealing(copy, !startsFaceUp, look.Lying));
+        context.PlaySfx(YuGiOhSfx.Activation);
+        await flights.PlayPoses(copy, () => shownAt, look.RiseFromHand);
+
+        presenter.Sightings.Park(card, CardFlightLayer.Posed(shownAt, look.RiseFromHand.End), () =>
+        {
+            copy.QueueFree();
+            SetHidden(node, false);
+        });
+    }
+
+    // The card held up from the hand goes back to it, unless it already went somewhere (its arrival took it down)
+    private void LetGo(SkillRun run)
+    {
+        var card = run.Activation.Card;
+        driver.ContextFor(BoardSide.Both).Present(() => presenter.Sightings.Unpark(card));
+    }
+
+    // A spell from the hand: over its zone face up, rises there, lies down on it
+    private async Task PlayFromHand(CardFlight flight)
+    {
+        var flips = !flight.StartsFaceUp;
+        if(flips) flight.Copy.IsFront = false;
+        await flight.Layer.Travel(flight.Copy, flight.From, flight.To, flight.Timing, Revealing(flight.Copy, flips, look.Lying));
+        shownOnTheWay.Add(flight.Card);
+        flight.Context.PlaySfx(YuGiOhSfx.Activation);
+        await flight.Layer.PlayPoses(flight.Copy, flight.To, look.Rise);
+    }
+
+    // Towards `end`, turning over halfway when `flips` (narrowing to its edge, then showing its face)
+    private static Func<float, CardPose> Revealing(Card copy, bool flips, CardPose end) => weight =>
+    {
+        var pose = CardPose.Lerp(CardPose.Rest, end, weight);
+        if(!flips) return pose;
+        if(weight >= 0.5f && GodotObject.IsInstanceValid(copy)) copy.IsFront = true;
+        return pose with { Width = pose.Width * Mathf.Abs(Mathf.Cos(Mathf.Pi * weight)) };
+    };
+
+    // The middle of the player's field, upright, RevealScale big
+    private Transform2D RevealSpot(PlayAreaBase area)
+    {
+        var center = driver.AreaViews.TryGetValue(area, out var view)
+            ? view.GetGlobalRect().GetCenter()
+            : Flights!.GetGlobalRect().GetCenter();
+        var scale = look.RevealScale;
+        return new Transform2D(0, new Vector2(scale, scale), 0, center - SizeConstants.CardDefaultSize * scale / 2);
+    }
+    #endregion
+
+    #region Xyz Summons
+    private void OnMoved(CardsMoved moved)
+    {
+        // A material leaving its zone for the summon's transit: still shown there until the monster gathers it
+        if(moved.To is Transit && driver.Shows(moved.From))
+        {
+            var view = driver.ViewOf(moved.From);
+            var context = driver.ContextFor(driver.SideOf(moved.PlayArea));
+            foreach(var material in moved.Cards)
+            {
+                gathering.Add(material);
+                context.Present(() => KeepShowing(material, view, context));
+            }
+        }
+        if(moved.Reason is XyzSummonRequest)
+        {
+            foreach(var monster in moved.Cards) materialsOf[monster] = gathering.ToList();
+            gathering.Clear();
+        }
+    }
+
+    private void KeepShowing(CardBase material, IZoneView zone, PresentationContext context)
+    {
+        if(Flights is not { } flights || !Presenter.Animates(context.Side)) return;
+        var node = zone.FindCardNode(material);
+        var at = node?.GetGlobalTransform() ?? presenter.Sightings.LastTransform(material) ?? zone.GetCardTransform(material);
+        shownMaterials[material] = flights.CreateCopy(material, at, node?.IsFront ?? true, zone.Sleeve);
+    }
+
+    // Up above its zone, the materials go to the zone, then it lands on them
+    private async Task XyzSummon(CardFlight flight)
+    {
+        var waiting = new CardPose(Lift: new(0, -look.XyzHoverHeight), Scale: look.XyzHoverScale);
+        Transform2D Above() => CardFlightLayer.Posed(flight.To(), waiting);
+
+        await flight.Layer.Travel(flight.Copy, flight.From, Above, flight.Timing);
+        var materials = materialsOf.Remove(flight.Card, out var cards) ? cards : [];
+        await Task.WhenAll(materials.Select(material => Gather(material, flight)));
+        await flight.Layer.Travel(flight.Copy, Above(), flight.To, look.XyzLand);
+    }
+
+    private async Task Gather(CardBase material, CardFlight flight)
+    {
+        if(!shownMaterials.Remove(material, out var copy)) return;
+        await flight.Layer.Travel(copy, copy.GetGlobalTransform(), flight.To, look.XyzGather);
+        copy.QueueFree();
+    }
+    #endregion
+
+    private static void SetHidden(Card? node, bool hidden)
+    {
+        if(node is not null && GodotObject.IsInstanceValid(node)) node.Modulate = hidden ? Colors.Transparent : Colors.White;
+    }
+
+    public void Dispose()
+    {
+        foreach(var subscription in subscriptions) subscription.Dispose();
+        subscriptions.Clear();
+        foreach(var copy in shownMaterials.Values.Where(GodotObject.IsInstanceValid)) copy.QueueFree();
+        shownMaterials.Clear();
+    }
+}

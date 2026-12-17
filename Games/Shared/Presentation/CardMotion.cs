@@ -47,11 +47,14 @@ public static class CardMotion
         var presenter = context.Presenter;
         var sightings = presenter.Sightings;
         var lastLocation = sightings.LastLocation(card);
+        // Held up somewhere outside its zone (e.g. while activated from the hand): it leaves from there
+        var parkedAt = sightings.Unpark(card);
 
         // A node still showing the card wins (e.g. a guard still in the guard zone),
         // then where it was last seen, then the fallback's slot
         var sourceNode = lastLocation?.FindCardNode(card) ?? fallbackSource?.FindCardNode(card);
-        Transform2D? from = sourceNode?.GetGlobalTransform()
+        Transform2D? from = parkedAt
+            ?? sourceNode?.GetGlobalTransform()
             ?? sightings.LastTransform(card)
             ?? fallbackSource?.GetCardTransform(card);
         var droppedByPlayer = sightings.WasDroppedByPlayer(card) && fallbackSource?.FindCardNode(card) is null;
@@ -69,11 +72,16 @@ public static class CardMotion
         SetHidden(node, true);
         SetHidden(sourceNode, true);
 
-        var transition = PresentationConfig.TimingOf(pickMove(source));
+        var move = pickMove(source);
+        var transition = PresentationConfig.TimingOf(move);
         // A pile shows only its top card, so a card arriving under it (or leaving from under it) has no node: the
         // zones' own sleeve, so a face-down flight shows the side's sleeve, not the default one
         var zoneSleeve = (destination as IZoneView)?.Sleeve ?? (source as IZoneView)?.Sleeve;
-        var flight = Fly(flights, card, from.Value, destination, node, sourceNode, transition, faceUp, zoneSleeve);
+        var path = presenter.PathOf(move);
+        var startsFaceUp = source is not (HandZone { HideCards: true } or StackZone { HideCards: true } or LineZone { HideCards: true });
+        var flight = Fly(flights, card, from.Value, destination, node, sourceNode, transition, faceUp, zoneSleeve,
+            path is null ? null : copy => path(new CardFlight(card, copy, from.Value,
+                () => IsAlive(node) ? node!.GetGlobalTransform() : destination.GetCardTransform(card), transition, startsFaceUp, context, flights)));
 
         // Staggered moves overlap: start the next one after the stagger, the queue
         // still waits for every flight before it counts as idle
@@ -89,14 +97,14 @@ public static class CardMotion
     }
 
     private static async Task Fly(CardFlightLayer flights, CardBase card, Transform2D from, ICardLocation destination,
-        Card? node, Card? sourceNode, Transition transition, bool? faceUp, SleeveInfo? zoneSleeve)
+        Card? node, Card? sourceNode, Transition transition, bool? faceUp, SleeveInfo? zoneSleeve, Func<Card, Task>? path)
     {
         var isFront = faceUp ?? (IsAlive(node) ? node!.IsFront : true);
         SleeveInfo? sleeve = (IsAlive(node) ? node!.SleeveInfo : null) ?? (IsAlive(sourceNode) ? sourceNode!.SleeveInfo : null) ?? zoneSleeve;
 
         await flights.Fly(card, from,
             () => IsAlive(node) ? node!.GetGlobalTransform() : destination.GetCardTransform(card),
-            transition, isFront, sleeve);
+            transition, isFront, sleeve, path);
 
         SetHidden(node, false);
         SetHidden(sourceNode, false);
