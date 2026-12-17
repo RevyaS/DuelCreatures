@@ -22,6 +22,14 @@ public class CardSightings
         parked[card] = (at, release);
     }
 
+    /// <summary>Takes away every parked card (<see cref="Park"/>), returning them.</summary>
+    public IReadOnlyList<CardBase> UnparkAll()
+    {
+        var cards = new List<CardBase>(parked.Keys);
+        foreach(var card in cards) Unpark(card);
+        return cards;
+    }
+
     /// <summary>Takes away what shows <paramref name="card"/> parked (<see cref="Park"/>), returning where it was; null when it isn't parked.</summary>
     public Transform2D? Unpark(CardBase card)
     {

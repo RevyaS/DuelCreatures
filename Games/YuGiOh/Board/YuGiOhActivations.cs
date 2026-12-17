@@ -33,7 +33,8 @@ public sealed class YuGiOhActivations : IDisposable
     readonly HashSet<CardBase> shownOnTheWay = new(ReferenceEqualityComparer.Instance);
     // Xyz materials that left their zones and haven't gone under their monster yet: as the game moved them, and as shown
     readonly List<CardBase> gathering = [];
-    readonly Dictionary<CardBase, IReadOnlyList<CardBase>> materialsOf = new(ReferenceEqualityComparer.Instance);
+    // Each Xyz Summon's materials, in the order the summons were made (their flights play in that order)
+    readonly Queue<IReadOnlyList<CardBase>> summonMaterials = new();
     readonly Dictionary<CardBase, Card> shownMaterials = new(ReferenceEqualityComparer.Instance);
 
     public YuGiOhActivations(YuGiOhGameSession session, ArcDriver driver, YuGiOhPresentation look)
@@ -62,6 +63,9 @@ public sealed class YuGiOhActivations : IDisposable
             LetGo(ended.Run);
             return Task.CompletedTask;
         }));
+        // Nothing shown above the board outlives a settled game: whatever wasn't gathered or let go is taken away (and named)
+        events.Settled += OnSettled;
+        subscriptions.Add(new Disposable(() => events.Settled -= OnSettled));
         subscriptions.Add(events.Subscribe<CardsMoved>(moved =>
         {
             OnMoved(moved);
@@ -176,7 +180,7 @@ public sealed class YuGiOhActivations : IDisposable
         }
         if(moved.Reason is XyzSummonRequest)
         {
-            foreach(var monster in moved.Cards) materialsOf[monster] = gathering.ToList();
+            summonMaterials.Enqueue(gathering.ToList());
             gathering.Clear();
         }
     }
@@ -196,7 +200,7 @@ public sealed class YuGiOhActivations : IDisposable
         Transform2D Above() => CardFlightLayer.Posed(flight.To(), waiting);
 
         await flight.Layer.Travel(flight.Copy, flight.From, Above, flight.Timing);
-        var materials = materialsOf.Remove(flight.Card, out var cards) ? cards : [];
+        var materials = summonMaterials.TryDequeue(out var cards) ? cards : [];
         await Task.WhenAll(materials.Select(material => Gather(material, flight)));
         await flight.Layer.Travel(flight.Copy, Above(), flight.To, look.XyzLand);
     }
@@ -208,6 +212,25 @@ public sealed class YuGiOhActivations : IDisposable
         copy.QueueFree();
     }
     #endregion
+
+    private Task OnSettled()
+    {
+        driver.ContextFor(BoardSide.Both).Present(() =>
+        {
+            foreach(var (material, copy) in shownMaterials)
+            {
+                GD.PushWarning($"{nameof(YuGiOhActivations)}: {material.Name} was still shown as an Xyz material once the game settled");
+                if(GodotObject.IsInstanceValid(copy)) copy.QueueFree();
+            }
+            shownMaterials.Clear();
+            summonMaterials.Clear();
+            foreach(var card in presenter.Sightings.UnparkAll())
+            {
+                GD.PushWarning($"{nameof(YuGiOhActivations)}: {card.Name} was still held up after its activation once the game settled");
+            }
+        });
+        return Task.CompletedTask;
+    }
 
     private static void SetHidden(Card? node, bool hidden)
     {
