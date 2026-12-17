@@ -157,8 +157,8 @@ public sealed class YuGiOhActivations : IDisposable
     private Transform2D RevealSpot(PlayAreaBase area)
     {
         var center = driver.AreaViews.TryGetValue(area, out var view)
-            ? view.GetGlobalRect().GetCenter()
-            : Flights!.GetGlobalRect().GetCenter();
+            ? CenterOf(view)
+            : CenterOf(Flights!);
         var scale = look.RevealScale;
         return new Transform2D(0, new Vector2(scale, scale), 0, center - SizeConstants.CardDefaultSize * scale / 2);
     }
@@ -231,6 +231,9 @@ public sealed class YuGiOhActivations : IDisposable
         });
         return Task.CompletedTask;
     }
+
+    // The control's centre on screen, rotated or not (the far side's play area is turned half a turn)
+    public static Vector2 CenterOf(Control control) => control.GetGlobalTransform() * (control.Size / 2);
 
     private static void SetHidden(Card? node, bool hidden)
     {

@@ -67,7 +67,7 @@ public partial class YuGiOhBattleLines : ZoneLinesLayer, IBindable<YuGiOhGameSes
         var rest = node.GetGlobalTransform();
         var size = SizeConstants.CardDefaultSize;
         var center = rest * (size / 2);
-        var toTarget = target.GetGlobalRect().GetCenter() - center;
+        var toTarget = YuGiOhActivations.CenterOf(target) - center;
         var height = rest.Y.Length() * size.Y;
         if(toTarget == Vector2.Zero || height <= 0) return;
 
