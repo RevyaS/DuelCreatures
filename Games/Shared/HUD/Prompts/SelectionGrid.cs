@@ -11,14 +11,30 @@ using Godot;
 /// card is also <see cref="CardPressed"/> (its details). Sized by ratios, like every card holder: its cards are
 /// <see cref="CardScale"/> of the card component's own size, and it is as tall as its rows of cards, up to
 /// <see cref="VisibleRows"/> of them (one row of cards: one row tall, so a layout can keep it at the bottom).
-/// Laid out in SelectionGrid.tscn.
+/// Laid out in SelectionGrid.tscn. In the editor, <see cref="PreviewCards"/> shows card-sized placeholders to judge the size.
 /// </summary>
+[Tool]
 public partial class SelectionGrid : ScrollContainer
 {
     /// <summary>The scene shown per card; its root is a SelectableCard.</summary>
     [Export] public PackedScene ItemScene { get; set; } = null!;
     /// <summary>Each card's size, as a ratio of the card component's own size (SizeConstants.CardDefaultSize).</summary>
-    [Export(PropertyHint.Range, "0.05, 2.0, 0.01, or_greater")] public float CardScale { get; set; } = 0.4f;
+    [Export(PropertyHint.Range, "0.05, 2.0, 0.01, or_greater")] public float CardScale
+    {
+        get => cardScale;
+        set { cardScale = value; if(Engine.IsEditorHint()) Preview(); }
+    }
+    float cardScale = 0.4f;
+
+    /// <summary>Editor only: how many card-sized placeholders to show, to judge <see cref="CardScale"/>; never shown in a game.</summary>
+    [Export(PropertyHint.Range, "0, 10, 1")] public int PreviewCards
+    {
+        get => previewCards;
+        set { previewCards = value; if(Engine.IsEditorHint()) Preview(); }
+    }
+    int previewCards;
+    // The placeholders: no owner, so they're never saved into the scene
+    readonly List<Control> previews = [];
     /// <summary>The most rows of cards the grid grows to (e.g. 1.5 shows that there's more below); more scroll.</summary>
     [Export(PropertyHint.Range, "0.5, 3.0, 0.1, or_greater")] public float VisibleRows { get; set; } = 1;
 
@@ -86,13 +102,37 @@ public partial class SelectionGrid : ScrollContainer
         ScrollVertical = 0;
     }
 
-    public override void _Ready() => ItemsContainer.Resized += FitRows;
+    public override void _Ready()
+    {
+        ItemsContainer.Resized += FitRows;
+        if(Engine.IsEditorHint()) Preview();
+    }
+
+    private void Preview()
+    {
+        if(!IsInsideTree()) return;
+        foreach(var preview in previews) if(IsInstanceValid(preview)) preview.QueueFree();
+        previews.Clear();
+        for(int i = 0; i < previewCards; i++)
+        {
+            var placeholder = new Panel
+            {
+                Name = $"Preview{i + 1}",
+                CustomMinimumSize = SizeConstants.CardDefaultSize * CardScale,
+                MouseFilter = MouseFilterEnum.Ignore,
+            };
+            ItemsContainer.AddChild(placeholder);
+            previews.Add(placeholder);
+        }
+        Callable.From(FitRows).CallDeferred();
+    }
 
     // As tall as the rows of cards, up to VisibleRows of them: a row is a card and the space between rows
     private void FitRows()
     {
-        if(shown.Count == 0 || !IsInstanceValid(shown[0])) return;
-        var row = shown[0].GetCombinedMinimumSize().Y + ItemsContainer.GetThemeConstant("v_separation");
+        Control? first = shown.Count > 0 ? shown[0] : previews.Count > 0 ? previews[0] : null;
+        if(first is null || !IsInstanceValid(first)) return;
+        var row = first.GetCombinedMinimumSize().Y + ItemsContainer.GetThemeConstant("v_separation");
         var height = Mathf.Min(ItemsContainer.Size.Y, row * VisibleRows);
         CustomMinimumSize = CustomMinimumSize with { Y = Mathf.Ceil(height) };
     }
