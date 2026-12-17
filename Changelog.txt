@@ -5,6 +5,15 @@ What to do:
 1. Hold on some Sfx cues
 2. Make is easier to set the CardTags (also divide card tags per rg)
 
+YuGiOh:
+1. Adjustable Chain card size (right now it's too small)
+2. Sakitama (When selected itself for Sakitama effect, it doesn't go back to hand on end phase)
+3. Cannot click on Extra Monster Zone to summon
+
+Hololive:
+1. Max Rest to fix the calculation
+
+
 v.0004 GUI Improvements
 - Created Attack Indicator
 - Added Opp Attack Indicators
