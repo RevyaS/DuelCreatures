@@ -25,7 +25,7 @@ public sealed class YuGiOhPresentation : GamePresentation
     /// A card activated from the hand (not played onto a zone, e.g. a monster's effect discarding it) rising where it's shown
     /// (<see cref="RevealScale"/>); it stays in its last pose until it goes where the game sends it.
     /// </summary>
-    public PoseFrames RiseFromHand { get; init; } = new(new(0.6f, Easing.EaseInOut),
+    public PoseFrames RiseFromHand { get; init; } = new(new(0.7f, Easing.EaseInOut),
         new(0.0f),
         new(0.6f, Lift: new(0, -0.2f), Scale: 1.25f),
         new(1.0f, Lift: new(0, -0.2f), Scale: 1.25f));
@@ -43,18 +43,18 @@ public sealed class YuGiOhPresentation : GamePresentation
     public float XyzHoverScale { get; init; } = 1.15f;
 
     /// <summary>The materials going to the Xyz monster's zone, under it.</summary>
-    public Transition XyzGather { get; init; } = new(0.3f, Easing.EaseIn);
+    public Transition XyzGather { get; init; } = new(0.5f, Easing.EaseIn);
 
     /// <summary>The Xyz monster landing on its zone once its materials are there.</summary>
-    public Transition XyzLand { get; init; } = new(0.12f, Easing.EaseIn);
+    public Transition XyzLand { get; init; } = new(0.22f, Easing.EaseIn);
 
     // transition: ...
     public override IReadOnlyDictionary<CardMove, Transition> Moves { get; } = new Dictionary<CardMove, Transition>
     {
         // To its place over the zone, turning face up (then it rises: Rise)
-        [YuGiOhMoves.PlayFromHand] = new(0.35f, Easing.EaseOut),
+        [YuGiOhMoves.PlayFromHand] = new(0.45f, Easing.EaseOut),
         // From the Extra Deck up above its zone (then XyzGather, XyzLand)
-        [YuGiOhMoves.XyzSummon] = new(0.35f, Easing.EaseOut),
+        [YuGiOhMoves.XyzSummon] = new(0.55f, Easing.EaseOut),
     };
 
     // Sfx cue -> stream
