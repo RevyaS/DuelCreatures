@@ -6,12 +6,15 @@ The behaviour spec for YuGiOh's input (see CLAUDE.md for the shared scenarios). 
   from the hand (not spells, nor cards that can only be summoned or Set, traps included),
   field cards with an effect or a Set card's activation, and as a whole the piles holding one (Extra Deck
   when an Xyz Summon is offered, Graveyard, banished, Deck).
-- Drag a monster from the hand onto a monster zone: the zone splits into **Summon | Set** labels in its top corners.
-- Drag a spell onto a spell & trap zone: **Activate | Set**; a trap: **Set** only.
-- "Attack or Defense Position?" (ArC's `BattlePositionQuestion`, which names the zone): two buttons over that zone
-  (`PositionChoice.tscn`, the provider's `PositionChoiceScene`): **Attack** centred on the zone's left edge, **Defense**
-  on its right edge; their looks are set in the scene, their size is `ButtonScale` (ratio of the zone's width), the room
-  above the zone `Gap`.
+- Drag a card from the hand onto a zone (one **Play** region): when it could go two ways, the **card choice panel**
+  (`CardChoicePanel.tscn`, the provider's `%CardChoice`, in the middle like the card list) asks with the card as it
+  would be: a monster **Summon** (face up) | **Set** (face down, sideways); a spell **Activate** (face up) | **Set**
+  (face down). One way (e.g. a trap: Set) plays at once. A tap outside the panel plays nothing.
+- "Attack or Defense Position?" (ArC's `BattlePositionQuestion`): the card choice panel, **Attack** (upright) |
+  **Defense** (sideways; face down when that's the only Defense offered).
+- A Yes or No question about a card (ArC's `Confirmation.Cards`, e.g. Exosister Pax's "Special Summon it?",
+  `Steps.May(prompt, about, then)`): the card prompt screen (`%CardPrompt`, `SeeThroughTop`: the board shows above),
+  **Yes | No**; a tap on the card shows its details.
 - Swipe a monster left for Defense Position, right for Attack Position (right on a face-down one Flip Summons).
 - Effects: tap the card, press the effect in its details; a Set card: press **Activate** in its details. Xyz Summon:
   open your Extra Deck list, press the monster, press **Xyz Summon** in its details, then tap materials (numbered,

@@ -16,6 +16,12 @@ public partial class CardPromptScreen : InputScreen
     SelectionGrid grid = null!;
     PromptButtons buttons = null!;
 
+    /// <summary>
+    /// The top (%SwipeArea) is see-through and lets presses reach the board, so the board shows above the prompt;
+    /// off, it's the layout's dark panel.
+    /// </summary>
+    [Export] public bool SeeThroughTop { get; set; }
+
     /// <summary>A card was tapped: show its details.</summary>
     public event Action<CardBase>? CardPressed;
 
@@ -27,6 +33,12 @@ public partial class CardPromptScreen : InputScreen
         grid = GetNode<SelectionGrid>("%Grid");
         buttons = GetNode<PromptButtons>("%Buttons");
         grid.CardPressed += card => CardPressed?.Invoke(card.Card);
+        if(SeeThroughTop)
+        {
+            var top = GetNode<Control>("%SwipeArea");
+            top.SelfModulate = Colors.Transparent;
+            top.MouseFilter = MouseFilterEnum.Ignore;
+        }
     }
 
     /// <summary>

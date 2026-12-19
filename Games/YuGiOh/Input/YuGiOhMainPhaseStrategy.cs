@@ -27,11 +27,17 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, Offered offered)
         public static string Tributes = "Tribute";
         public static string Materials = "Xyz Materials";
         public static string Zone = "Tap the zone to summon it to";
+        public static string SummonOrSet = "Summon or Set?";
+        public static string ActivateOrSet = "Activate or Set?";
     }
 
-    /// <summary>The regions a zone splits into while a card from the hand hovers over it.</summary>
+    /// <summary>
+    /// What a card from the hand can be played as. A zone takes it as one region (<see cref="Play"/>); when it could go
+    /// two ways, the card choice panel then asks which (the card as it would be: Summon or Activate face up, Set face down).
+    /// </summary>
     public static class Choices
     {
+        public static readonly DropChoice Play = new("Play");
         public static readonly DropChoice Summon = new("Summon");
         public static readonly DropChoice Set = new("Set");
         public static readonly DropChoice Activate = new("Activate");
@@ -57,8 +63,8 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, Offered offered)
             .Hint(Text.Play))
         {
             if(offered.Any<SkipToEndPhaseRequest>(_ => true)) scope.Button(BoardButton.EndPhase);
-            foreach(var zone in PlayArea.MonsterZones) scope.Drop(zone, card => MonsterChoices(card, zone));
-            foreach(var zone in PlayArea.SpellAndTrapZones.Append<SpellAndTrapSpace>(PlayArea.FieldZone)) scope.Drop(zone, card => SpellTrapChoices(card, zone));
+            foreach(var zone in PlayArea.MonsterZones) scope.Drop(zone, card => AsPlay(MonsterChoices(card, zone)));
+            foreach(var zone in PlayArea.SpellAndTrapZones.Append<SpellAndTrapSpace>(PlayArea.FieldZone)) scope.Drop(zone, card => AsPlay(SpellTrapChoices(card, zone)));
             foreach(var zone in PlayArea.ControlledMonsterZones) scope.Swipe(zone, direction => SwipeAction(zone, direction) is not null);
             MarkUsable(scope);
             gesture = await scope.Next();
@@ -71,12 +77,16 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, Offered offered)
             case ButtonPressed { Button: BoardButton.EndPhase }:
                 return offered.Of<SkipToEndPhaseRequest>().Single();
 
-            case CardDropped { Card: var monster, To: MonsterZone zone } drop:
-                return Summon(monster, zone, setting: ReferenceEquals(drop.Choice, Choices.Set));
-            case CardDropped { Card: var card, To: SpellAndTrapSpace zone } drop when ReferenceEquals(drop.Choice, Choices.Activate):
-                return offered.One<PlayAbilityRequest>(play => ReferenceEquals(play.Card, card) && ReferenceEquals(play.To, zone), $"Activating {card.Name}");
+            case CardDropped { Card: var monster, To: MonsterZone zone }:
+                return await PickPlay(monster, MonsterChoices(monster, zone), Text.SummonOrSet) is { } monsterPlay
+                    ? Summon(monster, zone, setting: ReferenceEquals(monsterPlay, Choices.Set))
+                    : await Answer();
             case CardDropped { Card: var card, To: SpellAndTrapSpace zone }:
-                return offered.One<SetCardRequest>(set => ReferenceEquals(set.Card, card) && ReferenceEquals(set.To, zone), $"Setting {card.Name}");
+                var spellPlay = await PickPlay(card, SpellTrapChoices(card, zone), Text.ActivateOrSet);
+                if(spellPlay is null) return await Answer();
+                return ReferenceEquals(spellPlay, Choices.Activate)
+                    ? offered.One<PlayAbilityRequest>(play => ReferenceEquals(play.Card, card) && ReferenceEquals(play.To, zone), $"Activating {card.Name}")
+                    : offered.One<SetCardRequest>(set => ReferenceEquals(set.Card, card) && ReferenceEquals(set.To, zone), $"Setting {card.Name}");
 
             case ZoneSwiped { Zone: MonsterZone zone } swipe:
                 return SwipeAction(zone, swipe.Direction)!;
@@ -156,6 +166,20 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, Offered offered)
     private bool HasActivation(CardBase card, ICardSpace from)
         => offered.Any<ActivateSkillRequest>(activation => ReferenceEquals(activation.Card, card) && ReferenceEquals(activation.From, from));
     #endregion
+
+    // One region for any way the card can go there; none when it can't
+    private static IReadOnlyList<DropChoice> AsPlay(IReadOnlyList<DropChoice> ways) => ways.Count > 0 ? [ Choices.Play ] : [];
+
+    // The way the dropped card goes: the only one, or the one picked on the card choice panel (null: tapped outside, nothing played)
+    private async Task<DropChoice?> PickPlay(CardBase card, IReadOnlyList<DropChoice> ways, string question)
+    {
+        if(ways.Count == 1) return ways[0];
+        var choices = ways.Select(way => new CardChoice<DropChoice>(way, way.ToString(),
+            FaceUp: !ReferenceEquals(way, Choices.Set),
+            Sideways: ReferenceEquals(way, Choices.Set) && card is YuGiOhMonsterCard)).ToList();
+        var sleeve = input.ViewOf(PlayArea.Deck).Sleeve;
+        return (await input.CardChoice.Choose(card, question, choices, cancellable: true, sleeve))?.Value;
+    }
 
     // A spell can be activated or Set, a trap only Set: as the offered requests say for this card and zone
     private IReadOnlyList<DropChoice> SpellTrapChoices(CardBase card, SpellAndTrapSpace zone)

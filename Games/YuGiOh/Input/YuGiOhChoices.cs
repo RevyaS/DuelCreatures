@@ -19,7 +19,7 @@ public sealed class YuGiOhChoices(YuGiOhInput input) : GameChoices
 
     /// <summary>
     /// "Declare 1 card name": a card per name on the card selection screen, with a name filter. "Attack or Defense
-    /// Position?": the two buttons over the zone the monster is summoned to.
+    /// Position?": the monster in each position on the card choice panel.
     /// </summary>
     public override async Task<IReadOnlyList<T>?> TryChoose<T>(Choosing<T> question) => question switch
     {
@@ -28,32 +28,36 @@ public sealed class YuGiOhChoices(YuGiOhInput input) : GameChoices
         _ => null,
     };
 
-    // Attack answers face-up Attack; Defense, face-up Defense (or face-down when that's the only Defense offered)
+    /// <summary>A Yes or No question about cards (e.g. Exosister Pax's "Special Summon it?"): the cards on the card prompt screen.</summary>
+    public override async Task<bool?> TryConfirm(Confirmation question)
+    {
+        if(question.Cards.Count == 0) return null;
+        return await input.ResolvingSkills.Asking(() => input.CardPrompt.Confirm(question.Cards, question.Prompt, Text.Yes, Text.No));
+    }
+
+    // Attack: the monster upright; Defense: lying sideways, face up (or face down when that's the only Defense offered)
     private async Task<IReadOnlyList<BattlePosition>?> ChoosePosition(Choosing<BattlePosition> question, BattlePositionQuestion asked)
     {
-        BattlePosition? Offered(BattlePosition position) => question.Offered.Contains(position) ? position : null;
-        var attack = Offered(BattlePosition.FaceUpAttack);
-        var defense = Offered(BattlePosition.FaceUpDefense) ?? Offered(BattlePosition.FaceDownDefense);
-        if(attack is null && defense is null) return null;
+        List<CardChoice<BattlePosition>> choices = [];
+        if(question.Offered.Contains(BattlePosition.FaceUpAttack)) choices.Add(new(BattlePosition.FaceUpAttack, Text.Attack, FaceUp: true, Sideways: false));
+        if(question.Offered.Contains(BattlePosition.FaceUpDefense)) choices.Add(new(BattlePosition.FaceUpDefense, Text.Defense, FaceUp: true, Sideways: true));
+        else if(question.Offered.Contains(BattlePosition.FaceDownDefense)) choices.Add(new(BattlePosition.FaceDownDefense, Text.Defense, FaceUp: false, Sideways: true));
+        if(choices.Count == 0) return null;
 
-        // A child of the zone, so it follows the zone wherever the board puts it
-        var zone = (Godot.Control)input.ViewOf(asked.Zone);
-        var buttons = input.PositionChoice.Instantiate<PositionChoice>();
-        zone.AddChild(buttons);
-        try
-        {
-            using var scope = input.Board.Scope().Hint(question.Prompt);
-            return [ await buttons.Ask(zone, attack, defense) ];
-        }
-        finally
-        {
-            buttons.QueueFree();
-        }
+        var picked = await input.ResolvingSkills.Asking(() => input.CardChoice.Choose(asked.Monster, question.Prompt, choices, cancellable: false, Sleeve));
+        return [ picked!.Value ];
     }
+
+    /// <summary>The back a face-down card of the player's shows (their deck's sleeve).</summary>
+    public DuelCreatures.Data.SleeveInfo? Sleeve => input.ViewOf(input.PlayArea.Deck).Sleeve;
 
     /// <summary>The prompts' wording, in one place.</summary>
     public static class Text
     {
+        public static string Attack = "Attack";
+        public static string Defense = "Defense";
+        public static string Yes = "Yes";
+        public static string No = "No";
         public static string Select(int minimum, int maximum) => minimum == maximum ? $"Select {maximum}" : $"Select {minimum}-{maximum}";
         public static string ChooseZones(string prompt, int minimum, int maximum) => $"{prompt} ({Select(minimum, maximum)}): tap to choose, then Confirm";
     }

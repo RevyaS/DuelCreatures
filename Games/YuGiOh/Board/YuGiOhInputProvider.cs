@@ -27,8 +27,6 @@ public partial class YuGiOhInputProvider : GameInputProvider<YuGiOhGameSession, 
     /// <summary>The location tags on cards offered to pick (YuGiOhCardTags.tres).</summary>
     [Export] public YuGiOhCardTags CardTags { get; set; } = null!;
 
-    /// <summary>The Attack | Defense buttons asked over a summon's zone (PositionChoice.tscn).</summary>
-    [Export] public PackedScene PositionChoiceScene { get; set; } = null!;
 
     YuGiOhResponsesPrompt? responses;
 
@@ -60,9 +58,14 @@ public partial class YuGiOhInputProvider : GameInputProvider<YuGiOhGameSession, 
         SwipeUp.Attach(driver, FieldRoot);
     }
 
-    protected override YuGiOhInput CreateInput() => new(this, SwipeUp, CardTags, PositionChoiceScene);
+    protected override YuGiOhInput CreateInput() => new(this, SwipeUp, CardTags);
     protected override GameChoices CreateChoices(YuGiOhInput input) => new YuGiOhChoices(input);
-    protected override void OnInputCreated(YuGiOhInput input) => responses = new(input);
+    protected override void OnInputCreated(YuGiOhInput input)
+    {
+        responses = new(input);
+        // A card on the card prompt shows its details
+        input.CardPrompt.CardPressed += card => input.ShowDetails(new CardDetail(card));
+    }
 
     protected override void OnSkillStarted(SkillRun run) => InputOrNull?.Runs.Add(run);
     protected override void OnSkillEnded(SkillRun run) => InputOrNull?.Runs.Remove(run);
