@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3 uid="uid://cdr3i0iyowbxf"]
+[gd_scene load_steps=19 format=3 uid="uid://cdr3i0iyowbxf"]
 
 [ext_resource type="Script" uid="uid://bhfky186db8q7" path="res://Games/YuGiOh/Board/YuGiOhInputProvider.cs" id="1_qtv2h"]
 [ext_resource type="PackedScene" uid="uid://ca1mvs1wcc75x" path="res://Games/YuGiOh/YuGiOhBoardView.tscn" id="1_qxasj"]
@@ -8,6 +8,7 @@
 [ext_resource type="Script" uid="uid://bdhn0i6xtl5f6" path="res://Games/Shared/Input/InputHintLabel.cs" id="10_hint"]
 [ext_resource type="Script" uid="uid://dy0qllpcj4gug" path="res://Games/Shared/Input/AimIndicatorLayer.cs" id="11_aim"]
 [ext_resource type="PackedScene" uid="uid://bj6jrhfey56is" path="res://Games/Shared/Vfx/AttackIndicator.tscn" id="12_indicator"]
+[ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/CardPromptScreen.tscn" id="16_hfqub"]
 [ext_resource type="Script" uid="uid://drtn24inxoxdt" path="res://Games/Shared/HUD/PromptLayer.cs" id="30_prompts"]
 [ext_resource type="Script" uid="uid://ohr6i87k310i" path="res://Games/Shared/HUD/ResolvingSkillDetails.cs" id="31_resolving"]
 [ext_resource type="PackedScene" uid="uid://bh76ehwp1yh6a" path="res://Games/YuGiOh/HUD/CardDetails/YuGiOhCardDetails.tscn" id="32_details"]
@@ -165,6 +166,10 @@ FieldMarginBottom = 0.0
 FieldMarginSides = 0.0
 ShowFitRect = false
 CardScale = 0.35
+
+[node name="CardPromptScreen" parent="HUD/Prompts" instance=ExtResource("16_hfqub")]
+layout_mode = 1
+CardScale = 0.3
 
 [node name="ResolvingSkill" type="Control" parent="."]
 unique_name_in_owner = true
