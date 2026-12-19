@@ -10,6 +10,7 @@ using ArC.Common.Utils;
 public enum YuGiOhOpponentType
 {
     ExosisterTacticalTryDeckBot,
+    CyberDragonTacticalTryDeckBot,
 }
 
 /// <summary>
@@ -27,12 +28,14 @@ public static class YuGiOhOpponents
     public static YuGiOhDeckBuilder DeckOf(YuGiOhOpponentType opponent) => opponent switch
     {
         YuGiOhOpponentType.ExosisterTacticalTryDeckBot => YuGiOhDeckFactory.ExosisterTacticalTryDeck,
+        YuGiOhOpponentType.CyberDragonTacticalTryDeckBot => YuGiOhDeckFactory.CyberDragonTacticalTryDeck,
         _ => throw new NotSupportedException($"{opponent} is not a supported opponent"),
     };
 
     public static IPlayerInput Create(YuGiOhOpponentType opponent, BotDifficulty difficulty, YuGiOhServices services) => opponent switch
     {
         YuGiOhOpponentType.ExosisterTacticalTryDeckBot => new ExosisterTacticalTryDeckBot(services.Game.Player2, services.DataQuery, difficulty),
+        YuGiOhOpponentType.CyberDragonTacticalTryDeckBot => new CyberDragonTacticalTryDeckBot(services.Game.Player2, services.DataQuery, difficulty),
         _ => throw new NotSupportedException($"{opponent} is not a supported opponent"),
     };
 }
@@ -44,5 +47,6 @@ public sealed record YuGiOhDeckChoice(string Label, Func<YuGiOhDeckBuilder> Buil
     public static IReadOnlyList<YuGiOhDeckChoice> All { get; } =
     [
         new("Exosister Tactical Try Deck", () => YuGiOhDeckFactory.ExosisterTacticalTryDeck),
+        new("Cyber Dragon Tactical Try Deck", () => YuGiOhDeckFactory.CyberDragonTacticalTryDeck),
     ];
 }

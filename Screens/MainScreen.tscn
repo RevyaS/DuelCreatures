@@ -194,6 +194,12 @@ theme = ExtResource("1_wtm7l")
 toggle_mode = true
 text = "Exosister Tactical Try Deck Bot"
 
+[node name="CyberDragonTacticalTryDeckBot" type="Button" parent="VBoxContainer/TabContainer/YuGiOh/VBoxContainer/YuGiOhOpponent"]
+layout_mode = 2
+theme = ExtResource("1_wtm7l")
+toggle_mode = true
+text = "Cyber Dragon Tactical Try Deck Bot"
+
 [node name="HSeparator2" type="HSeparator" parent="VBoxContainer/TabContainer/YuGiOh/VBoxContainer"]
 layout_mode = 2
 
