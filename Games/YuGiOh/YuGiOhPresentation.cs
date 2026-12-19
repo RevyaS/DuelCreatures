@@ -48,6 +48,13 @@ public sealed class YuGiOhPresentation : GamePresentation
     /// <summary>The Xyz monster landing on its zone once its materials are there.</summary>
     public Transition XyzLand { get; init; } = new(0.12f, Easing.EaseIn);
 
+    /// <summary>The colour a negated card turns (its activation or its effect), for <see cref="NegatedHold"/> seconds.</summary>
+    public Color NegatedColor { get; init; } = new(0.35f, 0.35f, 0.35f);
+    /// <summary>How long a negated card stays greyed out, then it fades back (<see cref="NegatedFade"/>).</summary>
+    public float NegatedHold { get; init; } = 0.5f;
+    public Transition NegatedGreyOut { get; init; } = new(0.12f, Easing.EaseOut);
+    public Transition NegatedFade { get; init; } = new(0.25f, Easing.EaseIn);
+
     // transition: ...
     public override IReadOnlyDictionary<CardMove, Transition> Moves { get; } = new Dictionary<CardMove, Transition>
     {
@@ -78,4 +85,6 @@ public static class YuGiOhSfx
 {
     /// <summary>A card's effect is activated (as it rises).</summary>
     public static readonly SfxCue Activation = new(nameof(Activation));
+    /// <summary>A card's activation or effect is negated (as it greys out).</summary>
+    public static readonly SfxCue Negated = new(nameof(Negated));
 }

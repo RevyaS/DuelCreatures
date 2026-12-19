@@ -18,7 +18,9 @@ using Godot;
 /// <item>A spell played from the hand (<see cref="YuGiOhMoves.PlayFromHand"/>): it turns face up on its way over its zone,
 /// rises there and goes down onto it; it isn't activated again in place.</item>
 /// <item>An Xyz Summon (<see cref="YuGiOhMoves.XyzSummon"/>): the materials stay shown where they were while the monster rises
-/// above its zone, then they go to the zone and the monster lands on them.</item>
+/// above its zone, then they rise to it and go under it, and it lands with them on its zone.</item>
+/// <item>A negated activation or effect (<see cref="ActivationNegated"/>, <see cref="SkillNegatedEvent"/>): the card greys out
+/// a moment where it is, with the negation sound.</item>
 /// </list>
 /// </summary>
 public sealed class YuGiOhActivations : IDisposable
@@ -61,6 +63,16 @@ public sealed class YuGiOhActivations : IDisposable
         subscriptions.Add(events.Subscribe<SkillUseEndedEvent>(ended =>
         {
             LetGo(ended.Run);
+            return Task.CompletedTask;
+        }));
+        subscriptions.Add(events.Subscribe<ActivationNegated>(negated =>
+        {
+            OnNegated(negated.Link.Run);
+            return Task.CompletedTask;
+        }));
+        subscriptions.Add(events.Subscribe<SkillNegatedEvent>(negated =>
+        {
+            OnNegated(negated.Run);
             return Task.CompletedTask;
         }));
         // Nothing shown above the board outlives a settled game: whatever wasn't gathered or let go is taken away (and named)
@@ -153,6 +165,30 @@ public sealed class YuGiOhActivations : IDisposable
         return CardPose.Rest with { Width = Mathf.Abs(Mathf.Cos(Mathf.Pi * weight)) };
     };
 
+    // Greys the card out where it's shown now (wherever its activation sent it), then back
+    private void OnNegated(SkillRun run)
+    {
+        var card = run.Activation.Card;
+        var context = driver.ContextFor(driver.SideOf(session.PlayAreaOf(run.Player)));
+        context.Present(async () =>
+        {
+            context.PlaySfx(YuGiOhSfx.Negated);
+            if(Flights is not { } flights || !Presenter.Animates(context.Side)) return;
+            var node = driver.Views.Select(view => view.FindCardNode(card)).FirstOrDefault(found => found is not null);
+            if(node is null) return;
+
+            await flights.Animate(look.NegatedGreyOut, weight => Tint(node, Colors.White.Lerp(look.NegatedColor, weight)));
+            await flights.Wait(look.NegatedHold);
+            await flights.Animate(look.NegatedFade, weight => Tint(node, look.NegatedColor.Lerp(Colors.White, weight)));
+        });
+    }
+
+    private static void Tint(Card node, Color color)
+    {
+        // Its whole face, keeping whether it's shown (a node hidden for an animation stays hidden)
+        if(GodotObject.IsInstanceValid(node)) node.Modulate = color with { A = node.Modulate.A };
+    }
+
     // The middle of the player's field, upright, RevealScale big
     private Transform2D RevealSpot(PlayAreaBase area)
     {
@@ -178,7 +214,8 @@ public sealed class YuGiOhActivations : IDisposable
                 context.Present(() => KeepShowing(material, view, context));
             }
         }
-        if(moved.Reason is XyzSummonRequest)
+        // The monster itself arriving (every move of the summon has its reason, the materials' too)
+        if(moved.Reason is XyzSummonRequest summon && moved.Cards.Any(card => ReferenceEquals(card, summon.Monster)))
         {
             summonMaterials.Enqueue(gathering.ToList());
             gathering.Clear();
@@ -193,7 +230,8 @@ public sealed class YuGiOhActivations : IDisposable
         shownMaterials[material] = flights.CreateCopy(material, at, node?.IsFront ?? true, zone.Sleeve);
     }
 
-    // Up above its zone, the materials go to the zone, then it lands on them
+    // Up above its zone; the materials rise to it and go under it (one may already be on its zone, so they meet it up
+    // there, where each one's move shows), then it lands with them
     private async Task XyzSummon(CardFlight flight)
     {
         var waiting = new CardPose(Lift: new(0, -look.XyzHoverHeight), Scale: look.XyzHoverScale);
@@ -201,15 +239,19 @@ public sealed class YuGiOhActivations : IDisposable
 
         await flight.Layer.Travel(flight.Copy, flight.From, Above, flight.Timing);
         var materials = summonMaterials.TryDequeue(out var cards) ? cards : [];
-        await Task.WhenAll(materials.Select(material => Gather(material, flight)));
-        await flight.Layer.Travel(flight.Copy, Above(), flight.To, look.XyzLand);
-    }
+        // Under the monster: drawn after it would be on top
+        foreach(var material in materials)
+        {
+            if(shownMaterials.TryGetValue(material, out var shown)) shown.GetParent().MoveChild(shown, flight.Copy.GetIndex());
+        }
+        var gathered = materials.Where(shownMaterials.ContainsKey).Select(material => shownMaterials[material]).ToList();
+        foreach(var material in materials) shownMaterials.Remove(material);
+        await Task.WhenAll(gathered.Select(copy => flight.Layer.Travel(copy, copy.GetGlobalTransform(), Above, look.XyzGather)));
 
-    private async Task Gather(CardBase material, CardFlight flight)
-    {
-        if(!shownMaterials.Remove(material, out var copy)) return;
-        await flight.Layer.Travel(copy, copy.GetGlobalTransform(), flight.To, look.XyzGather);
-        copy.QueueFree();
+        // Down together: the materials follow the monster to its zone, then go
+        await Task.WhenAll(gathered.Select(copy => flight.Layer.Travel(copy, Above(), flight.To, look.XyzLand))
+            .Append(flight.Layer.Travel(flight.Copy, Above(), flight.To, look.XyzLand)));
+        foreach(var copy in gathered) copy.QueueFree();
     }
     #endregion
 

@@ -47,7 +47,9 @@ The behaviour spec for YuGiOh's input (see CLAUDE.md for the shared scenarios). 
 - A spell played from the hand (`YuGiOhMoves.PlayFromHand`): turns face up on its way over its zone, rises there and
   goes down onto it; one the player dragged onto its zone rises in place.
 - Xyz Summon (`YuGiOhMoves.XyzSummon`): the materials stay shown where they were; the monster rises from the Extra Deck to
-  above its zone (`XyzHoverHeight`, higher than a monster lifted to attack), the materials go to the zone
-  (`XyzGather`), then it lands on them fast (`XyzLand`).
-- An attack: once the line is drawn, the attacker turns to face its target, draws back, dashes most of the way
-  (`LungeReach`) and goes back (`YuGiOhBattleLines`' Lunge exports); the line stays until the battle ends.
+  above its zone (`XyzHoverHeight`, higher than a monster lifted to attack), the materials rise to it and go under it
+  (`XyzGather`; one may already be on its zone, so they meet it up there), then it lands fast with them (`XyzLand`).
+- A negated activation or effect (`ActivationNegated`, `SkillNegatedEvent`): the card greys out where it is
+  (`NegatedColor`, `NegatedHold`), with `YuGiOhSfx.Negated`.
+- An attack: once the line is drawn, the attacker turns to face its target while drawing back (`LungeWindBackTime`),
+  waits (`LungePause`), dashes fast most of the way (`LungeDashTime`, `LungeReach`) and goes back (`LungeReturnTime`) (`YuGiOhBattleLines`' Lunge exports); the line stays until the battle ends.

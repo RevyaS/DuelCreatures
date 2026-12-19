@@ -20,9 +20,16 @@ public partial class YuGiOhBattleLines : ZoneLinesLayer, IBindable<YuGiOhGameSes
 
     /// <summary>
     /// The attacking monster lunges at what it attacks once the line is drawn: it turns to face it while drawing back
-    /// (<see cref="LungeWindBack"/>), dashes most of the way there (<see cref="LungeReach"/>), and goes back. Seconds in all.
+    /// (<see cref="LungeWindBack"/>) in this many seconds, waits <see cref="LungePause"/>, dashes most of the way there
+    /// (<see cref="LungeReach"/>) in <see cref="LungeDashTime"/>, and goes back in <see cref="LungeReturnTime"/>.
     /// </summary>
-    [Export] public float LungeTime { get; set; } = 0.5f;
+    [Export] public float LungeWindBackTime { get; set; } = 0.3f;
+    /// <summary>Seconds the monster stays drawn back before it dashes.</summary>
+    [Export] public float LungePause { get; set; } = 0.12f;
+    /// <summary>Seconds the dash takes: short, so it strikes.</summary>
+    [Export] public float LungeDashTime { get; set; } = 0.1f;
+    /// <summary>Seconds it takes to go back where it rests.</summary>
+    [Export] public float LungeReturnTime { get; set; } = 0.25f;
     /// <summary>How far the monster draws back before it dashes, in its own heights.</summary>
     [Export] public float LungeWindBack { get; set; } = 0.15f;
     /// <summary>How far the dash goes, as a ratio of the way to what it attacks.</summary>
@@ -76,15 +83,16 @@ public partial class YuGiOhBattleLines : ZoneLinesLayer, IBindable<YuGiOhGameSes
         var facing = Mathf.RadToDeg(up.AngleTo(toTarget));
         var away = -toTarget.Normalized() * LungeWindBack;
         var reach = toTarget * LungeReach / height;
-        var frames = new PoseFrames(new(LungeTime, Easing.EaseInOut),
-            new(0.0f),
-            new(0.35f, Lift: away, RotationDeg: facing, Scale: LungeScale),
-            new(0.55f, Lift: reach, RotationDeg: facing, Scale: LungeScale),
-            new(1.0f));
+        var drawnBack = new CardPose(1, Lift: away, RotationDeg: facing, Scale: LungeScale);
+        var struck = new CardPose(1, Lift: reach, RotationDeg: facing, Scale: LungeScale);
 
         var copy = flights.CreateCopy(shown.Card, rest, node.IsFront, node.SleeveInfo);
         node.Modulate = Colors.Transparent;
-        await flights.PlayPoses(copy, () => rest, frames);
+        // Drawing back eases out (slows as it gets there), the dash eases in (fastest as it hits)
+        await flights.PlayPoses(copy, () => rest, new(new(LungeWindBackTime, Easing.EaseOut), CardPose.Rest, drawnBack));
+        await flights.Wait(LungePause);
+        await flights.PlayPoses(copy, () => rest, new(new(LungeDashTime, Easing.EaseIn), drawnBack with { At = 0 }, struck));
+        await flights.PlayPoses(copy, () => rest, new(new(LungeReturnTime, Easing.EaseInOut), struck with { At = 0 }, CardPose.Rest with { At = 1 }));
         copy.QueueFree();
         if(IsInstanceValid(node)) node.Modulate = Colors.White;
     }
