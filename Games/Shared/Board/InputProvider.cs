@@ -168,8 +168,14 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
         await Presenter.WhenIdle();
         var offered = new Offered(choice);
         var chosen = await ResolvingSkills.Asking(() => Act(offered, choice.Where));
-        return Answered(choice.Expect(chosen));
+        return Answered(Completes(choice, chosen) ? chosen : choice.Expect(chosen));
     }
+
+    // A play offered with its zone left open, given the zone the card was dropped on: it stands for the offered one
+    // (ArC's menu checks it by its rules, as it does any request of a type the menu allows)
+    private static bool Completes(ActionChoice choice, Request chosen)
+        => chosen is PlayUnitRequest { To: not null } play
+        && choice.Available.OfType<PlayUnitRequest>().Any(open => open.To is null && open == play with { To = null });
 
     /// <summary>The game's strategy for <paramref name="where"/> (the phase or window asking) picks one of <paramref name="offered"/>.</summary>
     protected virtual Task<Request> Act(Offered offered, object where)

@@ -6,7 +6,8 @@ using Orientation = ArC.CardGames.Components.Orientation;
 
 /// <summary>
 /// One answer of a <see cref="CardChoicePanel"/>: the card as it would be once answered (in %CardSpace, a square as wide
-/// as the card is tall, so an upright and a sideways card line up) over its %Label. A tap on it is <see cref="Pressed"/>.
+/// as the card is tall, so an upright and a sideways card line up) over its %Label. Its width is the square's, so
+/// the panel's CardScale alone sets every option's size. A tap on it is <see cref="Pressed"/>.
 /// </summary>
 public partial class CardChoiceOption : Control
 {
@@ -31,6 +32,8 @@ public partial class CardChoiceOption : Control
         var size = SizeConstants.CardDefaultSize;
         float side = Mathf.Max(size.X, size.Y) * cardScale;
         cardSpace.CustomMinimumSize = new Vector2(side, side);
+        // Every option as wide as its square, whatever its label says (the label wraps), so the choices line up
+        CustomMinimumSize = new Vector2(side, 0);
 
         // The card in a CardContainer, as on the board: it scales and turns the card (sideways for Defense Position)
         // and takes the space the turned card needs; centred in the square
