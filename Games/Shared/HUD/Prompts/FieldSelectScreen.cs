@@ -247,7 +247,7 @@ public partial class FieldSelectScreen : InputScreen, IFieldFit
                 foreach(var item in cardRow.Show(unplaced)) item.Draggable = roomLeft;
 
                 using var scope = Input.Scope();
-                if(next is not null) scope.Zones(question.SpacesFor(next).Where(IsFree));
+                if(next is not null) scope.Zones(question.GetSpacesForCard(next).Where(IsFree));
                 foreach(var placed in placements) scope.Cards(placed.Space);
                 scope.Numbered(placements.Select(placed => (ICardSpace)placed.Space));
                 if(roomLeft)
