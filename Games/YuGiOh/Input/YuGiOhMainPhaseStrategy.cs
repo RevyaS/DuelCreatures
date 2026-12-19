@@ -72,7 +72,7 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, Offered offered)
                 return offered.Of<SkipToEndPhaseRequest>().Single();
 
             case CardDropped { Card: var monster, To: MonsterZone zone } drop:
-                return await Summon(monster, zone, setting: ReferenceEquals(drop.Choice, Choices.Set));
+                return Summon(monster, zone, setting: ReferenceEquals(drop.Choice, Choices.Set));
             case CardDropped { Card: var card, To: SpellAndTrapSpace zone } drop when ReferenceEquals(drop.Choice, Choices.Activate):
                 return offered.One<PlayAbilityRequest>(play => ReferenceEquals(play.Card, card) && ReferenceEquals(play.To, zone), $"Activating {card.Name}");
             case CardDropped { Card: var card, To: SpellAndTrapSpace zone }:
@@ -83,7 +83,7 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, Offered offered)
 
             case CommandPressed { Command: var command, Card: var xyz } when ReferenceEquals(command, Commands.XyzSummon):
                 input.CardList.Hide();
-                return await XyzSummon(xyz);
+                return XyzSummonOf(xyz);
             case CommandPressed { Command: var command, From: SpellAndTrapZone zone } when ReferenceEquals(command, Commands.ActivateSet):
                 return offered.One<ActivateSetRequest>(activation => ReferenceEquals(activation.Zone, zone), "Activating a Set card");
 
@@ -97,78 +97,39 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, Offered offered)
     }
 
     #region Summons
-    // What a monster from the hand can be dropped on this zone as: the offered summons and sets with that monster and zone
+    // The offered Normal Summon or Set of the monster (ArC offers one per monster, its zone left open)
+    private PlayUnitRequest? NormalPlay(CardBase card, bool setting)
+        => offered.Of<PlayUnitRequest>().FirstOrDefault(play => ReferenceEquals(play.Card, card)
+            && (setting ? play.Mechanic is NormalSet : play.Mechanic is NormalSummon));
+
+    // What a monster from the hand can be dropped on this zone as: an empty zone takes any offered summon or set; an
+    // occupied one of the player's only a tribute summon or set (its monster can be one of the tributes)
     private IReadOnlyList<DropChoice> MonsterChoices(CardBase card, MonsterZone zone)
     {
+        bool Takes(PlayUnitRequest? play) => play is not null
+            && (zone.Card is null || card is YuGiOhNormalMonsterCard monster && YuGiOhGameRules.TributesNeeded(monster) > 0 && Refs.Has(PlayArea.ControlledMonsterZones, zone));
         List<DropChoice> choices = [];
-        if(offered.Any<NormalSummonRequest>(summon => IsFor(summon, card, zone))) choices.Add(Choices.Summon);
-        if(offered.Any<SetMonsterRequest>(set => IsFor(set, card, zone))) choices.Add(Choices.Set);
+        if(Takes(NormalPlay(card, setting: false))) choices.Add(Choices.Summon);
+        if(Takes(NormalPlay(card, setting: true))) choices.Add(Choices.Set);
         return choices;
     }
 
-    private static bool IsFor(NormalSummonOrSetRequest request, CardBase card, MonsterZone zone)
-        => ReferenceEquals(request.Monster, card) && ReferenceEquals(request.Zone, zone);
-
-    // The offered summon (or set) of the monster to the zone; when several fit, they differ by their tributes: tap them
-    private async Task<Request> Summon(CardBase monster, MonsterZone zone, bool setting)
+    // The offered summon (or set) of the monster, onto the zone it was dropped on; ArC asks for its tributes
+    private Request Summon(CardBase monster, MonsterZone zone, bool setting)
     {
-        var fits = offered.Of<NormalSummonOrSetRequest>()
-            .Where(request => (request is SetMonsterRequest) == setting && IsFor(request, monster, zone))
-            .ToList();
-        if(fits.Count == 0) throw new InvalidOperationException($"No offered {(setting ? "Set" : "Normal Summon")} of {monster.Name} to that zone. Offered: {offered.Describe()}");
-        if(fits.Count == 1) return fits[0];
-        var tributed = await PickZonesOf(fits, request => request.Tributes, Text.Tributes);
-        return tributed.Single();
+        var play = NormalPlay(monster, setting)
+            ?? throw new InvalidOperationException($"No offered {(setting ? "Set" : "Normal Summon")} of {monster.Name}. Offered: {offered.Describe()}");
+        return play with { To = zone };
     }
 
-    // The offered Xyz Summons of the monster: tap its materials, then (when they could go to several zones) its zone
-    private async Task<Request> XyzSummon(CardBase xyz)
-    {
-        var fits = offered.Of<XyzSummonRequest>().Where(summon => ReferenceEquals(summon.Monster, xyz)).ToList();
-        var withMaterials = await PickZonesOf(fits, summon => summon.Materials, Text.Materials);
-        if(withMaterials.Count == 1) return withMaterials[0];
-        var zone = (await YuGiOhChoices.ChooseZones(input, withMaterials.Select(summon => (ICardSpace)summon.Zone).Distinct(ReferenceEqualityComparer.Instance).Cast<ICardSpace>().ToList(), 1, 1, Text.Zone)).Single();
-        return withMaterials.First(summon => ReferenceEquals(summon.Zone, zone));
-    }
+    private bool XyzPlaysOffered => offered.Any<PlayUnitRequest>(play => play.Mechanic is ArC.CardGames.YuGiOh.XyzSummon);
 
-    /// <summary>
-    /// Tap the zones one of <paramref name="fits"/> names (tributes, materials): only zones that some request still fits
-    /// with can be tapped, badges number them, a tap on a chosen one drops it, and Confirm shows once the chosen zones
-    /// are exactly some request's. Returns the requests with exactly those zones.
-    /// </summary>
-    private async Task<List<TRequest>> PickZonesOf<TRequest>(List<TRequest> fits, Func<TRequest, IReadOnlyList<MonsterZone>> zonesOf, string hint) where TRequest : Request
-    {
-        List<MonsterZone> chosen = [];
-        bool Covers(TRequest request, IEnumerable<MonsterZone> zones) => zones.All(zone => Refs.Has(zonesOf(request), zone));
-        bool IsExactly(TRequest request) => zonesOf(request).Count == chosen.Count && Covers(request, chosen);
+    private IEnumerable<PlayUnitRequest> XyzPlays(CardBase xyz)
+        => offered.Of<PlayUnitRequest>().Where(play => ReferenceEquals(play.Card, xyz) && play.Mechanic is ArC.CardGames.YuGiOh.XyzSummon);
 
-        while(true)
-        {
-            var exact = fits.Where(IsExactly).ToList();
-            var next = fits.Where(request => Covers(request, chosen))
-                .SelectMany(zonesOf)
-                .Where(zone => !Refs.Has(chosen, zone))
-                .Distinct(ReferenceEqualityComparer.Instance)
-                .Cast<ICardSpace>()
-                .ToList();
-
-            using var scope = input.Board.Scope().Hint(hint).Numbered(chosen).Zones(next);
-            foreach(var zone in chosen) scope.Cards(zone);
-            if(exact.Count > 0) scope.Button(BoardButton.Confirm);
-
-            switch(await scope.Next())
-            {
-                case ButtonPressed:
-                    return exact;
-                case ZoneClicked { Zone: MonsterZone zone }:
-                    chosen.Add(zone);
-                    break;
-                case CardClicked { Zone: MonsterZone zone }:
-                    Refs.Remove(chosen, zone);
-                    break;
-            }
-        }
-    }
+    // The offered Xyz Summon of the monster (its own materials before an alternative's); ArC asks for its materials, then its zone
+    private Request XyzSummonOf(CardBase xyz)
+        => XyzPlays(xyz).OrderBy(play => ((ArC.CardGames.YuGiOh.XyzSummon)play.Mechanic).Alternative is null ? 0 : 1).First();
     #endregion
 
     #region Usable marks
@@ -180,7 +141,7 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, Offered offered)
         scope.Usable(PlayArea.Hand, card => HasActivation(card, PlayArea.Hand));
         var places = offered.Of<ActivateSkillRequest>().Select(activation => activation.From)
             .Concat(offered.Of<ActivateSetRequest>().Select(activation => (ICardSpace)activation.Zone))
-            .Concat(offered.Any<XyzSummonRequest>(_ => true) ? [ PlayArea.ExtraMonsterDeck ] : [])
+            .Concat(XyzPlaysOffered ? [ PlayArea.ExtraMonsterDeck ] : [])
             .Where(place => !ReferenceEquals(place, PlayArea.Hand))
             .Distinct(ReferenceEqualityComparer.Instance).Cast<ICardSpace>();
         ICardSpace[] field = [ ..PlayArea.ControlledMonsterZones, ..PlayArea.SpellAndTrapZones, PlayArea.FieldZone ];
@@ -206,7 +167,7 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, Offered offered)
     }
 
     private bool CanPlayFromHand(CardBase card)
-        => offered.Any<NormalSummonOrSetRequest>(request => ReferenceEquals(request.Monster, card))
+        => NormalPlay(card, setting: false) is not null || NormalPlay(card, setting: true) is not null
         || offered.Any<PlayAbilityRequest>(play => ReferenceEquals(play.Card, card))
         || offered.Any<SetCardRequest>(set => ReferenceEquals(set.Card, card));
 
@@ -229,7 +190,7 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, Offered offered)
     // An Xyz monster in the player's Extra Deck that an offered Xyz Summon brings out; a Set card an offered activation turns face up
     private IEnumerable<CardCommand> CommandsFor(CardBase card, ICardSpace? from)
     {
-        if(ReferenceEquals(from, PlayArea.ExtraMonsterDeck) && offered.Any<XyzSummonRequest>(summon => ReferenceEquals(summon.Monster, card)))
+        if(ReferenceEquals(from, PlayArea.ExtraMonsterDeck) && XyzPlays(card).Any())
         {
             yield return Commands.XyzSummon;
         }
