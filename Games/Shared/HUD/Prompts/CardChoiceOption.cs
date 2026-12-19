@@ -2,6 +2,7 @@ using System;
 using ArC.CardGames.Components;
 using DuelCreatures.Data;
 using Godot;
+using Orientation = ArC.CardGames.Components.Orientation;
 
 /// <summary>
 /// One answer of a <see cref="CardChoicePanel"/>: the card as it would be once answered (in %CardSpace, a square as wide
@@ -11,7 +12,7 @@ public partial class CardChoiceOption : Control
 {
     Control cardSpace = null!;
     Label label = null!;
-    Card? cardNode;
+    CardContainer? holder;
 
     /// <summary>A tap on the option: it's the answer.</summary>
     public event Action? Pressed;
@@ -25,23 +26,24 @@ public partial class CardChoiceOption : Control
     /// <summary>Shows <paramref name="card"/> at <paramref name="cardScale"/> of the card component's size, as <paramref name="look"/> says.</summary>
     public void Show<T>(CardBase card, CardChoice<T> look, float cardScale, SleeveInfo? sleeve)
     {
-        cardNode?.QueueFree();
+        holder?.QueueFree();
         label.Text = look.Label;
         var size = SizeConstants.CardDefaultSize;
         float side = Mathf.Max(size.X, size.Y) * cardScale;
         cardSpace.CustomMinimumSize = new Vector2(side, side);
 
-        cardNode = CardScenes.Create(card);
-        if(sleeve is not null) cardNode.SleeveInfo = sleeve;
+        // The card in a CardContainer, as on the board: it scales and turns the card (sideways for Defense Position)
+        // and takes the space the turned card needs; centred in the square
+        holder = new CardContainer { CardScale = cardScale, MouseFilter = MouseFilterEnum.Ignore };
+        cardSpace.AddChild(holder);
+        if(sleeve is not null) holder.SetSleeveInfo(sleeve);
+        var cardNode = CardScenes.Create(card);
+        holder.AddCard(cardNode);
         cardNode.IsFront = look.FaceUp;
-        cardSpace.AddChild(cardNode);
         cardNode.IgnoreMouse();
-        // Centred in the square, turned and scaled around its own centre
-        cardNode.Size = size;
-        cardNode.PivotOffset = size / 2;
-        cardNode.Position = new Vector2(side, side) / 2 - size / 2;
-        cardNode.Scale = new Vector2(cardScale, cardScale);
-        cardNode.RotationDegrees = look.Sideways ? 90 : 0;
+        holder.ChangeOrientation(look.Sideways ? Orientation.HORIZONTAL : Orientation.VERTICAL);
+        holder.Size = holder.CustomMinimumSize;
+        holder.Position = (new Vector2(side, side) - holder.Size) / 2;
     }
 
     public override void _GuiInput(InputEvent e)

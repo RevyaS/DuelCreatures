@@ -171,6 +171,7 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 1
 SeeThroughTop = true
+CardDetails = ExtResource("32_details")
 CardScale = 0.3
 
 [node name="CardChoice" parent="HUD/Prompts" instance=ExtResource("40_choice")]
