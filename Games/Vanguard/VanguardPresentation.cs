@@ -69,12 +69,14 @@ public sealed class VanguardPresentation : GamePresentation
 
     /// <summary>How each kind of Vanguard move looks and sounds on a board shown by <paramref name="driver"/>.</summary>
     public override ArcDriver ShowMoves(ArcDriver driver) => driver
-        // A ride (a superior ride too): the new vanguard onto its circle (sounded), the old one into the soul
-        .Animate<RideRequest, ICardSpace, Soul>(VanguardMoves.ToSoul)
-        .Animate<RideRequest>(VanguardMoves.ToUnitCircle).Sound<RideRequest, ICardSpace, Vanguard>(VanguardSfx.Ride)
-        // A call: the called card onto its circle (sounded), an overcalled unit into the drop zone
-        .Animate<CallRequest, ICardSpace, DropZone>(VanguardMoves.ToDropZone)
-        .Animate<CallRequest>(VanguardMoves.ToUnitCircle).Sound<CallRequest, ICardSpace, RearGuard>(VanguardSfx.Call)
+        // A ride or a call is one kind of play (PlayUnitRequest), told apart by where its cards go. A ride (a superior
+        // ride too): the new vanguard onto its circle (sounded), the old one into the soul. A call: the called card onto
+        // its circle (sounded), an overcalled unit into the drop zone
+        .Animate<PlayUnitRequest, ICardSpace, Soul>(VanguardMoves.ToSoul)
+        .Animate<PlayUnitRequest, ICardSpace, DropZone>(VanguardMoves.ToDropZone)
+        .Animate<PlayUnitRequest>(VanguardMoves.ToUnitCircle)
+        .Sound<PlayUnitRequest, ICardSpace, Vanguard>(VanguardSfx.Ride)
+        .Sound<PlayUnitRequest, ICardSpace, RearGuard>(VanguardSfx.Call)
         .Animate<SuperiorCallRequest, ICardSpace, DropZone>(VanguardMoves.ToDropZone)
         .Animate<SuperiorCallRequest>(VanguardMoves.ToUnitCircle).Sound<SuperiorCallRequest, ICardSpace, RearGuard>(VanguardSfx.Call)
         .Animate<ForerunnerRequest>(VanguardMoves.ToUnitCircle)

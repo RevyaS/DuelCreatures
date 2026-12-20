@@ -4,7 +4,7 @@ using ArC.CardGames.Components;
 using ArC.CardGames.Vanguard;
 
 /// <summary>
-/// The Ride Phase: drag a card from the hand onto the vanguard to ride it (only cards an offered RideRequest has can be
+/// The Ride Phase: drag a card from the hand onto the vanguard to ride it (only cards an offered ride (PlayUnitRequest with VanguardRide) has can be
 /// dragged), or Next Phase not to ride.
 /// </summary>
 public sealed class VanguardRidePhaseStrategy(VanguardInput input, Offered offered)
@@ -32,12 +32,12 @@ public sealed class VanguardRidePhaseStrategy(VanguardInput input, Offered offer
         switch(await scope.Next())
         {
             case CardDropped drop:
-                return offered.One<RideRequest>(ride => ReferenceEquals(ride.Card, drop.Card), "Riding");
+                return offered.One<PlayUnitRequest>(ride => ride.Mechanic is VanguardRide && ReferenceEquals(ride.Card, drop.Card), "Riding");
             default:
                 input.Presentation.PlaySfx(VanguardSfx.PhaseChangeButton);
                 return offered.EndPhase;
         }
     }
 
-    private bool CanRide(CardBase card) => offered.Any<RideRequest>(ride => ReferenceEquals(ride.Card, card));
+    private bool CanRide(CardBase card) => offered.Any<PlayUnitRequest>(ride => ride.Mechanic is VanguardRide && ReferenceEquals(ride.Card, card));
 }

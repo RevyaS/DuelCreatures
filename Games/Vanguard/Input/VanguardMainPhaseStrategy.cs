@@ -12,7 +12,7 @@ using ArC.CardGames.Vanguard;
 /// <item>tap a card for its details, and activate an [ACT] skill there (from the hand or a circle);</item>
 /// <item>Next Phase.</item>
 /// </list>
-/// Only what an offered request (CallRequest, SwapRequest, ActivateSkillRequest) uses can be dragged, dropped or activated.
+/// Only what an offered request (a call: PlayUnitRequest with VanguardCall, SwapRequest, ActivateSkillRequest) uses can be dragged, dropped or activated.
 /// </summary>
 public sealed class VanguardMainPhaseStrategy(VanguardInput input, Offered offered)
 {
@@ -35,7 +35,7 @@ public sealed class VanguardMainPhaseStrategy(VanguardInput input, Offered offer
             .Activatable(offered.CanActivate)
             .Button(BoardButton.NextPhase)
             .Hint(Text.Play)
-            .Drag(PlayArea.Hand, card => offered.Any<CallRequest>(call => ReferenceEquals(call.Card, card)));
+            .Drag(PlayArea.Hand, card => offered.Any<PlayUnitRequest>(play => play.Mechanic is VanguardCall && ReferenceEquals(play.Card, card)));
         foreach(var circle in PlayArea.Rearguards) scope.Drop(circle, card => DropChoices(card, circle));
         foreach(var swap in offered.Of<SwapCardsRequest<VanguardCard>>())
         {
@@ -50,7 +50,7 @@ public sealed class VanguardMainPhaseStrategy(VanguardInput input, Offered offer
                 return offered.EndPhase;
 
             case CardDropped { To: RearGuard circle } drop when ReferenceEquals(drop.Choice, Choices.Call):
-                return offered.One<CallRequest>(call => ReferenceEquals(call.Card, drop.Card) && ReferenceEquals(call.Circle, circle), "Calling");
+                return offered.One<PlayUnitRequest>(play => play.Mechanic is VanguardCall && ReferenceEquals(play.Card, drop.Card) && ReferenceEquals(play.To, circle), "Calling");
 
             case CardDropped { From: RearGuard from, To: RearGuard to } drop when ReferenceEquals(drop.Choice, Choices.Move):
                 // The two circles of the column trade their units
@@ -64,10 +64,10 @@ public sealed class VanguardMainPhaseStrategy(VanguardInput input, Offered offer
         }
     }
 
-    // From the hand: called (onto any circle a CallRequest has). From a rear-guard: moved, onto its column's other circle
+    // From the hand: called (onto any circle an offered call has). From a rear-guard: moved, onto its column's other circle
     private IReadOnlyList<DropChoice> DropChoices(CardBase card, RearGuard circle)
     {
-        if(offered.Any<CallRequest>(call => ReferenceEquals(call.Card, card) && ReferenceEquals(call.Circle, circle))) return [ Choices.Call ];
+        if(offered.Any<PlayUnitRequest>(play => play.Mechanic is VanguardCall && ReferenceEquals(play.Card, card) && ReferenceEquals(play.To, circle))) return [ Choices.Call ];
         bool moves = offered.Any<SwapCardsRequest<VanguardCard>>(swap =>
             (ReferenceEquals(swap.First.Card, card) && ReferenceEquals(swap.Second, circle))
             || (ReferenceEquals(swap.Second.Card, card) && ReferenceEquals(swap.First, circle)));
