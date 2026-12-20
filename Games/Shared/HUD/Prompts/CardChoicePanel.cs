@@ -27,8 +27,6 @@ public partial class CardChoicePanel : Control
         prompt = GetNode<Label>("%Prompt");
         options = GetNode<Container>("%Options");
         panel = GetNode<Control>("%Panel");
-        // A container grows with its content but never shrinks back: fit the panel to its content, centred, every time it changes
-        panel.MinimumSizeChanged += FitPanel;
         Hide();
     }
 
@@ -69,8 +67,18 @@ public partial class CardChoicePanel : Control
         }
     }
 
-    // The panel at its content's size, in the middle of the screen
-    private void FitPanel() => panel.SetAnchorsAndOffsetsPreset(LayoutPreset.Center, LayoutPresetMode.Minsize);
+    // A container grows with its content but never shrinks back, and wrapped labels settle their height a frame or two
+    // later: while shown, the panel is kept at its content's size, in the middle of the screen
+    public override void _Process(double delta)
+    {
+        if(Visible && panel.Size != panel.GetCombinedMinimumSize()) FitPanel();
+    }
+
+    private void FitPanel()
+    {
+        panel.Size = Vector2.Zero;
+        panel.SetAnchorsAndOffsetsPreset(LayoutPreset.Center, LayoutPresetMode.Minsize);
+    }
 
     // A tap outside the panel (the panel and its options take their own)
     public override void _GuiInput(InputEvent e)

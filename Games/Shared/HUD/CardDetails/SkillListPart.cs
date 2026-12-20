@@ -34,8 +34,9 @@ public partial class SkillListPart : VBoxContainer, ICardDetailPart
     CardDetail? detail;
     IActivationGate? gate;
     Row? picked;
+    string? activateText;
 
-    sealed record Row(ISkill Skill, PanelContainer Panel, StyleBoxFlat Style, bool Pickable, List<Keyword> Keywords)
+    sealed record Row(ISkill Skill, PanelContainer Panel, StyleBoxFlat Style, bool Pickable, List<Keyword> Keywords, string? ButtonLabel)
     {
         public bool OverKeyword { get; set; }
     }
@@ -55,6 +56,8 @@ public partial class SkillListPart : VBoxContainer, ICardDetailPart
         // The details scene's button (the part's own Owner holds it), outside the scrolled skills
         activate = Owner?.GetNodeOrNull<Button>("%Activate")
             ?? throw new System.InvalidOperationException($"{GetPath()}: the card details scene needs an %Activate button (outside the skills' scroll)");
+        // The button's own text, as the scene sets it; a detail action's row puts its own label in while picked
+        activateText ??= activate.Text;
         popup = GetNode<KeywordPopup>("%KeywordPopup");
     }
 
@@ -100,6 +103,11 @@ public partial class SkillListPart : VBoxContainer, ICardDetailPart
                 }
                 AddRow(skill, text, pickable);
             }
+            // What the card does besides its skills (e.g. a YuGiOh monster's own Special Summon), read like a skill
+            foreach(var action in this.DependOn<IDetailActions?>(null)?.ActionsOf(detail) ?? [])
+            {
+                AddRow(action.Skill, new CardText(action.Text), pickable: gate is not null, action.ButtonLabel);
+            }
             if(shown.Count == 0 && !detail.AllSkills.Except(detail.GrantedSkills).Any() && NoSkillsText.Length > 0)
                 AddRow(null, new CardText(NoSkillsText), pickable: false);
         }
@@ -108,7 +116,7 @@ public partial class SkillListPart : VBoxContainer, ICardDetailPart
         Refresh();
     }
 
-    private void AddRow(ISkill? skill, CardText text, bool pickable)
+    private void AddRow(ISkill? skill, CardText text, bool pickable, string? buttonLabel = null)
     {
         var style = new StyleBoxFlat
         {
@@ -123,7 +131,7 @@ public partial class SkillListPart : VBoxContainer, ICardDetailPart
         panel.AddChild(label);
         rows.AddChild(panel);
 
-        var row = new Row(skill!, panel, style, pickable && skill is not null, []);
+        var row = new Row(skill!, panel, style, pickable && skill is not null, [], buttonLabel);
         CardTextWriter.Write(label, text, KeywordColor, row.Keywords);
         label.MetaClicked += meta => OnKeyword(row, meta);
         // A tap on a keyword opens it and doesn't pick the row
@@ -166,6 +174,7 @@ public partial class SkillListPart : VBoxContainer, ICardDetailPart
             row.Style.BgColor = !usable ? TextRowColor : ReferenceEquals(row, picked) ? PickedColor : PickableColor;
         }
         activate.Visible = picked is not null;
+        activate.Text = picked?.ButtonLabel ?? activateText;
         activate.Disabled = picked is null;
     }
 

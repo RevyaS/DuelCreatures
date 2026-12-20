@@ -21,7 +21,11 @@ The behaviour spec for YuGiOh's input (see CLAUDE.md for the shared scenarios). 
 - Swipe a monster left for Defense Position, right for Attack Position (right on a face-down one Flip Summons).
 - Effects: tap the card, press the effect in its details; a Set card: press **Activate** in its details. Xyz Summon:
   open your Extra Deck list, press the monster, press **Xyz Summon** in its details, then tap materials (numbered,
-  Confirm). A tribute summon: drop the monster on a zone, then tap the tributes (numbered, Confirm).
+  Confirm). A tribute summon: drop the monster on a zone, then tap the tributes (numbered, Confirm). A monster's own
+  way to be Special Summoned (ArC's `AlternativeSummons`: a Contact Fusion from the Extra Deck, a tribute procedure
+  from the hand, e.g. a Kaiju): its text is a row of its details' skill list (`YuGiOhCardDetails.ActionsOf`, shared
+  `DetailAction`), picked like a skill; the button then reads **Alternative Summon**. Then, when there's a choice, tap
+  the monsters it uses on the enlarged field (OK), then its zone. A pick that fits none of the offered ways asks again.
 - Battle: drag from a monster onto the monster to attack; with no opponent monsters, onto the opponent's **hand**
   (direct attack). Next Phase / End Phase buttons.
 - The responses prompt's title says what is about to happen (`YuGiOhResponsesPrompt.Text`): the newest chain link

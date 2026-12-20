@@ -10,7 +10,8 @@ using Godot;
 /// itself (<see cref="ShowValues"/>, into its scene's unique-named nodes) and provides how its skills read
 /// (<see cref="SkillText"/>) to the skill parts.
 /// </summary>
-public partial class CardDetailsView : Control, IProvide<ISkillTextInterpreter>, IProvide<ISkillButtons>, ISkillButtons
+public partial class CardDetailsView : Control, IProvide<ISkillTextInterpreter>, IProvide<ISkillButtons>, ISkillButtons,
+    IProvide<IDetailActions>, IDetailActions
 {
     /// <summary>How this game's skills read; kinds of skills ("Ignition Skill") unless the game says.</summary>
     protected virtual ISkillTextInterpreter SkillText => SkillKindInterpreter.Instance;
@@ -28,6 +29,11 @@ public partial class CardDetailsView : Control, IProvide<ISkillTextInterpreter>,
     public virtual bool HasButton(ISkill skill, CardDetail detail) => SkillButtons.ManuallyActivated.HasButton(skill, detail);
 
     ISkillButtons IProvide<ISkillButtons>.Value() => this;
+
+    /// <summary>What the card can do besides its skills, read and used like a skill (none unless the game says).</summary>
+    public virtual IEnumerable<DetailAction> ActionsOf(CardDetail detail) => [];
+
+    IDetailActions IProvide<IDetailActions>.Value() => this;
 
     ISkillTextInterpreter IProvide<ISkillTextInterpreter>.Value() => SkillText;
 

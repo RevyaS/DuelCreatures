@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using ArC.CardGames.YuGiOh;
 using Godot;
@@ -15,7 +16,21 @@ public partial class YuGiOhCardDetails : CardDetailsView
     [Export] public string SpellSuffix { get; set; } = "Spell";
     [Export] public string TrapSuffix { get; set; } = "Trap";
 
+    [Export] public string AlternativeSummonLabel { get; set; } = "Alternative Summon";
+
     protected override ISkillTextInterpreter SkillText => PrintedTextInterpreter.Instance;
+
+    // A monster's own ways to be Special Summoned, as rows (an Xyz Monster's are its Xyz Summon command's)
+    public override IEnumerable<DetailAction> ActionsOf(CardDetail detail)
+    {
+        IEnumerable<AlternativeSummon> summons = detail.Card switch
+        {
+            YuGiOhNormalMonsterCard normal => normal.AlternativeSummons,
+            YuGiOhFusionMonsterCard fusion => fusion.AlternativeSummons,
+            _ => [],
+        };
+        return summons.Select(summon => new DetailAction(new AlternativeSummonSkill(summon), summon.Text, AlternativeSummonLabel));
+    }
 
     protected override void ShowValues(CardDetail detail)
     {

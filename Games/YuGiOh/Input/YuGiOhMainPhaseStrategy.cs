@@ -6,6 +6,7 @@ using ArC.CardGames.Actions;
 using ArC.CardGames.Components;
 using ArC.CardGames.YuGiOh;
 using ArC.CardGames.Skills;
+using ArC.CardGames.Rules;
 
 /// <summary>
 /// The Main Phase by touch, for the turn player:
@@ -14,7 +15,9 @@ using ArC.CardGames.Skills;
 /// <item>drag a spell onto a spell &amp; trap zone (or a field spell onto the Field Zone), on its one region named by the ways it can go (Activate/Set, Activate or Set); with both, the card choice panel asks which; a trap, on Set;</item>
 /// <item>swipe a monster left for Defense Position, right for Attack Position (a face-down one is Flip Summoned);</item>
 /// <item>tap a card for its details: activate an effect there, Activate a Set card, or Xyz Summon a monster from the
-/// Extra Deck's list (then tap its materials, Confirm);</item>
+/// Extra Deck's list (then tap its materials, Confirm), or Special Summon a monster its own way (a Contact Fusion from
+/// the Extra Deck, a tribute procedure from the hand: its text is a row of the details, picked like a skill, used with
+/// Alternative Summon; then tap the monsters it uses, then its zone, when there's a choice);</item>
 /// <item>Next Phase, or End Phase.</item>
 /// </list>
 /// Only what an offered request uses can be dragged, dropped, swiped or pressed.
@@ -29,6 +32,8 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, Offered offered)
         public static string Zone = "Tap the zone to summon it to";
         public static string SummonOrSet = "Summon or Set?";
         public static string ActivateOrSet = "Activate or Set?";
+        public static string AlternativeMaterials(int count) => $"Choose the {count} monster(s) to use";
+        public static string AlternativeZone = "Tap the zone to Special Summon it to";
     }
 
     /// <summary>
@@ -58,7 +63,7 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, Offered offered)
         IGesture gesture;
         using(var scope = input.Board.Scope()
             .Drag(PlayArea.Hand, CanPlayFromHand)
-            .Activatable(offered.CanActivate)
+            .Activatable(CanActivate)
             .Commands(CommandsFor)
             .Button(BoardButton.NextPhase)
             .Hint(Text.Play))
@@ -98,6 +103,9 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, Offered offered)
             case CommandPressed { Command: var command, From: SpellAndTrapZone zone } when ReferenceEquals(command, Commands.ActivateSet):
                 return offered.One<ActivateSetRequest>(activation => ReferenceEquals(activation.Zone, zone), "Activating a Set card");
 
+            case SkillActivated { Skill: AlternativeSummonSkill alternative, Card: var summoned }:
+                input.CardList.Hide();
+                return await AlternativeSummonOf(summoned, alternative.Summon) ?? await Answer();
             case SkillActivated activation:
                 input.CardList.Hide();
                 return offered.Activation(activation.Card, activation.From, activation.Skill);
@@ -143,16 +151,68 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, Offered offered)
         => XyzPlays(xyz).OrderBy(play => ((ArC.CardGames.YuGiOh.XyzSummon)play.Mechanic).Alternative is null ? 0 : 1).First();
     #endregion
 
+    #region Alternative summons
+    // A monster's own way to be Special Summoned (its AlternativeSummons): a Contact Fusion from the Extra Deck, or a
+    // tribute procedure from the hand. ArC offers one request per set of monsters used and zone.
+    private IReadOnlyList<(Request Request, IReadOnlyList<MonsterZone> Used, MonsterZone Zone)> AlternativeSummons(CardBase monster, AlternativeSummon summon)
+        => [ ..offered.Of<ContactFusionRequest>().Where(request => ReferenceEquals(request.Monster, monster) && ReferenceEquals(request.Procedure, summon)).Select(request => ((Request)request, request.Materials, request.Zone)),
+             ..offered.Of<TributeProcedureRequest>().Where(request => ReferenceEquals(request.Monster, monster) && ReferenceEquals(request.Procedure, summon)).Select(request => ((Request)request, request.Tributes, request.Zone)) ];
+
+    private bool HasAlternativeSummon(CardBase monster)
+        => offered.Any<ContactFusionRequest>(request => ReferenceEquals(request.Monster, monster))
+        || offered.Any<TributeProcedureRequest>(request => ReferenceEquals(request.Monster, monster));
+
+    // A skill offered now, or a monster's own Special Summon (its details' row) when ArC offers it from where the card is
+    private bool CanActivate(CardBase card, ICardSpace? from, ISkill skill) => skill is AlternativeSummonSkill alternative
+        ? (ReferenceEquals(from, PlayArea.Hand) || ReferenceEquals(from, PlayArea.ExtraMonsterDeck)) && AlternativeSummons(card, alternative.Summon).Count > 0
+        : offered.CanActivate(card, from, skill);
+
+    // The monsters it uses (when there's a choice) on the enlarged field, then its zone (when there's a choice); null when cancelled
+    private async Task<Request?> AlternativeSummonOf(CardBase monster, AlternativeSummon summon)
+    {
+        var ways = AlternativeSummons(monster, summon);
+        bool Same(IReadOnlyList<MonsterZone> used, IReadOnlyList<ICardSpace> picked)
+            => used.Count == picked.Count && used.All(zone => Refs.Has(picked, zone));
+
+        if(ways.Select(way => way.Used).Distinct(new ZoneSetComparer()).Count() > 1)
+        {
+            var candidates = ways.SelectMany(way => way.Used).Distinct(ReferenceEqualityComparer.Instance).Cast<ICardSpace>().ToList();
+            int fewest = ways.Min(way => way.Used.Count), most = ways.Max(way => way.Used.Count);
+            while(true)
+            {
+                var picked = await input.Screens.FieldSelect.ChooseZones(candidates, fewest, most, Text.AlternativeMaterials(most), canCancel: true);
+                if(picked.Count == 0) return null;
+                var fitting = ways.Where(way => Same(way.Used, picked)).ToList();
+                if(fitting.Count == 0) continue;
+                ways = fitting;
+                break;
+            }
+        }
+
+        if(ways.Count == 1) return ways[0].Request;
+        var zone = (await input.Screens.FieldSelect.ChooseZones(ways.Select(way => (ICardSpace)way.Zone).Distinct(ReferenceEqualityComparer.Instance).Cast<ICardSpace>().ToList(), 1, 1, Text.AlternativeZone, canCancel: true)).SingleOrDefault();
+        return zone is null ? null : ways.First(way => ReferenceEquals(way.Zone, zone)).Request;
+    }
+
+    // Sets of zones, the same whatever their order
+    private sealed class ZoneSetComparer : IEqualityComparer<IReadOnlyList<MonsterZone>>
+    {
+        public bool Equals(IReadOnlyList<MonsterZone>? a, IReadOnlyList<MonsterZone>? b)
+            => a is not null && b is not null && a.Count == b.Count && a.All(zone => Refs.Has(b, zone));
+        public int GetHashCode(IReadOnlyList<MonsterZone> zones) => zones.Count;
+    }
+    #endregion
+
     #region Usable marks
     // Marks what can be used now: the hand cards with an effect usable there, the field cards with an effect or a
     // Set card's activation, and the piles (Extra Deck, Graveyard, banished, Deck) holding a card with one
     private void MarkUsable(InputScope scope)
     {
         // Only a card with an effect usable from the hand; spells, and cards that can only be summoned or Set, aren't marked
-        scope.Usable(PlayArea.Hand, card => HasActivation(card, PlayArea.Hand));
+        scope.Usable(PlayArea.Hand, card => HasActivation(card, PlayArea.Hand) || HasAlternativeSummon(card));
         var places = offered.Of<ActivateSkillRequest>().Select(activation => activation.From)
             .Concat(offered.Of<ActivateSetRequest>().Select(activation => (ICardSpace)activation.Zone))
-            .Concat(XyzPlaysOffered ? [ PlayArea.ExtraMonsterDeck ] : [])
+            .Concat(XyzPlaysOffered || offered.Any<ContactFusionRequest>(_ => true) ? [ PlayArea.ExtraMonsterDeck ] : [])
             .Where(place => !ReferenceEquals(place, PlayArea.Hand))
             .Distinct(ReferenceEqualityComparer.Instance).Cast<ICardSpace>();
         ICardSpace[] field = [ ..PlayArea.ControlledMonsterZones, ..PlayArea.SpellAndTrapZones, PlayArea.FieldZone ];
