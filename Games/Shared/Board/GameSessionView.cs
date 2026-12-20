@@ -52,15 +52,17 @@ public abstract partial class GameSessionView<TSession, TServices, TPlayArea, TB
     /// <summary>The damage the player dealt, for the tickets of a lost game; none unless the game counts it.</summary>
     protected virtual int DamageDealt(TSession session, TServices services) => 0;
 
-    /// <summary>Right after the game started (its board and decks exist), before it is shown: e.g. setting up a test position.</summary>
+    /// <summary>Right after the game started (its board and decks exist; who goes first may not be decided yet), before it is shown: e.g. setting up a test position.</summary>
     protected virtual void OnGameStarted(TSession session) {}
 
     private async Task Play(TSession session, TServices services)
     {
-        session.StartGame();
+        // Its board and decks exist once StartGame returns; it is done once the starting player is decided (the coin
+        // flip's winner may be asked, the player on the turn order intro)
+        var started = session.StartGame();
         OnGameStarted(session);
-        // After StartGame: the game's board and decks exist from here on
         InputProviderComponent.Show(session, DataManager.Get(this).BoardSleevesFor<TCard>());
+        await InputProviderComponent.ShowTurnOrder(started);
 
         if(!await SessionLoop.Run(session, InputProviderComponent.Presenter)) return;
 

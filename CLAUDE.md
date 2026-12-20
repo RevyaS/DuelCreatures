@@ -94,6 +94,12 @@ ArC session ── CardsMoved / CardTurned / DeckShuffled ──▶ ArcDriver �
   Every screen exports `CardScale` for its card list (`%Grid`/`%Row`/`%CardRow`; 0 keeps the list's own); YuGiOh's
   picker also `ChainCardScale`. Card details without their own size (`OwnBounds`) take a `DetailsSpace`'s width and only
   the height their text needs (`FitsText`, `Alignment`), so the rest of the screen stays visible.
+- **Who goes first** (`Games/Shared/HUD/TurnOrder/`, `CoinFlip/`): the board loads, then `InputProvider.ShowTurnOrder`
+  plays the `%TurnOrderIntro` over it while ArC's `StartGame` (async) decides: the coin flip (`CoinFlip`, a component of
+  its own for any coin flip: `Flip(CoinSide)`) lands on the winner (ArC's `TurnOrderCoinFlipped`); in games where the
+  winner chooses (`TurnOrder.WinnerChooses`: Weiss Schwarz, YuGiOh, Hololive) the player who won picks Go First / Go
+  Second (`GoFirstQuestion`, answered before the game is activated), the player who lost waits for the opponent; then
+  "Going First"/"Going Second" shows at the bottom for `HoldTime` (3s) and fades, and the game goes on (the draw).
 - **HUD:** card details are built from parts (`Games/Shared/HUD/CardDetails/`, per-game scenes); activation buttons are
   gated by `IActivationGate`. Prompt panels sit in a `PromptLayer` (swipe down collapses, swipe up/tap restores) with
   `ResolvingSkillDetails` (the player's own skill pinned while it's activated or resolved).
@@ -134,6 +140,8 @@ The rewrite may rename or reshape these; whatever replaces them must still give 
   renamed reason must be mapped again. YuGiOh maps a spell played from the hand and an Xyz Summon (`YuGiOhPresentation`),
   flown along paths (`Presenter.UsePath`, `CardPath`) by `YuGiOhActivations`, which also reads `SkillUseStartedEvent`
   (activation animations), `ChainLinkAdded`/`SkillUseEndedEvent` and moves into a `Transit` (Xyz materials).
+- **Who goes first:** `await session.StartGame()` (async), `TurnOrderCoinFlipped` (the coin flip's winner, published
+  before the winner is asked), `GoFirstQuestion`, `session.StartingPlayer`.
 - **Session builders** (`YuGiOhSessionBuilder`, `VanguardSessionBuilder`) taking each player's `IPlayerInput` lazily
   (ArC's `PlayerInputs`). The input providers implement `IPlayerInput` (the four questions) and keep their own
   `PlayArea`/`OpponentPlayArea`, set by `Activate`.

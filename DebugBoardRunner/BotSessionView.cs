@@ -31,7 +31,7 @@ public abstract partial class BotSessionView<TSession, TServices, TPlayArea, TBo
 
     private async Task Play(TSession session)
     {
-        session.StartGame();
+        await session.StartGame();
         // After StartGame: the game's board and decks exist from here on
         InputProviderComponent.Show(session, BoardSleeves.Defaults<TCard>());
 

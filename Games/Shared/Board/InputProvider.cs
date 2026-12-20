@@ -64,6 +64,9 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
     ICardSpace? listedZone;
     bool activated;
     List<IDisposable> subscriptions = [];
+    // Who won the coin flip deciding who goes first, published as the game starts
+    TaskCompletionSource<PlayerProfile> coinFlipWinner = new();
+    TurnOrderIntro turnOrderIntro = null!;
 
     public override void _Ready()
     {
@@ -72,6 +75,7 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
         CardListComponent = GetNode<CardList>($"%{nameof(CardListComponent)}");
         CardListComponent.CardPressed += OnListedCardPressed;
         CardDetails = GetNode<CardDetailsOverlay>($"%{nameof(CardDetails)}");
+        turnOrderIntro = GetNode<TurnOrderIntro>("%TurnOrderIntro");
         // The ability card being resolved, whoever played it: shown only while it's there
         Resolution = GetNodeOrNull<CardSlot>($"%{nameof(Resolution)}");
         if(Resolution is not null)
@@ -115,6 +119,27 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
         InputBoard.Attach(driver);
     }
 
+    /// <summary>
+    /// Who goes first, on the turn order intro (%TurnOrderIntro): the coin flip, the winner's choice (the player's, or
+    /// waiting for the opponent's), then "Going First"/"Going Second". <paramref name="started"/> is the session's
+    /// StartGame, done once the starting player is decided; call this once the game is shown (<see cref="Show"/>).
+    /// </summary>
+    public async Task ShowTurnOrder(Task started)
+    {
+        // A game that fails before its coin flip fails here
+        await Task.WhenAny(coinFlipWinner.Task, started);
+        if(!coinFlipWinner.Task.IsCompleted)
+        {
+            await started;
+            throw new InvalidOperationException($"{Name}: the game started without a coin flip (TurnOrderCoinFlipped); was SetEventBus called before StartGame?");
+        }
+        var playerWon = IsPlayers(coinFlipWinner.Task.Result);
+        await turnOrderIntro.Play(playerWon, started, () => IsPlayers(Session.StartingPlayer));
+        await started;
+    }
+
+    private bool IsPlayers(PlayerProfile player) => ReferenceEquals(Session.PlayAreaOf(player), PlayArea);
+
     /// <summary>What only this game does once the game is shown (other screens to attach, its gestures on the driver).</summary>
     protected virtual void OnShown(ArcDriver driver, TSession session) {}
 
@@ -134,8 +159,10 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
     public void SetEventBus(EventBus eventBus)
     {
         foreach(var subscription in subscriptions) subscription.Dispose();
+        coinFlipWinner = new();
         subscriptions =
         [
+            eventBus.Subscribe<TurnOrderCoinFlipped>(flipped => coinFlipWinner.TrySetResult(flipped.Winner)),
             eventBus.Subscribe<SkillUseStartedEvent>(started =>
             {
                 OnSkillStarted(started.Run);
@@ -190,6 +217,8 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
 
     public async Task<bool> Confirm(Confirmation question)
     {
+        // Asked as the game starts, before it is shown: answered on the turn order intro once its coin has landed
+        if(question.Purpose is GoFirstQuestion) return await turnOrderIntro.AskGoFirst();
         EnsureActivated();
         await Presenter.WhenIdle();
         return Answered(await ResolvingSkills.Asking(() => AnswerConfirm(question)));

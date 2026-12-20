@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3 uid="uid://8p3htna21pti"]
+[gd_scene load_steps=18 format=3 uid="uid://8p3htna21pti"]
 
 [ext_resource type="PackedScene" uid="uid://kkh5qys4xfc5" path="res://Games/WeissSchwarz/Board/WeissSchwarzBoardView.tscn" id="1_6xhtf"]
 [ext_resource type="Script" uid="uid://ch3mfwt2or72k" path="res://Games/Shared/HUD/CardDetailsOverlay.cs" id="2_g40pq"]
@@ -17,6 +17,7 @@
 [ext_resource type="PackedScene" path="res://Games/Shared/Input/AimChoicesOverlay.tscn" id="22_choices"]
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/CardArrangeScreen.tscn" id="23_arrange"]
 [ext_resource type="Resource" path="res://Games/WeissSchwarz/HUD/Prompts/WeissSchwarzCardTags.tres" id="24_tags"]
+[ext_resource type="PackedScene" path="res://Games/Shared/HUD/TurnOrder/TurnOrderIntro.tscn" id="95_turnorder"]
 
 [node name="WeissSchwarzInputProvider" type="Control"]
 layout_mode = 3
@@ -150,3 +151,8 @@ offset_left = -487.5
 offset_right = 487.5
 offset_bottom = 479.0
 grow_horizontal = 2
+
+[node name="TurnOrderIntro" parent="HUD" instance=ExtResource("95_turnorder")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1

@@ -1,0 +1,109 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Games/Shared/HUD/TurnOrder/TurnOrderIntro.cs" id="1_intro"]
+[ext_resource type="PackedScene" path="res://Games/Shared/HUD/CoinFlip/CoinFlip.tscn" id="2_coin"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_banner"]
+bg_color = Color(0.08, 0.08, 0.12, 0.85)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+content_margin_left = 48.0
+content_margin_top = 20.0
+content_margin_right = 48.0
+content_margin_bottom = 20.0
+
+[node name="TurnOrderIntro" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_intro")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.6)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="List" type="VBoxContainer" parent="Center"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 32
+alignment = 1
+
+[node name="CoinFlip" parent="Center/List" instance=ExtResource("2_coin")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="Outcome" type="Label" parent="Center/List"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "You won the coin flip"
+horizontal_alignment = 1
+
+[node name="Choice" type="HBoxContainer" parent="Center/List"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 32
+alignment = 1
+
+[node name="GoFirst" type="Button" parent="Center/List/Choice"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 88)
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "Go First"
+
+[node name="GoSecond" type="Button" parent="Center/List/Choice"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 88)
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "Go Second"
+
+[node name="Waiting" type="Label" parent="Center/List"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Your opponent is choosing..."
+horizontal_alignment = 1
+
+[node name="TurnOrder" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -240.0
+offset_top = -320.0
+offset_right = 240.0
+offset_bottom = -220.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 48
+theme_override_styles/normal = SubResource("StyleBoxFlat_banner")
+text = "Going First"
+horizontal_alignment = 1
+vertical_alignment = 1

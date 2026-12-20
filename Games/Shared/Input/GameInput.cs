@@ -20,8 +20,8 @@ public abstract class GameInput<TProvider, TSession, TPlayArea, TBoardView>(TPro
     /// <summary>The game being played.</summary>
     public TSession Session => Player.Session;
 
-    /// <summary>Whether the player takes the first turn (the starting player is drawn once, before the mulligan).</summary>
-    public bool GoesFirst => ReferenceEquals(Session.PlayAreaOf(Session.GetStartingPlayer()), PlayArea);
+    /// <summary>Whether the player takes the first turn (decided as the game starts, before the mulligan).</summary>
+    public bool GoesFirst => ReferenceEquals(Session.PlayAreaOf(Session.StartingPlayer), PlayArea);
 
     public InputBoard Board => Player.InputBoard;
     /// <summary>The board's presentation, e.g. to play a sound as the player acts.</summary>

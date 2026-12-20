@@ -217,8 +217,9 @@ Copy `Games/YuGiOh/HUD/CardDetails/` or `Games/Vanguard/HUD/CardDetailParts/`.
 
 The input provider derives from `InputProvider<TSession, TPlayArea, TBoardView>` (`Games/Shared/Board/InputProvider.cs`).
 Its scene needs %CardListComponent, %CardDetails (a `CardDetailsOverlay` node holding the game's details scene), %CardFlights, %FieldSelect, %CardSelect,
-%SwipeUp and the board scene anywhere under it. The base does the rest: showing the game, card details and zone lists
-on taps, the pinned skill, and the four questions. `Choose`/`Confirm` are answered by shape with the shared prompts
+%SwipeUp, %TurnOrderIntro (an instance of `Games/Shared/HUD/TurnOrder/TurnOrderIntro.tscn`, last under the HUD so it
+draws on top) and the board scene anywhere under it. The base does the rest: showing the game, card details and zone lists
+on taps, the pinned skill, who goes first (the coin flip and ArC's `GoFirstQuestion`), and the four questions. `Choose`/`Confirm` are answered by shape with the shared prompts
 (zones on the field selection screen, options and skills on the swipe-up picker, Yes or No). The game overrides only
 what differs:
 - `Act(offered, where)`: the phase and window strategies (the default throws, naming the phase);

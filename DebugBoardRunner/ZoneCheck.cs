@@ -74,7 +74,7 @@ public partial class ZoneCheck : Control
             .Player1(new(deck), s => new ExosisterTacticalTryDeckBot(s.Game.Player1, s.DataQuery, BotDifficulty.MASTER))
             .Player2(new(YuGiOhDeckBuilder.Create().AddCards(monsters[0])), s => new ExosisterTacticalTryDeckBot(s.Game.Player2, s.DataQuery, BotDifficulty.MASTER))
             .Build();
-        session.StartGame();
+        await session.StartGame();
         var area = services.Game.Board.Player1Area;
 
         // Binding goes through Rev-Godot-Core, as the boards will
