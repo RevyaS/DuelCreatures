@@ -27,6 +27,8 @@ public partial class YuGiOhCardComponent : Card
     {
         Color color = card switch
         {
+            YuGiOhLinkMonsterCard => Color.Color8(0, 128, 198),
+            YuGiOhFusionMonsterCard => Color.Color8(141, 73, 153),
             YuGiOhXYZMonsterCard => Color.Color8(8, 10, 10),
             YuGiOhNormalMonsterCard => Color.Color8(182, 84, 44),
             YuGiOhSpellCard => Color.Color8(1, 146, 129),
