@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using ArC.CardGames.Components;
 using ArC.CardGames.YuGiOh;
 using Godot;
 
@@ -17,6 +18,8 @@ public partial class YuGiOhCardDetails : CardDetailsView
     [Export] public string TrapSuffix { get; set; } = "Trap";
 
     [Export] public string AlternativeSummonLabel { get; set; } = "Alternative Summon";
+    /// <summary>What an Extra Deck monster's materials read as: {0} is the materials (e.g. "Materials: 2 Level 4 monsters").</summary>
+    [Export] public string MaterialsFormat { get; set; } = "Materials: {0}";
 
     protected override ISkillTextInterpreter SkillText => PrintedTextInterpreter.Instance;
 
@@ -52,5 +55,24 @@ public partial class YuGiOhCardDetails : CardDetailsView
             YuGiOhTrapCard trap => $"{Words(trap.Property)} {TrapSuffix}",
             _ => null,
         });
+        SetValue(GetNode<Label>("%Materials"), MaterialsOf(card) is { } materials ? string.Format(MaterialsFormat, materials) : null);
     }
+
+    // An Extra Deck monster's summoning materials, in words; null for any other card
+    private static string? MaterialsOf(CardBase card) => card switch
+    {
+        YuGiOhXYZMonsterCard xyz => XyzMaterials(xyz.Requirements),
+        YuGiOhFusionMonsterCard fusion => fusion.Materials.ToString(),
+        YuGiOhLinkMonsterCard link => link.Materials.Description,
+        _ => null,
+    };
+
+    private static string XyzMaterials(XYZMaterialRequirement requirement) => requirement switch
+    {
+        NormalMonsterXYZMaterialRequirement normal => $"{normal.Amount} Level {normal.Level} monsters",
+        NamedXYZMaterialRequirement named => $"{named.Amount} \"{named.Name}\"",
+        XYZMonsterArchetypeXYZMaterialRequirement archetype => $"{archetype.Amount} Rank {archetype.Rank} \"{Words(archetype.Archetype)}\" Xyz Monsters",
+        XyzMonsterXYZMaterialRequirement any => $"{any.Amount} Xyz Monsters",
+        _ => $"{requirement.Amount} monsters",
+    };
 }
