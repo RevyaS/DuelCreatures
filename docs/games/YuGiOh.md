@@ -6,10 +6,13 @@ The behaviour spec for YuGiOh's input (see CLAUDE.md for the shared scenarios). 
   from the hand (not spells, nor cards that can only be summoned or Set, traps included),
   field cards with an effect or a Set card's activation, and as a whole the piles holding one (Extra Deck
   when an Xyz Summon is offered, Graveyard, banished, Deck).
-- Drag a card from the hand onto a zone (one **Play** region): when it could go two ways, the **card choice panel**
-  (`CardChoicePanel.tscn`, the provider's `%CardChoice`, in the middle like the card list) asks with the card as it
-  would be: a monster **Summon** (face up) | **Set** (face down, sideways); a spell **Activate** (face up) | **Set**
-  (face down). One way (e.g. a trap: Set) plays at once. A tap outside the panel plays nothing.
+- Drag a spell or trap from the hand onto a spell & trap zone (or a field spell onto the Field Zone): the zone splits
+  into the ways offered, **Activate** | **Set** (a trap, or a spell that can't be activated now: **Set** only); the
+  region dropped on plays it that way, with no panel.
+- Drag a monster from the hand onto a monster zone (one **Play** region): when it could go two ways, the **card choice
+  panel** (`CardChoicePanel.tscn`, the provider's `%CardChoice`, in the middle like the card list) asks with the card
+  as it would be: **Summon** (face up) | **Set** (face down, sideways). One way plays at once. A tap outside the panel
+  plays nothing.
 - "Attack or Defense Position?" (ArC's `BattlePositionQuestion`): the card choice panel, **Attack** (upright) |
   **Defense** (sideways; face down when that's the only Defense offered).
 - A Yes or No question about a card (ArC's `Confirmation.Cards`, e.g. Exosister Pax's "Special Summon it?",

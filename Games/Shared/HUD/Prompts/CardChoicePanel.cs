@@ -18,6 +18,7 @@ public partial class CardChoicePanel : Control
 
     Label prompt = null!;
     Container options = null!;
+    Control panel = null!;
     TaskCompletionSource<int?>? answer;
     bool canCancel;
 
@@ -25,6 +26,9 @@ public partial class CardChoicePanel : Control
     {
         prompt = GetNode<Label>("%Prompt");
         options = GetNode<Container>("%Options");
+        panel = GetNode<Control>("%Panel");
+        // A container grows with its content but never shrinks back: fit the panel to its content, centred, every time it changes
+        panel.MinimumSizeChanged += FitPanel;
         Hide();
     }
 
@@ -47,6 +51,7 @@ public partial class CardChoicePanel : Control
         }
         Show();
         MoveToFront();
+        FitPanel();
         try
         {
             return await answer.Task is { } picked ? choices[picked] : null;
@@ -54,10 +59,18 @@ public partial class CardChoicePanel : Control
         finally
         {
             Hide();
-            foreach(var option in options.GetChildren()) option.QueueFree();
+            // Out of the tree now, so the next question's panel doesn't count them
+            foreach(var option in options.GetChildren())
+            {
+                options.RemoveChild(option);
+                option.QueueFree();
+            }
             answer = null;
         }
     }
+
+    // The panel at its content's size, in the middle of the screen
+    private void FitPanel() => panel.SetAnchorsAndOffsetsPreset(LayoutPreset.Center, LayoutPresetMode.Minsize);
 
     // A tap outside the panel (the panel and its options take their own)
     public override void _GuiInput(InputEvent e)
