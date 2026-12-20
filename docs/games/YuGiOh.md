@@ -5,7 +5,7 @@ The behaviour spec for YuGiOh's input (see CLAUDE.md for the shared scenarios). 
 - Main Phase marks what can be activated (`InputScope.Usable`, the zones' highlight): hand cards with an effect usable
   from the hand (not spells, nor cards that can only be summoned or Set, traps included),
   field cards with an effect or a Set card's activation, and as a whole the piles holding one (Extra Deck
-  when an Xyz Summon is offered, Graveyard, banished, Deck).
+  when an Xyz or Link Summon is offered, Graveyard, banished, Deck).
 - Drag a spell or trap from the hand onto a spell & trap zone (or a field spell onto the Field Zone): the zone
   shows one region named by the ways offered: **Activate/Set**, then the card choice panel asks **Activate** (face up)
   | **Set** (face down); a trap, or a spell that can't be activated now, **Set** (played at once).
@@ -17,11 +17,15 @@ The behaviour spec for YuGiOh's input (see CLAUDE.md for the shared scenarios). 
   **Defense** (sideways; face down when that's the only Defense offered).
 - A Yes or No question about a card (ArC's `Confirmation.Cards`, e.g. Exosister Pax's "Special Summon it?",
   `Steps.May(prompt, about, then)`): the card prompt screen (`%CardPrompt`, `SeeThroughTop`: the board shows above),
-  **Yes | No**; a tap on the card shows its details.
+  **Yes | No**; a tap on the card shows its details. A question naming no cards (e.g. Cyberdark World's "Add 1
+  'Cyberdark' monster?") shows the card asking (`Confirmation.Source`).
+- A summon to pick (ArC's `Choosing<PlayUnitRequest>`, e.g. Cyberdark World's "Normal Summon 1 'Cyberdark' monster"):
+  its monsters on the card selection screen.
 - Swipe a monster left for Defense Position, right for Attack Position (right on a face-down one Flip Summons).
 - Effects: tap the card, press the effect in its details; a Set card: press **Activate** in its details. Xyz Summon:
-  open your Extra Deck list, press the monster, press **Xyz Summon** in its details, then tap materials (numbered,
-  Confirm). A tribute summon: drop the monster on a zone, then tap the tributes (numbered, Confirm). A monster's own
+  open your Extra Deck list, press the monster, press **Xyz Summon** (or **Link Summon**) in its details, below them like
+  **Activate**, then tap materials (numbered, Confirm), then the zone: the enlarged field shows your side and the Extra
+  Monster Zones only. A tribute summon: drop the monster on a zone, then tap the tributes (numbered, Confirm). A monster's own
   way to be Special Summoned (ArC's `AlternativeSummons`: a Contact Fusion from the Extra Deck, a tribute procedure
   from the hand, e.g. a Kaiju): its text is a row of its details' skill list (`YuGiOhCardDetails.ActionsOf`, shared
   `DetailAction`), picked like a skill; the button then reads **Alternative Summon**. Then, when there's a choice, tap

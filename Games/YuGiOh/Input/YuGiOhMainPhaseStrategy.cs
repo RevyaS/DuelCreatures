@@ -14,8 +14,8 @@ using ArC.CardGames.Rules;
 /// <item>drag a monster from the hand onto a monster zone, on Summon or Set (a tribute summon then asks for its tributes: tap them, Confirm);</item>
 /// <item>drag a spell onto a spell &amp; trap zone (or a field spell onto the Field Zone), on its one region named by the ways it can go (Activate/Set, Activate or Set); with both, the card choice panel asks which; a trap, on Set;</item>
 /// <item>swipe a monster left for Defense Position, right for Attack Position (a face-down one is Flip Summoned);</item>
-/// <item>tap a card for its details: activate an effect there, Activate a Set card, or Xyz Summon a monster from the
-/// Extra Deck's list (then tap its materials, Confirm), or Special Summon a monster its own way (a Contact Fusion from
+/// <item>tap a card for its details: activate an effect there, Activate a Set card, or Xyz or Link Summon a monster
+/// from the Extra Deck's list (then tap its materials, Confirm), or Special Summon a monster its own way (a Contact Fusion from
 /// the Extra Deck, a tribute procedure from the hand: its text is a row of the details, picked like a skill, used with
 /// Alternative Summon; then tap the monsters it uses, then its zone, when there's a choice);</item>
 /// <item>Next Phase, or End Phase.</item>
@@ -53,6 +53,7 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, Offered offered)
     public static class Commands
     {
         public static readonly CardCommand XyzSummon = new("Xyz Summon");
+        public static readonly CardCommand LinkSummon = new("Link Summon");
         public static readonly CardCommand ActivateSet = new("Activate");
     }
 
@@ -100,6 +101,9 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, Offered offered)
             case CommandPressed { Command: var command, Card: var xyz } when ReferenceEquals(command, Commands.XyzSummon):
                 input.CardList.Hide();
                 return XyzSummonOf(xyz);
+            case CommandPressed { Command: var command, Card: var link } when ReferenceEquals(command, Commands.LinkSummon):
+                input.CardList.Hide();
+                return LinkPlays(link).First();
             case CommandPressed { Command: var command, From: SpellAndTrapZone zone } when ReferenceEquals(command, Commands.ActivateSet):
                 return offered.One<ActivateSetRequest>(activation => ReferenceEquals(activation.Zone, zone), "Activating a Set card");
 
@@ -145,6 +149,12 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, Offered offered)
 
     private IEnumerable<PlayUnitRequest> XyzPlays(CardBase xyz)
         => offered.Of<PlayUnitRequest>().Where(play => ReferenceEquals(play.Card, xyz) && play.Mechanic is ArC.CardGames.YuGiOh.XyzSummon);
+
+    private bool LinkPlaysOffered => offered.Any<PlayUnitRequest>(play => play.Mechanic is ArC.CardGames.YuGiOh.LinkSummon);
+
+    // ArC asks for its materials, then its zone
+    private IEnumerable<PlayUnitRequest> LinkPlays(CardBase link)
+        => offered.Of<PlayUnitRequest>().Where(play => ReferenceEquals(play.Card, link) && play.Mechanic is ArC.CardGames.YuGiOh.LinkSummon);
 
     // The offered Xyz Summon of the monster (its own materials before an alternative's); ArC asks for its materials, then its zone
     private Request XyzSummonOf(CardBase xyz)
@@ -212,7 +222,7 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, Offered offered)
         scope.Usable(PlayArea.Hand, card => HasActivation(card, PlayArea.Hand) || HasAlternativeSummon(card));
         var places = offered.Of<ActivateSkillRequest>().Select(activation => activation.From)
             .Concat(offered.Of<ActivateSetRequest>().Select(activation => (ICardSpace)activation.Zone))
-            .Concat(XyzPlaysOffered || offered.Any<ContactFusionRequest>(_ => true) ? [ PlayArea.ExtraMonsterDeck ] : [])
+            .Concat(XyzPlaysOffered || LinkPlaysOffered || offered.Any<ContactFusionRequest>(_ => true) ? [ PlayArea.ExtraMonsterDeck ] : [])
             .Where(place => !ReferenceEquals(place, PlayArea.Hand))
             .Distinct(ReferenceEqualityComparer.Instance).Cast<ICardSpace>();
         ICardSpace[] field = [ ..PlayArea.ControlledMonsterZones, ..PlayArea.SpellAndTrapZones, PlayArea.FieldZone ];
@@ -275,12 +285,16 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, Offered offered)
         };
     }
 
-    // An Xyz monster in the player's Extra Deck that an offered Xyz Summon brings out; a Set card an offered activation turns face up
+    // An Xyz or Link monster in the player's Extra Deck that an offered Xyz or Link Summon brings out; a Set card an offered activation turns face up
     private IEnumerable<CardCommand> CommandsFor(CardBase card, ICardSpace? from)
     {
         if(ReferenceEquals(from, PlayArea.ExtraMonsterDeck) && XyzPlays(card).Any())
         {
             yield return Commands.XyzSummon;
+        }
+        if(ReferenceEquals(from, PlayArea.ExtraMonsterDeck) && LinkPlays(card).Any())
+        {
+            yield return Commands.LinkSummon;
         }
         if(from is SpellAndTrapZone zone && !card.IsFaceUp && offered.Any<ActivateSetRequest>(activation => ReferenceEquals(activation.Zone, zone)))
         {

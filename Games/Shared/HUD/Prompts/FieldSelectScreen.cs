@@ -505,11 +505,14 @@ public partial class FieldSelectScreen : InputScreen, IFieldFit
         cardRow.Clear();
         cardRow.Visible = withRow;
 
+        // A space outside every play area (e.g. YuGiOh's Extra Monster Zones, between both sides) adds only its own view,
+        // so the field shown is the player's side and that zone, not the whole board
         focusAreas = [];
         foreach(var space in spaces)
         {
-            var area = Driver.AreaHolding((Node)Driver.ViewOf(space));
-            var view = area is null ? BoardRoot : Driver.AreaViews[area];
+            var spaceView = (Node)Driver.ViewOf(space);
+            var area = Driver.AreaHolding(spaceView);
+            var view = area is not null ? Driver.AreaViews[area] : spaceView as Control ?? BoardRoot;
             if(!focusAreas.Contains(view)) focusAreas.Add(view);
         }
         if(focusAreas.Contains(BoardRoot)) focusAreas = [ BoardRoot ];

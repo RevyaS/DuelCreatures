@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using ArC.CardGames.Actions;
 using ArC.CardGames.Components;
 using ArC.CardGames.Setup;
 using ArC.CardGames.Skills;
@@ -19,20 +20,38 @@ public sealed class YuGiOhChoices(YuGiOhInput input) : GameChoices
 
     /// <summary>
     /// "Declare 1 card name": a card per name on the card selection screen, with a name filter. "Attack or Defense
-    /// Position?": the monster in each position on the card choice panel.
+    /// Position?": the monster in each position on the card choice panel. A summon to pick (e.g. Cyberdark World's "Normal
+    /// Summon 1 'Cyberdark' monster"): its monster on the card selection screen.
     /// </summary>
     public override async Task<IReadOnlyList<T>?> TryChoose<T>(Choosing<T> question) => question switch
     {
         Choosing<CardName> names => (IReadOnlyList<T>)await cardName.Answer(names),
         Choosing<BattlePosition> { Purpose: BattlePositionQuestion asked } positions => (IReadOnlyList<T>?)await ChoosePosition(positions, asked),
+        Choosing<PlayUnitRequest> plays => (IReadOnlyList<T>)await ChoosePlays(plays),
         _ => null,
     };
 
-    /// <summary>A Yes or No question about cards (e.g. Exosister Pax's "Special Summon it?"): the cards on the card prompt screen.</summary>
+    /// <summary>
+    /// A Yes or No question from a card (e.g. Exosister Pax's "Special Summon it?", Cyberdark World's "Add 1 'Cyberdark'
+    /// monster?"): the cards it's about on the card prompt screen, or the card asking when it names none. "Use this
+    /// skill?" stays the swipe-up picker's.
+    /// </summary>
     public override async Task<bool?> TryConfirm(Confirmation question)
     {
-        if(question.Cards.Count == 0) return null;
-        return await input.ResolvingSkills.Asking(() => input.CardPrompt.Confirm(question.Cards, question.Prompt, Text.Yes, Text.No));
+        if(question.Purpose is ActivateSkillRequest) return null;
+        IReadOnlyList<CardBase> cards = question.Cards.Count > 0 ? question.Cards : question.Source is { } source ? [ source ] : [];
+        if(cards.Count == 0) return null;
+        return await input.ResolvingSkills.Asking(() => input.CardPrompt.Confirm(cards, question.Prompt, Text.Yes, Text.No));
+    }
+
+    // The summons by their monsters (one card per monster), the purpose and quantity kept; a monster picked stands for its first offered summon
+    private async Task<IReadOnlyList<PlayUnitRequest>> ChoosePlays(Choosing<PlayUnitRequest> question)
+    {
+        if(question.Offered.Count == 0) return [];
+        var monsters = question.Offered.Select(play => play.Card).Distinct(ReferenceEqualityComparer.Instance).Cast<CardBase>().ToList();
+        var cards = new Choosing<CardBase>(monsters, question.Quantity, question.Prompt, question.Purpose, question.CanCancel);
+        var picked = await cardSelection.Choose(cards);
+        return picked.Select(card => question.Offered.First(play => ReferenceEquals(play.Card, card))).ToList();
     }
 
     // Attack: the monster upright; Defense: lying sideways, face up (or face down when that's the only Defense offered)

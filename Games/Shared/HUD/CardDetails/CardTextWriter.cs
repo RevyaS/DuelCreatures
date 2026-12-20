@@ -3,7 +3,7 @@ using ArC.CardGames.Skills;
 using Godot;
 
 /// <summary>
-/// Writes a CardText into a RichTextLabel: words as plain text (brackets like [AUTO] stay text), each keyword as a link
+/// Writes a CardText into a RichTextLabel: words and card names as plain text (brackets like [AUTO] stay text), each keyword as a link
 /// (meta) the label reports with meta_clicked. <see cref="KeywordOf"/> turns the reported meta back into the keyword.
 /// </summary>
 public static class CardTextWriter
@@ -28,6 +28,14 @@ public static class CardTextWriter
                     label.Pop();
                     keywords.Add(keyword);
                     break;
+                case CardNameMention { Name: var name }:
+                    label.AddText(name.Value);
+                    break;
+                case CardNamePartMention { Part: var namePart }:
+                    label.AddText(namePart.Value);
+                    break;
+                default:
+                    throw new System.NotSupportedException($"{part.GetType().Name} can't be written yet: add it to {nameof(CardTextWriter)}");
             }
         }
     }
