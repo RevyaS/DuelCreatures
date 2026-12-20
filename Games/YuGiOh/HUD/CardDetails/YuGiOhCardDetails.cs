@@ -48,6 +48,7 @@ public partial class YuGiOhCardDetails : CardDetailsView
         }
         SetValue(GetNode<LabelValueContainer>("%Attack"), monster?.Attack.ToString());
         SetValue(GetNode<LabelValueContainer>("%Defense"), monster?.Defense.ToString());
+        SetValue(GetNode<LabelValueContainer>("%Attribute"), monster?.Attribute.ToString());
         SetValue(GetNode<LabelValueContainer>("%CardType"), card switch
         {
             YuGiOhMonsterCard m => string.Join(" / ", m.Types.Select(type => Words(type))),
