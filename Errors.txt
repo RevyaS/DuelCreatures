@@ -1,11 +1,23 @@
-E 0:11:36:612   void SessionLoop+<Run>d__0.MoveNext(): The game stopped in YuGiOhMainPhase1, turn 2: System.InvalidOperationException: MonsterZone is not a zone of this play area
-   at ArC.CardGames.Components.PlayAreaBase.EnsureOwns(ICardSpace zone) in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames/Base/Components/PlayAreaBase.cs:line 362
-   at ArC.CardGames.Components.PlayAreaBase.MoveCore[TCard](IReadOnlyList`1 cards, Boolean asBatch, ICardSource from, ICardDestination`1 to, IMoveReason reason) in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames/Base/Components/PlayAreaBase.cs:line 378
-   at ArC.CardGames.Actions.GameActions.Perform(Request request) in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames/Base/Actions/GameActions.cs:line 205
-   at ArC.CardGames.Actions.GameActions.Perform(Request request) in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames/Base/Actions/GameActions.cs:line 207
-   at ArC.CardGames.Skills.Steps.DoStep.Run(SkillRun run, Part part) in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames/Base/Skills/Steps.cs:line 334
-   at ArC.CardGames.Skills.SkillEngine.Resolve(SkillRun run) in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames/Base/Skills/SkillEngine.cs:line 181
-   at ArC.CardGames.Skills.SkillEngine.RunChains(Chain chain, TriggerScope scope) in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames/Base/Skills/SkillEngine.cs:line 228
+E 0:01:37:198   void SessionLoop+<Run>d__0.MoveNext(): The game stopped in YuGiOhMainPhase1, turn 2: System.InvalidOperationException: Cyber Dragon Core was not used from a monster zone
+   at ArC.CardGames.YuGiOh.YuGiOhSkillRuns.SelfZone(BaseRun run) in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames.YuGiOh/Skills/YuGiOhSkillHelpers.cs:line 43
+   at ArC.CardGames.YuGiOh.YuGiOhCosts.<>c.<get_BanishSelf>b__5_0(BaseRun run) in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames.YuGiOh/Skills/YuGiOhSkillHelpers.cs:line 142
+   at ArC.CardGames.Skills.RequestCost.CanPay(BaseRun run) in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames/Base/Skills/Cost.cs:line 104
+   at ArC.CardGames.Skills.SkillEngine.<>c__DisplayClass14_0.<.ctor>b__4(Cost cost) in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames/Base/Skills/SkillEngine.cs:line 59
+   at System.Linq.Enumerable.All[TSource](IEnumerable`1 source, Func`2 predicate)
+   at ArC.CardGames.Skills.SkillEngine.<.ctor>b__14_2(ActivateSkillRequest request) in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames/Base/Skills/SkillEngine.cs:line 59
+   at ArC.CardGames.Rules.Rule.LambdaRule`1.Allows(TRequest request) in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames/Base/Rules/GameRules.cs:line 43
+   at ArC.CardGames.Rules.GameRules.Entry.<>c__DisplayClass11_0`1.<For>b__0(Object request) in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames/Base/Rules/GameRules.cs:line 67
+   at ArC.CardGames.Rules.GameRules.Entry.Allows(Object request) in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames/Base/Rules/GameRules.cs:line 63
+   at ArC.CardGames.Rules.GameRules.BrokenBy(Request request)+MoveNext() in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames/Base/Rules/GameRules.cs:line 106
+   at System.Linq.Enumerable.Any[TSource](IEnumerable`1 source)
+   at ArC.CardGames.Rules.GameRules.Allows(Request request) in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames/Base/Rules/GameRules.cs:line 85
+   at System.Linq.Enumerable.IEnumerableWhereIterator`1.ToList()
+   at System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   at ArC.CardGames.Actions.GameActions.Available(PlayerProfile player, Func`2 include) in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames/Base/Actions/GameActions.cs:line 279
+   at ArC.CardGames.Actions.Windows.ChoiceFor(OpenWindow open, PlayerProfile player) in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames/Base/Actions/Windows.cs:line 132
+   at ArC.CardGames.Actions.Windows.Ask(OpenWindow open, Seat seat) in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames/Base/Actions/Windows.cs:line 136
+   at ArC.CardGames.Actions.Windows.Run(Window window, IReadOnlyList`1 seats, Object about) in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames/Base/Actions/Windows.cs:line 104
+   at ArC.CardGames.Skills.SkillEngine.RunChains(Chain chain, TriggerScope scope) in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames/Base/Skills/SkillEngine.cs:line 217
    at ArC.CardGames.Skills.SkillEngine.ResolveScope(TriggerScope scope) in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames/Base/Skills/SkillEngine.cs:line 377
    at ArC.CardGames.Skills.SkillEngine.ResolvePending() in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames/Base/Skills/SkillEngine.cs:line 359
    at ArC.CardGames.Flow.EventBus.InvokeSequentially(Func`1 handlers) in /media/rev/DATA/Users/Files/Works/Revya/ArC/ArC.CardGames/Base/Flow/EventBus.cs:line 145
@@ -108,56 +120,14 @@ E 0:11:36:612   void SessionLoop+<Run>d__0.MoveNext(): The game stopped in YuGiO
                 :0 @ void System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1+AsyncStateMachineBox`1.MoveNext(System.Threading.Thread)
                 :0 @ void System.Threading.Tasks.AwaitTaskContinuation.RunCallback(System.Threading.ContextCallback, object, System.Threading.Tasks.Task&)
                 :0 @ void System.Threading.Tasks.Task.RunContinuations(object)
-                :0 @ void System.Threading.Tasks.Task.FinishSlow(bool)
-                :0 @ bool System.Threading.Tasks.Task.TrySetException(object)
-                :0 @ void System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetException(System.Exception, System.Threading.Tasks.Task`1[TResult]&)
-                EventBus.cs:133 @ void ArC.CardGames.Flow.EventBus+HoldScope+<DisposeAsync>d__3.MoveNext()
-                :0 @ void System.Threading.ExecutionContext.RunInternal(System.Threading.ExecutionContext, System.Threading.ContextCallback, object)
-                :0 @ void System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1+AsyncStateMachineBox`1.MoveNext(System.Threading.Thread)
-                :0 @ void System.Threading.Tasks.AwaitTaskContinuation.RunCallback(System.Threading.ContextCallback, object, System.Threading.Tasks.Task&)
-                :0 @ void System.Threading.Tasks.Task.RunContinuations(object)
-                :0 @ void System.Threading.Tasks.Task.FinishSlow(bool)
-                :0 @ bool System.Threading.Tasks.Task.TrySetException(object)
-                :0 @ void System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetException(System.Exception, System.Threading.Tasks.Task`1[TResult]&)
-                EventBus.cs:145 @ void ArC.CardGames.Flow.EventBus+<InvokeSequentially>d__51.MoveNext()
-                :0 @ void System.Threading.ExecutionContext.RunInternal(System.Threading.ExecutionContext, System.Threading.ContextCallback, object)
-                :0 @ void System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1+AsyncStateMachineBox`1.MoveNext(System.Threading.Thread)
-                :0 @ void System.Threading.Tasks.AwaitTaskContinuation.RunCallback(System.Threading.ContextCallback, object, System.Threading.Tasks.Task&)
-                :0 @ void System.Threading.Tasks.Task.RunContinuations(object)
-                :0 @ void System.Threading.Tasks.Task.FinishSlow(bool)
-                :0 @ bool System.Threading.Tasks.Task.TrySetException(object)
-                :0 @ void System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetException(System.Exception, System.Threading.Tasks.Task`1[TResult]&)
-                SkillEngine.cs:359 @ void ArC.CardGames.Skills.SkillEngine+<ResolvePending>d__61.MoveNext()
-                :0 @ void System.Threading.ExecutionContext.RunInternal(System.Threading.ExecutionContext, System.Threading.ContextCallback, object)
-                :0 @ void System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1+AsyncStateMachineBox`1.MoveNext(System.Threading.Thread)
-                :0 @ void System.Threading.Tasks.AwaitTaskContinuation.RunCallback(System.Threading.ContextCallback, object, System.Threading.Tasks.Task&)
-                :0 @ void System.Threading.Tasks.Task.RunContinuations(object)
-                :0 @ void System.Threading.Tasks.Task.FinishSlow(bool)
-                :0 @ bool System.Threading.Tasks.Task.TrySetException(object)
-                :0 @ void System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetException(System.Exception, System.Threading.Tasks.Task`1[TResult]&)
-                SkillEngine.cs:377 @ void ArC.CardGames.Skills.SkillEngine+<ResolveScope>d__63.MoveNext()
-                :0 @ void System.Threading.ExecutionContext.RunInternal(System.Threading.ExecutionContext, System.Threading.ContextCallback, object)
-                :0 @ void System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1+AsyncStateMachineBox`1.MoveNext(System.Threading.Thread)
-                :0 @ void System.Threading.Tasks.AwaitTaskContinuation.RunCallback(System.Threading.ContextCallback, object, System.Threading.Tasks.Task&)
-                :0 @ void System.Threading.Tasks.Task.RunContinuations(object)
-                :0 @ void System.Threading.Tasks.Task.FinishSlow(bool)
-                :0 @ bool System.Threading.Tasks.Task.TrySetException(object)
-                :0 @ void System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetException(System.Exception, System.Threading.Tasks.Task`1[TResult]&)
-                SkillEngine.cs:228 @ void ArC.CardGames.Skills.SkillEngine+<RunChains>d__49.MoveNext()
-                :0 @ void System.Threading.ExecutionContext.RunInternal(System.Threading.ExecutionContext, System.Threading.ContextCallback, object)
-                :0 @ void System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1+AsyncStateMachineBox`1.MoveNext(System.Threading.Thread)
-                :0 @ void System.Threading.Tasks.AwaitTaskContinuation.RunCallback(System.Threading.ContextCallback, object, System.Threading.Tasks.Task&)
-                :0 @ void System.Threading.Tasks.Task.RunContinuations(object)
-                :0 @ void System.Threading.Tasks.Task.FinishSlow(bool)
-                :0 @ bool System.Threading.Tasks.Task.TrySetException(object)
-                :0 @ void System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetException(System.Exception, System.Threading.Tasks.Task`1[TResult]&)
-                SkillEngine.cs:181 @ void ArC.CardGames.Skills.SkillEngine+<Resolve>d__41.MoveNext()
+                :0 @ void System.Runtime.CompilerServices.AsyncTaskMethodBuilder.SetResult()
+                SkillEngine.cs:166 @ void ArC.CardGames.Skills.SkillEngine+<Perform>d__40.MoveNext()
                 :0 @ void System.Threading.ExecutionContext.RunInternal(System.Threading.ExecutionContext, System.Threading.ContextCallback, object)
                 :0 @ void System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1+AsyncStateMachineBox`1.MoveNext(System.Threading.Thread)
                 :0 @ void System.Threading.Tasks.AwaitTaskContinuation.RunCallback(System.Threading.ContextCallback, object, System.Threading.Tasks.Task&)
                 :0 @ void System.Threading.Tasks.Task.RunContinuations(object)
                 :0 @ void System.Runtime.CompilerServices.AsyncTaskMethodBuilder.SetResult()
-                Steps.cs:66 @ void ArC.CardGames.Skills.Pick`1+<Run>d__36.MoveNext()
+                Cost.cs:74 @ void ArC.CardGames.Skills.MoveCardsCost+<Pay>d__28.MoveNext()
                 :0 @ void System.Threading.ExecutionContext.RunInternal(System.Threading.ExecutionContext, System.Threading.ContextCallback, object)
                 :0 @ void System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1+AsyncStateMachineBox`1.MoveNext(System.Threading.Thread)
                 :0 @ void System.Threading.Tasks.AwaitTaskContinuation.RunCallback(System.Threading.ContextCallback, object, System.Threading.Tasks.Task&)
@@ -187,28 +157,25 @@ E 0:11:36:612   void SessionLoop+<Run>d__0.MoveNext(): The game stopped in YuGiO
                 :0 @ void System.Threading.Tasks.AwaitTaskContinuation.RunCallback(System.Threading.ContextCallback, object, System.Threading.Tasks.Task&)
                 :0 @ void System.Threading.Tasks.Task.RunContinuations(object)
                 :0 @ void System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetResult(TResult)
-                FieldSelectScreen.cs:222 @ void FieldSelectScreen+<ChooseZones>d__82.MoveNext()
+                GameInputProvider.cs:50 @ void GameInputProvider`4+<ChooseCards>d__14.MoveNext()
+                :0 @ void System.Threading.ExecutionContext.RunInternal(System.Threading.ExecutionContext, System.Threading.ContextCallback, object)
+                :0 @ void System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1+AsyncStateMachineBox`1.MoveNext(System.Threading.Thread)
+                :0 @ void System.Threading.Tasks.AwaitTaskContinuation.RunCallback(System.Threading.ContextCallback, object, System.Threading.Tasks.Task&)
+                :0 @ void System.Threading.Tasks.Task.RunContinuations(object)
+                :0 @ void System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetResult(TResult)
+                YuGiOhChoices.cs:132 @ void YuGiOhChoices+<ChooseCards>d__12.MoveNext()
+                :0 @ void System.Threading.ExecutionContext.RunInternal(System.Threading.ExecutionContext, System.Threading.ContextCallback, object)
+                :0 @ void System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1+AsyncStateMachineBox`1.MoveNext(System.Threading.Thread)
+                :0 @ void System.Threading.Tasks.AwaitTaskContinuation.RunCallback(System.Threading.ContextCallback, object, System.Threading.Tasks.Task&)
+                :0 @ void System.Threading.Tasks.Task.RunContinuations(object)
+                :0 @ void System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetResult(TResult)
+                CardSelectScreen.cs:148 @ void CardSelectScreen+<ChooseCards>d__13.MoveNext()
                 :0 @ void System.Threading.ExecutionContext.RunInternal(System.Threading.ExecutionContext, System.Threading.ContextCallback, object)
                 :0 @ void System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1+AsyncStateMachineBox`1.MoveNext(System.Threading.Thread)
                 :0 @ void System.Threading.Tasks.AwaitTaskContinuation.RunCallback(System.Threading.ContextCallback, object, System.Threading.Tasks.Task&)
                 :0 @ void System.Threading.Tasks.Task.RunContinuations(object)
                 :0 @ bool System.Threading.Tasks.Task`1.TrySetResult(TResult)
-                :0 @ void System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetExistingTaskResult(System.Threading.Tasks.Task`1[TResult], TResult)
-                :0 @ void System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetResult(TResult)
-                FieldSelectScreen.cs:569 @ void FieldSelectScreen+<Next>d__96.MoveNext()
-                :0 @ void System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1+AsyncStateMachineBox`1.ExecutionContextCallback(object)
-                :0 @ void System.Threading.ExecutionContext.RunInternal(System.Threading.ExecutionContext, System.Threading.ContextCallback, object)
-                :0 @ void System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1+AsyncStateMachineBox`1.MoveNext(System.Threading.Thread)
-                :0 @ void System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1+AsyncStateMachineBox`1.MoveNext()
-                :0 @ void System.Threading.Tasks.AwaitTaskContinuation.RunCallback(System.Threading.ContextCallback, object, System.Threading.Tasks.Task&)
-                :0 @ void System.Threading.Tasks.Task.RunContinuations(object)
-                :0 @ bool System.Threading.Tasks.Task`1.TrySetResult(TResult)
-                :0 @ void System.Threading.Tasks.Task+TwoTaskWhenAnyPromise`1.Invoke(System.Threading.Tasks.Task)
-                :0 @ void System.Threading.Tasks.Task.RunContinuations(object)
-                :0 @ void System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetResult(TResult)
-                InputScope.cs:299 @ void InputScope+<Next>d__43.MoveNext()
-                :0 @ void System.Threading.ExecutionContext.RunInternal(System.Threading.ExecutionContext, System.Threading.ContextCallback, object)
-                :0 @ void System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1+AsyncStateMachineBox`1.MoveNext(System.Threading.Thread)
-                GodotSynchronizationContext.cs:51 @ void Godot.GodotSynchronizationContext.ExecutePendingContinuations()
-                GodotTaskScheduler.cs:76 @ void Godot.GodotTaskScheduler.Activate()
-                ScriptManagerBridge.cs:84 @ void Godot.Bridge.ScriptManagerBridge.FrameCallback()
+                :0 @ bool System.Threading.Tasks.TaskCompletionSource`1.TrySetResult(TResult)
+                PromptButtons.cs:30 @ void PromptButtons.<_Ready>b__22_0()
+                Callable.generics.cs:39 @ void Godot.Callable.<From>g__Trampoline|1_0(object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant&)
+                DelegateUtils.cs:86 @ void Godot.DelegateUtils.InvokeWithVariantArgs(nint, System.Void*, Godot.NativeInterop.godot_variant**, int, Godot.NativeInterop.godot_variant*)
