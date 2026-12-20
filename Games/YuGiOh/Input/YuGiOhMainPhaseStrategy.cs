@@ -11,7 +11,7 @@ using ArC.CardGames.Skills;
 /// The Main Phase by touch, for the turn player:
 /// <list type="bullet">
 /// <item>drag a monster from the hand onto a monster zone, on Summon or Set (a tribute summon then asks for its tributes: tap them, Confirm);</item>
-/// <item>drag a spell onto a spell &amp; trap zone (or a field spell onto the Field Zone): the zone splits into Activate | Set, dropped on one plays it that way; a trap, on Set;</item>
+/// <item>drag a spell onto a spell &amp; trap zone (or a field spell onto the Field Zone), on its one region named by the ways it can go (Activate/Set, Activate or Set); with both, the card choice panel asks which; a trap, on Set;</item>
 /// <item>swipe a monster left for Defense Position, right for Attack Position (a face-down one is Flip Summoned);</item>
 /// <item>tap a card for its details: activate an effect there, Activate a Set card, or Xyz Summon a monster from the
 /// Extra Deck's list (then tap its materials, Confirm);</item>
@@ -28,6 +28,7 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, Offered offered)
         public static string Materials = "Xyz Materials";
         public static string Zone = "Tap the zone to summon it to";
         public static string SummonOrSet = "Summon or Set?";
+        public static string ActivateOrSet = "Activate or Set?";
     }
 
     /// <summary>
@@ -39,6 +40,7 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, Offered offered)
         public static readonly DropChoice Play = new("Play");
         public static readonly DropChoice Summon = new("Summon");
         public static readonly DropChoice Set = new("Set");
+        public static readonly DropChoice ActivateOrSet = new("Activate/Set");
         public static readonly DropChoice Activate = new("Activate");
     }
 
@@ -63,7 +65,7 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, Offered offered)
         {
             if(offered.Any<SkipToEndPhaseRequest>(_ => true)) scope.Button(BoardButton.EndPhase);
             foreach(var zone in PlayArea.MonsterZones) scope.Drop(zone, card => AsPlay(MonsterChoices(card, zone)));
-            foreach(var zone in PlayArea.SpellAndTrapZones.Append<SpellAndTrapSpace>(PlayArea.FieldZone)) scope.Drop(zone, card => SpellTrapChoices(card, zone));
+            foreach(var zone in PlayArea.SpellAndTrapZones.Append<SpellAndTrapSpace>(PlayArea.FieldZone)) scope.Drop(zone, card => AsSpellPlay(SpellTrapChoices(card, zone)));
             foreach(var zone in PlayArea.ControlledMonsterZones) scope.Swipe(zone, direction => SwipeAction(zone, direction) is not null);
             MarkUsable(scope);
             gesture = await scope.Next();
@@ -80,8 +82,9 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, Offered offered)
                 return await PickPlay(monster, MonsterChoices(monster, zone), Text.SummonOrSet) is { } monsterPlay
                     ? Summon(monster, zone, setting: ReferenceEquals(monsterPlay, Choices.Set))
                     : await Answer();
-            // The zone splits into Activate | Set while the card is dragged over it (only the ways offered): the region dropped on says which
-            case CardDropped { Card: var card, To: SpellAndTrapSpace zone, Choice: var spellPlay }:
+            case CardDropped { Card: var card, To: SpellAndTrapSpace zone }:
+                var spellPlay = await PickPlay(card, SpellTrapChoices(card, zone), Text.ActivateOrSet);
+                if(spellPlay is null) return await Answer();
                 return ReferenceEquals(spellPlay, Choices.Activate)
                     ? offered.One<PlayAbilityRequest>(play => ReferenceEquals(play.Card, card) && ReferenceEquals(play.To, zone), $"Activating {card.Name}")
                     : offered.One<SetCardRequest>(set => ReferenceEquals(set.Card, card) && ReferenceEquals(set.To, zone), $"Setting {card.Name}");
@@ -167,6 +170,9 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, Offered offered)
 
     // One region for any way the card can go there; none when it can't
     private static IReadOnlyList<DropChoice> AsPlay(IReadOnlyList<DropChoice> ways) => ways.Count > 0 ? [ Choices.Play ] : [];
+
+    // A spell's one region, named by the ways it can go: "Activate/Set" (the card choice panel then asks), or the only one
+    private static IReadOnlyList<DropChoice> AsSpellPlay(IReadOnlyList<DropChoice> ways) => ways.Count > 1 ? [ Choices.ActivateOrSet ] : ways;
 
     // The way the dropped card goes: the only one, or the one picked on the card choice panel (null: tapped outside, nothing played)
     private async Task<DropChoice?> PickPlay(CardBase card, IReadOnlyList<DropChoice> ways, string question)

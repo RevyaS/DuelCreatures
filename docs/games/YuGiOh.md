@@ -6,9 +6,9 @@ The behaviour spec for YuGiOh's input (see CLAUDE.md for the shared scenarios). 
   from the hand (not spells, nor cards that can only be summoned or Set, traps included),
   field cards with an effect or a Set card's activation, and as a whole the piles holding one (Extra Deck
   when an Xyz Summon is offered, Graveyard, banished, Deck).
-- Drag a spell or trap from the hand onto a spell & trap zone (or a field spell onto the Field Zone): the zone splits
-  into the ways offered, **Activate** | **Set** (a trap, or a spell that can't be activated now: **Set** only); the
-  region dropped on plays it that way, with no panel.
+- Drag a spell or trap from the hand onto a spell & trap zone (or a field spell onto the Field Zone): the zone
+  shows one region named by the ways offered: **Activate/Set**, then the card choice panel asks **Activate** (face up)
+  | **Set** (face down); a trap, or a spell that can't be activated now, **Set** (played at once).
 - Drag a monster from the hand onto a monster zone (one **Play** region): when it could go two ways, the **card choice
   panel** (`CardChoicePanel.tscn`, the provider's `%CardChoice`, in the middle like the card list) asks with the card
   as it would be: **Summon** (face up) | **Set** (face down, sideways). One way plays at once. A tap outside the panel
