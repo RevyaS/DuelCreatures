@@ -62,7 +62,7 @@ public sealed class HololiveMainPhaseStrategy(HololiveInput input, Offered offer
                 return offered.EndPhase;
 
             case CardDropped { Card: var card } drop when ReferenceEquals(drop.Choice, Choices.Place):
-                return offered.One<PlaceMemberRequest>(place => ReferenceEquals(place.Card, card), "Placing");
+                return offered.One<PlayUnitRequest>(play => IsPlacement(play, card), "Placing");
             case CardDropped { Card: var card, To: var to, Onto: var onto } drop when ReferenceEquals(drop.Choice, Choices.Bloom):
                 return Blooms(card, to, onto).First();
             case CardDropped { Card: var card, To: var to, Onto: var onto } drop when ReferenceEquals(drop.Choice, Choices.Attach):
@@ -102,8 +102,12 @@ public sealed class HololiveMainPhaseStrategy(HololiveInput input, Offered offer
             ? ReferenceEquals(member.Card, onto)
             : position is PerformerPosition && MembersIn(position).Any(inPosition => ReferenceEquals(inPosition, member));
 
-    private IEnumerable<BloomMemberRequest> Blooms(CardBase card, ICardSpace position, CardBase? onto)
-        => offered.Of<BloomMemberRequest>().Where(bloom => ReferenceEquals(bloom.BloomCard, card) && IsTarget(bloom.HolomemInPlay, position, onto));
+    private static bool IsPlacement(PlayUnitRequest play, CardBase card) => ReferenceEquals(play.Card, card) && play.Mechanic is HololivePlacement;
+
+    // The offered blooms into this card (one per member it can go onto)
+    private IEnumerable<PlayUnitRequest> Blooms(CardBase card, ICardSpace position, CardBase? onto)
+        => offered.Of<PlayUnitRequest>().Where(play => ReferenceEquals(play.Card, card)
+            && play.Mechanic is HololiveBloom { Onto: { } member } && IsTarget(member, position, onto));
 
     private IEnumerable<AttachRequest> Attaches(CardBase card, ICardSpace position, CardBase? onto)
         => offered.Of<AttachRequest>().Where(attach => ReferenceEquals(attach.Attaching, card) && IsTarget(attach.Holder, position, onto));
@@ -115,8 +119,7 @@ public sealed class HololiveMainPhaseStrategy(HololiveInput input, Offered offer
         => offered.Of<PlayAbilityRequest>().Where(play => ReferenceEquals(play.Card, card) && (play.Effect is null || ReferenceEquals(play.Effect, skill)));
 
     private bool CanPlayFromHand(CardBase card)
-        => offered.Any<PlaceMemberRequest>(place => ReferenceEquals(place.Card, card))
-        || offered.Any<BloomMemberRequest>(bloom => ReferenceEquals(bloom.BloomCard, card))
+        => offered.Any<PlayUnitRequest>(play => ReferenceEquals(play.Card, card))
         || offered.Any<AttachRequest>(attach => ReferenceEquals(attach.Attaching, card))
         || CanPlay(card);
 
@@ -129,7 +132,7 @@ public sealed class HololiveMainPhaseStrategy(HololiveInput input, Offered offer
     private IReadOnlyList<DropChoice> DropChoices(CardBase card, ICardSpace position, CardBase? onto)
     {
         List<DropChoice> choices = [];
-        if(position is BackPosition && offered.Any<PlaceMemberRequest>(place => ReferenceEquals(place.Card, card))) choices.Add(Choices.Place);
+        if(position is BackPosition && offered.Any<PlayUnitRequest>(play => IsPlacement(play, card))) choices.Add(Choices.Place);
         if(Blooms(card, position, onto).Any()) choices.Add(Choices.Bloom);
         if(Attaches(card, position, onto).Any()) choices.Add(Choices.Attach);
         if(position is CollabPosition && offered.Any<CollabRequest>(collab => ReferenceEquals(collab.Card, card))) choices.Add(Choices.Collab);
