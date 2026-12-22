@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using ArC.CardGames.Actions;
 using ArC.CardGames.Components;
 using ArC.CardGames.YuGiOh;
 using Godot;
@@ -44,14 +45,15 @@ public partial class YuGiOhBattleLines : ZoneLinesLayer, IBindable<YuGiOhGameSes
         Unbind();
         var presentation = this.DependOn<PresentationContext>();
         var driver = this.DependOn<ArcDriver>();
-        var board = session.Game.Board;
 
-        subscriptions.Add(session.EventBus.Subscribe<AttackDeclared>(attack =>
+        // The declared attack, published inside its battle, which holds the zones
+        subscriptions.Add(session.EventBus.Subscribe<AttackRequest>(_ =>
         {
+            if(session.Actions.Current<YuGiOhBattle>() is not { } battle) return;
             // A direct attack is on the defending player: their hand stands for them
-            ICardSpace target = attack.Target is { } monster ? monster : board.OpponentAreaOf(attack.PlayArea).Hand;
-            var (from, to) = (driver.ViewOf(attack.Attacker), driver.ViewOf(target));
-            var side = driver.SideOf(attack.PlayArea);
+            ICardSpace target = battle.TargetSpace is { } monster ? monster : session.PlayAreaOf(battle.Opponent).Hand;
+            var (from, to) = (driver.ViewOf(battle.AttackerSpace), driver.ViewOf(target));
+            var side = driver.SideOf(session.PlayAreaOf(battle.Player));
             presentation.Present(async () =>
             {
                 Draw((Control)from, (Control)to, Speed, TextureScale);
@@ -60,7 +62,8 @@ public partial class YuGiOhBattleLines : ZoneLinesLayer, IBindable<YuGiOhGameSes
                 await ToSignal(GetTree().CreateTimer(AttackHold), SceneTreeTimer.SignalName.Timeout);
             });
         }));
-        subscriptions.Add(session.EventBus.Subscribe<BattleEnded>(_ => presentation.Present(Clear)));
+        // A battle is published once it's over
+        subscriptions.Add(session.EventBus.Subscribe<YuGiOhBattle>(_ => presentation.Present(Clear)));
     }
 
     // A copy of the attacker turns to face the target, draws back, dashes at it and goes back; the monster shows again after

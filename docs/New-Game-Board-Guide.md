@@ -188,7 +188,7 @@ These are scripts placed in the scenes. Binding finds them; nothing wires them b
   then shown through `presentation.Present(…)`, so they stay in step with the animations.
 - Lines between zones: subclass `ZoneLinesLayer` and draw on your game's events; `Target(view)` marks a zone
   (`SetTargeted`) until `Clear()`. `VanguardBattleLines` and `YuGiOhBattleLines` show every attack, the player's and
-  the opponent's (a bot's too), from `AttackDeclared` to `BattleEnded`. A YuGiOh direct attack points at the
+  the opponent's (a bot's too), from the `AttackRequest` until its battle (`VanguardBattle`, `YuGiOhBattle`) is published, once over. A YuGiOh direct attack points at the
   defender's hand.
 - `PhaseLabel.OnlyOnItsAreasTurn` inside a play area shows the phase only on the side whose turn it is.
 

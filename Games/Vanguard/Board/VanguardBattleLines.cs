@@ -26,24 +26,22 @@ public partial class VanguardBattleLines : ZoneLinesLayer, IBindable<VanguardGam
         var driver = this.DependOn<ArcDriver>();
         Control ViewOf(UnitCircle circle) => (Control)driver.ViewOf(circle);
 
-        subscriptions.Add(session.EventBus.Subscribe<BoostDeclared>(boost =>
-        {
-            var (from, to) = (ViewOf(boost.Booster), ViewOf(boost.Boosted));
-            presentation.Present(() => Draw(from, to, BoostSpeed, BoostTextureScale));
-        }));
-        // The core's declaration, published inside the battle: its circles are the battle's
-        subscriptions.Add(session.EventBus.Subscribe<AttackDeclaredEvent>(_ =>
+        // The declared attack, boosted or not; published inside its battle, which holds the circles
+        subscriptions.Add(session.EventBus.Subscribe<AttackRequest>(_ =>
         {
             if(session.Actions.Current<VanguardBattle>() is not { } battle) return;
             var (from, to) = (ViewOf(battle.AttackerSpace), ViewOf(battle.TargetSpace!));
+            var booster = battle.Booster is { } boosting ? ViewOf(boosting) : null;
             presentation.Present(() =>
             {
+                if(booster is not null) Draw(booster, from, BoostSpeed, BoostTextureScale);
                 presentation.PlaySfx(VanguardSfx.Target);
                 Draw(from, to, AttackSpeed, AttackTextureScale);
                 Target((IZoneView)to);
             });
         }));
-        subscriptions.Add(session.EventBus.Subscribe<BattleEnded>(_ => presentation.Present(Clear)));
+        // A battle is published once it's over
+        subscriptions.Add(session.EventBus.Subscribe<VanguardBattle>(_ => presentation.Present(Clear)));
     }
 
     private void Unbind()
