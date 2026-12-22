@@ -12,7 +12,7 @@ What you write per game, and what is shared:
 | Board | a play area scene, a board scene, a small board script | zone scenes, `ArcDriver` (binding, moves, desync check), `DropChoicesOverlay` |
 | Extras | game-specific extensions (stats, shields, battle lines, life points) | `PhaseLabel`, `TurnLabel`, `ZoneLinesLayer`, `IBindable`/`DependOn` |
 | Details | a details scene from parts, maybe a stat part or two | `CardDetailsView` + parts, `IActivationGate`, `CardDetailsOverlay` |
-| Input | questions, answers interface, default answers, phase strategies, input provider, HUD scene | `InputBoard`, `InputScope`, gestures, `Prompts`, `PreAnswers`, `Narrowing` |
+| Input | input context, choices, phase strategies, input provider, HUD scene | `InputProvider`/`GameInputProvider`, `GameInput`, `GameChoices`, `InputBoard`, `InputScope`, gestures, `InputScreens`, `Prompts` |
 | Session | the session scene script | `SessionLoop` |
 
 ---
@@ -215,7 +215,8 @@ Copy `Games/YuGiOh/HUD/CardDetails/` or `Games/Vanguard/HUD/CardDetailParts/`.
 
 ## 7. Input
 
-The input provider derives from `InputProvider<TSession, TPlayArea, TBoardView>` (`Games/Shared/Board/InputProvider.cs`).
+The input provider derives from `GameInputProvider<TSession, TPlayArea, TBoardView, TInput>` (`Games/Shared/Board/`), an
+`InputProvider` that makes the game's `MyInput` and `MyChoices` (`CreateInput`, `CreateChoices`) and asks the choices first.
 Its scene needs %CardListComponent, %CardDetails (a `CardDetailsOverlay` node holding the game's details scene), %CardFlights, %FieldSelect, %CardSelect,
 %SwipeUp, %TurnOrderIntro (an instance of `Games/Shared/HUD/TurnOrder/TurnOrderIntro.tscn`, last under the HUD so it
 draws on top) and the board scene anywhere under it. The base does the rest: showing the game, card details and zone lists
@@ -223,41 +224,41 @@ on taps, the pinned skill, who goes first (the coin flip and ArC's `GoFirstQuest
 (zones on the field selection screen, options and skills on the swipe-up picker, Yes or No). The game overrides only
 what differs:
 - `Act(offered, where)`: the phase and window strategies (the default throws, naming the phase);
-- `ChooseCards`: cards to pick (on the field by their zones, else the card selection screen with the game's tags);
-- `Answer`/`AnswerConfirm`: its own questions (Vanguard's mulligan and triggers), then `base`;
-- `OnActivated` (make the game's `MyInput`), `OnShown`, `Subscribe` (a chain; sounds go in `BoardView.Sounds`), `OnSkillStarted/Ended`,
+- `GameChoices.ChooseCards`: cards to pick (on the field by their zones, else the card selection screen with the game's tags);
+- its `GameChoices`: its own questions (Vanguard's mulligan and triggers); the shared prompts answer the rest;
+- `OnInputCreated`, `OnShown`, `Subscribe` (a chain; sounds go in `BoardView.Sounds`), `OnSkillStarted/Ended`,
   `HintLabel`, `FieldRoot`, `CardAsking`, and the prompt texts (exports).
 
 Then copy `Games/Vanguard/Input/` (or `Games/YuGiOh/Input/`) for the strategies.
 
-1. **`MyQuestions`**: one `Question<TAnswer>` per method of the game's `I…PlayerInputProvider`.
-2. **`IMyAnswers` + `MyStrategy`**: the same methods again; the strategy passes each one down to `Below`.
-3. **`MyInput`**: what strategies use (player, game states, `InputBoard`, pickers, `PreAnswers`, `Narrowing`).
-4. **`DefaultMyAnswers`**: answers every question with plain prompts (`Prompts.PickCards`, `Prompts.Choose`,
-   `Prompts.DragOutOfCardList`, `InputScope.Zones` taps). The game is playable once this compiles.
-5. **Phase strategies** answer by gestures, opening an `InputScope` per question:
-   - `Drag`/`Drop` with `DropChoice`s (labelled regions on the zone);
+1. **`MyInput`** (a `GameInput` subclass): what strategies use (the player, play areas, `InputBoard`, the screens), plus the
+   game's own screens.
+2. **`MyChoices`** (a `GameChoices` subclass): the game's own `Choose`/`Confirm` questions.
+3. **Phase strategies**, one per phase or window, picked in `Act` by `where` (never on `PhaseStarted`: a window opened
+   in the middle of a phase asks too). `VanguardRidePhaseStrategy` is the smallest one to copy. Each opens an
+   `InputScope` with what the offered requests allow, awaits `scope.Next()`, and returns the matching request:
+   - `Drag`/`Drop` with `DropChoice`s (labelled regions on the zone; an empty list: doesn't take this card);
    - `Aim`, or `Aim(…, via, …)` for a boost (no line until a target is under the pointer; the target shows
 	 `SetTargeted`: a yellow block on a `CardSlot`, or a zone's own marks by overriding `ShowTargeted`);
-   - `Swipe`, `LongPress`, `Cards`/`Zones` taps;
+   - `Swipe`, `LongPress`, `Cards`/`Zones` taps, `Numbered` for picks;
    - `Button(BoardButton.…)`;
    - `Activatable`/`Commands` for the card details;
    - `Hint`.
-
-   Then:
-   - Pre-answer the questions the chosen action asks next (`Input.Answers.Set(…)`); any left unasked fail loudly at
-	 the next action.
-   - Use `Narrowing` when a later prompt should only offer what the action can use.
-   - Preview answers on the board (guards, a mulligan) and `Resync()` the views afterwards.
-6. **The input provider** (`VanguardInputProvider.cs`):
-   - implements the game's `I…PlayerInputProvider`, each method as `Ask(question, answers => …)`;
-   - swaps strategies on `PhaseStarted` (`EventBus.Subscribe<PhaseStarted>`, published before each phase runs);
-   - attaches the `InputBoard` to the driver;
-   - handles inspecting (details on tap unless the tap answers something, zone lists, the soul on long press).
+4. **Rules for a strategy:**
+   - Return a request ArC offered (`Offered.Of<T>()`), not one you built: `Expect` throws. Each question offers new
+	 objects, so never keep one for later. The one exception is a play offered with its zone open (`Completes` in
+	 `InputProvider`).
+   - Legality is only "is there an offered request for this?". Read the board for direction and placement, never
+	 for permission.
+   - Always `using var scope`: disposing it is what switches its drags, highlights and buttons off. A gesture in
+	 several steps opens one scope per step, the first disposed before the next.
+   - Unknown phases, purposes and gestures throw, naming themselves; a text menu is never the fallback.
+5. **A new input screen** derives from `InputScreen` and goes under the `PromptLayer`, found by its `%Name`.
+6. **Check it in Godot:** only cards with an offered request lift, only the right zones light up, letting go elsewhere
+   does nothing, and nothing stays draggable, highlighted or numbered after the answer.
 7. **Prompts that collapse, and the pinned skill:** put the prompt panels (card lists, pick lists, the chain view)
-   under a `PromptLayer`, with a `ResolvingSkillDetails` holding a second copy of the game's details scene. Feed it
-   the player's own skills from the game's `SkillStarting`/`SkillFinished` events (`Started(card, skill)`,
-   `Finished(skill)`). A panel of your own joins by implementing `ICollapsiblePrompt` (where a swipe down collapses
+   under a `PromptLayer`, with a `ResolvingSkillDetails` holding a second copy of the game's details scene (the base feeds
+   it the player's own skills). A panel of your own joins by implementing `ICollapsiblePrompt` (where a swipe down collapses
    the layer, and whether it's showing).
 8. **The HUD scene:**
    - **Required:** a `CardFlightLayer` (`%CardFlights`).
@@ -290,7 +291,6 @@ Optional: `DamageDealt` (the tickets of a lost game), `OnGameStarted` (a test po
 ## What fails loudly
 
 - **At build time:**
-  - a question added to the game's input provider interface and not to `IMyAnswers`/`DefaultMyAnswers`;
   - a renamed ArC type or property used in code.
 - **At startup** (`BindingException`, every problem listed):
   - a zone with no view, or a view whose name matches no zone;
@@ -299,7 +299,7 @@ Optional: `DamageDealt` (the tickets of a lost game), `OnGameStarted` (a test po
 - **While playing:**
   - a sideways card in a `CardSlot`;
   - a desync, in debug builds;
-  - pre-answers nobody asked for;
+  - a phase, window or question nothing answers;
   - a gesture a scope allowed that its strategy doesn't handle;
   - a missing `BoardButtonView` for a button a scope offers.
 

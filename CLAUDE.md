@@ -13,13 +13,12 @@ Sibling repos, checked out next to this one:
 
 ## Current situation (read first)
 
-- **ArC is being rewritten.** This repo follows the rewrite: update every use of ArC's API and keep the input
-  scenarios below working. The GUI behaviour is the spec; ArC's shape may change.
+- **The ArC rewrite is done, except the Vanguard AI opponent** (`ArC.VanguardAI`: off until it's ported). When ArC's
+  API changes, keep the input scenarios below working: the GUI behaviour is the spec.
 - **The csproj references are temporary** (`<ProjectReference>` to ArC and Rev-Godot-Core, the DLL paths kept as
   comments). Keep `Compile Remove="RevGodotCore.Tests/**"` in `RevGodotCore.csproj`.
-- Docs: `docs/ArC-Workflow-Plan.md` (decisions, status), `docs/New-Game-Board-Guide.md` (how a game's board, provider
-  and scenes are built), `docs/ArC-Rewrite-Adoption-Guide.md` (read before touching the input layer),
-  `docs/Input-Screens-Plan.md`, `docs/games/<Game>.md` (each game's own scenarios: read before touching its input or board).
+- Docs: `docs/New-Game-Board-Guide.md` (how a game's board, provider and scenes are built; its Input section before
+  touching the input layer), `docs/games/<Game>.md` (each game's own scenarios: read before touching its input or board).
 
 ## Building and testing
 
@@ -56,7 +55,7 @@ ArC session ── CardsMoved / CardTurned / DeckShuffled ──▶ ArcDriver �
 
 ## What the client needs from ArC
 
-Whatever the rewrite renames, the client still needs: every zone change as an event (`CardsMoved`, `CardTurned`,
+Whatever ArC renames, the client still needs: every zone change as an event (`CardsMoved`, `CardTurned`,
 `DeckShuffled`; proven by the `*ViewEventCompletenessTests`), zones as public properties, typed `EventBus.Subscribe<T>`
 and `Settled`, move reasons (mapped in each game's presentation), who goes first (`TurnOrderCoinFlipped`,
 `GoFirstQuestion`, `StartingPlayer`), and rule queries (`Can…`/`Validate…`) for the strategies.
