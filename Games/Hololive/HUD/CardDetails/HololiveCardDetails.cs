@@ -16,8 +16,6 @@ using Effect = ArC.CardGames.Skills.Effect;
 /// </summary>
 public partial class HololiveCardDetails : CardDetailsView
 {
-    float cardScale = 0.7f;
-
     /// <summary>Skills read as printed on the card (Skill.Text); one with no text isn't listed.</summary>
     [Export] public bool PrintedSkillText { get; set; }
 
@@ -25,15 +23,7 @@ public partial class HololiveCardDetails : CardDetailsView
 
     /// <summary>The size of the card shown big (%Inspected, if the layout has it), a ratio of the card component's own size.</summary>
     [Export(PropertyHint.Range, "0.05, 2.0, 0.01, or_greater")]
-    public float CardScale
-    {
-        get => cardScale;
-        set
-        {
-            cardScale = value;
-            if(IsInsideTree()) ApplyCardScale();
-        }
-    }
+    public float CardScale { get; set { field = value; if(IsInsideTree()) ApplyCardScale(); } } = 0.7f;
 
     public override void _Ready()
     {
@@ -46,7 +36,7 @@ public partial class HololiveCardDetails : CardDetailsView
 
     private void ApplyCardScale()
     {
-        if(GetNodeOrNull<HololiveInspectedCard>("%Inspected") is { } inspected) inspected.CardScale = cardScale;
+        if(GetNodeOrNull<HololiveInspectedCard>("%Inspected") is { } inspected) inspected.CardScale = CardScale;
     }
 
     /// <summary>How cheers of any colour read in a cost.</summary>

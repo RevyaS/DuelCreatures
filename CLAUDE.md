@@ -58,7 +58,8 @@ ArC session ── CardsMoved / CardTurned / DeckShuffled ──▶ ArcDriver �
   it's done goes in the code's comments.
 - **The user designs scenes; the code binds to them.** `GetNode<T>("%Name")`, never `[Export]` node references. No
   layout enums: layouts are scenes.
-- **UI values are exported** (colours, sizes, timings, texts), never magic constants.
+- **UI values are exported** (colours, sizes, timings, texts), never magic constants. A setter that does more uses `field`,
+  no backing field: `[Export] public float X { get; set { field = value; Render(); } } = 1;`.
 - **Card sizes are ratios of the Card component** (`CardScale`), never fixed pixel sizes; layouts around cards are
   given in cards too.
 - **The UI is dumb.** Legality comes from ArC; strategies only limit which inputs are allowed.

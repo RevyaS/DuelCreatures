@@ -6,16 +6,8 @@ using Godot;
 [Tool]
 public partial class CardLineDynamic : CardLine
 {
-    private bool _hideCards = false;
     [Export]
-    public bool HideCards { 
-        get => _hideCards; 
-        set
-        {
-            _hideCards = value;
-            Render();
-        } 
-    }
+    public bool HideCards { get; set { field = value; Render(); } } = false;
 
     public override void _Notification(int what)
     {
@@ -62,7 +54,7 @@ public partial class CardLineDynamic : CardLine
 
     protected override void ConfigureCard(Card card)
     {
-        card.IsFront = !_hideCards;
+        card.IsFront = !HideCards;
     }
 
     public void AddCard(Card card)

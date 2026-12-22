@@ -36,8 +36,6 @@ public partial class FieldSelectScreen : InputScreen, IFieldFit
     /// </summary>
     [Export] public bool EnlargesField { get; set; } = true;
 
-    float fieldZoom = 1f, topShare = 0.75f, fieldShare = 1.25f, fieldMarginTop, fieldMarginBottom, fieldMarginSides;
-    Color dropHoverTint = new(1f, 0.85f, 0.2f);
 
     /// <summary>
     /// How much more than fitting the board is enlarged: 1 fits the play areas holding the spaces into the field rect;
@@ -45,48 +43,45 @@ public partial class FieldSelectScreen : InputScreen, IFieldFit
     /// </summary>
     [ExportGroup("Field")]
     [Export(PropertyHint.Range, "1.0, 3.0, 0.05, or_greater")]
-    public float FieldZoom { get => fieldZoom; set { fieldZoom = value; ApplyLayout(); } }
+    public float FieldZoom { get; set { field = value; ApplyLayout(); } } = 1f;
     /// <summary>Off: a zoom above 1 centres on the offered spaces. On: on <see cref="FieldZoomCenter"/>.</summary>
-    [Export] public bool FixedZoomCenter { get => fixedZoomCenter; set { fixedZoomCenter = value; ApplyLayout(); } }
-    bool fixedZoomCenter;
+    [Export] public bool FixedZoomCenter { get; set { field = value; ApplyLayout(); } }
     /// <summary>
     /// Where a zoom above 1 is centred when <see cref="FixedZoomCenter"/>, as a fraction of the enlarged play areas: 0,0
     /// their top left, 0.5,0.5 their middle, 1,1 their bottom right (kept from showing past their edges).
     /// </summary>
-    [Export] public Vector2 FieldZoomCenter { get => fieldZoomCenter; set { fieldZoomCenter = value; ApplyLayout(); } }
-    Vector2 fieldZoomCenter = new(0.5f, 0.5f);
-    Vector2? IFieldFit.ZoomCenter => fixedZoomCenter ? fieldZoomCenter : null;
+    [Export] public Vector2 FieldZoomCenter { get; set { field = value; ApplyLayout(); } } = new(0.5f, 0.5f);
+    Vector2? IFieldFit.ZoomCenter => FixedZoomCenter ? FieldZoomCenter : null;
 
     /// <summary>The top area's share of the height (skill banner, details, header), against <see cref="FieldShare"/>.</summary>
     [Export(PropertyHint.Range, "0.0, 4.0, 0.05, or_greater")]
-    public float TopShare { get => topShare; set { topShare = value; ApplyLayout(); } }
+    public float TopShare { get; set { field = value; ApplyLayout(); } } = 0.75f;
     /// <summary>The field rect's share of the height, against <see cref="TopShare"/>; the bottom row and buttons take what they need.</summary>
     [Export(PropertyHint.Range, "0.1, 4.0, 0.05, or_greater")]
-    public float FieldShare { get => fieldShare; set { fieldShare = value; ApplyLayout(); } }
+    public float FieldShare { get; set { field = value; ApplyLayout(); } } = 1.25f;
     /// <summary>Space kept free at the top of the field rect (outlined in the editor).</summary>
-    [Export] public float FieldMarginTop { get => fieldMarginTop; set { fieldMarginTop = value; ApplyLayout(); } }
+    [Export] public float FieldMarginTop { get; set { field = value; ApplyLayout(); } }
     /// <summary>Space kept free at the bottom of the field rect.</summary>
-    [Export] public float FieldMarginBottom { get => fieldMarginBottom; set { fieldMarginBottom = value; ApplyLayout(); } }
+    [Export] public float FieldMarginBottom { get; set { field = value; ApplyLayout(); } }
     /// <summary>Space kept free left and right of the field rect.</summary>
-    [Export] public float FieldMarginSides { get => fieldMarginSides; set { fieldMarginSides = value; ApplyLayout(); } }
+    [Export] public float FieldMarginSides { get; set { field = value; ApplyLayout(); } }
     /// <summary>
     /// Outlines the fitted rect while the game runs too (for tuning the fit: change the Field values in the Remote
     /// inspector while the screen is open and it refits at once).
     /// </summary>
-    [Export] public bool ShowFitRect { get => showFitRect; set { showFitRect = value; ApplyLayout(); } }
-    bool showFitRect;
+    [Export] public bool ShowFitRect { get; set { field = value; ApplyLayout(); } }
     /// <summary>The tint of a card a dragged card would be dropped on (picking cards on the field).</summary>
     [ExportGroup("")]
-    [Export] public Color DropHoverTint { get => dropHoverTint; set => dropHoverTint = value; }
+    [Export] public Color DropHoverTint { get; set; } = new(1f, 0.85f, 0.2f);
 
     // The layout follows the exports, in the editor too (looked up each time: fields reset after a C# rebuild)
     private void ApplyLayout()
     {
         if(!IsInsideTree()) return;
-        if(GetNodeOrNull<Control>("%SwipeArea") is { } top) top.SizeFlagsStretchRatio = topShare;
+        if(GetNodeOrNull<Control>("%SwipeArea") is { } top) top.SizeFlagsStretchRatio = TopShare;
         if(GetNodeOrNull<FieldFocus>("%FieldFocus") is { } focus)
         {
-            focus.SizeFlagsStretchRatio = fieldShare;
+            focus.SizeFlagsStretchRatio = FieldShare;
             focus.Redraw();
         }
         Refit();

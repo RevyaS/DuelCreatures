@@ -11,15 +11,9 @@ using Godot;
 [Tool]
 public partial class CardDetailsFooter : PanelContainer
 {
-    int rowsInside = 2;
-
     /// <summary>How many rows stay inside the card; the rest go below it.</summary>
     [Export(PropertyHint.Range, "1, 10, 1, or_greater")]
-    public int RowsInside
-    {
-        get => rowsInside;
-        set { rowsInside = value; Fit(); }
-    }
+    public int RowsInside { get; set { field = value; Fit(); } } = 2;
 
     ScrollContainer? scroll;
     Control? list;

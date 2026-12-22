@@ -36,7 +36,6 @@ public abstract partial class CardBaseComponent : Control
         }
     }
 
-    private Texture2D texture = null!;
 
     /// <summary>
     /// Art wider than it is tall (e.g. Weiss Schwarz's climaxes) is turned a quarter in <see cref="LandscapeArtTurn"/>,
@@ -45,51 +44,16 @@ public abstract partial class CardBaseComponent : Control
     [Export] public bool TurnLandscapeArt { get; set; }
     [Export] public ClockDirection LandscapeArtTurn { get; set; } = ClockDirection.Clockwise;
     [Export]
-    public Texture2D Texture
-    {
-        get => texture;
-        set
-        {
-            texture = value;
-            Render();
-        }
-    }
+    public Texture2D Texture { get; set { field = value; Render(); } } = null!;
 
-    private Color _faceColor = Color.Color8(19, 80, 146);
     [Export]
-    public Color FaceColorValue
-    {
-        get => _faceColor;
-        set
-        {
-            _faceColor = value;
-            Render();
-        }
-    }
+    public Color FaceColorValue { get; set { field = value; Render(); } } = Color.Color8(19, 80, 146);
 
-    private bool _isFront = true;
     [Export]
-    public bool IsFront
-    {
-        get => _isFront;
-        set
-        {
-            _isFront = value;
-            Render();
-        }
-    }
+    public bool IsFront { get; set { field = value; Render(); } } = true;
 
-    private SleeveInfo _sleeveInfo = null!;
     [Export]
-    public SleeveInfo SleeveInfo
-    {
-        get => _sleeveInfo;
-        set
-        {
-            _sleeveInfo = value;
-            Render();
-        }
-    }
+    public SleeveInfo SleeveInfo { get; set { field = value; Render(); } } = null!;
 
     ColorRect Border = null!;
     // Drawn over the card while it has an outline: the Border itself is covered by the face and the back
@@ -157,14 +121,14 @@ public abstract partial class CardBaseComponent : Control
 
     protected virtual void RenderCore()
     {
-        Face.Visible = _isFront;
-        FaceColor.Color = _faceColor;
-        Front.Texture = TurnLandscapeArt ? TurnedArt.Of(texture, LandscapeArtTurn) : texture;
+        Face.Visible = IsFront;
+        FaceColor.Color = FaceColorValue;
+        Front.Texture = TurnLandscapeArt ? TurnedArt.Of(Texture, LandscapeArtTurn) : Texture;
         Border.Color = _outline ?? defaultBorderColor;
         OutlineRect.Visible = _outline is not null;
         if(_outline is { } outline) OutlineRect.BorderColor = outline;
 
-        SetSleeveInfo(_sleeveInfo);
+        SetSleeveInfo(SleeveInfo);
     }
 
     // The drag session reports through this card's events

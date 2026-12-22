@@ -19,20 +19,11 @@ public partial class SelectionGrid : ScrollContainer
     /// <summary>The scene shown per card; its root is a SelectableCard.</summary>
     [Export] public PackedScene ItemScene { get; set; } = null!;
     /// <summary>Each card's size, as a ratio of the card component's own size (SizeConstants.CardDefaultSize).</summary>
-    [Export(PropertyHint.Range, "0.05, 2.0, 0.01, or_greater")] public float CardScale
-    {
-        get => cardScale;
-        set { cardScale = value; if(Engine.IsEditorHint()) Preview(); }
-    }
-    float cardScale = 0.4f;
+    [Export(PropertyHint.Range, "0.05, 2.0, 0.01, or_greater")]
+    public float CardScale { get; set { field = value; if(Engine.IsEditorHint()) Preview(); } } = 0.4f;
 
     /// <summary>Editor only: how many card-sized placeholders to show, to judge <see cref="CardScale"/>; never shown in a game.</summary>
-    [Export(PropertyHint.Range, "0, 10, 1")] public int PreviewCards
-    {
-        get => previewCards;
-        set { previewCards = value; if(Engine.IsEditorHint()) Preview(); }
-    }
-    int previewCards;
+    [Export(PropertyHint.Range, "0, 10, 1")] public int PreviewCards { get; set { field = value; if(Engine.IsEditorHint()) Preview(); } }
     // The placeholders: no owner, so they're never saved into the scene
     readonly List<Control> previews = [];
     /// <summary>The most rows of cards the grid grows to (e.g. 1.5 shows that there's more below); more scroll.</summary>
@@ -113,7 +104,7 @@ public partial class SelectionGrid : ScrollContainer
         if(!IsInsideTree()) return;
         foreach(var preview in previews) if(IsInstanceValid(preview)) preview.QueueFree();
         previews.Clear();
-        for(int i = 0; i < previewCards; i++)
+        for(int i = 0; i < PreviewCards; i++)
         {
             var placeholder = new Panel
             {

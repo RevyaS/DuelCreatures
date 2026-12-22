@@ -9,29 +9,11 @@ public partial class CardArea : PanelContainer, ICardLocation
 {
     protected CardContainer Container { get; private set; } = null!;
 
-    private float _cardScale = SizeConstants.DefaultCardScale;
     [Export(PropertyHint.Range, "0.05, 2.0, 0.01, or_greater")]
-    public float CardScale
-    {
-        get => _cardScale;
-        set
-        {
-            _cardScale = value;
-            Render();
-        }
-    }
+    public float CardScale { get; set { field = value; Render(); } } = SizeConstants.DefaultCardScale;
 
-    private bool _flippedAppearance = false;
     [Export]
-    public bool FlippedAppearance
-    {
-        get => _flippedAppearance;
-        set
-        {
-            _flippedAppearance = value;
-            Render();
-        }
-    }
+    public bool FlippedAppearance { get; set { field = value; Render(); } } = false;
 
     public override void _Ready()
     {

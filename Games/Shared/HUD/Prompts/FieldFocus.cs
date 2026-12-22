@@ -17,10 +17,9 @@ public partial class FieldFocus : Control
 {
     Control? board;
     Vector2 savedPosition, savedScale, savedPivot;
-    Color outlineColor = new(1f, 0.85f, 0.2f, 0.8f);
 
     /// <summary>The fitted rect's outline colour.</summary>
-    [Export] public Color OutlineColor { get => outlineColor; set { outlineColor = value; QueueRedraw(); } }
+    [Export] public Color OutlineColor { get; set { field = value; QueueRedraw(); } } = new(1f, 0.85f, 0.2f, 0.8f);
 
     // The fit, read from the screen holding this each time (none: fit exactly, no margins)
     IFieldFit? Fit

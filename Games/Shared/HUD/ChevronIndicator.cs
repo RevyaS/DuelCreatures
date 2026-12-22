@@ -8,30 +8,24 @@ using Godot;
 [GlobalClass]
 public partial class ChevronIndicator : Control
 {
-    private int _count = 2;
     [Export(PropertyHint.Range, "1, 5, 1")]
-    public int Count { get => _count; set { _count = value; QueueRedraw(); } }
+    public int Count { get; set { field = value; QueueRedraw(); } } = 2;
 
-    private bool _pointsDown = true;
     [Export]
-    public bool PointsDown { get => _pointsDown; set { _pointsDown = value; QueueRedraw(); } }
+    public bool PointsDown { get; set { field = value; QueueRedraw(); } } = true;
 
-    private Color _color = new(1f, 1f, 1f, 0.85f);
     [Export]
-    public Color Color { get => _color; set { _color = value; QueueRedraw(); } }
+    public Color Color { get; set { field = value; QueueRedraw(); } } = new(1f, 1f, 1f, 0.85f);
 
-    private float _thickness = 6;
     [Export]
-    public float Thickness { get => _thickness; set { _thickness = value; QueueRedraw(); } }
+    public float Thickness { get; set { field = value; QueueRedraw(); } } = 6;
 
     /// <summary>Width and height of one chevron.</summary>
-    private Vector2 _chevronSize = new(60, 18);
     [Export]
-    public Vector2 ChevronSize { get => _chevronSize; set { _chevronSize = value; UpdateMinimumSize(); QueueRedraw(); } }
+    public Vector2 ChevronSize { get; set { field = value; UpdateMinimumSize(); QueueRedraw(); } } = new(60, 18);
 
-    private float _spacing = 6;
     [Export]
-    public float Spacing { get => _spacing; set { _spacing = value; UpdateMinimumSize(); QueueRedraw(); } }
+    public float Spacing { get; set { field = value; UpdateMinimumSize(); QueueRedraw(); } } = 6;
 
     public override Vector2 _GetMinimumSize() => new(ChevronSize.X, Count * ChevronSize.Y + (Count - 1) * Spacing);
 

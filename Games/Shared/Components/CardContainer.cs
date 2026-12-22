@@ -20,17 +20,8 @@ public partial class CardContainer : Control
 
     // The one size setting: the slot is a card at this scale (CardDefaultSize * CardScale),
     // whether or not it holds a card, so empty zones keep their place in the layout
-    private float _cardScale = SizeConstants.DefaultCardScale;
     [Export(PropertyHint.Range, "0.05, 2.0, 0.01, or_greater")]
-    public float CardScale
-    {
-        get => _cardScale;
-        set
-        {
-            _cardScale = value;
-            Render();
-        }
-    }
+    public float CardScale { get; set { field = value; Render(); } } = SizeConstants.DefaultCardScale;
 
     private bool _draggable = false;
     public bool Draggable
@@ -43,31 +34,13 @@ public partial class CardContainer : Control
         }
     }
 
-    private bool _flippedAppearance = false;
     [Export]
-    public bool FlippedAppearance
-    {
-        get => _flippedAppearance;
-        set
-        {
-            _flippedAppearance = value;
-            Render();
-        }
-    }
+    public bool FlippedAppearance { get; set { field = value; Render(); } } = false;
 
     // Stored in degrees so the getter matches what the setter receives;
     // otherwise every save/load cycle converts the value again
-    private float _containerRotationDeg = 0;
     [Export(PropertyHint.Range, "0, 359")]
-    public float ContainerRotation
-    {
-        get => _containerRotationDeg;
-        set
-        {
-            _containerRotationDeg = value;
-            Render();
-        }
-    }
+    public float ContainerRotation { get; set { field = value; Render(); } } = 0;
 
     public override void _Ready()
     {

@@ -20,18 +20,9 @@ using Godot;
 [Tool]
 public partial class SelectableCard : Control
 {
-    float cardScale = 1;
     /// <summary>The card's size, as a ratio of the card component's own size (SelectionGrid sets it for its cards).</summary>
     [Export(PropertyHint.Range, "0.05, 2.0, 0.01, or_greater")]
-    public float CardScale
-    {
-        get => cardScale;
-        set
-        {
-            cardScale = value;
-            if(IsNodeReady()) FitCard();
-        }
-    }
+    public float CardScale { get; set { field = value; if(IsNodeReady()) FitCard(); } } = 1;
 
     /// <summary>The outline of a picked card.</summary>
     [Export] public Color PickedOutline { get; set; } = new(1f, 0.85f, 0.2f);

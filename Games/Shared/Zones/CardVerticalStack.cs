@@ -10,17 +10,8 @@ public partial class CardVerticalStack : PanelContainer, ICardLocation
     PressArea PressArea = null!;
     Label CardCount = null!;
 
-    private float _cardScale = SizeConstants.DefaultCardScale;
     [Export(PropertyHint.Range, "0.05, 2.0, 0.01, or_greater")]
-    public float CardScale
-    {
-        get => _cardScale;
-        set
-        {
-            _cardScale = value;
-            Render();
-        }
-    }
+    public float CardScale { get; set { field = value; Render(); } } = SizeConstants.DefaultCardScale;
 
     private int _countValue = 0;
     public int CountValue
@@ -33,45 +24,18 @@ public partial class CardVerticalStack : PanelContainer, ICardLocation
         }
     }
 
-    private bool _showCount = false;
     [Export]
-    public bool ShowCount
-    {
-        get => _showCount;
-        set
-        {
-            _showCount = value;
-            Render();
-        }
-    }
+    public bool ShowCount { get; set { field = value; Render(); } } = false;
 
-    private float _countRotation;
     /// <summary>
     /// The count's own turn in degrees, on top of the pile's: e.g. -90 in a pile a QuarterTurnContainer turns 90, so
     /// the number reads upright. Applied after the pile lays the count out (containers reset a child's rotation).
     /// </summary>
     [Export(PropertyHint.Range, "-180, 180, 90")]
-    public float CountRotation
-    {
-        get => _countRotation;
-        set
-        {
-            _countRotation = value;
-            TurnCount();
-        }
-    }
+    public float CountRotation { get; set { field = value; TurnCount(); } }
 
-    private SleeveInfo _sleeveInfo = null!;
     [Export]
-    public SleeveInfo SleeveInfo
-    {
-        get => _sleeveInfo;
-        set
-        {
-            _sleeveInfo = value;
-            Render();
-        }
-    }
+    public SleeveInfo SleeveInfo { get; set { field = value; Render(); } } = null!;
 
     protected virtual void BeforeRender() {}
 

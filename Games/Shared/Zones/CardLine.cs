@@ -29,125 +29,38 @@ public partial class CardLine : PanelContainer, ICardLocation
     }
 
     // Size of every card in the line; the line's height (and width, unless it overlaps) follows
-    private float _cardScale = SizeConstants.DefaultCardScale;
     [Export(PropertyHint.Range, "0.05, 2.0, 0.01, or_greater")]
-    public float CardScale
-    {
-        get => _cardScale;
-        set
-        {
-            _cardScale = value;
-            Render();
-        }
-    }
+    public float CardScale { get; set { field = value; Render(); } } = SizeConstants.DefaultCardScale;
 
     // Gap between cards as a fraction of a card's width, so it follows CardScale
     // (e.g. -0.37 overlaps each card by 37%). Lines that overlap to fit start from this.
-    private float _spacing = 0;
     [Export(PropertyHint.Range, "-0.95, 1.0, 0.01, or_greater")]
-    public float Spacing
-    {
-        get => _spacing;
-        set
-        {
-            _spacing = value;
-            Render();
-        }
-    }
+    public float Spacing { get; set { field = value; Render(); } } = 0;
 
-    private bool _shrinks = false;
     [Export]
-    public bool Shrinks
-    {
-        get => _shrinks;
-        set
-        {
-            _shrinks = value;
-            Render();
-        }
-    }
+    public bool Shrinks { get; set { field = value; Render(); } } = false;
 
-    private bool _draggable = false;
     [Export]
-    public bool Draggable { 
-        get => _draggable; 
-        set
-        {
-            _draggable = value;
-            Render();
-        } 
-    }
+    public bool Draggable { get; set { field = value; Render(); } } = false;
 
-    private BoxContainer.AlignmentMode _alignment = BoxContainer.AlignmentMode.Begin;
     [Export]
-    public BoxContainer.AlignmentMode Alignment { 
-        get => _alignment; 
-        set
-        {
-            _alignment = value;
-            Render();
-        } 
-    }
+    public BoxContainer.AlignmentMode Alignment { get; set { field = value; Render(); } } = BoxContainer.AlignmentMode.Begin;
 
-    private bool _showBackground = true;
     [Export]
-    public bool ShowBackground  { 
-        get => _showBackground; 
-        set
-        {
-            _showBackground = value;
-            Render();
-        } 
-    }
+    public bool ShowBackground { get; set { field = value; Render(); } } = true;
 
-    private bool _flippedAppearance = false;
     // Rotates every card 180 degrees
     [Export]
-    public bool FlippedAppearance
-    {
-        get => _flippedAppearance;
-        set
-        {
-            _flippedAppearance = value;
-            Render();
-        }
-    }
+    public bool FlippedAppearance { get; set { field = value; Render(); } } = false;
 
-    private Predicate<Card>? _canDragCard = null;
     // Optional per-card veto on top of Draggable (e.g. intercepting units in the guard zone)
-    public Predicate<Card>? CanDragCard
-    {
-        get => _canDragCard;
-        set
-        {
-            _canDragCard = value;
-            Render();
-        }
-    }
+    public Predicate<Card>? CanDragCard { get; set { field = value; Render(); } } = null;
 
-    private Func<Card, Color?>? _outlineCard = null;
     // Optional per-card border color (e.g. green for intercepting units in the guard zone)
-    public Func<Card, Color?>? OutlineCard
-    {
-        get => _outlineCard;
-        set
-        {
-            _outlineCard = value;
-            Render();
-        }
-    }
+    public Func<Card, Color?>? OutlineCard { get; set { field = value; Render(); } } = null;
 
-    private Action<Card>? _decorateCard = null;
     // Optional extra per-card setup, applied with the rest (e.g. shield values in the guard zone)
-    public Action<Card>? DecorateCard
-    {
-        get => _decorateCard;
-        set
-        {
-            _decorateCard = value;
-            Render();
-        }
-    }
+    public Action<Card>? DecorateCard { get; set { field = value; Render(); } } = null;
 
     // Re-applies the line's card setup, e.g. after what DecorateCard reads changed
     public void Refresh()
@@ -155,17 +68,8 @@ public partial class CardLine : PanelContainer, ICardLocation
         Render();
     }
 
-    private SleeveInfo _sleeveInfo = null!;
     [Export]
-    public SleeveInfo SleeveInfo
-    {
-        get => _sleeveInfo;
-        set
-        {
-            _sleeveInfo = value;
-            Render();
-        }
-    }
+    public SleeveInfo SleeveInfo { get; set { field = value; Render(); } } = null!;
 
     public override void _Ready()
     {
@@ -238,12 +142,12 @@ public partial class CardLine : PanelContainer, ICardLocation
     private void ApplyCardState(Card card)
     {
         ConfigureCard(card);
-        if(_canDragCard is not null && !_canDragCard(card))
+        if(CanDragCard is not null && !CanDragCard(card))
         {
             card.Draggable = false;
         }
-        card.Outline = _outlineCard?.Invoke(card);
-        _decorateCard?.Invoke(card);
+        card.Outline = OutlineCard?.Invoke(card);
+        DecorateCard?.Invoke(card);
     }
 
     // Line-wide card state that isn't a slot property. Runs when a card arrives
@@ -281,7 +185,7 @@ public partial class CardLine : PanelContainer, ICardLocation
         Container.RemoveThemeConstantOverride("separation");
         Container.AddThemeConstantOverride("separation", CalculateSeparation());
 
-        if(_shrinks)
+        if(Shrinks)
         {
             ResetSize();
         }
@@ -289,7 +193,7 @@ public partial class CardLine : PanelContainer, ICardLocation
 
     protected virtual int CalculateSeparation()
     {
-        return Mathf.RoundToInt(_spacing * SizeConstants.CardDefaultSize.X * CardScale);
+        return Mathf.RoundToInt(Spacing * SizeConstants.CardDefaultSize.X * CardScale);
     }
 
     private void SetState(ComponentInputState newState, bool value)

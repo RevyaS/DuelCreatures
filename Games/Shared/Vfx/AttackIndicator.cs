@@ -15,17 +15,8 @@ public partial class AttackIndicator : Path2D
     [Export]
     public float Speed = 0.2f; // Progress per second
     
-    private float _textureScale = 1f;
     [Export]
-    public float TextureScale
-    {
-        get => _textureScale;
-        set
-        {
-            _textureScale = value;
-            Render();
-        }
-    } // Progress per second
+    public float TextureScale { get; set { field = value; Render(); } } = 1f; // Progress per second
 
     private void Render()
     {

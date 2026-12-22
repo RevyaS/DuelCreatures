@@ -10,18 +10,9 @@ using Godot;
 [Tool]
 public partial class PlayAreaView : Control
 {
-    private bool _flippedAppearance;
     /// <summary>On the far side of the board: things that face their owner turn back to read upright from there.</summary>
     [Export]
-    public bool FlippedAppearance
-    {
-        get => _flippedAppearance;
-        set
-        {
-            _flippedAppearance = value;
-            Render();
-        }
-    }
+    public bool FlippedAppearance { get; set { field = value; Render(); } }
 
     public override void _Ready() => Render();
 

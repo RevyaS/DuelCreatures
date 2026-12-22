@@ -22,32 +22,16 @@ using Godot;
 [Tool]
 public partial class HololiveInspectedCard : Control, ICardDetailPart
 {
-    float cardScale = 0.7f;
-    Vector2 behindOffset = new(0.05f, -0.035f);
-    int maxBehind = 3;
-
     /// <summary>The card's size, a ratio of the card component's own size: the part and the details scene take it.</summary>
     [Export(PropertyHint.Range, "0.05, 2.0, 0.01, or_greater")]
-    public float CardScale
-    {
-        get => cardScale;
-        set { cardScale = value; Fit(); }
-    }
+    public float CardScale { get; set { field = value; Fit(); } } = 0.7f;
 
     /// <summary>Each card behind is moved this much from the one in front, as a ratio of the card's size.</summary>
     [Export]
-    public Vector2 BehindOffset
-    {
-        get => behindOffset;
-        set { behindOffset = value; QueueRedraw(); Layout(); }
-    }
+    public Vector2 BehindOffset { get; set { field = value; QueueRedraw(); Layout(); } } = new(0.05f, -0.035f);
 
     [Export]
-    public int MaxBehind
-    {
-        get => maxBehind;
-        set { maxBehind = value; QueueRedraw(); }
-    }
+    public int MaxBehind { get; set { field = value; QueueRedraw(); } } = 3;
 
     /// <summary>Editor only: the outline of the card and of the cards behind it.</summary>
     [Export] public Color EditorOutline { get; set; } = new(1f, 0.85f, 0.2f, 0.8f);

@@ -19,23 +19,13 @@ using Godot;
 [Tool]
 public abstract partial class InputScreen : Control, ICollapsiblePrompt
 {
-    PackedScene? cardDetails;
-    bool showSkillBanner;
     Node? bannerDetails;
 
     /// <summary>The game's card details scene (e.g. VanguardCardDetails.tscn), shown in the skill banner.</summary>
-    [Export] public PackedScene? CardDetails
-    {
-        get => cardDetails;
-        set { cardDetails = value; if(Engine.IsEditorHint()) PreviewBanner(); }
-    }
+    [Export] public PackedScene? CardDetails { get; set { field = value; if(Engine.IsEditorHint()) PreviewBanner(); } }
 
     /// <summary>Editor only: shows the skill banner with <see cref="CardDetails"/> in it, to check the scene; never saved.</summary>
-    [Export] public bool ShowSkillBanner
-    {
-        get => showSkillBanner;
-        set { showSkillBanner = value; if(Engine.IsEditorHint()) PreviewBanner(); }
-    }
+    [Export] public bool ShowSkillBanner { get; set { field = value; if(Engine.IsEditorHint()) PreviewBanner(); } }
 
     float cardScale;
 
@@ -68,8 +58,8 @@ public abstract partial class InputScreen : Control, ICollapsiblePrompt
     {
         bannerDetails?.QueueFree();
         bannerDetails = null;
-        if(cardDetails is null || Banner is not { } banner) return;
-        var details = cardDetails.Instantiate<Control>();
+        if(CardDetails is null || Banner is not { } banner) return;
+        var details = CardDetails.Instantiate<Control>();
         details.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         banner.AddChild(details, @internal: Engine.IsEditorHint() ? InternalMode.Front : InternalMode.Disabled);
         bannerDetails = details;
@@ -79,7 +69,7 @@ public abstract partial class InputScreen : Control, ICollapsiblePrompt
     {
         if(!IsNodeReady()) return;
         PlaceBannerDetails();
-        if(Banner is { } banner) banner.Visible = showSkillBanner && bannerDetails is not null;
+        if(Banner is { } banner) banner.Visible = ShowSkillBanner && bannerDetails is not null;
     }
     static InputScreen? current;
     static string currentQuestion = "";

@@ -25,17 +25,8 @@ public partial class CardListPanel : PanelContainer, ICollapsiblePrompt
     }
 
     // Size of the listed cards; cards moved in take this scale
-    private float _cardScale = SizeConstants.DefaultCardScale;
     [Export(PropertyHint.Range, "0.05, 2.0, 0.01, or_greater")]
-    public float CardScale
-    {
-        get => _cardScale;
-        set
-        {
-            _cardScale = value;
-            Render();
-        }
-    }
+    public float CardScale { get; set { field = value; Render(); } } = SizeConstants.DefaultCardScale;
 
     private bool _Droppable = false;
     public bool Droppable { 

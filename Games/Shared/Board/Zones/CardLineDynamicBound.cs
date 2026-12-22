@@ -130,17 +130,8 @@ public partial class CardLineDynamicBound : CardLineDynamic, IZoneView, IBindabl
     protected virtual CardMove MoveFrom(ICardLocation? source, CardMove move) => move;
 
     // The height it keeps when empty: a card at CardScale, plus this (the margins around the card row)
-    private float _emptyHeightPadding = 4;
     [Export]
-    public float EmptyHeightPadding
-    {
-        get => _emptyHeightPadding;
-        set
-        {
-            _emptyHeightPadding = value;
-            Render();
-        }
-    }
+    public float EmptyHeightPadding { get; set { field = value; Render(); } } = 4;
 
     protected override void RenderCore()
     {

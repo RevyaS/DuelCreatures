@@ -25,18 +25,9 @@ public partial class CardLineStatic : CardLine
             Render();
         } 
     }
-    bool roomForRested;
     /// <summary>The line keeps the room of MaxCards sideways (rested) cards, so turning cards never widens it.</summary>
     [Export]
-    public bool RoomForRested
-    {
-        get => roomForRested;
-        set
-        {
-            roomForRested = value;
-            Render();
-        }
-    }
+    public bool RoomForRested { get; set { field = value; Render(); } }
 
     protected override void OnComponentsSet()
     {

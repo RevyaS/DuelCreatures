@@ -7,98 +7,35 @@ public partial class BackgroundRect : MarginContainer
     TextureRect TextureRect = null!;
     MarginContainer MarginContainer = null!;
 
-    private Color _color = Colors.White;
     [Export]
-    public Color Color
-    {
-        get => _color;
-        set
-        {
-            _color = value;
-            Render();
-        }
-    }
+    public Color Color { get; set { field = value; Render(); } } = Colors.White;
 
-    private Texture2D _texture = null!;
     [Export]
-    public Texture2D Texture
-    {
-        get => _texture;
-        set
-        {
-            _texture = value;
-            Render();
-        }
-    }
+    public Texture2D Texture { get; set { field = value; Render(); } } = null!;
 
-    private bool _textureMode = false;
     [Export]
-    public bool TextureMode
-    {
-        get => _textureMode;
-        set
-        {
-            _textureMode = value;
-            Render();
-        }
-    }
+    public bool TextureMode { get; set { field = value; Render(); } } = false;
 
-    private int _marginLeft = 0;
     [Export]
-    public int MarginLeft
-    {
-        get => _marginLeft;
-        set
-        {
-            _marginLeft = value;
-            Render();
-        }
-    }
+    public int MarginLeft { get; set { field = value; Render(); } } = 0;
 
-    private int _marginRight = 0;
     [Export]
-    public int MarginRight
-    {
-        get => _marginRight;
-        set
-        {
-            _marginRight = value;
-            Render();
-        }
-    }
+    public int MarginRight { get; set { field = value; Render(); } } = 0;
 
-    private int _marginTop = 0;
     [Export]
-    public int MarginTop
-    {
-        get => _marginTop;
-        set
-        {
-            _marginTop = value;
-            Render();
-        }
-    }
+    public int MarginTop { get; set { field = value; Render(); } } = 0;
 
-    private int _marginBottom = 0;
     [Export]
-    public int MarginBottom
-    {
-        get => _marginBottom;
-        set
-        {
-            _marginBottom = value;
-            Render();
-        }
-    }
+    public int MarginBottom { get; set { field = value; Render(); } } = 0;
 
     private void Render()
     {
         if(!IsNodeReady()) return;
         FindNodes();
-        MarginContainer.AddThemeConstantOverride("margin_left", _marginLeft);
-        MarginContainer.AddThemeConstantOverride("margin_right", _marginRight);
-        MarginContainer.AddThemeConstantOverride("margin_top", _marginTop);
-        MarginContainer.AddThemeConstantOverride("margin_bottom", _marginBottom);
+        MarginContainer.AddThemeConstantOverride("margin_left", MarginLeft);
+        MarginContainer.AddThemeConstantOverride("margin_right", MarginRight);
+        MarginContainer.AddThemeConstantOverride("margin_top", MarginTop);
+        MarginContainer.AddThemeConstantOverride("margin_bottom", MarginBottom);
         ColorRect.Modulate = Color;
         TextureRect.Texture = Texture;
         ColorRect.Visible = !TextureMode;

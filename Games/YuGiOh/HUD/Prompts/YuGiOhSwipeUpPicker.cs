@@ -15,10 +15,6 @@ using Godot;
 [Tool]
 public partial class YuGiOhSwipeUpPicker : SwipeUpPicker, IFieldFit
 {
-    float fieldZoom = 1f, fieldMarginTop, fieldMarginBottom, fieldMarginSides;
-    bool fixedZoomCenter, showFitRect;
-    Vector2 fieldZoomCenter = new(0.5f, 0.5f);
-
     /// <summary>1 fits the shown play areas into %FieldFocus; more zooms in on <see cref="FieldZoomCenter"/>.</summary>
     float chainCardScale;
 
@@ -40,20 +36,20 @@ public partial class YuGiOhSwipeUpPicker : SwipeUpPicker, IFieldFit
 
     [ExportGroup("Field")]
     [Export(PropertyHint.Range, "1.0, 3.0, 0.05, or_greater")]
-    public float FieldZoom { get => fieldZoom; set { fieldZoom = value; Refit(); } }
+    public float FieldZoom { get; set { field = value; Refit(); } } = 1f;
     /// <summary>Off: a zoom above 1 centres on the middle of the shown play areas. On: on <see cref="FieldZoomCenter"/>.</summary>
-    [Export] public bool FixedZoomCenter { get => fixedZoomCenter; set { fixedZoomCenter = value; Refit(); } }
+    [Export] public bool FixedZoomCenter { get; set { field = value; Refit(); } }
     /// <summary>Where a zoom above 1 is centred when <see cref="FixedZoomCenter"/>: 0,0 the play areas' top left, 1,1 their bottom right.</summary>
-    [Export] public Vector2 FieldZoomCenter { get => fieldZoomCenter; set { fieldZoomCenter = value; Refit(); } }
-    Vector2? IFieldFit.ZoomCenter => fixedZoomCenter ? fieldZoomCenter : null;
+    [Export] public Vector2 FieldZoomCenter { get; set { field = value; Refit(); } } = new(0.5f, 0.5f);
+    Vector2? IFieldFit.ZoomCenter => FixedZoomCenter ? FieldZoomCenter : null;
     /// <summary>Space kept free at the top of the field rect (outlined in the editor).</summary>
-    [Export] public float FieldMarginTop { get => fieldMarginTop; set { fieldMarginTop = value; Refit(); } }
+    [Export] public float FieldMarginTop { get; set { field = value; Refit(); } }
     /// <summary>Space kept free at the bottom of the field rect.</summary>
-    [Export] public float FieldMarginBottom { get => fieldMarginBottom; set { fieldMarginBottom = value; Refit(); } }
+    [Export] public float FieldMarginBottom { get; set { field = value; Refit(); } }
     /// <summary>Space kept free left and right of the field rect.</summary>
-    [Export] public float FieldMarginSides { get => fieldMarginSides; set { fieldMarginSides = value; Refit(); } }
+    [Export] public float FieldMarginSides { get; set { field = value; Refit(); } }
     /// <summary>Outlines the fitted rect while the game runs too (tune the Field values in the Remote inspector, it refits at once).</summary>
-    [Export] public bool ShowFitRect { get => showFitRect; set { showFitRect = value; Refit(); } }
+    [Export] public bool ShowFitRect { get; set { field = value; Refit(); } }
 
     Control chainSection = null!;
     SelectionGrid chain = null!;

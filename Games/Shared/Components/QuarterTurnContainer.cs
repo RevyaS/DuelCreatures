@@ -17,30 +17,12 @@ public partial class QuarterTurnContainer : Container
         Deg0, Deg90, Deg180, Deg270
     }
 
-    private QuarterTurn _turns = QuarterTurn.Deg0;
     [Export]
-    public QuarterTurn Turns
-    {
-        get => _turns;
-        set
-        {
-            _turns = value;
-            Refresh();
-        }
-    }
+    public QuarterTurn Turns { get; set { field = value; Refresh(); } } = QuarterTurn.Deg0;
 
-    private bool _facesOwner;
     /// <summary>Inside a play area scene: turns half around more on the far side of the board, so it reads upright from there.</summary>
     [Export]
-    public bool FacesOwner
-    {
-        get => _facesOwner;
-        set
-        {
-            _facesOwner = value;
-            Refresh();
-        }
-    }
+    public bool FacesOwner { get; set { field = value; Refresh(); } }
 
     private bool _onFarSide;
     /// <summary>Set by the play area (PlayAreaView.FlippedAppearance): it's on the far side of the board.</summary>
@@ -54,20 +36,11 @@ public partial class QuarterTurnContainer : Container
         }
     }
 
-    private float _contentScale = 1;
     [Export(PropertyHint.Range, "0.01, 4.0, 0.01")]
-    public float ContentScale
-    {
-        get => _contentScale;
-        set
-        {
-            _contentScale = Mathf.Max(value, 0.01f);
-            Refresh();
-        }
-    }
+    public float ContentScale { get; set { field = Mathf.Max(value, 0.01f); Refresh(); } } = 1;
 
     // The turns it's set to, plus half a turn when it faces its owner across the board
-    QuarterTurn EffectiveTurns => _facesOwner && _onFarSide ? (QuarterTurn)(((int)_turns + 2) % 4) : _turns;
+    QuarterTurn EffectiveTurns => FacesOwner && _onFarSide ? (QuarterTurn)(((int)Turns + 2) % 4) : Turns;
     bool IsSideways => EffectiveTurns is QuarterTurn.Deg90 or QuarterTurn.Deg270;
     float TurnRadians => Mathf.DegToRad((int)EffectiveTurns * 90);
 
@@ -86,7 +59,7 @@ public partial class QuarterTurnContainer : Container
             size = new Vector2(Mathf.Max(size.X, childMinimum.X), Mathf.Max(size.Y, childMinimum.Y));
         }
 
-        size *= _contentScale;
+        size *= ContentScale;
         return IsSideways ? new Vector2(size.Y, size.X) : size;
     }
 
@@ -102,7 +75,7 @@ public partial class QuarterTurnContainer : Container
     {
         // The area children get in their own (unrotated, unscaled) space
         var available = IsSideways ? new Vector2(Size.Y, Size.X) : Size;
-        var childArea = available / _contentScale;
+        var childArea = available / ContentScale;
         var center = Size / 2;
 
         foreach(var control in GetLayoutChildren())
@@ -113,7 +86,7 @@ public partial class QuarterTurnContainer : Container
             // container's center keeps the turned child inside the container.
             control.PivotOffset = center - control.Position;
             control.Rotation = TurnRadians;
-            control.Scale = new Vector2(_contentScale, _contentScale);
+            control.Scale = new Vector2(ContentScale, ContentScale);
         }
     }
 

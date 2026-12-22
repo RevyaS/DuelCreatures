@@ -18,31 +18,13 @@ public partial class CardLineStaticBound : CardLineStatic, IZoneView, IBindable<
     /// <summary>Pressing a card lists the whole zone (ArcDriver.ZoneInspected).</summary>
     [Export] public bool Inspectable { get; set; }
 
-    private bool _hideCards;
     /// <summary>Every card shows its back, whatever its facing in the game (e.g. a stock).</summary>
     [Export]
-    public bool HideCards
-    {
-        get => _hideCards;
-        set
-        {
-            _hideCards = value;
-            Render();
-        }
-    }
+    public bool HideCards { get; set { field = value; Render(); } }
 
-    private bool _showCount;
     /// <summary>The %CardCount label shows how many cards it holds.</summary>
     [Export]
-    public bool ShowCount
-    {
-        get => _showCount;
-        set
-        {
-            _showCount = value;
-            Render();
-        }
-    }
+    public bool ShowCount { get; set { field = value; Render(); } }
 
     Label? count;
 
@@ -154,17 +136,8 @@ public partial class CardLineStaticBound : CardLineStatic, IZoneView, IBindable<
     }
 
     // The height it keeps when empty: a card at CardScale, plus this (the margins around the card row)
-    private float _emptyHeightPadding = 4;
     [Export]
-    public float EmptyHeightPadding
-    {
-        get => _emptyHeightPadding;
-        set
-        {
-            _emptyHeightPadding = value;
-            Render();
-        }
-    }
+    public float EmptyHeightPadding { get; set { field = value; Render(); } } = 4;
 
     protected override void RenderCore()
     {

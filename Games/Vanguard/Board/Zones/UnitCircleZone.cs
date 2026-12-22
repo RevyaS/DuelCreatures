@@ -10,41 +10,14 @@ public partial class UnitCircleZone : CardBox
     TextureRect? circleTexture, iconTexture;
     Control? targetArrows;
 
-    private Texture2D? _circle;
     [Export]
-    public Texture2D? Circle
-    {
-        get => _circle;
-        set
-        {
-            _circle = value;
-            AppearanceChanged();
-        }
-    }
+    public Texture2D? Circle { get; set { field = value; AppearanceChanged(); } }
 
-    private Texture2D? _icon;
     [Export]
-    public Texture2D? Icon
-    {
-        get => _icon;
-        set
-        {
-            _icon = value;
-            AppearanceChanged();
-        }
-    }
+    public Texture2D? Icon { get; set { field = value; AppearanceChanged(); } }
 
-    private Color _circleColor = Colors.White;
     [Export]
-    public Color CircleColor
-    {
-        get => _circleColor;
-        set
-        {
-            _circleColor = value;
-            AppearanceChanged();
-        }
-    }
+    public Color CircleColor { get; set { field = value; AppearanceChanged(); } } = Colors.White;
 
     public override void _Ready()
     {
