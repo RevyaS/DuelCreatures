@@ -18,8 +18,7 @@ Beside [Shared.md](Shared.md):
 - **Xyz / Link Summon:** the Extra Deck's list, the monster, **Xyz Summon** / **Link Summon** in its details; tap the
   materials on the board (numbered, Confirm), then the zone (only your side and the Extra Monster Zones enlarged).
 - **A monster's own Special Summon** (a Contact Fusion, a Kaiju): a row in its details, picked like a skill, then
-  **Alternative Summon**; then the monsters it uses and its zone, when there's a choice. A pick that fits none of the
-  offered ways asks again.
+  **Alternative Summon**; then the monsters it uses (numbered, Confirm), and its zone when there's a choice.
 
 ## Battle and responses
 

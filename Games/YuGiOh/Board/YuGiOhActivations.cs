@@ -215,7 +215,7 @@ public sealed class YuGiOhActivations : IDisposable
             }
         }
         // The monster itself arriving (every move of the summon has its reason, the materials' too)
-        if(moved.Reason is ArC.CardGames.Actions.PlayUnitRequest { Mechanic: ArC.CardGames.YuGiOh.XyzSummon } summon && moved.Cards.Any(card => ReferenceEquals(card, summon.Card)))
+        if(moved.Reason is ArC.CardGames.Actions.PlayUnitRequest { Mechanic: XyzSummonMechanic } summon && moved.Cards.Any(card => ReferenceEquals(card, summon.Card)))
         {
             summonMaterials.Enqueue(gathering.ToList());
             gathering.Clear();

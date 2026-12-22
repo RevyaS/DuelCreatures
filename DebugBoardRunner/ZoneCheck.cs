@@ -20,7 +20,7 @@ using Orientation = ArC.CardGames.Components.Orientation;
 public partial class ZoneCheck : Control
 {
     record ZoneCheckMove : IMoveReason;
-    record ZoneCheckSummon : ISummonReason;
+    record ZoneCheckSummon : IMoveReason;
 
     static readonly CardMove CheckMove = new(nameof(CheckMove));
 
