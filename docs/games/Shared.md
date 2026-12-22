@@ -1,0 +1,23 @@
+# Every game: input scenarios to keep
+
+What the player can do and what they see, in every game. A game's own file adds only what differs.
+
+- **Reading:** tap a face-up card for its details (unless the tap answers what is asked); tap a pile for its card list.
+- **Aiming:** the line and marker show only over a valid target; letting go elsewhere does nothing. Every attack (bots'
+  too) stays drawn until the battle ends. Units that can still attack are lifted off the board.
+- **Picking one** skill, trigger, option or chain response: the **swipe-up picker**. Swipe the card up; only **Cancel**
+  declines.
+- **Picking cards:** on the field, the **field selection screen** (that part of the board enlarged); anywhere else, the
+  **card selection screen**, each card tagged with where it is. Tap to pick (numbered), tap again to drop, **OK** once
+  the count fits, **Cancel** when optional.
+- **Placing several cards** in one answer: the field selection screen with the cards in a row. Drag one onto a
+  highlighted zone, or tap a zone to give it the leftmost; tap a placed card to take it back; OK.
+- **Card details** list every skill, keywords linked to their meaning. Tap a usable skill's row, then **Activate**;
+  commands (e.g. Xyz Summon) stack above it.
+- The player's own skill stays pinned while it's used. Prompts collapse with a swipe down (to see the board) and return
+  with a swipe up or a tap.
+- Only what ArC allows is offered. Next Phase / Confirm show only while offered; the hint says what is asked.
+- **Game start:** the board loads, a coin flip; where the winner chooses (all but Vanguard) they pick Go First / Go
+  Second while the loser waits; "Going First/Second" shows ~3s at the bottom, fades, then the draw.
+- **Mulligan** (Vanguard, Weiss Schwarz): the hand on the card selection screen, tap the cards to redraw, OK. The header
+  says who goes first (Hololive's too).

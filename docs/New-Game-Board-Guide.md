@@ -19,7 +19,9 @@ What you write per game, and what is shared:
 
 ## 0. ArC: what the game must give the view
 
-The board only ever sees two events: `CardsMoved` and `CardTurned`. Everything below depends on these being complete.
+The zone views only ever see `CardsMoved`, `CardTurned` and `DeckShuffledEvent`. Everything below depends on these being
+complete. The rest of the client also needs typed `EventBus.Subscribe<T>` and `Settled`, and who goes first
+(`TurnOrderCoinFlipped`, `GoFirstQuestion`, `StartingPlayer`).
 
 - **Zones are public properties.** Each player's zones are properties of the play area (`ZonesByName` finds them by
   reflection). Zones both players share are properties of the board (`YuGiOhBoardView.ExtraMonsterZone1`,

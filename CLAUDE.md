@@ -14,11 +14,12 @@ Sibling repos, checked out next to this one:
 ## Current situation (read first)
 
 - **The ArC rewrite is done, except the Vanguard AI opponent** (`ArC.VanguardAI`: off until it's ported). When ArC's
-  API changes, keep the input scenarios below working: the GUI behaviour is the spec.
+  API changes, keep the input scenarios (`docs/games/`) working: the GUI behaviour is the spec.
 - **The csproj references are temporary** (`<ProjectReference>` to ArC and Rev-Godot-Core, the DLL paths kept as
   comments). Keep `Compile Remove="RevGodotCore.Tests/**"` in `RevGodotCore.csproj`.
-- Docs: `docs/New-Game-Board-Guide.md` (how a game's board, provider and scenes are built; its Input section before
-  touching the input layer), `docs/games/<Game>.md` (each game's own scenarios: read before touching its input or board).
+- **Before touching input, prompts, a board or its animations**, read `docs/games/Shared.md` and that game's
+  `docs/games/<Game>.md`: the behaviour spec. Update them when the behaviour changes.
+- **Before building a board, provider or strategy**, read that part of `docs/New-Game-Board-Guide.md`.
 
 ## Building and testing
 
@@ -44,42 +45,17 @@ ArC session ── CardsMoved / CardTurned / DeckShuffled ──▶ ArcDriver �
             ◀── answers ── <Game>InputProvider (IPlayerInput) ◀── strategies ◀── InputBoard ◀── gestures on views
 ```
 
-- **Board** (`Games/Shared/Board/`): `ArcDriver` binds zone views to ArC zones **by node name** (unique `%Name` = the
-  zone's property name) and fails at startup listing every problem; debug builds check views against zones at every
-  settle.
-- **Input:** shared in `Games/Shared/Input/`, per game in `Games/<Game>/Input/` (strategies match a gesture to one of
-  the requests ArC offers). The provider base (`Games/Shared/Board/InputProvider.cs`) answers ArC's four questions.
-- **HUD and input screens:** `Games/Shared/HUD/` (prompts, card details, turn order intro, coin flip).
-- **Presentation and sounds:** one `GamePresentation` per game (`Games/Shared/Presentation/`).
+- **Board** (`Games/Shared/Board/`): zone views bind to ArC zones **by node name** (`%Name` = the zone's property name).
+- **Input:** `Games/Shared/Input/` and `Games/<Game>/Input/` (a strategy matches a gesture to a request ArC offers).
+- **HUD and input screens:** `Games/Shared/HUD/`. **Animations and sounds:** `Games/Shared/Presentation/`, one
+  `GamePresentation` per game.
 - **Looks:** `Games/<Game>/<Game>Style.tres`; art in `res://Assets/Cards/<Game>/` (git-ignored).
-
-## What the client needs from ArC
-
-Whatever ArC renames, the client still needs: every zone change as an event (`CardsMoved`, `CardTurned`,
-`DeckShuffled`; proven by the `*ViewEventCompletenessTests`), zones as public properties, typed `EventBus.Subscribe<T>`
-and `Settled`, move reasons (mapped in each game's presentation), who goes first (`TurnOrderCoinFlipped`,
-`GoFirstQuestion`, `StartingPlayer`), and rule queries (`Can…`/`Validate…`) for the strategies.
-
-## Input scenarios to keep (the behaviour spec)
-
-- Tap a face-up card: its details (unless the tap answers the prompt). Tap a listing zone: its card list.
-- Aiming: only a valid target under the finger shows the line and marker; letting go elsewhere does nothing. Every
-  attack (bots' too) stays drawn until the battle ends. Units that can still attack are lifted off the board.
-- Skills, triggers, options and chain responses are picked on the **swipe-up picker**: swipe a card up to pick it;
-  only **Cancel** declines. Only options ArC allows are shown.
-- Cards on the field are picked on the **field selection screen**, elsewhere on the **card selection screen**. Several:
-  tap to pick (numbered), tap again to drop, **OK** to finish.
-- Card details list every skill, keywords linked to their meaning. A skill usable now is picked by tapping its row,
-  then **Activate**; commands (e.g. Xyz Summon) stack above it.
-- The player's own skill is pinned while it's used; prompts collapse with a swipe down, return with a swipe up or tap.
-- Next Phase / Confirm show only while offered; the hint says what is asked.
-- Game start: the board loads, a coin flip; where the winner chooses (WS, YGO, Hololive) the winner picks Go First /
-  Go Second (the loser waits); "Going First/Second" shows at the bottom ~3s, fades, then the draw.
 
 ## Conventions (the user's, keep them)
 
 - **Keep CLAUDE.md short.** Only what can't be found quickly in the code or `docs/`: no class lists, exports or
-  implementation details. Those go in the docs or the code's comments.
+  implementation details. `docs/games/` says what the player does and sees, never node, export or class names; how
+  it's done goes in the code's comments.
 - **The user designs scenes; the code binds to them.** `GetNode<T>("%Name")`, never `[Export]` node references. No
   layout enums: layouts are scenes.
 - **UI values are exported** (colours, sizes, timings, texts), never magic constants.
