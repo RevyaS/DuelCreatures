@@ -9,7 +9,7 @@ using Godot;
 
 /// <summary>
 /// Shows each guardian's shield (VanguardStats.Shield: printed, plus effects, e.g. +5000 from an interceptor's skill) instead of its power,
-/// under the guardian circle's LineZone (bound to its GuardZone like any zone extension). Reads the shields each time
+/// under the guardian circle's CardLineStaticBound (bound to its GuardZone like any zone extension). Reads the shields each time
 /// the game settles (effects have no event of their own) and shows them in step with the board.
 /// </summary>
 public partial class GuardianShields : Node, IBindable<GuardZone>

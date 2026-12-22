@@ -99,10 +99,12 @@ Copy `Games/YuGiOh/Board/YuGiOhPlayAreaComponent.tscn` or `Games/Vanguard/Board/
 |------|-------|-------|
 | One card, never sideways (trigger zone, spell & trap zone) | `CardSlot` | Sideways is a loud error, on purpose |
 | One card that can lie sideways (unit circle, monster zone) | `CardBox` | Square, so resting doesn't change the layout |
-| A row (damage zone, guardian circle, banish row) | `LineZone` | `MaxCards` slots; `Inspectable` lists it on press |
-| A hand | `HandZone` | `HideCards` for the opponent's; usually on the board, not in the area |
+| A row of a fixed number of slots (damage zone, guardian circle, banish row) | `CardLineStaticBound` | `MaxCards` slots, cards may rest; `Inspectable` lists it on press |
+| A row of any number of cards (a life pile) | `CardLineDynamicBound` | Overlaps when full, cards never rest; `HideCards` |
+| A hand | `HandZone` | A `CardLineDynamicBound` that draws from the deck; `HideCards` for the opponent's; usually on the board, not in the area |
 | A pile (deck, drop zone, graveyard) | `StackZone` | `HideCards` for a deck, `ShowCount`, `Inspectable` |
 
+- **`Bound` at the end of a name** means the ArC version of a layout-only component (`CardLineStatic`, `CardLineDynamic`).
 - **A zone that needs its own look** subclasses one of these (`UnitCircleZone : CardBox`, circle art under the card).
 - **The scene's root has `PlayAreaView`** (`Games/Shared/Board/PlayAreaView.cs`; any Control root, e.g. a
   MarginContainer). Vanguard's subclass, `VanguardPlayAreaView`, also flips its circles' icons.

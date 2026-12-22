@@ -4,14 +4,14 @@ using ArC.CardGames.Components;
 using Godot;
 
 /// <summary>
-/// Several cards side by side in a fixed number of slots (MaxCards), e.g. a damage zone, a banish row, a back stage.
-/// Cards keep their own facing and orientation, so one can be flipped face-down or rested (laid sideways) in place,
+/// A CardLineStatic bound to an ArC zone: cards side by side in a fixed number of slots (MaxCards), e.g. a damage
+/// zone, a banish row, a back stage. Cards keep their own facing and orientation, so one can be flipped face-down or rested (laid sideways) in place,
 /// or arrive rested. A card arriving on a full line takes an extra slot until one leaves (a bloom: the new member
 /// arrives before the old one goes under it). With HideCards (e.g. a stock) every card shows its back; with ShowCount
 /// the %CardCount label says how many it holds.
 /// </summary>
 [Tool]
-public partial class LineZone : CardLineStatic, IZoneView, IBindable<GroupSpace>, ICardsUnderPointer, IShowsPartOfZone
+public partial class CardLineStaticBound : CardLineStatic, IZoneView, IBindable<GroupSpace>, ICardsUnderPointer, IShowsPartOfZone
 {
     public ICardSpace? Space { get; private set; }
 
@@ -55,60 +55,32 @@ public partial class LineZone : CardLineStatic, IZoneView, IBindable<GroupSpace>
     [Export] public float HighlightWidth { get; set; } = 4;
     [Export] public Color CardHighlightColor { get; set; } = new(1f, 0.85f, 0.2f);
 
-    ReferenceRect? highlight;
+    CardLineInput? input;
+    CardLineInput LineInput => input ?? throw new InvalidOperationException($"{Name} takes no input before it's ready");
 
     public override void _Ready()
     {
         base._Ready();
         if(Engine.IsEditorHint()) return;
-        highlight = ZoneInput.AddHighlight(this, HighlightColor, HighlightWidth);
-        // Inspectable: a press also asks to show the whole zone
-        CardPressed += node =>
+        input = new(this, HighlightColor, HighlightWidth, CardHighlightColor);
+        input.Clicked += card =>
         {
-            if(node.CurrentCard is { } card) Clicked?.Invoke(this, card);
+            Clicked?.Invoke(this, card);
+            // Inspectable: a press also asks to show the whole zone
             if(Inspectable && Space is not null) InspectRequested?.Invoke(this);
         };
-        CardLongPressed += node =>
-        {
-            if(node.CurrentCard is { } card) LongPressed?.Invoke(this, card);
-        };
+        input.LongPressed += card => LongPressed?.Invoke(this, card);
+        input.Dropped += (card, choice, onto) => CardDropped?.Invoke(this, card, choice, onto);
     }
 
     public event Action<IZoneView, CardBase, DropChoice, CardBase?>? CardDropped;
     public event Action<IZoneView, GestureDetector.SwipeDirection>? Swiped;
     public event Action<IZoneView, AimStep, Vector2>? Aiming;
 
-    DropChoicesOverlay? drops;
-
-    public void SetDraggable(Func<CardBase, bool>? cards)
-    {
-        CanDragCard = cards is null ? null : node => node.CurrentCard is { } card && cards(card);
-        Draggable = cards is not null;
-    }
-
-    public void OfferDrop(DropOffer? offer)
-    {
-        if(offer is null && drops is null) return;
-        if(drops is null)
-        {
-            drops = DropChoicesOverlay.For(this);
-            drops.Dropped += (card, choice, onto) => CardDropped?.Invoke(this, card, choice, onto);
-        }
-        drops.Offer(offer);
-    }
-
-    // Only a zone of one card swipes or is aimed from
-    public void SetGestures(bool swipes, bool aims)
-    {
-        if(swipes || aims) throw new NotSupportedException($"{GetPath()} ({GetType().Name}) doesn't take swipes or aims; only CardSlot and CardBox do");
-    }
-
-    public void SetHighlight(bool zone, Func<CardBase, bool>? cards)
-    {
-        if(highlight is not null) highlight.Visible = zone;
-        OutlineCard = cards is null ? null : node => node.CurrentCard is { } card && cards(card) ? CardHighlightColor : null;
-        Refresh();
-    }
+    public void SetDraggable(Func<CardBase, bool>? cards) => LineInput.SetDraggable(cards);
+    public void OfferDrop(DropOffer? offer) => LineInput.OfferDrop(offer);
+    public void SetGestures(bool swipes, bool aims) => LineInput.SetGestures(swipes, aims);
+    public void SetHighlight(bool zone, Func<CardBase, bool>? cards) => LineInput.SetHighlight(zone, cards);
 
     public CardBase? CardAt(Vector2 globalPoint)
         => GetNonEmptyCards().FirstOrDefault(node => UnderPointer.Contains(node, globalPoint))?.CurrentCard;

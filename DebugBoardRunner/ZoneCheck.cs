@@ -33,7 +33,7 @@ public partial class ZoneCheck : Control
     HandZone Hand = null!;
     CardBox MonsterZone1 = null!;
     CardSlot SpellAndTrapZone1 = null!;
-    LineZone BanishZone = null!;
+    CardLineStaticBound BanishZone = null!;
     Label Results = null!;
     PresentationContext presentation = null!;
 
@@ -44,7 +44,7 @@ public partial class ZoneCheck : Control
         Hand = GetNode<HandZone>($"%{nameof(Hand)}");
         MonsterZone1 = GetNode<CardBox>($"%{nameof(MonsterZone1)}");
         SpellAndTrapZone1 = GetNode<CardSlot>($"%{nameof(SpellAndTrapZone1)}");
-        BanishZone = GetNode<LineZone>($"%{nameof(BanishZone)}");
+        BanishZone = GetNode<CardLineStaticBound>($"%{nameof(BanishZone)}");
         Results = GetNode<Label>($"%{nameof(Results)}");
         presenter.Flights = GetNode<CardFlightLayer>("%CardFlights");
         presentation = new(presenter, new SfxBus(), BoardSide.Player);
@@ -114,7 +114,7 @@ public partial class ZoneCheck : Control
             () => Expect(Shows(SpellAndTrapZone1, spell), "the spell is in the slot"));
 
         var banished = area.Hand.Cards.OfType<YuGiOhNormalMonsterCard>().Take(2).Cast<CardBase>().ToList();
-        await Step("Banish two together into the LineZone", () => area.MoveCards(banished, area.Hand, area.BanishZone, new ZoneCheckMove()),
+        await Step("Banish two together into the CardLineStaticBound", () => area.MoveCards(banished, area.Hand, area.BanishZone, new ZoneCheckMove()),
             () => Expect(BanishZone.Displayed.Count == 2, "two in the line"));
 
         await Step("Flip one banished card face-down in place", () => area.Turn(area.BanishZone, banished[1], Facing.DOWN),

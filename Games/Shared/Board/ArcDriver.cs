@@ -11,7 +11,7 @@ using Godot;
 /// <summary>A view matched to a zone by name that isn't a zone view (IZoneView), so nothing would show the zone.</summary>
 public sealed record NotAZoneView(string Path, string Name, Type ViewType) : BindingProblem(Path, Name)
 {
-    public override string Describe() => $"the {ViewType.Name} matches a zone but isn't a zone view; use a zone scene (CardSlot, CardBox, LineZone, HandZone, StackZone)";
+    public override string Describe() => $"the {ViewType.Name} matches a zone but isn't a zone view; use a zone scene (CardSlot, CardBox, CardLineStaticBound, CardLineDynamicBound, HandZone, StackZone)";
 }
 
 /// <summary>A zone bound to two views.</summary>
@@ -63,7 +63,7 @@ public sealed class ArcDriver : IDisposable
         this.sfx = sfx;
     }
 
-    /// <summary>A zone view asked to show its whole zone (an Inspectable LineZone or StackZone was pressed).</summary>
+    /// <summary>A zone view asked to show its whole zone (an Inspectable CardLineStaticBound or StackZone was pressed).</summary>
     public event Action<IZoneView>? ZoneInspected;
 
     /// <summary>A card on the board its viewer may see was clicked, to see its details: face-up, or their own Set cards.</summary>
@@ -241,7 +241,7 @@ public sealed class ArcDriver : IDisposable
         if(!alreadyBound && !Bindings.TryBind(view, zone, path, name, report)) return;
         shown[zone] = new(zoneView, side, shared);
 
-        if(view is LineZone line) line.InspectRequested += OnInspectRequested;
+        if(view is CardLineStaticBound line) line.InspectRequested += OnInspectRequested;
         // A pile hiding its cards (a deck, an Extra Deck) only lists them to its owner
         if(view is StackZone stack) stack.InspectRequested += inspected =>
         {
@@ -266,7 +266,7 @@ public sealed class ArcDriver : IDisposable
     private void OnClicked(IZoneView view, CardBase? card, BoardSide side)
     {
         // Zones that list their cards when pressed show the list instead
-        if(card is not null && view is not (LineZone { Inspectable: true } or StackZone { Inspectable: true }) && MaySee(view, card, side))
+        if(card is not null && view is not (CardLineStaticBound { Inspectable: true } or StackZone { Inspectable: true }) && MaySee(view, card, side))
         {
             CardInspected?.Invoke(view, card);
         }
@@ -277,7 +277,7 @@ public sealed class ArcDriver : IDisposable
     private static bool MaySee(IZoneView view, CardBase card, BoardSide side)
     {
         bool faceUp = view.Displayed.Cards.Any(shown => ReferenceEquals(shown.Card, card) && shown.IsFaceUp);
-        bool hidden = view is StackZone { HideCards: true } or HandZone { HideCards: true } or LineZone { HideCards: true };
+        bool hidden = view is StackZone { HideCards: true } or CardLineDynamicBound { HideCards: true } or CardLineStaticBound { HideCards: true };
         return faceUp || (side == BoardSide.Player && !hidden);
     }
 

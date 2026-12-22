@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" path="res://Games/Shared/Board/Zones/HandZone.tscn" id="3_hand"]
 [ext_resource type="PackedScene" path="res://Games/Shared/Board/Zones/CardBox.tscn" id="4_box"]
 [ext_resource type="PackedScene" path="res://Games/Shared/Board/Zones/CardSlot.tscn" id="5_slot"]
-[ext_resource type="PackedScene" path="res://Games/Shared/Board/Zones/LineZone.tscn" id="6_line"]
+[ext_resource type="PackedScene" path="res://Games/Shared/Board/Zones/CardLineStaticBound.tscn" id="6_line"]
 [ext_resource type="Script" uid="uid://oevhg1o84cdb" path="res://Games/Shared/Presentation/CardFlightLayer.cs" id="7_flights"]
 
 [node name="ZoneCheck" type="Control"]

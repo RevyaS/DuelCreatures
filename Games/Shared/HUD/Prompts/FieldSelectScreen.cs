@@ -469,7 +469,7 @@ public partial class FieldSelectScreen : InputScreen, IFieldFit
     {
         var zoneView = Driver.ViewOf(space);
         var view = zoneView as CardLineStatic
-            ?? throw new NotSupportedException($"{((Node)zoneView).Name} can't preview placed cards: show its zone with a {nameof(LineZone)}");
+            ?? throw new NotSupportedException($"{((Node)zoneView).Name} can't preview placed cards: show its zone with a {nameof(CardLineStaticBound)}");
         zoneView.Resync();
         foreach(var card in placed)
         {

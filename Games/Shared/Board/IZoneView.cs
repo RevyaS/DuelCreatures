@@ -6,7 +6,7 @@ using ArC.CardGames.Components;
 /// <summary>
 /// A node showing one zone of a game. Binding (IBindable of the zone kinds it can show) gives it its zone and shows its
 /// content; afterwards it only changes through <see cref="Apply"/>. The zone scenes: CardSlot and CardBox (one card),
-/// LineZone, HandZone and StackZone (several).
+/// CardLineStaticBound, CardLineDynamicBound (HandZone is one) and StackZone (several).
 /// </summary>
 public interface IZoneView : ICardLocation
 {

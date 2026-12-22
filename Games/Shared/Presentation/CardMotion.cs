@@ -78,7 +78,7 @@ public static class CardMotion
         // zones' own sleeve, so a face-down flight shows the side's sleeve, not the default one
         var zoneSleeve = (destination as IZoneView)?.Sleeve ?? (source as IZoneView)?.Sleeve;
         var path = presenter.PathOf(move);
-        var startsFaceUp = source is not (HandZone { HideCards: true } or StackZone { HideCards: true } or LineZone { HideCards: true });
+        var startsFaceUp = source is not (CardLineDynamicBound { HideCards: true } or StackZone { HideCards: true } or CardLineStaticBound { HideCards: true });
         var flight = Fly(flights, card, from.Value, destination, node, sourceNode, transition, faceUp, zoneSleeve,
             path is null ? null : copy => path(new CardFlight(card, copy, from.Value,
                 () => IsAlive(node) ? node!.GetGlobalTransform() : destination.GetCardTransform(card), transition, startsFaceUp, context, flights)));
