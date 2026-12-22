@@ -28,7 +28,7 @@ public sealed class WeissSchwarzCardSelection(WeissSchwarzInput input) : ScreenC
         if(question.Purpose is MulliganQuestion.Return) return await Ask(question, Text.Mulligan, input.GoesFirst);
         if(question.Offered.All(OnStage))
         {
-            return await input.Screens.FieldSelect.PickCardsOnField(question.Offered, question.Minimum, question.Maximum, question.Prompt, question.CanCancel);
+            return await input.Screens.FieldSelect.PickCardsOnField(question);
         }
         return await Ask(question, question.Prompt);
     }

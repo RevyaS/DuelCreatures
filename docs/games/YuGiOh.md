@@ -14,11 +14,11 @@ Beside [Shared.md](Shared.md):
 - **Position:** swipe a monster left for Defense, right for Attack (a face-down one is Flip Summoned). When asked, the card
   choice panel: **Attack** | **Defense**.
 - **Effects:** tap the card, press the effect; a Set card: **Activate** in its details.
-- **Tribute summon:** drop the monster, then tap the tributes on the board (numbered, Confirm).
+- **Tribute summon:** drop the monster, then tap the tributes on the board (numbered, OK).
 - **Xyz / Link Summon:** the Extra Deck's list, the monster, **Xyz Summon** / **Link Summon** in its details; tap the
-  materials on the board (numbered, Confirm), then the zone (only your side and the Extra Monster Zones enlarged).
+  materials on the board (numbered, OK), then the zone (only your side and the Extra Monster Zones enlarged).
 - **A monster's own Special Summon** (a Contact Fusion, a Kaiju): a row in its details, picked like a skill, then
-  **Alternative Summon**; then the monsters it uses (numbered, Confirm), and its zone when there's a choice.
+  **Alternative Summon**; then the monsters it uses (numbered, OK), and its zone when there's a choice.
 
 ## Battle and responses
 

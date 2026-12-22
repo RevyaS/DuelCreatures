@@ -39,5 +39,5 @@ public sealed class HololiveMulliganStrategy(HololiveInput input)
 
     // Any number of Debuts on the back stage (one zone holding several)
     private async Task<IReadOnlyList<CardBase>> ChooseBackStage(Choosing<CardBase> question)
-        => await FieldSelect.PlaceInGroup(question.Offered, PlayArea.Back, question.Minimum, question.Maximum, question.Prompt, question.CanCancel);
+        => await FieldSelect.PlaceInGroup(question, PlayArea.Back);
 }

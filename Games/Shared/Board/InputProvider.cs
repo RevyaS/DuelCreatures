@@ -250,13 +250,13 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
     {
         if(typeof(ICardSpace).IsAssignableFrom(typeof(T)))
         {
-            var zones = await Screens.FieldSelect.ChooseZones(question.Offered.Cast<ICardSpace>().ToList(), question.Minimum, question.Maximum, question.Prompt, question.CanCancel);
+            var zones = await Screens.FieldSelect.ChooseZones(question.ShownAs(zone => (ICardSpace)zone!));
             return zones.Cast<T>().ToList();
         }
-        // Any card type, asked as CardBase, the purpose and quantity kept
+        // Any card type, asked as CardBase
         if(typeof(CardBase).IsAssignableFrom(typeof(T)))
         {
-            var cards = new Choosing<CardBase>(question.Offered.Cast<CardBase>().ToList(), question.Quantity, question.Prompt, question.Purpose, question.CanCancel);
+            var cards = question.ShownAs(card => (CardBase)(object)card!);
             return cards.Offered.Count == 0 ? [] : (await ChooseCards(cards)).Cast<T>().ToList();
         }
         if(question is Choosing<SkillOption> options)
@@ -270,14 +270,13 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
             IReadOnlyList<ActivateSkillRequest> next = [ await SkillPicks.ChooseSkill(Screens.SwipeUp, skills, ChooseSkillToResolveText, CardDetails.Show) ];
             return (IReadOnlyList<T>)next;
         }
-        // Cards in play (members, units with their state): picked by their cards, the purpose and quantity kept
-        if(typeof(T) == typeof(CardInPlay))
+        // Cards in play (members, units with their state): picked by their cards
+        if(question is Choosing<CardInPlay> inPlay)
         {
-            var inPlay = question.Offered.Cast<CardInPlay>().ToList();
-            var cards = new Choosing<CardBase>(inPlay.Select(one => one.Card).ToList(), question.Quantity, question.Prompt, question.Purpose, question.CanCancel);
+            var cards = inPlay.ShownAs(one => one.Card);
             if(cards.Offered.Count == 0) return [];
             var picked = await ChooseCards(cards);
-            return picked.Select(card => inPlay.First(one => ReferenceEquals(one.Card, card))).Cast<T>().ToList();
+            return picked.Select(card => inPlay.Offered.First(one => ReferenceEquals(one.Card, card))).Cast<T>().ToList();
         }
         // Anything else asked one of (e.g. the top or the bottom of the deck): a button each
         if(question.Maximum == 1 && question.Minimum == 1)

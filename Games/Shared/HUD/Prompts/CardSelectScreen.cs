@@ -8,7 +8,7 @@ using ArC.CardGames.Components;
 /// Card selection: the offered cards, enlarged, in the %Grid (a SelectionGrid), each with where it is (its location
 /// tag) and, for a counter blast or charge, how it will face. A tap on a card shows its details in the %DetailsSpace;
 /// its select button picks it (numbered in picking order), again drops it; select buttons on unpicked cards are off once
-/// the most are picked. OK answers once the count fits; Cancel, shown when the question may be declined, answers
+/// the most are picked. OK answers once the picks fit; Cancel, shown when the question may be declined, answers
 /// nothing. Above, the asking skill (a ResolvingSkillDetails banner, if the layout has one) and the %Header. A
 /// filterable request (e.g. "declare a card name") shows the layout's %Filter: typing keeps only the cards whose name
 /// has the text.
@@ -83,7 +83,7 @@ public partial class CardSelectScreen : InputScreen
     public async System.Threading.Tasks.Task<IReadOnlyList<CardBase>> ChooseCards(CardSelectRequest request)
     {
         UpdatePrompt(request.Hint);
-        var selection = new CardSelection<CardBase>(request.Cards, request.Minimum, request.Maximum);
+        var selection = new CardSelection<CardBase>(request.Question);
         var items = grid.LoadCards(selection, card => card);
         try
         {
@@ -91,7 +91,7 @@ public partial class CardSelectScreen : InputScreen
             header.ShowTurnOrder(request.GoesFirst);
             header.ListenToUpdates(selection);
             buttons.ShowsOk = true;
-            buttons.CanCancel = request.CanCancel;
+            buttons.CanCancel = request.Question.CanCancel;
             buttons.ListenToUpdates(selection);
             foreach(var item in items) item.Tag = request.TagOf(item.Card);
             selection.Changed += ShowFacing;

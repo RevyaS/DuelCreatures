@@ -152,16 +152,18 @@ public partial class FieldSelectScreen : InputScreen, IFieldFit
 
     #region Choosing spaces
     /// <summary>
-    /// Between <paramref name="minimum"/> and <paramref name="maximum"/> of <paramref name="candidates"/>, in the order
-    /// picked; nothing when cancelled (<paramref name="canCancel"/>).
+    /// The spaces answering <paramref name="question"/>, in the order picked; nothing when cancelled. The prompt is the
+    /// question's unless <paramref name="hint"/> says otherwise.
     /// </summary>
-    public async Task<IReadOnlyList<ICardSpace>> ChooseZones(IReadOnlyList<ICardSpace> candidates, int minimum, int maximum, string hint, bool canCancel)
+    public async Task<IReadOnlyList<ICardSpace>> ChooseZones(Choosing<ICardSpace> question, string? hint = null)
     {
-        await Begin(hint, candidates, withRow: false);
+        var candidates = question.Offered;
+        bool one = question.Minimum == 1 && question.Maximum == 1;
+        await Begin(hint ?? question.Prompt, candidates, withRow: false);
         try
         {
-            buttons.CanCancel = canCancel;
-            if(minimum == 1 && maximum == 1 && ConfirmSinglePick)
+            buttons.CanCancel = question.CanCancel;
+            if(one && ConfirmSinglePick)
             {
                 // One, confirmed: a tap picks (numbered), a tap elsewhere moves the pick, OK answers
                 ICardSpace? pick = null;
@@ -180,7 +182,7 @@ public partial class FieldSelectScreen : InputScreen, IFieldFit
                     }
                 }
             }
-            if(minimum == 1 && maximum == 1)
+            if(one)
             {
                 // One: the tap answers
                 buttons.ShowsOk = false;
@@ -193,7 +195,7 @@ public partial class FieldSelectScreen : InputScreen, IFieldFit
                 }
             }
 
-            var chosen = new CardSelection<ICardSpace>(candidates, minimum, maximum);
+            var chosen = new CardSelection<ICardSpace>(question);
             buttons.ShowsOk = true;
             buttons.ListenToUpdates(chosen);
             header.ListenToUpdates(chosen);
@@ -287,27 +289,27 @@ public partial class FieldSelectScreen : InputScreen, IFieldFit
     }
 
     /// <summary>
-    /// Between <paramref name="minimum"/> and <paramref name="maximum"/> of <paramref name="cards"/> put on one zone that
-    /// holds several (e.g. a back stage), in the order placed; nothing when cancelled. The row holds the cards still to
+    /// The cards answering <paramref name="question"/> put on one zone that holds several (e.g. a back stage), in the
+    /// order placed; nothing when cancelled. The row holds the cards still to
     /// place: a tap on the zone places the leftmost one, or a row card is dragged onto it. Placed cards show in the zone
     /// after the ones already there (a preview: nothing moves until OK), and a tap on one takes it back.
     /// </summary>
-    public async Task<IReadOnlyList<TCard>> PlaceInGroup<TCard>(IReadOnlyList<TCard> cards, ICardSpace space, int minimum, int maximum, string hint, bool canCancel)
+    public async Task<IReadOnlyList<TCard>> PlaceInGroup<TCard>(Choosing<TCard> question, ICardSpace space)
         where TCard : CardBase
     {
-        await Begin(hint, [ space ], withRow: true);
-        var placed = new List<TCard>();
+        await Begin(question.Prompt, [ space ], withRow: true);
+        var placed = new CardSelection<TCard>(question);
         try
         {
             buttons.ShowsOk = true;
-            buttons.CanCancel = canCancel;
+            buttons.CanCancel = question.CanCancel;
+            buttons.ListenToUpdates(placed);
+            header.ListenToUpdates(placed);
             while(true)
             {
-                var unplaced = cards.Where(card => !Refs.Has(placed, card)).ToList();
-                bool roomLeft = placed.Count < maximum && unplaced.Count > 0;
+                var unplaced = question.Offered.Where(card => !placed.IsPicked(card)).ToList();
+                bool roomLeft = placed.CanPickMore && unplaced.Count > 0;
 
-                header.ShowCount(placed.Count, maximum);
-                buttons.CanConfirm = placed.Count >= minimum;
                 foreach(var item in cardRow.Show(unplaced)) item.Draggable = roomLeft;
 
                 using var scope = Input.Scope();
@@ -316,26 +318,26 @@ public partial class FieldSelectScreen : InputScreen, IFieldFit
                     scope.Zones([ space ]);
                     scope.Drop(space, card => card is TCard dragged && Refs.Has(unplaced, dragged) ? [ place ] : []);
                 }
-                scope.Cards(space, card => card is TCard shown && Refs.Has(placed, shown));
+                scope.Cards(space, card => card is TCard shown && placed.IsPicked(shown));
 
                 var (gesture, button) = await Next(scope);
                 switch(button, gesture)
                 {
                     case (PromptButton.Ok, _):
-                        return placed;
+                        return placed.Picks.ToList();
                     case (PromptButton.Cancel, _):
                         return [];
                     case (_, ZoneClicked) when roomLeft:
-                        placed.Add(unplaced[0]);
+                        placed.Toggle(unplaced[0]);
                         break;
                     case (_, CardDropped { Card: TCard card }):
-                        placed.Add(card);
+                        placed.Toggle(card);
                         break;
                     case (_, CardClicked { Card: TCard card }):
-                        Refs.Remove(placed, card);
+                        placed.Toggle(card);
                         break;
                 }
-                PreviewGroup(space, placed);
+                PreviewGroup(space, placed.Picks);
             }
         }
         finally
@@ -348,30 +350,31 @@ public partial class FieldSelectScreen : InputScreen, IFieldFit
 
     #region Picking cards on the field
     /// <summary>
-    /// Between <paramref name="minimum"/> and <paramref name="maximum"/> of <paramref name="targets"/> (cards on the field,
-    /// in zones of one card or several), in the order picked; nothing when cancelled. The play areas holding them are
+    /// The cards answering <paramref name="question"/> (cards on the field, in zones of one card or several), in the
+    /// order picked; nothing when cancelled. The play areas holding them are
     /// enlarged and they're tapped. With <paramref name="row"/> (e.g. the cheer to attach), the row shows what each pick
     /// takes: a tap on a target picks it for the leftmost card left in the row, or a row card is dragged onto a target.
     /// One pick answers at once (unless <see cref="ConfirmSinglePick"/>); several are counted, a tap on a picked card drops
     /// it, then OK.
     /// </summary>
-    public async Task<IReadOnlyList<TCard>> PickCardsOnField<TCard>(IReadOnlyList<TCard> targets, int minimum, int maximum, string hint, bool canCancel, IReadOnlyList<CardBase>? row = null)
+    public async Task<IReadOnlyList<TCard>> PickCardsOnField<TCard>(Choosing<TCard> question, IReadOnlyList<CardBase>? row = null)
         where TCard : CardBase
     {
+        var targets = question.Offered;
         var zoneOf = targets.ToDictionary(target => (CardBase)target, ZoneShowing, ReferenceEqualityComparer.Instance);
         var zones = zoneOf.Values.Distinct(ReferenceEqualityComparer.Instance).Cast<ICardSpace>().ToList();
-        bool answersOnPick = maximum == 1 && !ConfirmSinglePick;
-        await Begin(hint, zones, withRow: row is not null);
-        var picked = new List<TCard>();
+        bool answersOnPick = question.Maximum == 1 && !ConfirmSinglePick;
+        await Begin(question.Prompt, zones, withRow: row is not null);
+        var picked = new CardSelection<TCard>(question);
         try
         {
             buttons.ShowsOk = !answersOnPick;
-            buttons.CanCancel = canCancel;
+            buttons.CanCancel = question.CanCancel;
+            buttons.ListenToUpdates(picked);
+            header.ListenToUpdates(picked);
             while(true)
             {
-                bool roomLeft = picked.Count < maximum && (row is null || picked.Count < row.Count);
-                header.ShowCount(picked.Count, maximum);
-                buttons.CanConfirm = picked.Count >= minimum;
+                bool roomLeft = picked.CanPickMore && (row is null || picked.Count < row.Count);
                 if(row is not null)
                 {
                     foreach(var item in cardRow.Show(row.Skip(picked.Count))) item.Draggable = roomLeft;
@@ -380,13 +383,13 @@ public partial class FieldSelectScreen : InputScreen, IFieldFit
                 using var scope = Input.Scope();
                 foreach(var zone in zones)
                 {
-                    scope.Cards(zone, card => card is TCard target && Refs.Has(targets, target) && (roomLeft || Refs.Has(picked, target)));
+                    scope.Cards(zone, card => card is TCard target && Refs.Has(targets, target) && (roomLeft || picked.IsPicked(target)));
                 }
-                scope.Numbered(picked.Select(target => zoneOf[target]).OfType<ISingleSpace>().Cast<ICardSpace>());
+                scope.Numbered(picked.Picks.Select(target => zoneOf[target]).OfType<ISingleSpace>().Cast<ICardSpace>());
 
                 // A row card dropped on a target that's still free
                 var dropped = new TaskCompletionSource<TCard>();
-                var dropTargets = row is null || !roomLeft ? [] : targets.Where(target => !Refs.Has(picked, target))
+                var dropTargets = row is null || !roomLeft ? [] : targets.Where(target => !picked.IsPicked(target))
                     .Select(target => new CardOnCardDrop(NodeShowing(target, zoneOf[target]), dragged => Refs.Has(row, dragged), DropHoverTint, () => dropped.TrySetResult(target)))
                     .ToList();
                 foreach(var target in dropTargets) CardDrag.Register(target);
@@ -402,11 +405,11 @@ public partial class FieldSelectScreen : InputScreen, IFieldFit
                         switch(button, gesture)
                         {
                             case (PromptButton.Ok, _):
-                                return picked;
+                                return picked.Picks.ToList();
                             case (PromptButton.Cancel, _):
                                 return [];
-                            case (_, CardClicked { Card: TCard card }) when Refs.Has(picked, card):
-                                Refs.Remove(picked, card);
+                            case (_, CardClicked { Card: TCard card }) when picked.IsPicked(card):
+                                picked.Toggle(card);
                                 break;
                             case (_, CardClicked { Card: TCard card }):
                                 pick = card;
@@ -415,7 +418,7 @@ public partial class FieldSelectScreen : InputScreen, IFieldFit
                     }
                     if(pick is null) continue;
                     if(answersOnPick) return [ pick ];
-                    picked.Add(pick);
+                    picked.Toggle(pick);
                 }
                 finally
                 {

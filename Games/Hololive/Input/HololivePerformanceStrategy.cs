@@ -5,6 +5,8 @@ using System.Threading.Tasks;
 using ArC.CardGames.Actions;
 using ArC.CardGames.Components;
 using ArC.CardGames.Hololive;
+using ArC.CardGames.Rules;
+using ArC.CardGames.Setup;
 
 /// <summary>
 /// The performance step by touch, for the turn player: tap the center or the collab for its details and press an art
@@ -66,7 +68,8 @@ public sealed class HololivePerformanceStrategy(HololiveInput input, Offered off
         var targets = performances.SelectMany(performance => performance.UnitTargets)
             .Select(target => target.Card).Distinct(ReferenceEqualityComparer.Instance).Cast<CardBase>().ToList();
         if(performances.Count == 1 && targets.Count <= 1) return performances[0];
-        var picked = await input.Screens.FieldSelect.PickCardsOnField(targets, 1, 1, Text.TargetWhich, canCancel: true);
+        var picked = await input.Screens.FieldSelect.PickCardsOnField(
+            new Choosing<CardBase>(targets, Quantity.Exactly(1), Text.TargetWhich, performances[0], CanCancel: true));
         if(picked.Count == 0) return null;
         return performances.First(performance => performance.UnitTargets.Any(target => ReferenceEquals(target.Card, picked[0])));
     }

@@ -20,8 +20,7 @@ public sealed class HololiveLifeCheerStrategy(HololiveInput input)
         var life = input.PlayArea.Life;
         // The life card to attach is the top one, revealed as it's attached
         IReadOnlyList<CardBase>? row = life.Peek() is { } top ? [ top ] : null;
-        var members = question.Offered.Select(member => member.Card).ToList();
-        var picked = await input.Screens.FieldSelect.PickCardsOnField(members, question.Minimum, question.Maximum, question.Prompt, question.CanCancel, row);
+        var picked = await input.Screens.FieldSelect.PickCardsOnField(question.ShownAs(member => member.Card), row);
         return picked.Select(card => question.Offered.First(member => ReferenceEquals(member.Card, card))).ToList();
     }
 }

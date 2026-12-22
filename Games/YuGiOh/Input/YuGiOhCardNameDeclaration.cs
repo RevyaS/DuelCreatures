@@ -16,13 +16,10 @@ public sealed class YuGiOhCardNameDeclaration(YuGiOhInput input)
         var known = input.PlayArea.ZonesByName.Values.Concat(input.OpponentPlayArea.ZonesByName.Values)
             .SelectMany(CardsIn)
             .ToList();
-        var cards = question.Offered
-            .Select(name => known.FirstOrDefault(card => card.Name == name.Value)
-                ?? throw new InvalidOperationException($"No card named {name} is in either play area to show for \"{question.Prompt}\""))
-            .ToList();
+        var cards = question.ShownAs(name => known.FirstOrDefault(card => card.Name == name.Value)
+            ?? throw new InvalidOperationException($"No card named {name} is in either play area to show for \"{question.Prompt}\""));
 
-        var picked = await input.Screens.CardSelect.ChooseCards(new CardSelectRequest(cards, question.Minimum, question.Maximum,
-            question.Prompt, question.CanCancel,
+        var picked = await input.Screens.CardSelect.ChooseCards(new CardSelectRequest(cards, question.Prompt,
             card => input.CardTags.For(card, input.PlayArea) ?? input.CardTags.For(card, input.OpponentPlayArea),
             Filterable: true));
         return picked.Select(CardName.Of).ToList();

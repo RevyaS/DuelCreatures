@@ -20,7 +20,7 @@ public sealed class HololiveCardSelection(HololiveInput input) : ScreenCardSelec
         if(question.Offered.Count == 0) return [];
         if(question.Offered.All(OnStage))
         {
-            return await input.Screens.FieldSelect.PickCardsOnField(question.Offered, question.Minimum, question.Maximum, question.Prompt, question.CanCancel);
+            return await input.Screens.FieldSelect.PickCardsOnField(question);
         }
         return await Ask(question, question.Prompt);
     }

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using ArC.CardGames.Setup;
 
 /// <summary>
 /// The picks of one "pick between <see cref="Minimum"/> and <see cref="Maximum"/>, numbered, then OK" question, in the
@@ -11,9 +12,15 @@ using System.Linq;
 public sealed class CardSelection<T> where T : class
 {
     readonly List<T> picks = [];
+    readonly Func<IReadOnlyList<T>, bool>? fits;
 
-    public CardSelection(IEnumerable<T> offered, int minimum, int maximum)
+    /// <summary>The picks answering <paramref name="question"/>: ArC says whether they fit, one by one and together (its CanAnswer).</summary>
+    public CardSelection(Choosing<T> question) : this(question.Offered, question.Minimum, question.Maximum, question.CanAnswer) {}
+
+    /// <summary><paramref name="fits"/>: whether the picks fit together, once there are enough; any do when null.</summary>
+    public CardSelection(IEnumerable<T> offered, int minimum, int maximum, Func<IReadOnlyList<T>, bool>? fits = null)
     {
+        this.fits = fits;
         Offered = offered.ToList();
         if(minimum < 0 || maximum < minimum) throw new ArgumentException($"A selection needs 0 <= minimum <= maximum, got {minimum}-{maximum}");
         Minimum = minimum;
@@ -29,8 +36,8 @@ public sealed class CardSelection<T> where T : class
     public IReadOnlyList<T> Picks => picks;
     public int Count => picks.Count;
 
-    /// <summary>Enough is picked to answer.</summary>
-    public bool CanConfirm => picks.Count >= Minimum && picks.Count <= Maximum;
+    /// <summary>Enough is picked to answer, and the picks fit together. (Too few never do: declining is Cancel's.)</summary>
+    public bool CanConfirm => picks.Count >= Minimum && picks.Count <= Maximum && (fits?.Invoke(picks) ?? true);
     /// <summary>Another pick still fits (false: unpicked items can't be picked until one is dropped).</summary>
     public bool CanPickMore => picks.Count < Maximum;
 

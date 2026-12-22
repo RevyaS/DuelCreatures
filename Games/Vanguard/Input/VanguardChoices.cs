@@ -54,12 +54,12 @@ public sealed class VanguardChoices(VanguardInput input) : GameChoices
         }
         if(question.Purpose is TriggerQuestion.Power or TriggerQuestion.Critical or TriggerQuestion.Stand && typeof(ICardSpace).IsAssignableFrom(typeof(T)))
         {
-            IReadOnlyList<T> target = [ (T)await ChooseTriggerTarget((TriggerQuestion)question.Purpose, question.Offered.Cast<ICardSpace>().ToList()) ];
+            IReadOnlyList<T> target = [ (T)await input.TriggerSelect.ChooseTriggerTarget(question.ShownAs(zone => (ICardSpace)zone!), ZoneHint(question.Purpose, question.Prompt)) ];
             return target;
         }
         if(typeof(ICardSpace).IsAssignableFrom(typeof(T)))
         {
-            return (await ChooseZones(question.Offered.Cast<ICardSpace>().ToList(), question.Minimum, question.Maximum, ZoneHint(question.Purpose, question.Prompt), question.CanCancel)).Cast<T>().ToList();
+            return (await input.Screens.FieldSelect.ChooseZones(question.ShownAs(zone => (ICardSpace)zone!), ZoneHint(question.Purpose, question.Prompt))).Cast<T>().ToList();
         }
         return null;
     }
@@ -71,24 +71,15 @@ public sealed class VanguardChoices(VanguardInput input) : GameChoices
         _ => prompt,
     };
 
-    // A trigger's unit: on the trigger screen, the board as it is with the attack drawn, the prompt between both sides
-    private Task<ICardSpace> ChooseTriggerTarget(TriggerQuestion purpose, List<ICardSpace> candidates)
-        => input.TriggerSelect.ChooseTriggerTarget(purpose, candidates, ZoneHint(purpose, ""));
-
-    // On the enlarged field (FieldSelectScreen): one, tap it; several, tap to number them, tap again to drop, then OK
-    private async Task<List<ICardSpace>> ChooseZones(List<ICardSpace> candidates, int minimum, int maximum, string hint, bool canCancel)
-        => (await input.Screens.FieldSelect.ChooseZones(candidates, minimum, maximum, hint, canCancel)).ToList();
-
     // Units only: on the enlarged field. Anything else (the hand, the soul, the drop zone, the deck, the damage zone, or
     // several places at once): the card selection screen, by the first selection strategy that handles the question
     public override async Task<IReadOnlyList<CardBase>?> ChooseCards(Choosing<CardBase> question)
     {
         if(question.Offered.Count == 0) return [];
 
-        var circles = question.Offered.Select(CircleOf).ToList();
-        if(circles.All(circle => circle is not null))
+        if(question.Offered.All(card => CircleOf(card) is not null))
         {
-            var chosen = await ChooseZones(circles.Cast<ICardSpace>().ToList(), question.Minimum, question.Maximum, question.Prompt, question.CanCancel);
+            var chosen = await input.Screens.FieldSelect.ChooseZones(question.ShownAs<ICardSpace>(card => CircleOf(card)!));
             return chosen.Select(zone => ((UnitCircle)zone).Card!).Cast<CardBase>().ToList();
         }
         return await cardSelections.First(selection => selection.Handles(question)).Choose(question);

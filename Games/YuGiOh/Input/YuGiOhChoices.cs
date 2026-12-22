@@ -44,14 +44,13 @@ public sealed class YuGiOhChoices(YuGiOhInput input) : GameChoices
         return await input.ResolvingSkills.Asking(() => input.CardPrompt.Confirm(cards, question.Prompt, Text.Yes, Text.No));
     }
 
-    // The summons by their monsters (one card per monster), the purpose and quantity kept; a monster picked stands for its first offered summon
+    // The summons by their monsters (one card per monster); a monster picked stands for its first offered summon
     private async Task<IReadOnlyList<PlayUnitRequest>> ChoosePlays(Choosing<PlayUnitRequest> question)
     {
         if(question.Offered.Count == 0) return [];
-        var monsters = question.Offered.Select(play => play.Card).Distinct(ReferenceEqualityComparer.Instance).Cast<CardBase>().ToList();
-        var cards = new Choosing<CardBase>(monsters, question.Quantity, question.Prompt, question.Purpose, question.CanCancel);
-        var picked = await cardSelection.Choose(cards);
-        return picked.Select(card => question.Offered.First(play => ReferenceEquals(play.Card, card))).ToList();
+        var firsts = question.Offered.DistinctBy(play => (object)play.Card, ReferenceEqualityComparer.Instance).ToList();
+        var picked = await cardSelection.Choose((question with { Offered = firsts }).ShownAs<CardBase>(play => play.Card));
+        return picked.Select(card => firsts.First(play => ReferenceEquals(play.Card, card))).ToList();
     }
 
     // Attack: the monster upright; Defense: lying sideways, face up (or face down when that's the only Defense offered)
@@ -77,43 +76,14 @@ public sealed class YuGiOhChoices(YuGiOhInput input) : GameChoices
         public static string Defense = "Defense";
         public static string Yes = "Yes";
         public static string No = "No";
-        public static string Select(int minimum, int maximum) => minimum == maximum ? $"Select {maximum}" : $"Select {minimum}-{maximum}";
-        public static string ChooseZones(string prompt, int minimum, int maximum) => $"{prompt} ({Select(minimum, maximum)}): tap to choose, then Confirm";
     }
 
     #region Choose
-    /// <summary>
-    /// On the board itself, for the strategies' own picks (a spell's zone, an Xyz Monster's zone). One: tap it. Several: tap zones to choose them (badges number them), tap a chosen one again to drop it, then Confirm.
-    /// </summary>
-    public static async Task<List<ICardSpace>> ChooseZones(YuGiOhInput input, IReadOnlyList<ICardSpace> candidates, int minimum, int maximum, string hint)
+    /// <summary>One zone, on the board itself, for a strategy's own pick (a spell's zone): tap it.</summary>
+    public static async Task<ICardSpace> ChooseZone(YuGiOhInput input, IReadOnlyList<ICardSpace> candidates, string hint)
     {
-        if(minimum == 1 && maximum == 1)
-        {
-            using var scope = input.Board.Scope().Zones(candidates).Hint(hint);
-            return [ ((ZoneClicked)await scope.Next()).Zone ];
-        }
-
-        var chosen = new CardSelection<ICardSpace>(candidates, minimum, maximum);
-        while(true)
-        {
-            using var scope = input.Board.Scope().Hint(Text.ChooseZones(hint, minimum, maximum));
-            if(chosen.CanPickMore) scope.Zones(candidates.Where(zone => !chosen.IsPicked(zone)));
-            foreach(var zone in chosen.Picks) scope.Cards(zone);
-            scope.Numbered(chosen.Picks);
-            if(chosen.CanConfirm) scope.Button(BoardButton.Confirm);
-
-            switch(await scope.Next())
-            {
-                case ButtonPressed:
-                    return chosen.Picks.ToList();
-                case ZoneClicked { Zone: var zone }:
-                    chosen.Toggle(zone);
-                    break;
-                case CardClicked { Zone: var zone }:
-                    chosen.Toggle(zone);
-                    break;
-            }
-        }
+        using var scope = input.Board.Scope().Zones(candidates).Hint(hint);
+        return ((ZoneClicked)await scope.Next()).Zone;
     }
 
     // Cards all on the field: by their zones, on the enlarged field. Anywhere else, or several places at once: the card
@@ -122,10 +92,9 @@ public sealed class YuGiOhChoices(YuGiOhInput input) : GameChoices
     {
         if(question.Offered.Count == 0) return [];
 
-        var zones = question.Offered.Select(ZoneOnField).ToList();
-        if(zones.All(zone => zone is not null))
+        if(question.Offered.All(card => ZoneOnField(card) is not null))
         {
-            var chosen = await input.Screens.FieldSelect.ChooseZones(zones.Cast<ICardSpace>().ToList(), question.Minimum, question.Maximum, question.Prompt, question.CanCancel);
+            var chosen = await input.Screens.FieldSelect.ChooseZones(question.ShownAs(card => ZoneOnField(card)!));
             return chosen.Select(zone => ZoneSnapshot.Of(zone).Cards.Single().Card).ToList();
         }
         return await cardSelection.Choose(question);

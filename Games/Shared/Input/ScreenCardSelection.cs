@@ -24,5 +24,5 @@ public abstract class ScreenCardSelection(CardSelectScreen screen) : ICardSelect
     /// when set (the mulligan), shows whether the player goes first or second.
     /// </summary>
     protected Task<IReadOnlyList<CardBase>> Ask(Choosing<CardBase> question, string hint, bool? goesFirst = null)
-        => screen.ChooseCards(new CardSelectRequest(question.Offered, question.Minimum, question.Maximum, hint, question.CanCancel, TagOf, FacingOf, goesFirst));
+        => screen.ChooseCards(new CardSelectRequest(question, hint, TagOf, FacingOf, goesFirst));
 }

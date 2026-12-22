@@ -9,7 +9,7 @@ What the player can do and what they see, in every game. A game's own file adds 
   declines.
 - **Picking cards:** on the field, the **field selection screen** (that part of the board enlarged); anywhere else, the
   **card selection screen**, each card tagged with where it is. Tap to pick (numbered), tap again to drop, **OK** once
-  the count fits, **Cancel** when optional.
+  the picks fit (how many, and together: e.g. materials that make the summon), **Cancel** when optional.
 - **Placing several cards** in one answer: the field selection screen with the cards in a row. Drag one onto a
   highlighted zone, or tap a zone to give it the leftmost; tap a placed card to take it back; OK.
 - **Card details** list every skill, keywords linked to their meaning. Tap a usable skill's row, then **Activate**;
