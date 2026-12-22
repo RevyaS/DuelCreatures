@@ -77,8 +77,6 @@ public sealed class VanguardPresentation : GamePresentation
         .Animate<PlayUnitRequest>(VanguardMoves.ToUnitCircle)
         .Sound<PlayUnitRequest, ICardSpace, Vanguard>(VanguardSfx.Ride)
         .Sound<PlayUnitRequest, ICardSpace, RearGuard>(VanguardSfx.Call)
-        .Animate<SuperiorCallRequest, ICardSpace, DropZone>(VanguardMoves.ToDropZone)
-        .Animate<SuperiorCallRequest>(VanguardMoves.ToUnitCircle).Sound<SuperiorCallRequest, ICardSpace, RearGuard>(VanguardSfx.Call)
         .Animate<ForerunnerRequest>(VanguardMoves.ToUnitCircle)
         .Animate<SwapCardsRequest<VanguardCard>>(VanguardMoves.ToUnitCircle)
         .Animate<RetireRequest>(VanguardMoves.ToDropZone)
