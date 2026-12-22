@@ -71,6 +71,16 @@ public sealed class CardSelection<T> where T : class
         return true;
     }
 
+    /// <summary>An unpicked item can be picked now: there's room, or only one may be picked and it takes that one's place.</summary>
+    public bool CanTakeAnother => CanPickMore || Maximum == 1;
+
+    /// <summary><see cref="Toggle"/>, but where one at most may be picked, another item takes its place.</summary>
+    public void Take(T item)
+    {
+        if(Maximum == 1 && !IsPicked(item)) picks.Clear();
+        Toggle(item);
+    }
+
     public void Clear()
     {
         if(picks.Count == 0) return;

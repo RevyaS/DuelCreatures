@@ -1,8 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/PromptScreenBase.tscn" id="0_base"]
-[ext_resource type="Script" path="res://Games/Shared/HUD/Prompts/FieldSelectScreen.cs" id="1_screen"]
-[ext_resource type="Script" path="res://Games/Shared/HUD/Prompts/FieldFocus.cs" id="6_focus"]
+[ext_resource type="Script" path="res://Games/Shared/HUD/Prompts/FieldSelect/FieldSelectScreen.cs" id="1_screen"]
+[ext_resource type="Script" path="res://Games/Shared/HUD/Prompts/FieldSelect/FieldFocus.cs" id="6_focus"]
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/SelectionGrid.tscn" id="7_row"]
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/PromptButtons.tscn" id="8_buttons"]
 

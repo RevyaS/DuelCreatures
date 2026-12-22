@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/PromptHeader.tscn" id="5_header"]
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/SelectionGrid.tscn" id="6_grid"]
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/PromptButtons.tscn" id="7_buttons"]
-[ext_resource type="Script" path="res://Games/Shared/HUD/Prompts/FieldFocus.cs" id="8_focus"]
+[ext_resource type="Script" path="res://Games/Shared/HUD/Prompts/FieldSelect/FieldFocus.cs" id="8_focus"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bottom"]
 bg_color = Color(0.1, 0.11, 0.15, 1)

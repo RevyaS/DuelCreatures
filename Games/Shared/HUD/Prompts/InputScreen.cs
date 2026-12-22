@@ -87,10 +87,10 @@ public abstract partial class InputScreen : Control, ICollapsiblePrompt
     public bool IsShowing => Visible;
 
     /// <summary>Whether the PromptLayer is collapsed now (the board is being looked at).</summary>
-    protected bool IsCollapsed => layer?.IsCollapsed == true;
+    public bool IsCollapsed => layer?.IsCollapsed == true;
 
     /// <summary>The PromptLayer holding the screen, if any.</summary>
-    protected PromptLayer? Layer => layer;
+    public PromptLayer? Layer => layer;
 
     public override void _Ready()
     {

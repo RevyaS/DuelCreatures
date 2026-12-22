@@ -239,7 +239,8 @@ what differs:
 - `OnInputCreated`, `OnShown`, `Subscribe` (a chain; sounds go in `BoardView.Sounds`), `OnSkillStarted/Ended`,
   `HintLabel`, `FieldRoot`, `CardAsking`, and the prompt texts (exports).
 
-Then copy `Games/Vanguard/Input/` (or `Games/YuGiOh/Input/`) for the strategies.
+Then copy `Games/Vanguard/Input/` (or `Games/YuGiOh/Input/`) for the strategies: `Strategies/Phases/` has one per phase,
+`Strategies/Questions/` one per question of the game's own (e.g. the mulligan).
 
 1. **`MyInput`** (a `GameInput` subclass): what strategies use (the player, play areas, `InputBoard`, the screens), plus the
    game's own screens.

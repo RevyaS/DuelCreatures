@@ -15,7 +15,6 @@ using Godot;
 [Tool]
 public partial class YuGiOhSwipeUpPicker : SwipeUpPicker, IFieldFit
 {
-    /// <summary>1 fits the shown play areas into %FieldFocus; more zooms in on <see cref="FieldZoomCenter"/>.</summary>
     float chainCardScale;
 
     /// <summary>
@@ -34,6 +33,7 @@ public partial class YuGiOhSwipeUpPicker : SwipeUpPicker, IFieldFit
         if(IsInsideTree() && chainCardScale > 0 && GetNodeOrNull<SelectionGrid>("%Chain") is { } chainGrid) chainGrid.CardScale = chainCardScale;
     }
 
+    /// <summary>1 fits the shown play areas into %FieldFocus; more zooms in on <see cref="FieldZoomCenter"/>.</summary>
     [ExportGroup("Field")]
     [Export(PropertyHint.Range, "1.0, 3.0, 0.05, or_greater")]
     public float FieldZoom { get; set { field = value; Refit(); } } = 1f;
@@ -53,11 +53,10 @@ public partial class YuGiOhSwipeUpPicker : SwipeUpPicker, IFieldFit
 
     Control chainSection = null!;
     SelectionGrid chain = null!;
-    FieldFocus fieldFocus = null!;
+    // Null in the editor
+    EnlargedField enlarged = null!;
     ArcDriver? driver;
     Control? boardRoot;
-    List<Control> fieldAreas = [];
-    List<PlayAreaView> facing = [];
 
     public override void _Ready()
     {
@@ -65,11 +64,8 @@ public partial class YuGiOhSwipeUpPicker : SwipeUpPicker, IFieldFit
         if(Engine.IsEditorHint()) return;
         chainSection = GetNode<Control>("%ChainSection");
         chain = GetNode<SelectionGrid>("%Chain");
-        fieldFocus = GetNode<FieldFocus>("%FieldFocus");
+        enlarged = new(this, GetNode<FieldFocus>("%FieldFocus"));
         chainSection.Hide();
-        // Fitted once the screen is up and laid out, and again whenever the field rect moves (the chain, the header)
-        fieldFocus.ItemRectChanged += Refit;
-        VisibilityChanged += () => { if(Visible) Refit(); else ReleaseField(); };
     }
 
     /// <summary>The board <see cref="ShowField"/> enlarges: its driver (play area views) and its root node.</summary>
@@ -85,18 +81,12 @@ public partial class YuGiOhSwipeUpPicker : SwipeUpPicker, IFieldFit
     /// </summary>
     public IDisposable ShowField(IReadOnlyCollection<PlayAreaBase> areas)
     {
-        if(driver is null) throw new InvalidOperationException($"{GetPath()} has no board yet ({nameof(Attach)})");
+        if(driver is null || boardRoot is null) throw new InvalidOperationException($"{GetPath()} has no board yet ({nameof(Attach)})");
         if(areas.Count == 0) throw new ArgumentException($"{GetPath()}: no play area to show", nameof(areas));
-        ReleaseField();
-        fieldAreas = areas.Select(area => driver.AreaViews[area]).ToList();
-        facing = fieldAreas.Count == 1 ? fieldAreas.OfType<PlayAreaView>().ToList() : [];
-        Refit();
-        return new Disposable(() =>
-        {
-            ReleaseField();
-            fieldAreas = [];
-            facing = [];
-        });
+        var views = areas.Select(area => driver.AreaViews[area]).ToList();
+        enlarged.Show(boardRoot, views, turned: views.Count == 1 ? views.OfType<PlayAreaView>().ToList() : []);
+        enlarged.Refit();
+        return new Disposable(enlarged.Clear);
     }
 
     /// <summary>
@@ -122,37 +112,13 @@ public partial class YuGiOhSwipeUpPicker : SwipeUpPicker, IFieldFit
         });
     }
 
-    // Collapsed, the board shows as it is; back up, it's enlarged again once the layer is back in place
-    protected override async void OnCollapsedChanged(bool collapsed)
-    {
-        if(collapsed)
-        {
-            ReleaseField();
-            return;
-        }
-        while(Layer is { } layer && !IsCollapsed && !Mathf.IsZeroApprox(layer.Position.Y))
-        {
-            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-        }
-        Refit();
-    }
+    protected override void OnCollapsedChanged(bool collapsed) => enlarged.OnCollapsedChanged(collapsed);
 
-    // Fitted after a frame, so the layout has taken any change first
-    private async void Refit()
+    // The field follows the exports, in the editor too (looked up each time: fields reset after a C# rebuild)
+    private void Refit()
     {
         if(!IsInsideTree()) return;
-        if(GetNodeOrNull<FieldFocus>("%FieldFocus") is { } focus) focus.Redraw();
-        if(Engine.IsEditorHint() || fieldAreas.Count == 0) return;
-        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-        if(!Visible || IsCollapsed || fieldAreas.Count == 0 || boardRoot is null) return;
-        foreach(var area in facing) area.FaceViewer(true);
-        fieldFocus.Focus(boardRoot, fieldAreas);
-    }
-
-    private void ReleaseField()
-    {
-        if(Engine.IsEditorHint()) return;
-        fieldFocus.Release();
-        foreach(var area in facing) area.FaceViewer(false);
+        GetNodeOrNull<FieldFocus>("%FieldFocus")?.Redraw();
+        enlarged?.Refit();
     }
 }

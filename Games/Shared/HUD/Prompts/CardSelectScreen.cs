@@ -25,8 +25,8 @@ public partial class CardSelectScreen : InputScreen
     SelectionGrid grid = null!;
     PromptButtons buttons = null!;
     LineEdit? filter;
-    FieldFocus? fieldFocus;
-    Control? boardRoot;
+    // Only a layout with a %FieldFocus has one
+    EnlargedField? enlarged;
 
     /// <summary>A card was tapped: show its details.</summary>
     public event Action<CardBase>? CardPressed;
@@ -41,43 +41,13 @@ public partial class CardSelectScreen : InputScreen
         filter = GetNodeOrNull<LineEdit>("%Filter");
         if(filter is not null) filter.Visible = false;
         grid.CardPressed += card => CardPressed?.Invoke(card.Card);
-        fieldFocus = GetNodeOrNull<FieldFocus>("%FieldFocus");
-        if(fieldFocus is not null)
-        {
-            // Fitted once the screen is up and laid out, and again whenever the field rect moves
-            fieldFocus.ItemRectChanged += Refit;
-            VisibilityChanged += () => { if(Visible) Refit(); else fieldFocus.Release(); };
-        }
+        if(GetNodeOrNull<FieldFocus>("%FieldFocus") is { } focus) enlarged = new(this, focus);
     }
 
     /// <summary>The board a layout with a %FieldFocus enlarges (once the game is shown).</summary>
-    public void Attach(Control boardRoot) => this.boardRoot = boardRoot;
+    public void Attach(Control boardRoot) => enlarged?.Show(boardRoot, [ boardRoot ]);
 
-    // Collapsed, the board shows as it is; back up, it's enlarged again once the layer is back in place
-    protected override async void OnCollapsedChanged(bool collapsed)
-    {
-        if(fieldFocus is null) return;
-        if(collapsed)
-        {
-            fieldFocus.Release();
-            return;
-        }
-        while(Layer is { } layer && !IsCollapsed && !Mathf.IsZeroApprox(layer.Position.Y))
-        {
-            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-        }
-        Refit();
-    }
-
-    // The whole board, fitted after a frame so the layout has taken any change first
-    private async void Refit()
-    {
-        if(fieldFocus is null || !IsInsideTree()) return;
-        fieldFocus.Redraw();
-        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-        if(!Visible || IsCollapsed || boardRoot is null) return;
-        fieldFocus.Focus(boardRoot, [ boardRoot ]);
-    }
+    protected override void OnCollapsedChanged(bool collapsed) => enlarged?.OnCollapsedChanged(collapsed);
 
     /// <summary>The picks answering <paramref name="request"/>, in picking order; none when cancelled.</summary>
     public async System.Threading.Tasks.Task<IReadOnlyList<CardBase>> ChooseCards(CardSelectRequest request)

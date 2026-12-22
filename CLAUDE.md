@@ -66,6 +66,7 @@ ArC session ── CardsMoved / CardTurned / DeckShuffled ──▶ ArcDriver �
 - **Strongly typed, fails loudly**, at build time where possible. Avoid `object`, strings and loose primitives.
 - **Touch first:** gestures, not action menus.
 - ArC's cards and zones are **records**: compare by reference (`ReferenceEquals`, `Refs`), never `==`/`Contains`.
+- Strategies end in `Strategy` and live in a `Strategies/` folder beside what uses them.
 - Godot scripts: one class per file; `[Tool]` scripts must cope with the editor (look nodes up again after a rebuild).
 - Walk subtrees with `node.Descendants()`, not hand-written recursion.
 - Comments and docs: say what something is and why, in plain words; no history in comments.

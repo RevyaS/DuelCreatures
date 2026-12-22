@@ -32,7 +32,7 @@ public partial class YuGiOhCardDetails : CardDetailsView
             YuGiOhFusionMonsterCard fusion => fusion.AlternativeSummons,
             _ => [],
         };
-        return summons.Select(summon => new DetailAction(new AlternativeSummonSkill(summon), summon.Text, AlternativeSummonLabel));
+        return summons.Select(summon => new DetailAction(new AlternativeSummonSkill(summon), summon.Text.ToString(), AlternativeSummonLabel));
     }
 
     protected override void ShowValues(CardDetail detail)

@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://Games/Vanguard/HUD/Prompts/VanguardTriggerSelectScreen.cs" id="1_screen"]
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/DetailsSpace.tscn" id="4_space"]
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/PromptHeader.tscn" id="5_header"]
-[ext_resource type="Script" path="res://Games/Shared/HUD/Prompts/FieldFocus.cs" id="6_focus"]
+[ext_resource type="Script" path="res://Games/Shared/HUD/Prompts/FieldSelect/FieldFocus.cs" id="6_focus"]
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/SelectionGrid.tscn" id="7_row"]
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/PromptButtons.tscn" id="8_buttons"]
 

@@ -34,6 +34,9 @@ public sealed record CommandPressed(CardBase Card, ICardSpace? From, CardCommand
 /// </summary>
 public sealed record CardDropped(CardBase Card, ICardSpace? From, ICardSpace To, DropChoice Choice, CardBase? Onto = null) : IGesture;
 
+/// <summary><see cref="Card"/> was dragged onto the card <see cref="Onto"/> on the field (a CardOnCardDrop).</summary>
+public sealed record DroppedOnCard(CardBase Card, CardBase Onto) : IGesture;
+
 /// <summary><see cref="Card"/> was dragged from <see cref="From"/> and let go on the board's SkillActivationArea, to use it.</summary>
 public sealed record CardDroppedToActivate(CardBase Card, ICardSpace? From) : IGesture;
 
