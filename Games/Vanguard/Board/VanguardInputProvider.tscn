@@ -1,81 +1,27 @@
-[gd_scene load_steps=20 format=3 uid="uid://54vx7214u53f"]
+[gd_scene format=3 uid="uid://54vx7214u53f"]
 
-[ext_resource type="Script" path="res://Games/Shared/HUD/CardDetailsOverlay.cs" id="90_overlay"]
+[ext_resource type="PackedScene" path="res://Games/Shared/Board/InputProviderBase.tscn" id="0_base"]
 [ext_resource type="Script" uid="uid://dg7uwa2tvdn5o" path="res://Games/Vanguard/Board/VanguardInputProvider.cs" id="1_mnfo1"]
 [ext_resource type="PackedScene" uid="uid://d1t7f2y5vfi7i" path="res://Games/Vanguard/Board/VanguardBoardView.tscn" id="2_board"]
 [ext_resource type="PackedScene" uid="uid://dt60jvmuuttc0" path="res://Games/Shared/HUD/SelectCards.tscn" id="3_g4tnu"]
-[ext_resource type="PackedScene" uid="uid://cl0t7q61is3ro" path="res://Games/Shared/HUD/CardList.tscn" id="4_3v0st"]
 [ext_resource type="PackedScene" uid="uid://csdff6we3cpjo" path="res://Games/Shared/HUD/SelectFromCardList.tscn" id="6_c2rk7"]
-[ext_resource type="Script" uid="uid://oevhg1o84cdb" path="res://Games/Shared/Presentation/CardFlightLayer.cs" id="7_flights"]
-[ext_resource type="Script" uid="uid://dy0qllpcj4gug" path="res://Games/Shared/Input/AimIndicatorLayer.cs" id="8_aim"]
-[ext_resource type="PackedScene" uid="uid://bj6jrhfey56is" path="res://Games/Shared/Vfx/AttackIndicator.tscn" id="9_indicator"]
-[ext_resource type="Script" uid="uid://drtn24inxoxdt" path="res://Games/Shared/HUD/PromptLayer.cs" id="30_prompts"]
 [ext_resource type="Script" uid="uid://ohr6i87k310i" path="res://Games/Shared/HUD/ResolvingSkillDetails.cs" id="31_resolving"]
 [ext_resource type="PackedScene" path="res://Games/Vanguard/HUD/CardDetailParts/VanguardCardDetails.tscn" id="32_details"]
-[ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/FieldSelectScreen.tscn" id="33_field"]
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/CardSelectScreen.tscn" id="34_cards"]
 [ext_resource type="Resource" uid="uid://pli7hgh6v8r2" path="res://Games/Vanguard/HUD/Prompts/VanguardCardTags.tres" id="35_tags"]
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/SwipeUpPicker.tscn" id="36_swipe"]
 [ext_resource type="PackedScene" path="res://Games/Vanguard/HUD/Prompts/VanguardTriggerSelectScreen.tscn" id="37_trigger"]
 [ext_resource type="PackedScene" uid="uid://c7irlkmv0ly6c" path="res://Games/Vanguard/HUD/Prompts/VanguardGuardScreen.tscn" id="38_guard"]
-[ext_resource type="PackedScene" path="res://Games/Shared/HUD/TurnOrder/TurnOrderIntro.tscn" id="95_turnorder"]
 
-[node name="InputProviderComponent" type="Control"]
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="InputProviderComponent" instance=ExtResource("0_base")]
 script = ExtResource("1_mnfo1")
 CardTags = ExtResource("35_tags")
 
-[node name="VanguardBoard" parent="." instance=ExtResource("2_board")]
+[node name="VanguardBoard" parent="." index="0" instance=ExtResource("2_board")]
 unique_name_in_owner = true
 layout_mode = 1
 
-[node name="CardFlights" type="Control" parent="."]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-script = ExtResource("7_flights")
-
-[node name="AimLine" type="Control" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-script = ExtResource("8_aim")
-IndicatorScene = ExtResource("9_indicator")
-
-[node name="HUD" type="Control" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-
-[node name="Prompts" type="Control" parent="HUD"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-script = ExtResource("30_prompts")
-
-[node name="SelectCardsComponent" parent="HUD/Prompts" instance=ExtResource("3_g4tnu")]
+[node name="SelectCardsComponent" parent="HUD/Prompts" index="0" instance=ExtResource("3_g4tnu")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
@@ -84,12 +30,7 @@ offset_top = -214.5
 offset_right = 455.0
 offset_bottom = 134.5
 
-[node name="CardListComponent" parent="HUD/Prompts" instance=ExtResource("4_3v0st")]
-unique_name_in_owner = true
-visible = false
-layout_mode = 1
-
-[node name="SelectFromCardListComponent" parent="HUD/Prompts" instance=ExtResource("6_c2rk7")]
+[node name="SelectFromCardListComponent" parent="HUD/Prompts" index="2" instance=ExtResource("6_c2rk7")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
@@ -105,7 +46,7 @@ offset_bottom = 375.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="ResolvingSkill" type="Control" parent="HUD/Prompts"]
+[node name="ResolvingSkill" type="Control" parent="HUD/Prompts" index="3"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
@@ -132,46 +73,35 @@ offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="FieldSelect" parent="HUD/Prompts" instance=ExtResource("33_field")]
+[node name="FieldSelect" parent="HUD/Prompts" index="4"]
+CardDetails = ExtResource("32_details")
+
+[node name="CardSelect" parent="HUD/Prompts" index="5" instance=ExtResource("34_cards")]
 CardDetails = ExtResource("32_details")
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
 
-[node name="CardSelect" parent="HUD/Prompts" instance=ExtResource("34_cards")]
+[node name="SwipeUp" parent="HUD/Prompts" index="6" instance=ExtResource("36_swipe")]
 CardDetails = ExtResource("32_details")
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
 
-[node name="SwipeUp" parent="HUD/Prompts" instance=ExtResource("36_swipe")]
-CardDetails = ExtResource("32_details")
+[node name="TriggerSelect" parent="HUD/Prompts" index="7" instance=ExtResource("37_trigger")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
 
-[node name="TriggerSelect" parent="HUD/Prompts" instance=ExtResource("37_trigger")]
+[node name="GuardScreen" parent="HUD/Prompts" index="8" instance=ExtResource("38_guard")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
 
-[node name="GuardScreen" parent="HUD/Prompts" instance=ExtResource("38_guard")]
-unique_name_in_owner = true
-visible = false
-layout_mode = 1
+[node name="CardDetails" parent="." index="4"]
+mouse_filter = 0
 
-[node name="CardDetails" type="Control" parent="HUD"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-script = ExtResource("90_overlay")
-
-[node name="VanguardCardDetails" parent="HUD/CardDetails" instance=ExtResource("32_details")]
+[node name="VanguardCardDetails" parent="CardDetails" index="0" instance=ExtResource("32_details")]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
@@ -181,8 +111,3 @@ offset_top = 200.0
 offset_right = 450.0
 offset_bottom = 325.0
 grow_horizontal = 2
-
-[node name="TurnOrderIntro" parent="HUD" instance=ExtResource("95_turnorder")]
-unique_name_in_owner = true
-visible = false
-layout_mode = 1

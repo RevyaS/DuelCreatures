@@ -1,13 +1,8 @@
-[gd_scene load_steps=23 format=3 uid="uid://bwqmaip1726tp"]
+[gd_scene format=3 uid="uid://bwqmaip1726tp"]
 
+[ext_resource type="PackedScene" path="res://Games/Shared/Board/InputProviderBase.tscn" id="0_base"]
 [ext_resource type="Script" uid="uid://c717xmg2ksesd" path="res://Games/Hololive/Board/HololiveInputProvider.cs" id="1_cy8l7"]
 [ext_resource type="PackedScene" uid="uid://bolhc3hj33vv" path="res://Games/Hololive/Board/HololiveBoardView.tscn" id="1_pcm7o"]
-[ext_resource type="Script" uid="uid://dy0qllpcj4gug" path="res://Games/Shared/Input/AimIndicatorLayer.cs" id="3_1ysoa"]
-[ext_resource type="Script" uid="uid://oevhg1o84cdb" path="res://Games/Shared/Presentation/CardFlightLayer.cs" id="3_imb2i"]
-[ext_resource type="PackedScene" uid="uid://bj6jrhfey56is" path="res://Games/Shared/Vfx/AttackIndicator.tscn" id="4_imb2i"]
-[ext_resource type="Script" uid="uid://drtn24inxoxdt" path="res://Games/Shared/HUD/PromptLayer.cs" id="5_ug78s"]
-[ext_resource type="PackedScene" uid="uid://cl0t7q61is3ro" path="res://Games/Shared/HUD/CardList.tscn" id="6_26goj"]
-[ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/FieldSelectScreen.tscn" id="9_y4q68"]
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/CardSelectScreen.tscn" id="10_8t5nu"]
 [ext_resource type="PackedScene" uid="uid://be83f3vlgf4x2" path="res://Games/Hololive/HUD/CardDetails/HololiveCardDetails.tscn" id="10_aaads"]
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/SwipeUpPicker.tscn" id="11_miok3"]
@@ -18,22 +13,14 @@
 [ext_resource type="PackedScene" uid="uid://cgjm4405f4o04" path="res://Games/Hololive/HUD/CardDetails/HololiveCardInspector.tscn" id="16_inspector"]
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/CardArrangeScreen.tscn" id="17_arrange"]
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/DiceRoll/DiceRollPanel.tscn" id="30_dice"]
-[ext_resource type="Script" uid="uid://ch3mfwt2or72k" path="res://Games/Shared/HUD/CardDetailsOverlay.cs" id="90_overlay"]
 [ext_resource type="Script" uid="uid://wpkwmk8pl57r" path="res://Games/Shared/Input/BoardButtonView.cs" id="91_button"]
 [ext_resource type="Script" uid="uid://bdhn0i6xtl5f6" path="res://Games/Shared/Input/InputHintLabel.cs" id="92_hint"]
-[ext_resource type="PackedScene" path="res://Games/Shared/HUD/TurnOrder/TurnOrderIntro.tscn" id="95_turnorder"]
 
-[node name="HololiveInputProvider" type="Control"]
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="HololiveInputProvider" instance=ExtResource("0_base")]
 script = ExtResource("1_cy8l7")
 CardTags = ExtResource("14_tags")
 
-[node name="Board" type="VBoxContainer" parent="."]
+[node name="Board" type="VBoxContainer" parent="." index="0"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -78,38 +65,7 @@ HideWhenUnavailable = true
 custom_minimum_size = Vector2(0, 100)
 layout_mode = 2
 
-[node name="CardFlights" type="Control" parent="."]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-script = ExtResource("3_imb2i")
-
-[node name="AimLine" type="Control" parent="."]
-anchors_preset = 0
-offset_top = 1490.0
-offset_right = 1080.0
-offset_bottom = 1490.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-script = ExtResource("3_1ysoa")
-IndicatorScene = ExtResource("4_imb2i")
-
-[node name="HUD" type="Control" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-
-[node name="Controls" type="VBoxContainer" parent="HUD"]
+[node name="Controls" type="VBoxContainer" parent="HUD" index="0"]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
@@ -124,7 +80,7 @@ horizontal_alignment = 1
 autowrap_mode = 3
 script = ExtResource("92_hint")
 
-[node name="Resolution" parent="HUD" instance=ExtResource("12_ug78s")]
+[node name="Resolution" parent="HUD" index="1" instance=ExtResource("12_ug78s")]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 581.0
@@ -142,72 +98,46 @@ LiftScale = 1.06
 LiftTime = 0.15
 CardScale = 0.65
 
-[node name="Prompts" type="Control" parent="HUD"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-script = ExtResource("5_ug78s")
-
-[node name="CardListComponent" parent="HUD/Prompts" instance=ExtResource("6_26goj")]
-unique_name_in_owner = true
-visible = false
-layout_mode = 1
-
-[node name="FieldSelect" parent="HUD/Prompts" instance=ExtResource("9_y4q68")]
-unique_name_in_owner = true
-visible = false
-layout_mode = 1
+[node name="FieldSelect" parent="HUD/Prompts" index="1"]
 FieldZoom = 1.35
 FixedZoomCenter = true
 TopShare = 1.56
 FieldMarginTop = 25.0
 CardDetails = ExtResource("10_aaads")
 
-[node name="CardSelect" parent="HUD/Prompts" instance=ExtResource("10_8t5nu")]
+[node name="CardSelect" parent="HUD/Prompts" index="2" instance=ExtResource("10_8t5nu")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
 CardDetails = ExtResource("10_aaads")
 
-[node name="CardPrompt" parent="HUD/Prompts" instance=ExtResource("13_cprompt")]
+[node name="CardPrompt" parent="HUD/Prompts" index="3" instance=ExtResource("13_cprompt")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
 CardDetails = ExtResource("10_aaads")
 
-[node name="CardArrange" parent="HUD/Prompts" instance=ExtResource("17_arrange")]
+[node name="CardArrange" parent="HUD/Prompts" index="4" instance=ExtResource("17_arrange")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
 CardDetails = ExtResource("10_aaads")
 
-[node name="SwipeUp" parent="HUD/Prompts" instance=ExtResource("11_miok3")]
+[node name="SwipeUp" parent="HUD/Prompts" index="5" instance=ExtResource("11_miok3")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
 CardDetails = ExtResource("10_aaads")
 
-[node name="DiceRoll" parent="HUD" instance=ExtResource("30_dice")]
+[node name="DiceRoll" parent="HUD" index="3" instance=ExtResource("30_dice")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
 
-[node name="CardDetails" type="Control" parent="."]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-script = ExtResource("90_overlay")
+[node name="CardDetails" parent="." index="4"]
+visible = true
 
-[node name="HololiveCardInspector" parent="CardDetails" instance=ExtResource("16_inspector")]
+[node name="HololiveCardInspector" parent="CardDetails" index="0" instance=ExtResource("16_inspector")]
 visible = false
 layout_mode = 0
 offset_left = 60.0
@@ -215,8 +145,3 @@ offset_top = 902.0
 offset_right = 480.0
 offset_bottom = 1490.0
 CardScale = 1.0
-
-[node name="TurnOrderIntro" parent="HUD" instance=ExtResource("95_turnorder")]
-unique_name_in_owner = true
-visible = false
-layout_mode = 1

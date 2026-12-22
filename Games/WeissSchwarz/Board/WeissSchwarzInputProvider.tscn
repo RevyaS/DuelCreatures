@@ -1,35 +1,21 @@
-[gd_scene load_steps=18 format=3 uid="uid://8p3htna21pti"]
+[gd_scene format=3 uid="uid://8p3htna21pti"]
 
+[ext_resource type="PackedScene" path="res://Games/Shared/Board/InputProviderBase.tscn" id="0_base"]
 [ext_resource type="PackedScene" uid="uid://kkh5qys4xfc5" path="res://Games/WeissSchwarz/Board/WeissSchwarzBoardView.tscn" id="1_6xhtf"]
-[ext_resource type="Script" uid="uid://ch3mfwt2or72k" path="res://Games/Shared/HUD/CardDetailsOverlay.cs" id="2_g40pq"]
-[ext_resource type="Script" uid="uid://drtn24inxoxdt" path="res://Games/Shared/HUD/PromptLayer.cs" id="4_nlh7p"]
-[ext_resource type="PackedScene" uid="uid://cl0t7q61is3ro" path="res://Games/Shared/HUD/CardList.tscn" id="5_6agbq"]
 [ext_resource type="Script" path="res://Games/WeissSchwarz/Board/WeissSchwarzInputProvider.cs" id="1_script"]
-[ext_resource type="Script" uid="uid://oevhg1o84cdb" path="res://Games/Shared/Presentation/CardFlightLayer.cs" id="3_flights"]
 [ext_resource type="Script" uid="uid://bdhn0i6xtl5f6" path="res://Games/Shared/Input/InputHintLabel.cs" id="92_hint"]
-[ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/FieldSelectScreen.tscn" id="8_ckfgl"]
 [ext_resource type="PackedScene" uid="uid://c2yg8tg64eu62" path="res://Games/WeissSchwarz/HUD/WeissSchwarzCardDetails.tscn" id="9_ilble"]
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/CardSelectSheet.tscn" id="9_v5ib1"]
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/SwipeUpPicker.tscn" id="10_sy5nw"]
-
-[ext_resource type="Script" uid="uid://dy0qllpcj4gug" path="res://Games/Shared/Input/AimIndicatorLayer.cs" id="20_aim"]
-[ext_resource type="PackedScene" uid="uid://bj6jrhfey56is" path="res://Games/Shared/Vfx/AttackIndicator.tscn" id="21_arrow"]
 [ext_resource type="PackedScene" path="res://Games/Shared/Input/AimChoicesOverlay.tscn" id="22_choices"]
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/CardArrangeScreen.tscn" id="23_arrange"]
 [ext_resource type="Resource" path="res://Games/WeissSchwarz/HUD/Prompts/WeissSchwarzCardTags.tres" id="24_tags"]
-[ext_resource type="PackedScene" path="res://Games/Shared/HUD/TurnOrder/TurnOrderIntro.tscn" id="95_turnorder"]
 
-[node name="WeissSchwarzInputProvider" type="Control"]
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="WeissSchwarzInputProvider" instance=ExtResource("0_base")]
 script = ExtResource("1_script")
 CardTags = ExtResource("24_tags")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="."]
+[node name="VBoxContainer" type="VBoxContainer" parent="." index="0"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -44,39 +30,10 @@ layout_mode = 2
 [node name="WeissSchwarzBoardView" parent="VBoxContainer" instance=ExtResource("1_6xhtf")]
 layout_mode = 2
 
-[node name="CardFlights" type="Control" parent="."]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-script = ExtResource("3_flights")
-
-[node name="AimLine" type="Control" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-script = ExtResource("20_aim")
-IndicatorScene = ExtResource("21_arrow")
+[node name="AimLine" parent="." index="2"]
 ChoicesScene = ExtResource("22_choices")
 
-[node name="HUD" type="Control" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-
-[node name="Controls" type="VBoxContainer" parent="HUD"]
+[node name="Controls" type="VBoxContainer" parent="HUD" index="0"]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
@@ -92,57 +49,31 @@ horizontal_alignment = 1
 autowrap_mode = 3
 script = ExtResource("92_hint")
 
-[node name="Prompts" type="Control" parent="HUD"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-script = ExtResource("4_nlh7p")
+[node name="FieldSelect" parent="HUD/Prompts" index="1"]
+CardDetails = ExtResource("9_ilble")
 
-[node name="CardListComponent" parent="HUD/Prompts" instance=ExtResource("5_6agbq")]
-unique_name_in_owner = true
-visible = false
-layout_mode = 1
-
-[node name="FieldSelect" parent="HUD/Prompts" instance=ExtResource("8_ckfgl")]
+[node name="CardSelect" parent="HUD/Prompts" index="2" instance=ExtResource("9_v5ib1")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
 CardDetails = ExtResource("9_ilble")
 
-[node name="CardSelect" parent="HUD/Prompts" instance=ExtResource("9_v5ib1")]
+[node name="CardArrange" parent="HUD/Prompts" index="3" instance=ExtResource("23_arrange")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
 CardDetails = ExtResource("9_ilble")
 
-[node name="CardArrange" parent="HUD/Prompts" instance=ExtResource("23_arrange")]
+[node name="SwipeUp" parent="HUD/Prompts" index="4" instance=ExtResource("10_sy5nw")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
 CardDetails = ExtResource("9_ilble")
 
-[node name="SwipeUp" parent="HUD/Prompts" instance=ExtResource("10_sy5nw")]
-unique_name_in_owner = true
-visible = false
-layout_mode = 1
-CardDetails = ExtResource("9_ilble")
+[node name="CardDetails" parent="." index="4"]
+visible = true
 
-[node name="CardDetails" type="Control" parent="HUD"]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-script = ExtResource("2_g40pq")
-
-[node name="WeissSchwarzCardDetails" parent="HUD/CardDetails" instance=ExtResource("9_ilble")]
+[node name="WeissSchwarzCardDetails" parent="CardDetails" index="0" instance=ExtResource("9_ilble")]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
@@ -151,8 +82,3 @@ offset_left = -487.5
 offset_right = 487.5
 offset_bottom = 479.0
 grow_horizontal = 2
-
-[node name="TurnOrderIntro" parent="HUD" instance=ExtResource("95_turnorder")]
-unique_name_in_owner = true
-visible = false
-layout_mode = 1

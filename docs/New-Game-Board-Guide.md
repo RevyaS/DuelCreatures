@@ -212,7 +212,7 @@ Copy `Games/YuGiOh/HUD/CardDetails/` or `Games/Vanguard/HUD/CardDetailParts/`.
   `GrantedSkillsPart`, `ActivationListPart`, `CardCommandsPart`; scroll the skills with a `DragScrollContainer` to
   keep the height fixed. The card's values (grade, ATK, HP, ...) are plain `LabelValueContainer`s with unique names,
   filled by the game's details script in `ShowValues` with `SetValue` (null hides one); a value that needs no label of its own is a plain `Label`, filled with the same `SetValue`.
-- Put it in the input provider scene under a plain `Control` named %CardDetails with the `CardDetailsOverlay` script
+- Put it in the input provider scene under %CardDetails, the `CardDetailsOverlay` that `InputProviderBase.tscn` brings
   (it uses the first `CardDetailsView` under it). Over the board it closes on a press outside (Vanguard); untick
   `ClosesOnPressOutside` when the layout leaves the details a space of their own (YuGiOh).
   With no activation gate above it, skills show as text (the deck builder).
@@ -221,9 +221,15 @@ Copy `Games/YuGiOh/HUD/CardDetails/` or `Games/Vanguard/HUD/CardDetailParts/`.
 
 The input provider derives from `GameInputProvider<TSession, TPlayArea, TBoardView, TInput>` (`Games/Shared/Board/`), an
 `InputProvider` that makes the game's `MyInput` and `MyChoices` (`CreateInput`, `CreateChoices`) and asks the choices first.
-Its scene needs %CardListComponent, %CardDetails (a `CardDetailsOverlay` node holding the game's details scene), %CardFlights, %FieldSelect, %CardSelect,
-%SwipeUp, %TurnOrderIntro (an instance of `Games/Shared/HUD/TurnOrder/TurnOrderIntro.tscn`, last under the HUD so it
-draws on top) and the board scene anywhere under it. The base does the rest: showing the game, card details and zone lists
+Its scene inherits `Games/Shared/Board/InputProviderBase.tscn` (Scene > New Inherited Scene), which already has what every
+game's has: the card flights, the aim line, the HUD with its prompt layer, the zone list, %FieldSelect, %TurnOrderIntro
+and %CardDetails. The game adds:
+- its own script on the root, and its card tags;
+- the board, as the first child, so everything else draws over it;
+- %CardSelect (`CardSelectScreen.tscn` or `CardSelectSheet.tscn`) and %SwipeUp under `HUD/Prompts`;
+- its details scene under %CardDetails, and the same scene as `CardDetails` on each input screen (also %FieldSelect).
+
+The base script does the rest: showing the game, card details and zone lists
 on taps, the pinned skill, who goes first (the coin flip and ArC's `GoFirstQuestion`), and the four questions. `Choose`/`Confirm` are answered by shape with the shared prompts
 (zones on the field selection screen, options and skills on the swipe-up picker, Yes or No). The game overrides only
 what differs:
@@ -257,7 +263,9 @@ Then copy `Games/Vanguard/Input/` (or `Games/YuGiOh/Input/`) for the strategies.
    - Always `using var scope`: disposing it is what switches its drags, highlights and buttons off. A gesture in
 	 several steps opens one scope per step, the first disposed before the next.
    - Unknown phases, purposes and gestures throw, naming themselves; a text menu is never the fallback.
-5. **A new input screen** derives from `InputScreen` and goes under the `PromptLayer`, found by its `%Name`.
+5. **A new input screen** derives from `InputScreen` and goes under the `PromptLayer`, found by its `%Name`. Its scene
+   inherits `Games/Shared/HUD/Prompts/PromptScreenBase.tscn` (the details and hint on top, the bottom panel) and puts its
+   own cards and buttons in `Layout/Bottom/Margin/Content`.
 6. **Check it in Godot:** only cards with an offered request lift, only the right zones light up, letting go elsewhere
    does nothing, and nothing stays draggable, highlighted or numbered after the answer.
 7. **Prompts that collapse, and the pinned skill:** put the prompt panels (card lists, pick lists, the chain view)
@@ -265,11 +273,10 @@ Then copy `Games/Vanguard/Input/` (or `Games/YuGiOh/Input/`) for the strategies.
    it the player's own skills). A panel of your own joins by implementing `ICollapsiblePrompt` (where a swipe down collapses
    the layer, and whether it's showing).
 8. **The HUD scene:**
-   - **Required:** a `CardFlightLayer` (`%CardFlights`).
-   - **For the strategies:** an `AimIndicatorLayer`, a `BoardButtonView` per `BoardButton` they offer (set
+   - **For the strategies:** a `BoardButtonView` per `BoardButton` they offer (set
 	 `HideWhenUnavailable` to share a spot), and an `InputHintLabel` (Vanguard's is in the player's play area,
 	 under its phase label).
-   - **Prompts:** `CardList` and `SelectFromCardList`, plus `SelectCards` for hand-drag picks.
+   - **Prompts:** `SelectFromCardList`, plus `SelectCards` for hand-drag picks.
    - **Details:** the details scene (step 6).
 
 ## 8. Session scene
