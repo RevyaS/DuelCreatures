@@ -13,6 +13,12 @@ public interface IZoneView : ICardLocation
     /// <summary>The zone it shows; null until bound.</summary>
     ICardSpace? Space { get; }
 
+    /// <summary>Its cards are face-down, whatever their own facing (a deck, the opponent's hand); only its owner may look at them.</summary>
+    bool HideCards => false;
+
+    /// <summary>Pressing it lists its cards, instead of showing the pressed card's details.</summary>
+    bool Inspectable => false;
+
     /// <summary>Shows <paramref name="change"/>: animated through <paramref name="presentation"/>, or at once without one.</summary>
     void Apply(ZoneChange change, PresentationContext? presentation);
 

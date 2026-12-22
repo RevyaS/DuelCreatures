@@ -98,7 +98,7 @@ public abstract partial class BoardView<TSession, TPlayArea> : Control, IProvide
         if(resolution is not null) driver.BindShared(resolution, [board.Player1Area.Resolution, board.Player2Area.Resolution]);
         // Every other zone, and anything else in the play area scenes, by name
         driver.BindBoard(this, board, area => HiddenZones(area));
-        Presentation.ShowMoves(driver);
+        Presentation.ShowMoves(driver.Moves);
         Configure(driver, session);
         sounds = new BoardSounds(session.EventBus, presenter, Sfx, board.Player1Area, board.Player2Area);
         Sounds(sounds, session);

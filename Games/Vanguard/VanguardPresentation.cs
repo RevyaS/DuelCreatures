@@ -67,8 +67,8 @@ public sealed class VanguardPresentation : GamePresentation
         [VanguardSfx.CriticalUp] = new(Gap: 0.2f, MaxWaiting: 2),
     };
 
-    /// <summary>How each kind of Vanguard move looks and sounds on a board shown by <paramref name="driver"/>.</summary>
-    public override ArcDriver ShowMoves(ArcDriver driver) => driver
+    /// <summary>How each kind of Vanguard move looks and sounds.</summary>
+    public override MoveRules ShowMoves(MoveRules moves) => moves
         // A ride or a call is one kind of play (PlayUnitRequest), told apart by where its cards go. A ride (a superior
         // ride too): the new vanguard onto its circle (sounded), the old one into the soul. A call: the called card onto
         // its circle (sounded), an overcalled unit into the drop zone
@@ -109,7 +109,7 @@ public sealed class VanguardPresentation : GamePresentation
             && changed.New > changed.Old && changed.Cause is not (GuardShieldRequest or BoostRequest))
         .On<StatChanged<int>>(VanguardSfx.CriticalUp, changed => ReferenceEquals(changed.Which, VanguardStats.Critical) && changed.New > changed.Old);
 
-    // Drive checks into the hand, cards returned to the hand or deck: the shared hand and deck moves (ArcDriver's defaults)
+    // Drive checks into the hand, cards returned to the hand or deck: the shared hand and deck moves (MoveRules' defaults)
 
 }
 

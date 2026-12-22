@@ -26,10 +26,10 @@ public abstract class GamePresentation
     public virtual IReadOnlyDictionary<SfxCue, SfxSpacing> SfxSpacings { get; } = new Dictionary<SfxCue, SfxSpacing>();
 
     /// <summary>
-    /// Which move reasons animate as which move, sound, or hold the board to be read (<c>driver.Animate</c>,
-    /// <c>Sound</c>, <c>Hold</c>). Moves of reasons left out use ArcDriver's defaults.
+    /// Which move reasons animate as which move, sound, or hold the board to be read (<c>moves.Animate</c>,
+    /// <c>Sound</c>, <c>Hold</c>). Moves of reasons left out use <see cref="MoveRules"/>' defaults.
     /// </summary>
-    public virtual ArcDriver ShowMoves(ArcDriver driver) => driver;
+    public virtual MoveRules ShowMoves(MoveRules moves) => moves;
 
     /// <summary>Every sound the game's events play (see BoardSounds); the common ones (draws, shuffles) by default.</summary>
     public virtual BoardSounds Sounds(BoardSounds sounds) => sounds.Common();

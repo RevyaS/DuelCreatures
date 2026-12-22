@@ -13,7 +13,7 @@ using ArC.CardGames.Predefined.Common;
 /// makes on its own is written in one place rather than called from the code that runs it. Each sound is played in step
 /// with the board (ArC runs ahead of what is shown), on the side of the play area it happened in. Sounds of the
 /// player's own input (a button, an aim) stay with that input; sounds of a move by its reason are the driver's
-/// (<see cref="ArcDriver.Sound{TReason}"/>).
+/// (<see cref="MoveRules.Sound{TReason}"/>).
 /// <code>
 /// sounds.Common()
 ///     .On&lt;PhaseStartedEvent&gt;(MySfx.PhaseChange, started => started.Phase is AttackPhase)

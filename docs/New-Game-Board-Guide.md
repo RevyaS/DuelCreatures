@@ -9,7 +9,7 @@ What you write per game, and what is shared:
 |-------|----------------------|------------------------|
 | ArC | the game: zones as properties, moves through `Move`/`PublishMoved`, in-place changes through `Turn`, move reasons, rules (`Can…`/`Validate…`), a `…SessionBuilder` | `CardsMoved`, `CardTurned`, `PlayAreaBase.ZonesByName`, `EventBus.Settled`, `PhaseStarted` |
 | Look | a style resource (card scene, art folder, sleeves), face parts, move timings and sounds, which move reason animates how | `CardGameStyle`, `CardStyles`, `Card` + `CardFaceText`/`CardFacePanel`, `PresentationConfig`, `Presenter`, `CardFlightLayer`, `SfxBus`/`SfxPlayer` |
-| Board | a play area scene, a board scene, a small board script | zone scenes, `ArcDriver` (binding, moves, desync check), `DropChoicesOverlay` |
+| Board | a play area scene, a board scene, a small board script | zone scenes, `ArcDriver` (moves, clicks, desync check; `BoardBinder` binds, `ShownZones` looks up, `MoveRules` picks animations), `DropChoicesOverlay` |
 | Extras | game-specific extensions (stats, shields, battle lines, life points) | `PhaseLabel`, `TurnLabel`, `ZoneLinesLayer`, `IBindable`/`DependOn` |
 | Details | a details scene from parts, maybe a stat part or two | `CardDetailsView` + parts, `IActivationGate`, `CardDetailsOverlay` |
 | Input | input context, choices, phase strategies, input provider, HUD scene | `InputProvider`/`GameInputProvider`, `GameInput`, `GameChoices`, `InputBoard`, `InputScope`, gestures, `InputScreens`, `Prompts` |
@@ -77,7 +77,7 @@ registers it and applies it. Override what the game has:
 - Sounds of the game's events, all in one list: override `Sounds(BoardSounds)` (default `sounds.Common()`: draw,
   shuffle) with `sounds.Common().On<TEvent>(cue, when, where)`, as `VanguardPresentation` does. Only
   the player's own input (a button, an aim) plays sounds from its code.
-- `ShowMoves(ArcDriver driver)`: `driver.Animate<Called>(Moves.ToUnitCircle)
+- `ShowMoves(MoveRules moves)`: `moves.Animate<Called>(Moves.ToUnitCircle)
   .Sound<Called>(Sfx.Call)` for each move reason, and `.Hold<CheckTopCardRequest>(seconds, sides)` for moves to read
   before the game goes on. The most specific registered reason type wins. A reason that moves cards to several places
   (a request or procedure being resolved) is told apart by its zones: `.Animate<VanguardBattle, GuardZone, DropZone>(…)`,
@@ -164,7 +164,7 @@ public ArcDriver Show(MyGameSession session, Presenter presenter)
 	driver.Bind(OppHand, board.Player2Area.Hand, BoardSide.Opponent);
 	driver.BindBoard(this, board, area => [ area.Soul ]);               // the rest by name; zones nothing shows
 	driver.BindAll<GameSession>(this, session);                          // session components (step 4)
-	driver.ShowMyGameMoves();                                            // step 1
+	Presentation.ShowMoves(driver.Moves);                                // step 1
 	driver.Start();                                                      // fails listing every binding problem
 	return driver;
 }
@@ -368,4 +368,4 @@ These were found by building Vanguard after YuGiOh. They're ordered by how much 
 ### Removed in step 8e
 
 The old Vanguard board and the shared classes only it used are gone. The old board's reveal holds came back as
-`ArcDriver.Hold<TReason>(seconds, sides)`. `SceneFactory` stays: Vanguard's cards and `CardScenes.Create` use it.
+`MoveRules.Hold<TReason>(seconds, sides)`. `SceneFactory` stays: Vanguard's cards and `CardScenes.Create` use it.

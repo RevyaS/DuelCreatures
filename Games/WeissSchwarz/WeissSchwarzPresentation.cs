@@ -39,7 +39,7 @@ public sealed class WeissSchwarzPresentation : GamePresentation
     {
     };
 
-    public override ArcDriver ShowMoves(ArcDriver driver) => driver
+    public override MoveRules ShowMoves(MoveRules moves) => moves
         // Damage: the cards revealed one by one, then together into the clock, or into the waiting room when canceled
         .Animate<IMoveReason, Deck, DamageResolution>(WeissSchwarzMoves.DeckToDamage)
         .Animate<IMoveReason, DamageResolution, Clock>(WeissSchwarzMoves.DamageToClock)

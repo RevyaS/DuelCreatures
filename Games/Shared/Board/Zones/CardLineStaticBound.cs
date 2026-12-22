@@ -15,7 +15,7 @@ public partial class CardLineStaticBound : CardLineStatic, IZoneView, IBindable<
 {
     public ICardSpace? Space { get; private set; }
 
-    /// <summary>Pressing a card asks to show the whole zone (<see cref="InspectRequested"/>).</summary>
+    /// <summary>Pressing a card lists the whole zone (ArcDriver.ZoneInspected).</summary>
     [Export] public bool Inspectable { get; set; }
 
     private bool _hideCards;
@@ -47,7 +47,6 @@ public partial class CardLineStaticBound : CardLineStatic, IZoneView, IBindable<
     Label? count;
 
     public event Action<ZoneSnapshot>? Presented;
-    public event Action<IZoneView>? InspectRequested;
     public event Action<IZoneView, CardBase?>? Clicked;
     public event Action<IZoneView, CardBase?>? LongPressed;
 
@@ -63,12 +62,7 @@ public partial class CardLineStaticBound : CardLineStatic, IZoneView, IBindable<
         base._Ready();
         if(Engine.IsEditorHint()) return;
         input = new(this, HighlightColor, HighlightWidth, CardHighlightColor);
-        input.Clicked += card =>
-        {
-            Clicked?.Invoke(this, card);
-            // Inspectable: a press also asks to show the whole zone
-            if(Inspectable && Space is not null) InspectRequested?.Invoke(this);
-        };
+        input.Clicked += card => Clicked?.Invoke(this, card);
         input.LongPressed += card => LongPressed?.Invoke(this, card);
         input.Dropped += (card, choice, onto) => CardDropped?.Invoke(this, card, choice, onto);
     }

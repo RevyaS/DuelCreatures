@@ -19,11 +19,10 @@ public partial class StackZone : CardVerticalStack, IZoneView, IBindable<GroupSp
     /// <summary>Its cards are face-down, whatever their own facing (a deck).</summary>
     [Export] public bool HideCards { get; set; }
 
-    /// <summary>Pressing it asks to show the whole zone (<see cref="InspectRequested"/>).</summary>
+    /// <summary>Pressing it lists the whole zone (ArcDriver.ZoneInspected).</summary>
     [Export] public bool Inspectable { get; set; }
 
     public event Action<ZoneSnapshot>? Presented;
-    public event Action<IZoneView>? InspectRequested;
     public event Action<IZoneView, CardBase?>? Clicked;
     // A pile isn't long pressed: it lists its cards when pressed (Inspectable)
     public event Action<IZoneView, CardBase?>? LongPressed { add {} remove {} }
@@ -176,12 +175,8 @@ public partial class StackZone : CardVerticalStack, IZoneView, IBindable<GroupSp
         presentation.Present(() => Presented?.Invoke(change.After));
     }
 
-    // A press is a click on its top card (the pile itself when empty); Inspectable also asks to show the whole pile
-    protected override void OnPressed()
-    {
-        Clicked?.Invoke(this, VisiblePart(shownSnapshot).Top?.Card);
-        if(Inspectable && Space is not null) InspectRequested?.Invoke(this);
-    }
+    // A press is a click on its top card (the pile itself when empty)
+    protected override void OnPressed() => Clicked?.Invoke(this, VisiblePart(shownSnapshot).Top?.Card);
 
     private bool IsHeld(CardBase card) => presenter?.IsHeld(card) ?? false;
 
