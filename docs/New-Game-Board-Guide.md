@@ -12,7 +12,7 @@ What you write per game, and what is shared:
 | Board | a play area scene, a board scene, a small board script | zone scenes, `ArcDriver` (moves, clicks, desync check; `BoardBinder` binds, `ShownZones` looks up, `MoveRules` picks animations), `DropChoicesOverlay` |
 | Extras | game-specific extensions (stats, shields, battle lines, life points) | `PhaseLabel`, `TurnLabel`, `ZoneLinesLayer`, `IBindable`/`DependOn` |
 | Details | a details scene from parts, maybe a stat part or two | `CardDetailsView` + parts, `IActivationGate`, `CardDetailsOverlay` |
-| Input | input context, choices, phase strategies, input provider, HUD scene | `InputProvider`/`GameInputProvider`, `GameInput`, `GameChoices`, `InputBoard`, `InputScope`, gestures, `InputScreens`, `Prompts` |
+| Input | input context, phase and question strategies, input provider, HUD scene | `InputProvider`, `GameInput`, `QuestionStrategy`, `InputBoard`, `InputScope`, gestures, `InputScreens`, `Prompts` |
 | Session | the session scene script | `SessionLoop` |
 
 ---
@@ -219,8 +219,8 @@ Copy `Games/YuGiOh/HUD/CardDetails/` or `Games/Vanguard/HUD/CardDetailParts/`.
 
 ## 7. Input
 
-The input provider derives from `GameInputProvider<TSession, TPlayArea, TBoardView, TInput>` (`Games/Shared/Board/`), an
-`InputProvider` that makes the game's `MyInput` and `MyChoices` (`CreateInput`, `CreateChoices`) and asks the choices first.
+The input provider derives from `InputProvider<TSession, TPlayArea, TBoardView>` (`Games/Shared/Board/`). Its summary lists
+the states it goes through (Ready, Following, Shown, Asked), a region each: read that first.
 Its scene inherits `Games/Shared/Board/InputProviderBase.tscn` (Scene > New Inherited Scene), which already has what every
 game's has: the card flights, the aim line, the HUD with its prompt layer, the zone list, %FieldSelect, %TurnOrderIntro
 and %CardDetails. The game adds:
@@ -230,21 +230,23 @@ and %CardDetails. The game adds:
 - its details scene under %CardDetails, and the same scene as `CardDetails` on each input screen (also %FieldSelect).
 
 The base script does the rest: showing the game, card details and zone lists
-on taps, the pinned skill, who goes first (the coin flip and ArC's `GoFirstQuestion`), and the four questions. `Choose`/`Confirm` are answered by shape with the shared prompts
-(zones on the field selection screen, options and skills on the swipe-up picker, Yes or No). The game overrides only
+on taps, the pinned skill, who goes first (the coin flip and ArC's `GoFirstQuestion`), and every question ArC asks. The game says only
 what differs:
+- `OnShown`: makes its `MyInput`, attaches its own screens;
 - `Act(offered, where)`: the phase and window strategies (the default throws, naming the phase);
-- `GameChoices.ChooseCards`: cards to pick (on the field by their zones, else the card selection screen with the game's tags);
-- its `GameChoices`: its own questions (Vanguard's mulligan and triggers); the shared prompts answer the rest;
-- `OnInputCreated`, `OnShown`, `Subscribe` (a chain; sounds go in `BoardView.Sounds`), `OnSkillStarted/Ended`,
-  `HintLabel`, `FieldRoot`, `CardAsking`, and the prompt texts (exports).
+- `QuestionStrategies()` / `ConfirmationStrategies()`: its own answers to `Choose` and `Confirm`, the most specific first.
+  The shared ones (zones, options, skills, buttons, Yes or No) come after them; the first that handles a question answers it;
+- `Subscribe` (a chain; sounds go in `BoardView.Sounds`), `HintLabel`, `FieldRoot`, and the prompt texts (exports).
 
 Then copy `Games/Vanguard/Input/` (or `Games/YuGiOh/Input/`) for the strategies: `Strategies/Phases/` has one per phase,
 `Strategies/Questions/` one per question of the game's own (e.g. the mulligan).
 
 1. **`MyInput`** (a `GameInput` subclass): what strategies use (the player, play areas, `InputBoard`, the screens), plus the
    game's own screens.
-2. **`MyChoices`** (a `GameChoices` subclass): the game's own `Choose`/`Confirm` questions.
+2. **Question strategies**, one per kind of question: `QuestionStrategy<TAsked>` with `Handles` (by the question's purpose) and
+   `Answer`. Any kind of zone is asked as `ICardSpace`, any card or card in play as `CardBase`. For cards, end the list with the shared
+   ones: `CardByZoneQuestionStrategy` or `FieldCardQuestionStrategy` (cards on the field), then `CardScreenQuestionStrategy`
+   (anywhere else, with the game's tags), which takes any cards.
 3. **Phase strategies**, one per phase or window, picked in `Act` by `where` (never on `PhaseStarted`: a window opened
    in the middle of a phase asks too). `VanguardRidePhaseStrategy` is the smallest one to copy. Each opens an
    `InputScope` with what the offered requests allow, awaits `scope.Next()`, and returns the matching request:
@@ -323,21 +325,6 @@ These were found by building Vanguard after YuGiOh. They're ordered by how much 
 
 ### Worth merging
 
-1. **The input provider is mostly the same code in both games.**
-   - `YuGiOhInputProvider` (205 lines) and `VanguardInputProvider` (~225) share `Ask`, `StartAction`, the
-	 strategy swap, the inspect handlers, the list/details wiring and `Descendants`.
-   - A shared base `ArcInputProvider<TAnswers, TInput>` would leave each game only its question methods and its
-	 phase → strategy map.
-2. **Each question is written four times:** the question key, the interface method, the strategy's pass-through
-   and the provider's `Ask` line.
-   - The pass-through `MyStrategy` (one line per question) could be dropped if strategies held a "below" and the
-	 provider tried each answerer in turn.
-   - That would cost a little type safety (a strategy would have to say which questions it answers), so it's a
-	 trade-off rather than a clear win.
-3. **`YuGiOhInput` and `VanguardInput` overlap:** the board, answers, narrowing, dialog parent, pickers, details
-   and `State<T>()` are the same. A shared `GameInput` base with the game adding its play areas would do.
-4. **The default answers duplicate helpers:** `PickEffect`, `OwnerOf(skill)` and `EnsureAny` are copied between
-   `DefaultYuGiOhAnswers` and `DefaultVanguardAnswers`. They belong in `Prompts`.
 5. **(Done) The board scripts were nearly identical:** they now derive from `BoardView<TSession, TPlayArea>`.
 6. **`PresentationContext` comes from two places:** every board provides it (`BoardView`), but YuGiOh's input
    provider also provides one for its HUD outside the board. Vanguard's HUD components get theirs from the provider's

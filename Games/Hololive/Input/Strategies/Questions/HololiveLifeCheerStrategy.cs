@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 using ArC.CardGames.Components;
 using ArC.CardGames.Hololive;
@@ -10,17 +9,15 @@ using ArC.CardGames.Setup;
 /// screen: the stage enlarged, the life card in the row; drag it onto a member, or tap a member to give it the card.
 /// Answers HololiveKnockDown's question.
 /// </summary>
-public sealed class HololiveLifeCheerStrategy(HololiveInput input)
+public sealed class HololiveLifeCheerStrategy(HololiveInput input) : QuestionStrategy<CardBase>
 {
-    /// <summary>Whether this strategy answers <paramref name="question"/>.</summary>
-    public static bool Answers<T>(Choosing<T> question) => question is Choosing<CardInPlay> { Purpose: HololiveKnockDown };
+    public override bool Handles(Choosing<CardBase> question) => question.Purpose is HololiveKnockDown;
 
-    public async Task<IReadOnlyList<CardInPlay>> Answer(Choosing<CardInPlay> question)
+    public override async Task<IReadOnlyList<CardBase>> Answer(Choosing<CardBase> question)
     {
         var life = input.PlayArea.Life;
         // The life card to attach is the top one, revealed as it's attached
         IReadOnlyList<CardBase>? row = life.Peek() is { } top ? [ top ] : null;
-        var picked = await input.Screens.FieldSelect.PickCardsOnField(question.ShownAs(member => member.Card), row);
-        return picked.Select(card => question.Offered.First(member => ReferenceEquals(member.Card, card))).ToList();
+        return await input.Screens.FieldSelect.PickCardsOnField(question, row);
     }
 }

@@ -1,12 +1,13 @@
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using ArC.CardGames.Actions;
 using ArC.CardGames.Hololive;
 
 /// <summary>
 /// The human player of Hololive (see InputProvider for what every game does). The main phase and the performance step
-/// are answered by their strategies; the shared prompts answer every question HololiveChoices doesn't.
+/// are answered by their strategies.
 /// </summary>
-public partial class HololiveInputProvider : GameInputProvider<HololiveGameSession, HololivePlayArea, HololiveBoardView, HololiveInput>
+public partial class HololiveInputProvider : InputProvider<HololiveGameSession, HololivePlayArea, HololiveBoardView>
 {
     /// <summary>"Redraw your hand?": the answer that redraws (the card prompt screen's OK).</summary>
     [Godot.Export] public string RedrawText { get; set; } = "Redraw";
@@ -16,6 +17,9 @@ public partial class HololiveInputProvider : GameInputProvider<HololiveGameSessi
     /// <summary>The location tags on cards offered to pick (HololiveCardTags.tres).</summary>
     [Godot.Export] public HololiveCardTags CardTags { get; set; } = null!;
 
+    // Made once the game is shown
+    HololiveInput Input = null!;
+
     public override void _Ready()
     {
         base._Ready();
@@ -23,12 +27,24 @@ public partial class HololiveInputProvider : GameInputProvider<HololiveGameSessi
         CardTags.EnsureComplete();
     }
 
-    // Every die roll, both players', shown in step with the board (the HUD's %DiceRoll)
     protected override void OnShown(ArcDriver driver, HololiveGameSession session)
-        => GetNode<DiceRollPanel>("%DiceRoll").Bind(session, PlayArea, new(Presenter, Board.Sfx, BoardSide.Both));
+    {
+        Input = new(this, CardTags);
+        // Every die roll, both players', shown in step with the board (the HUD's %DiceRoll)
+        GetNode<DiceRollPanel>("%DiceRoll").Bind(session, PlayArea, new(Presenter, Board.Sfx, BoardSide.Both));
+    }
 
-    protected override HololiveInput CreateInput() => new(this, CardTags);
-    protected override GameChoices CreateChoices(HololiveInput input) => new HololiveChoices(input, RedrawText, KeepText);
+    protected override IEnumerable<IQuestionStrategy> QuestionStrategies() =>
+    [
+        new HololiveMulliganStrategy(Input),
+        new HololiveCheerStrategy(Input),
+        new HololiveLifeCheerStrategy(Input),
+        new HololiveNewCenterStrategy(Input),
+        new FieldCardQuestionStrategy(Screens.FieldSelect, Input.OnStage),
+        new CardScreenQuestionStrategy(Screens.CardSelect, Input.TagOf),
+    ];
+
+    protected override IEnumerable<IConfirmationStrategy> ConfirmationStrategies() => [ new HololiveRedrawStrategy(Input, RedrawText, KeepText) ];
 
     protected override async Task<Request> Act(Offered offered, object where) => where switch
     {

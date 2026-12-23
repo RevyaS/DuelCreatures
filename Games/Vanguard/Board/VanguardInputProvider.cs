@@ -16,11 +16,9 @@ using Godot;
 
 /// <summary>
 /// The human player of Vanguard (see InputProvider for what every game does). ChooseAction goes to the strategy of the
-/// phase or window asking: ride, main, attack, the guard step. Its own questions (the mulligan, triggers, circles with
-/// Vanguard's hints, cards to pick) go to VanguardChoices; a superior call is placed on the enlarged field. Long pressing
-/// a vanguard lists its soul; sounds follow the game.
+/// phase or window asking: ride, main, attack, the guard step. Long pressing a vanguard lists its soul.
 /// </summary>
-public partial class VanguardInputProvider : GameInputProvider<VanguardGameSession, VanguardPlayArea, VanguardBoardView, VanguardInput>, IPlayerInput
+public partial class VanguardInputProvider : InputProvider<VanguardGameSession, VanguardPlayArea, VanguardBoardView>
 {
     SelectFromCardList SelectFromCardListComponent = null!;
     VanguardTriggerSelectScreen TriggerSelect = null!;
@@ -29,7 +27,9 @@ public partial class VanguardInputProvider : GameInputProvider<VanguardGameSessi
     /// <summary>The location tags on cards offered to pick (VanguardCardTags.tres).</summary>
     [Export] public VanguardCardTags CardTags { get; set; } = null!;
 
-    VanguardGuardPrompt? guard;
+    // Made once the game is shown
+    VanguardInput Input = null!;
+    VanguardGuardPrompt guard = null!;
 
     public override void _Ready()
     {
@@ -42,7 +42,7 @@ public partial class VanguardInputProvider : GameInputProvider<VanguardGameSessi
         if(CardTags is null) throw new InvalidOperationException($"{GetPath()}: set {nameof(CardTags)} (VanguardCardTags.tres)");
         CardTags.EnsureComplete();
         // A card offered to pick (a heal, a soul blast, the mulligan): its details, to read before picking
-        SelectFromCardListComponent.CardPressed += node => ShowDetails(node);
+        SelectFromCardListComponent.CardPressed += node => CardDetails.Show(new CardDetail(node.CurrentCard));
     }
 
     // The hint is the player's play area's (each play area scene has one under its phase label)
@@ -50,33 +50,31 @@ public partial class VanguardInputProvider : GameInputProvider<VanguardGameSessi
 
     protected override void OnShown(ArcDriver driver, VanguardGameSession session)
     {
+        Input = new(this, SelectFromCardListComponent, TriggerSelect, GuardScreen, CardTags);
+        guard = new(Input);
         TriggerSelect.Attach(InputBoard, driver, Board);
         driver.LongPressed += OnLongPressed;
     }
 
-    protected override VanguardInput CreateInput() => new(this, SelectFromCardListComponent, TriggerSelect, GuardScreen, CardTags);
-    protected override GameChoices CreateChoices(VanguardInput input) => new VanguardChoices(input);
-    protected override void OnInputCreated(VanguardInput input) => guard = new(input);
+    protected override IEnumerable<IQuestionStrategy> QuestionStrategies() =>
+    [
+        new VanguardMulliganStrategy(Input),
+        new VanguardTriggerStrategy(TriggerSelect),
+        new CardByZoneQuestionStrategy(Screens.FieldSelect, Input.CircleOf),
+        new CounterBlastStrategy(Input),
+        new CounterChargeStrategy(Input),
+        new HealStrategy(Input),
+        new CardScreenQuestionStrategy(Screens.CardSelect, Input.TagOf),
+    ];
 
-    #region Questions
     protected override async Task<Request> Act(Offered offered, object where) => where switch
     {
         RidePhase => await new VanguardRidePhaseStrategy(Input, offered).Answer(),
         VanguardMainPhase => await new VanguardMainPhaseStrategy(Input, offered).Answer(),
         VanguardAttackPhase => await new VanguardAttackPhaseStrategy(Input, offered).Answer(),
-        OpenWindow open when ReferenceEquals(open.Window, VanguardAttackPhase.GuardStep) => await guard!.Answer(offered, open),
+        OpenWindow open when ReferenceEquals(open.Window, VanguardAttackPhase.GuardStep) => await guard.Answer(offered, open),
         _ => await base.Act(offered, where),
     };
-
-    /// <summary>Cards onto circles in one answer (a superior call): placed on the enlarged field (FieldSelectScreen).</summary>
-    public async Task<IReadOnlyList<Placement<TCard, TSpace>>> Assign<TCard, TSpace>(Assigning<TCard, TSpace> question)
-        where TCard : CardBase
-        where TSpace : class, ISingleSpace, ICardDestination<TCard>
-    {
-        await Presenter.WhenIdle();
-        return question.Expect(await ResolvingSkills.Asking(() => Screens.FieldSelect.Assign(question)));
-    }
-    #endregion
 
     // Long pressing a vanguard lists its soul (unless the long press answers what is asked)
     private void OnLongPressed(IZoneView view, CardBase? card)
@@ -85,6 +83,6 @@ public partial class VanguardInputProvider : GameInputProvider<VanguardGameSessi
         if(card is not null && InputBoard.Takes(new CardLongPressed(card, vanguard))) return;
         var own = ReferenceEquals(vanguard, PlayArea.Vanguard);
         var area = own ? PlayArea : OpponentPlayArea;
-        ShowList(own ? "Soul" : "Opponent's Soul", area.Soul);
+        Inspector.List(own ? "Soul" : "Opponent's Soul", area.Soul);
     }
 }

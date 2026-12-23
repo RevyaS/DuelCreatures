@@ -1,16 +1,19 @@
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using ArC.CardGames.Actions;
 using ArC.CardGames.WeissSchwarz;
 
 /// <summary>
 /// The human player of Weiss Schwarz (see InputProvider for what every game does): the main, climax and attack phases
-/// and the counter step have their strategies; any other choice throws. Choose, Confirm and Order
-/// go to the shared prompts; card picks to WeissSchwarzCardSelection.
+/// and the counter step have their strategies; any other choice throws.
 /// </summary>
-public partial class WeissSchwarzInputProvider : GameInputProvider<WeissSchwarzGameSession, WeissSchwarzPlayArea, WeissSchwarzBoardView, WeissSchwarzInput>
+public partial class WeissSchwarzInputProvider : InputProvider<WeissSchwarzGameSession, WeissSchwarzPlayArea, WeissSchwarzBoardView>
 {
     /// <summary>The location tags on cards offered to pick (WeissSchwarzCardTags.tres).</summary>
     [Godot.Export] public WeissSchwarzCardTags CardTags { get; set; } = null!;
+
+    // Made once the game is shown
+    WeissSchwarzInput Input = null!;
 
     public override void _Ready()
     {
@@ -19,8 +22,14 @@ public partial class WeissSchwarzInputProvider : GameInputProvider<WeissSchwarzG
         CardTags.EnsureComplete();
     }
 
-    protected override WeissSchwarzInput CreateInput() => new(this, CardTags);
-    protected override GameChoices CreateChoices(WeissSchwarzInput input) => new WeissSchwarzChoices(input);
+    protected override void OnShown(ArcDriver driver, WeissSchwarzGameSession session) => Input = new(this, CardTags);
+
+    protected override IEnumerable<IQuestionStrategy> QuestionStrategies() =>
+    [
+        new WeissSchwarzMulliganStrategy(Input),
+        new FieldCardQuestionStrategy(Screens.FieldSelect, Input.OnStage),
+        new CardScreenQuestionStrategy(Screens.CardSelect, Input.TagOf),
+    ];
 
     protected override async Task<Request> Act(Offered offered, object where) => where switch
     {

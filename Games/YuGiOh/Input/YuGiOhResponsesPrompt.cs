@@ -71,7 +71,8 @@ public sealed class YuGiOhResponsesPrompt(YuGiOhInput input)
         // A spell from the hand: the zone, when it could go to several
         var plays = offered.Of<PlayAbilityRequest>().Where(candidate => ReferenceEquals(candidate.Card, play.Card)).ToList();
         if(plays.Count == 1) return plays[0];
-        var zone = await YuGiOhChoices.ChooseZone(input, plays.Select(candidate => (ICardSpace)candidate.To).ToList(), Text.Zone);
+        using var scope = input.Board.Scope().Zones(plays.Select(candidate => (ICardSpace)candidate.To).ToList()).Hint(Text.Zone);
+        var zone = ((ZoneClicked)await scope.Next()).Zone;
         return plays.First(candidate => ReferenceEquals(candidate.To, zone));
     }
 

@@ -10,14 +10,13 @@ using ArC.CardGames.Setup;
 /// it onto a member (center, collab or back), or tap a member to give it the row's leftmost card. Answers the
 /// HololiveCheerPhase question.
 /// </summary>
-public sealed class HololiveCheerStrategy(HololiveInput input)
+public sealed class HololiveCheerStrategy(HololiveInput input) : QuestionStrategy<CardBase>
 {
     HololivePlayArea PlayArea => input.PlayArea;
 
-    /// <summary>Whether this strategy answers <paramref name="purpose"/>.</summary>
-    public static bool Answers(IQuestionPurpose purpose) => purpose is HololiveCheerPhase;
+    public override bool Handles(Choosing<CardBase> question) => question.Purpose is HololiveCheerPhase;
 
-    public async Task<IReadOnlyList<CardBase>> Answer(Choosing<CardBase> question)
+    public override async Task<IReadOnlyList<CardBase>> Answer(Choosing<CardBase> question)
     {
         // The cheer to attach is the top of the cheer deck, revealed as it's attached
         IReadOnlyList<CardBase>? cheer = PlayArea.CheerDeck.Cards.Count > 0 ? [ PlayArea.CheerDeck.Peek() ] : null;

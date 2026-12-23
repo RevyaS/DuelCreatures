@@ -27,7 +27,7 @@ public abstract class GameInput<TProvider, TSession, TPlayArea, TBoardView>(TPro
     /// <summary>The board's presentation, e.g. to play a sound as the player acts.</summary>
     public PresentationContext Presentation => Player.Presentation;
     public Node DialogParent => Player;
-    /// <summary>The list of a listing zone's cards; also where cards are picked by dragging one out (Prompts.DragOutOfCardList).</summary>
+    /// <summary>The list of a listing zone's cards.</summary>
     public CardList CardList => Player.CardListComponent;
     /// <summary>The shared input screens: the field selection screen, the card selection screen, the swipe-up picker.</summary>
     public InputScreens Screens => Player.Screens;

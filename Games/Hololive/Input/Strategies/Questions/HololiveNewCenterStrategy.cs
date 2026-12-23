@@ -9,7 +9,7 @@ using ArC.CardGames.Setup;
 /// A new center when the center is empty (it was downed): on the board, drag a back stage member onto the center
 /// (<b>Center</b>), or tap it. Answers the FillCenterWhenEmptyBasePhase question (reset and end phases).
 /// </summary>
-public sealed class HololiveNewCenterStrategy(HololiveInput input)
+public sealed class HololiveNewCenterStrategy(HololiveInput input) : QuestionStrategy<CardBase>
 {
     public static class Text
     {
@@ -21,10 +21,9 @@ public sealed class HololiveNewCenterStrategy(HololiveInput input)
         public static readonly DropChoice Center = new("Center");
     }
 
-    /// <summary>Whether this strategy answers <paramref name="purpose"/>.</summary>
-    public static bool Answers(IQuestionPurpose purpose) => purpose is FillCenterWhenEmptyBasePhase;
+    public override bool Handles(Choosing<CardBase> question) => question.Purpose is FillCenterWhenEmptyBasePhase;
 
-    public async Task<IReadOnlyList<CardBase>> Answer(Choosing<CardBase> question)
+    public override async Task<IReadOnlyList<CardBase>> Answer(Choosing<CardBase> question)
     {
         var area = input.PlayArea;
         bool Offered(CardBase card) => Refs.Has(question.Offered, card);

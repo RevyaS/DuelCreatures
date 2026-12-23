@@ -12,15 +12,14 @@ using ArC.CardGames.Setup;
 /// it, then OK (HololiveMulliganQuestion.BackStage). A tap on the space places the leftmost card, or a row card is dragged
 /// onto it; a tap on a placed card takes it back. Nothing moves until OK.
 /// </summary>
-public sealed class HololiveMulliganStrategy(HololiveInput input)
+public sealed class HololiveMulliganStrategy(HololiveInput input) : QuestionStrategy<CardBase>
 {
     HololivePlayArea PlayArea => input.PlayArea;
     FieldSelectScreen FieldSelect => input.Screens.FieldSelect;
 
-    /// <summary>Whether this strategy answers <paramref name="purpose"/>.</summary>
-    public static bool Answers(IQuestionPurpose purpose) => purpose is HololiveMulliganQuestion.Center or HololiveMulliganQuestion.BackStage;
+    public override bool Handles(Choosing<CardBase> question) => question.Purpose is HololiveMulliganQuestion.Center or HololiveMulliganQuestion.BackStage;
 
-    public Task<IReadOnlyList<CardBase>> Answer(Choosing<CardBase> question) => question.Purpose switch
+    public override Task<IReadOnlyList<CardBase>> Answer(Choosing<CardBase> question) => question.Purpose switch
     {
         HololiveMulliganQuestion.Center => ChooseCenter(question),
         HololiveMulliganQuestion.BackStage => ChooseBackStage(question),

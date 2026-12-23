@@ -10,6 +10,9 @@ public sealed record CardDetail(CardBase Card, ICardSpace? From, IReadOnlyList<I
 {
     public CardDetail(CardBase card) : this(card, null, []) {}
 
+    /// <summary>The details showing only the skill <paramref name="activation"/> would use.</summary>
+    public static CardDetail FocusedOn(ArC.CardGames.Skills.ActivateSkillRequest activation) => new(activation.Card) { Focus = activation.Skill };
+
     /// <summary>
     /// One skill to show alone (e.g. the effect a card stands for in a list of effects to pick from): the skill text
     /// shows only it, and nothing offers to activate it.

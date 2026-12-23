@@ -12,76 +12,64 @@ using ArC.CardGames.Skills;
 using Godot;
 
 /// <summary>
-/// The human player of a game, and the screen showing it: what every game's input provider does the same way. ArC asks
-/// four questions; each waits for the board to finish showing what happened, is answered while the player's own skill
-/// is pinned (ResolvingSkills), is checked against what was offered (Expect), and closes the card details.
-/// <list type="bullet">
-/// <item>ChooseAction goes to <see cref="Act"/>: the game's strategy for the phase or window asking. None by default.</item>
-/// <item>Choose and Confirm go to <see cref="Answer{T}"/> and <see cref="AnswerConfirm"/>: the shared prompts by the
-/// question's shape (zones on the field selection screen, cards on <see cref="ChooseCards"/>, options and skills on the
-/// swipe-up picker, Yes or No). A game overrides them for its own questions and falls back to these.</item>
+/// The human player of a game, and the screen showing it: what every game's input provider does the same way. It goes
+/// through these states, in this order, each a region below:
+/// <list type="number">
+/// <item><b>Ready</b> (_Ready): the scene's parts are found. No game yet.</item>
+/// <item><b>Following</b> (<see cref="SetEventBus"/>, before the game starts): hears the coin flip and the skills used.</item>
+/// <item><b>Shown</b> (<see cref="Show"/>, once the game started): the game is on the board and <see cref="shown"/> is set.</item>
+/// <item><b>Asked</b> (IPlayerInput, any number of times): ArC asks, the player answers. Every question goes through
+/// <see cref="Ask"/>; who answers it is <see cref="Act"/> (the phase strategies) or the <see cref="QuestionRouter"/>
+/// (the question strategies, the game's before the shared ones).</item>
 /// </list>
-/// The scene has %CardListComponent, %CardDetails (a CardDetailsOverlay), %CardFlights, the input screens
-/// (<see cref="InputScreens"/>) and the game's board view anywhere under it. Tapping a card shows its details (unless the
-/// tap answers what is asked); tapping a listing zone lists it.
+/// Only "who goes first?" is asked before Shown: the turn order intro answers it.
+/// The scene has %CardListComponent, %CardDetails (a CardDetailsOverlay), %CardFlights, %TurnOrderIntro, the input screens
+/// (<see cref="InputScreens"/>) and the game's board view anywhere under it.
 /// </summary>
 public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : Control, IPlayerInput, IProvide<IActivationGate>
     where TSession : GameSession
     where TPlayArea : PlayAreaBase
     where TBoardView : BoardView<TSession, TPlayArea>
 {
+    [Export] public string ChooseSkillToResolveText { get; set; } = "Select the skill to resolve first";
+    [Export] public string ActivateSkillText { get; set; } = "Select Skill to Activate";
+    [Export] public string YesText { get; set; } = "Yes";
+    [Export] public string NoText { get; set; } = "No";
+
+    #region Ready
     public TBoardView Board { get; private set; } = null!;
     public CardList CardListComponent { get; private set; } = null!;
     public CardDetailsOverlay CardDetails { get; private set; } = null!;
-    /// <summary>The HUD slot showing both play areas' resolution zones (%Resolution), when the game's HUD has one.</summary>
-    protected CardSlot? Resolution { get; private set; }
     public InputScreens Screens { get; private set; } = null!;
     public InputBoard InputBoard { get; private set; } = null!;
-    protected ArcDriver? Driver { get; private set; }
+    /// <summary>Card details and zone lists, on taps that answer nothing.</summary>
+    protected CardInspector Inspector { get; private set; } = null!;
+    // The HUD slot showing both play areas' resolution zones, when the game's HUD has one
+    CardSlot? resolution;
+    TurnOrder turnOrder = null!;
 
-    /// <summary>The player's skills being used, for every view of the skill asking (the pinned details, the screens' banners).</summary>
-    public ResolvingSkills ResolvingSkills { get; } = new();
+    // Board animations play from this queue; prompts wait until it's done
+    public Presenter Presenter { get; } = new();
+    /// <summary>The board's presentation from the player's side, e.g. to play a sound in step with the board as the player acts.</summary>
+    public PresentationContext Presentation => field ??= new(Presenter, Board.Sfx, BoardSide.Player);
 
     /// <summary>What the card details may activate: nothing, unless the current scope puts its gate in (InputScope.Activatable).</summary>
     public ActivationGateSlot Activations { get; } = new();
     IActivationGate IProvide<IActivationGate>.Value() => Activations;
-
-    public TPlayArea PlayArea { get; private set; } = null!;
-    public TPlayArea OpponentPlayArea { get; private set; } = null!;
-
-    TSession? session;
-    /// <summary>The session shown (<see cref="Show"/>).</summary>
-    public TSession Session => session ?? throw new InvalidOperationException($"{Name} was asked about the game before it was shown");
-
-    // Board animations play from this queue; prompts wait until it's done
-    public Presenter Presenter { get; } = new();
-
-    PresentationContext? presentation;
-    /// <summary>The board's presentation from the player's side, e.g. to play a sound in step with the board as the player acts.</summary>
-    public PresentationContext Presentation => presentation ??= new(Presenter, Board.Sfx, BoardSide.Player);
-
-    // The zone whose cards CardListComponent is showing
-    ICardSpace? listedZone;
-    bool activated;
-    List<IDisposable> subscriptions = [];
-    // Who won the coin flip deciding who goes first, published as the game starts
-    TaskCompletionSource<PlayerProfile> coinFlipWinner = new();
-    TurnOrderIntro turnOrderIntro = null!;
 
     public override void _Ready()
     {
         Board = this.Descendants<TBoardView>().FirstOrDefault()
             ?? throw new InvalidOperationException($"{GetPath()}: put the game's board scene ({typeof(TBoardView).Name}) under the input provider");
         CardListComponent = GetNode<CardList>($"%{nameof(CardListComponent)}");
-        CardListComponent.CardPressed += OnListedCardPressed;
         CardDetails = GetNode<CardDetailsOverlay>($"%{nameof(CardDetails)}");
-        turnOrderIntro = GetNode<TurnOrderIntro>("%TurnOrderIntro");
+        turnOrder = new(GetNode<TurnOrderIntro>("%TurnOrderIntro"));
         // The ability card being resolved, whoever played it: shown only while it's there
-        Resolution = GetNodeOrNull<CardSlot>($"%{nameof(Resolution)}");
-        if(Resolution is not null)
+        resolution = GetNodeOrNull<CardSlot>("%Resolution");
+        if(resolution is not null)
         {
-            Resolution.Visible = false;
-            Resolution.Presented += content => Resolution.Visible = content.Count > 0;
+            resolution.Visible = false;
+            resolution.Presented += content => resolution.Visible = content.Count > 0;
         }
         Screens = InputScreens.Find(this, CardDetails.Show);
         InputScreens.FollowSkills(this, ResolvingSkills);
@@ -94,84 +82,36 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
             this.Descendants<SkillActivationArea>().FirstOrDefault());
         // A skill activated from the details: they close, the skill goes on on the board
         InputBoard.Gestures.Subscribe<SkillActivated>(_ => CardDetails.Hide());
+        Inspector = new(CardListComponent, CardDetails, InputBoard);
     }
 
     /// <summary>Where the hint is: the first InputHintLabel in the scene unless the game says.</summary>
     protected virtual InputHintLabel? HintLabel() => this.Descendants<InputHintLabel>().FirstOrDefault();
+    #endregion
 
-    /// <summary>What the field selection screen enlarges: the board unless the game says (e.g. the board with the HUD rows under it).</summary>
-    protected virtual Control FieldRoot => Board;
+    #region Following
+    /// <summary>The player's skills being used, for every view of the skill asking (the pinned details, the screens' banners).</summary>
+    public ResolvingSkills ResolvingSkills { get; } = new();
 
-    /// <summary>Shows <paramref name="session"/> on the board and the HUD, face-down cards in <paramref name="sleeves"/>. Call once its game has started.</summary>
-    public void Show(TSession session, BoardSleeves sleeves)
-    {
-        Driver?.Dispose();
-        this.session = session;
-        // The human is player 1
-        var (player, opponent) = Board.AreasOf(session);
-        Activate(player, opponent);
-        var driver = Board.Show(session, Presenter, sleeves, Resolution);
-        Driver = driver;
-        driver.ZoneInspected += OnZoneInspected;
-        driver.CardInspected += OnCardInspected;
-        Screens.Attach(InputBoard, driver, FieldRoot);
-        OnShown(driver, session);
-        InputBoard.Attach(driver);
-    }
+    List<IDisposable> subscriptions = [];
 
     /// <summary>
-    /// Who goes first, on the turn order intro (%TurnOrderIntro): the coin flip, the winner's choice (the player's, or
-    /// waiting for the opponent's), then "Going First"/"Going Second". <paramref name="started"/> is the session's
-    /// StartGame, done once the starting player is decided; call this once the game is shown (<see cref="Show"/>).
+    /// Follows the game on <paramref name="eventBus"/>, before it starts: the coin flip, and the player's own skills, each
+    /// pinned while it's used (what they're asked meanwhile is for it).
     /// </summary>
-    public async Task ShowTurnOrder(Task started)
-    {
-        // A game that fails before its coin flip fails here
-        await Task.WhenAny(coinFlipWinner.Task, started);
-        if(!coinFlipWinner.Task.IsCompleted)
-        {
-            await started;
-            throw new InvalidOperationException($"{Name}: the game started without a coin flip (TurnOrderCoinFlipped); was SetEventBus called before StartGame?");
-        }
-        var playerWon = IsPlayers(coinFlipWinner.Task.Result);
-        await turnOrderIntro.Play(playerWon, started, () => IsPlayers(Session.StartingPlayer));
-        await started;
-    }
-
-    private bool IsPlayers(PlayerProfile player) => ReferenceEquals(Session.PlayAreaOf(player), PlayArea);
-
-    /// <summary>What only this game does once the game is shown (other screens to attach, its gestures on the driver).</summary>
-    protected virtual void OnShown(ArcDriver driver, TSession session) {}
-
-    /// <summary>Makes this the player of <paramref name="playArea"/> (the session builder calls it once the game started).</summary>
-    public void Activate(TPlayArea playArea, TPlayArea opponentPlayArea)
-    {
-        PlayArea = playArea;
-        OpponentPlayArea = opponentPlayArea;
-        activated = true;
-        OnActivated();
-    }
-
-    /// <summary>The game's input context and prompts, made once the play areas are known.</summary>
-    protected virtual void OnActivated() {}
-
-    /// <summary>Follows the game's skills: the player's own skill is pinned while it's used (what they're asked meanwhile is for it).</summary>
     public void SetEventBus(EventBus eventBus)
     {
         foreach(var subscription in subscriptions) subscription.Dispose();
-        coinFlipWinner = new();
         subscriptions =
         [
-            eventBus.Subscribe<TurnOrderCoinFlipped>(flipped => coinFlipWinner.TrySetResult(flipped.Winner)),
+            turnOrder.Follow(eventBus),
             eventBus.Subscribe<SkillUseStartedEvent>(started =>
             {
-                OnSkillStarted(started.Run);
                 if(IsOwn(started.Run)) ResolvingSkills.Started(started.Run.Self, started.Run.Skill);
                 return Task.CompletedTask;
             }),
             eventBus.Subscribe<SkillUseEndedEvent>(ended =>
             {
-                OnSkillEnded(ended.Run);
                 if(IsOwn(ended.Run)) ResolvingSkills.Finished(ended.Run.Skill);
                 return Task.CompletedTask;
             }),
@@ -179,189 +119,128 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
         ];
     }
 
-    /// <summary>A skill (anyone's) started being used.</summary>
-    protected virtual void OnSkillStarted(SkillRun run) {}
-    /// <summary>A skill (anyone's) is done.</summary>
-    protected virtual void OnSkillEnded(SkillRun run) {}
-    /// <summary>The game's own subscriptions (sounds, a chain); disposed when the event bus changes.</summary>
+    /// <summary>What else the game follows (e.g. a chain); disposed when the event bus changes.</summary>
     protected virtual IEnumerable<IDisposable> Subscribe(EventBus eventBus) => [];
 
-    protected bool IsOwn(SkillRun run) => PlayArea is not null && ReferenceEquals(run.PlayArea, PlayArea);
+    // Nobody's skill is the player's until the game is shown
+    private bool IsOwn(SkillRun run) => shown is not null && ReferenceEquals(run.PlayArea, shown.PlayArea);
+    #endregion
 
-    #region Questions
-    public async Task<Request> ChooseAction(ActionChoice choice)
+    #region Shown
+    // Everything known once the game is shown; the human is player 1
+    sealed record ShownGame(TSession Session, TPlayArea PlayArea, TPlayArea OpponentPlayArea, ArcDriver Driver);
+    // Null until Show: the only state that says whether there's a game
+    ShownGame? shown;
+    ShownGame Shown => shown ?? throw new InvalidOperationException($"{Name} was asked about the game before it was shown ({nameof(Show)})");
+
+    public TSession Session => Shown.Session;
+    public TPlayArea PlayArea => Shown.PlayArea;
+    public TPlayArea OpponentPlayArea => Shown.OpponentPlayArea;
+
+    // Set with shown
+    QuestionRouter router = null!;
+
+    /// <summary>Shows <paramref name="session"/> on the board and the HUD, face-down cards in <paramref name="sleeves"/>. Call once its game has started.</summary>
+    public void Show(TSession session, BoardSleeves sleeves)
     {
-        EnsureActivated();
-        await Presenter.WhenIdle();
-        var offered = new Offered(choice);
-        var chosen = await ResolvingSkills.Asking(() => Act(offered, choice.Where));
-        return Answered(Completes(choice, chosen) ? chosen : choice.Expect(chosen));
+        shown?.Driver.Dispose();
+        var (player, opponent) = Board.AreasOf(session);
+        var driver = Board.Show(session, Presenter, sleeves, resolution);
+        shown = new(session, player, opponent, driver);
+
+        Inspector.Follow(driver);
+        Screens.Attach(InputBoard, driver, FieldRoot);
+        OnShown(driver, session);
+        InputBoard.Attach(driver);
+
+        router = new(
+            [
+                ..QuestionStrategies(),
+                new ZoneQuestionStrategy(Screens.FieldSelect),
+                new SkillOptionQuestionStrategy(Screens.SwipeUp, _ => ResolvingSkills.Current?.Card, CardDetails.Show),
+                new SkillOrderQuestionStrategy(Screens.SwipeUp, ChooseSkillToResolveText, CardDetails.Show),
+                new ButtonQuestionStrategy(this),
+            ],
+            [
+                ..ConfirmationStrategies(),
+                new SkillConfirmationStrategy(Screens.SwipeUp, ActivateSkillText, CardDetails.Show),
+                new YesNoConfirmationStrategy(this, YesText, NoText),
+            ]);
     }
 
-    // A play offered with its zone left open, given the zone the card was dropped on: it stands for the offered one
-    // (ArC's menu checks it by its rules, as it does any request of a type the menu allows)
-    private static bool Completes(ActionChoice choice, Request chosen)
-        => chosen is PlayUnitRequest { To: not null } play
-        && choice.Available.OfType<PlayUnitRequest>().Any(open => open.To is null && open == play with { To = null });
+    /// <summary>What the field selection screen enlarges: the board unless the game says (e.g. the board with the HUD rows under it).</summary>
+    protected virtual Control FieldRoot => Board;
 
-    /// <summary>The game's strategy for <paramref name="where"/> (the phase or window asking) picks one of <paramref name="offered"/>.</summary>
-    protected virtual Task<Request> Act(Offered offered, object where)
-        => throw new NotSupportedException($"{GetType().Name} has no gesture for a choice in {where}. Offered: {offered.Describe()}");
+    /// <summary>The game is shown: the game makes what its strategies work with (its GameInput), and attaches its own screens.</summary>
+    protected abstract void OnShown(ArcDriver driver, TSession session);
 
-    public async Task<IReadOnlyList<T>> Choose<T>(Choosing<T> question)
+    /// <summary>The game's own answers to Choose, the most specific first; its last ones take any cards. Asked for after <see cref="OnShown"/>.</summary>
+    protected abstract IEnumerable<IQuestionStrategy> QuestionStrategies();
+
+    /// <summary>The game's own answers to Yes or No questions. Asked for after <see cref="OnShown"/>.</summary>
+    protected virtual IEnumerable<IConfirmationStrategy> ConfirmationStrategies() => [];
+
+    /// <summary>
+    /// Who goes first, on the turn order intro. <paramref name="started"/> is the session's StartGame, done once the
+    /// starting player is decided; call this once the game is shown.
+    /// </summary>
+    public Task ShowTurnOrder(Task started) => turnOrder.Show(Session, PlayArea, started);
+
+    public override void _ExitTree() => shown?.Driver.Dispose();
+    #endregion
+
+    #region Asked
+    /// <summary>
+    /// How every question is answered: once the board has shown what happened, the player answers with their own skill
+    /// pinned, the answer is checked, and the details read meanwhile close (they'd cover what the answer starts).
+    /// </summary>
+    private async Task<T> Ask<T>(Func<Task<T>> answer, Func<T, T> check)
     {
-        EnsureActivated();
+        if(shown is null) throw new InvalidOperationException($"{Name} was asked something before the game was shown ({nameof(Show)})");
         await Presenter.WhenIdle();
-        return Answered(question.Expect(await ResolvingSkills.Asking(() => Answer(question))));
+        var answered = check(await ResolvingSkills.Asking(answer));
+        CardDetails.Hide();
+        return answered;
     }
 
-    public async Task<bool> Confirm(Confirmation question)
-    {
-        // Asked as the game starts, before it is shown: answered on the turn order intro once its coin has landed
-        if(question.Purpose is GoFirstQuestion) return await turnOrderIntro.AskGoFirst();
-        EnsureActivated();
-        await Presenter.WhenIdle();
-        return Answered(await ResolvingSkills.Asking(() => AnswerConfirm(question)));
-    }
+    public Task<Request> ChooseAction(ActionChoice choice)
+        => Ask(() => Act(new Offered(choice), choice.Where), chosen => Completes(choice, chosen) ? chosen : choice.Expect(chosen));
+
+    public Task<IReadOnlyList<T>> Choose<T>(Choosing<T> question) => Ask(() => router.Answer(question), question.Expect);
+
+    // Who goes first is asked as the game starts, before it is shown
+    public Task<bool> Confirm(Confirmation question) => question.Purpose is GoFirstQuestion
+        ? turnOrder.AskGoFirst()
+        : Ask(() => router.Confirm(question), answer => answer);
+
+    /// <summary>Cards onto zones in one answer: placed on the enlarged field.</summary>
+    public Task<IReadOnlyList<Placement<TCard, TSpace>>> Assign<TCard, TSpace>(Assigning<TCard, TSpace> question)
+        where TCard : CardBase
+        where TSpace : class, ISingleSpace, ICardDestination<TCard>
+        => Ask(() => Screens.FieldSelect.Assign(question), question.Expect);
 
     /// <summary>Cards put in order on the card arrange screen (%CardArrange); anything else, or no such screen, has no gesture.</summary>
-    public virtual async Task<IReadOnlyList<T>> Order<T>(Ordering<T> question)
+    public Task<IReadOnlyList<T>> Order<T>(Ordering<T> question) => Ask(() => Arrange(question), question.Expect);
+
+    private async Task<IReadOnlyList<T>> Arrange<T>(Ordering<T> question)
     {
-        EnsureActivated();
-        await Presenter.WhenIdle();
         if(!typeof(CardBase).IsAssignableFrom(typeof(T)))
         {
             throw new UnansweredQuestion(question.Purpose, question.Prompt, typeof(T), "only cards can be put in order");
         }
         var arrange = Screens.CardArrange
             ?? throw new UnansweredQuestion(question.Purpose, question.Prompt, typeof(T), "the input provider has no %CardArrange screen");
-        var cards = question.Items.Cast<CardBase>().ToList();
-        var ordered = await ResolvingSkills.Asking(() => arrange.Arrange(cards, question.Prompt));
-        return Answered(question.Expect(ordered.Cast<T>().ToList()));
+        return (await arrange.Arrange(question.Items.Cast<CardBase>().ToList(), question.Prompt)).Cast<T>().ToList();
     }
 
-    /// <summary>
-    /// The shared answer by the question's shape: zones on the field selection screen, cards (and cards in play, by their
-    /// cards) by <see cref="ChooseCards"/>, "choose one of" options and skills to resolve first on the swipe-up picker,
-    /// one of anything else (e.g. the top or the bottom of the deck) as a button each. A game overrides it for its own
-    /// questions and calls this for the rest.
-    /// </summary>
-    protected virtual async Task<IReadOnlyList<T>> Answer<T>(Choosing<T> question)
-    {
-        if(typeof(ICardSpace).IsAssignableFrom(typeof(T)))
-        {
-            var zones = await Screens.FieldSelect.ChooseZones(question.ShownAs(zone => (ICardSpace)zone!));
-            return zones.Cast<T>().ToList();
-        }
-        // Any card type, asked as CardBase
-        if(typeof(CardBase).IsAssignableFrom(typeof(T)))
-        {
-            var cards = question.ShownAs(card => (CardBase)(object)card!);
-            return cards.Offered.Count == 0 ? [] : (await ChooseCards(cards)).Cast<T>().ToList();
-        }
-        if(question is Choosing<SkillOption> options)
-        {
-            var card = CardAsking(question.Purpose)
-                ?? throw new UnansweredQuestion(question.Purpose, question.Prompt, typeof(SkillOption), "no skill is being used, so there's no card to show its options on");
-            return (IReadOnlyList<T>)await SkillPicks.ChooseOption(Screens.SwipeUp, options, card, CardDetails.Show);
-        }
-        if(question is Choosing<ActivateSkillRequest> skills)
-        {
-            IReadOnlyList<ActivateSkillRequest> next = [ await SkillPicks.ChooseSkill(Screens.SwipeUp, skills, ChooseSkillToResolveText, CardDetails.Show) ];
-            return (IReadOnlyList<T>)next;
-        }
-        // Cards in play (members, units with their state): picked by their cards
-        if(question is Choosing<CardInPlay> inPlay)
-        {
-            var cards = inPlay.ShownAs(one => one.Card);
-            if(cards.Offered.Count == 0) return [];
-            var picked = await ChooseCards(cards);
-            return picked.Select(card => inPlay.Offered.First(one => ReferenceEquals(one.Card, card))).Cast<T>().ToList();
-        }
-        // Anything else asked one of (e.g. the top or the bottom of the deck): a button each
-        if(question.Maximum == 1 && question.Minimum == 1)
-        {
-            var buttons = question.Offered.Select(item => new Prompts.Option<T>(item?.ToString() ?? "", item)).ToList();
-            return [ await Prompts.Choose(this, question.Prompt, buttons) ];
-        }
-        throw new UnansweredQuestion(question.Purpose, question.Prompt, typeof(T));
-    }
+    /// <summary>The game's strategy for <paramref name="where"/> (the phase or window asking) picks one of <paramref name="offered"/>.</summary>
+    protected virtual Task<Request> Act(Offered offered, object where)
+        => throw new NotSupportedException($"{GetType().Name} has no gesture for a choice in {where}. Offered: {offered.Describe()}");
 
-    /// <summary>"Use this skill?": swipe its card up out of the row to use it, Cancel not to. Any other question: Yes or No.</summary>
-    protected virtual Task<bool> AnswerConfirm(Confirmation question) => question.Purpose is ActivateSkillRequest activation
-        ? SkillPicks.ConfirmSkill(Screens.SwipeUp, activation, ActivateSkillText, CardDetails.Show)
-        : SkillPicks.YesOrNo(this, question, YesText, NoText);
-
-    /// <summary>
-    /// Cards to pick (never none): the game's card selection (cards on the field by their zones, the others on the card
-    /// selection screen with their tags). None by default.
-    /// </summary>
-    protected virtual Task<IReadOnlyList<CardBase>> ChooseCards(Choosing<CardBase> question)
-        => throw new UnansweredQuestion(question.Purpose, question.Prompt, typeof(CardBase), $"{GetType().Name} picks no cards yet (override {nameof(ChooseCards)})");
-
-    /// <summary>The card whose skill asks a "choose one of": the player's skill being used unless the game says.</summary>
-    protected virtual CardBase? CardAsking(IQuestionPurpose purpose) => ResolvingSkills.Current?.Card;
-
-    [Export] public string ChooseSkillToResolveText { get; set; } = "Select the skill to resolve first";
-    [Export] public string ActivateSkillText { get; set; } = "Select Skill to Activate";
-    [Export] public string YesText { get; set; } = "Yes";
-    [Export] public string NoText { get; set; } = "No";
-
-    // Answered: the details shown while answering go, so they don't cover what the answer starts
-    private T Answered<T>(T answer)
-    {
-        CardDetails.Hide();
-        return answer;
-    }
-
-    private void EnsureActivated()
-    {
-        if(!activated) throw new InvalidOperationException($"{GetType().Name} was asked before it was activated");
-    }
+    // A play offered with its zone left open, given the zone the card was dropped on: it stands for the offered one
+    // (ArC's menu checks it by its rules, as it does any request of a type the menu allows)
+    private static bool Completes(ActionChoice choice, Request chosen)
+        => chosen is PlayUnitRequest { To: not null } play
+        && choice.Available.OfType<PlayUnitRequest>().Any(open => open.To is null && open == play with { To = null });
     #endregion
-
-    #region Inspecting
-    private void OnZoneInspected(IZoneView view)
-    {
-        if(view.Space is null) return;
-        ShowList(((Node)view).Name, view.Space);
-    }
-
-    /// <summary>Lists <paramref name="zone"/>'s cards, titled <paramref name="title"/>; nothing when it's empty.</summary>
-    protected void ShowList(string title, ICardSpace zone)
-    {
-        var cards = ZoneSnapshot.Of(zone).Cards.Select(card => card.Card).ToList();
-        if(cards.Count == 0) return;
-        listedZone = zone;
-        CardListComponent.Show(title, cards);
-    }
-
-    // A tap that answers what is asked (e.g. choosing a zone) isn't also a look at the card
-    private void OnCardInspected(IZoneView view, CardBase card)
-    {
-        if(view.Space is { } zone && InputBoard.Takes(new CardClicked(card, zone))) return;
-        CardDetails.Show(new CardDetail(card, view.Space, GrantedSkills(view.Space)));
-    }
-
-    private void OnListedCardPressed(Card node)
-    {
-        // While the list offers cards or skills to pick (cards draggable), the pick shows what each card stands for instead
-        if(CardListComponent.CardsDraggable) return;
-        if(node.CurrentCard is { } card) CardDetails.Show(new CardDetail(card, listedZone, []));
-    }
-
-    /// <summary>Shows the details of the card <paramref name="node"/> shows, if any.</summary>
-    protected void ShowDetails(Card node)
-    {
-        if(node.CurrentCard is { } card) CardDetails.Show(new CardDetail(card));
-    }
-
-    /// <summary>Skills a card in <paramref name="zone"/> got from effects: none until the game reads them.</summary>
-    protected virtual IReadOnlyList<ISkill> GrantedSkills(ICardSpace? zone) => [];
-    #endregion
-
-    public override void _ExitTree()
-    {
-        Driver?.Dispose();
-    }
 }

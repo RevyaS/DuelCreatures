@@ -14,11 +14,10 @@ using Godot;
 
 /// <summary>
 /// The human player of YuGiOh (see InputProvider for what every game does). ChooseAction goes to the strategy of the
-/// phase or window asking: the Main Phases, the Battle Phase, the chain responses, priority and summon windows. Cards to
-/// pick go to YuGiOhChoices (by their zones on the field, else the card selection screen); "Apply 1 of the following"
-/// shows on the card whose effect asks; the chain so far is kept for the responses.
+/// phase or window asking: the Main Phases, the Battle Phase, the chain responses, priority and summon windows. The chain
+/// so far and the effects being used are kept for the responses and for "Apply 1 of the following".
 /// </summary>
-public partial class YuGiOhInputProvider : GameInputProvider<YuGiOhGameSession, YuGiOhPlayArea, YuGiOhBoardView, YuGiOhInput>, IProvide<PresentationContext>
+public partial class YuGiOhInputProvider : InputProvider<YuGiOhGameSession, YuGiOhPlayArea, YuGiOhBoardView>, IProvide<PresentationContext>
 {
     YuGiOhSwipeUpPicker SwipeUp = null!;
     // The board and the HUD rows under it: what the field selection screen enlarges (no container holds it)
@@ -27,8 +26,10 @@ public partial class YuGiOhInputProvider : GameInputProvider<YuGiOhGameSession, 
     /// <summary>The location tags on cards offered to pick (YuGiOhCardTags.tres).</summary>
     [Export] public YuGiOhCardTags CardTags { get; set; } = null!;
 
-
-    YuGiOhResponsesPrompt? responses;
+    // Made once the game is shown; the events before that aren't followed
+    YuGiOhInput? input;
+    YuGiOhInput Input => input ?? throw new InvalidOperationException($"{Name} has no game shown yet ({nameof(Show)})");
+    YuGiOhResponsesPrompt responses = null!;
 
     public YuGiOhInputProvider()
     {
@@ -56,36 +57,51 @@ public partial class YuGiOhInputProvider : GameInputProvider<YuGiOhGameSession, 
     {
         driver.BindAll<GameSession>(this, session);
         SwipeUp.Attach(driver, FieldRoot);
-    }
-
-    protected override YuGiOhInput CreateInput() => new(this, SwipeUp, CardTags);
-    protected override GameChoices CreateChoices(YuGiOhInput input) => new YuGiOhChoices(input);
-    protected override void OnInputCreated(YuGiOhInput input)
-    {
+        input = new(this, SwipeUp, CardTags);
         responses = new(input);
         // A card on the card prompt shows its details
-        input.CardPrompt.CardPressed += card => input.ShowDetails(new CardDetail(card));
+        input.CardPrompt.CardPressed += card => CardDetails.Show(new CardDetail(card));
     }
 
-    protected override void OnSkillStarted(SkillRun run) => InputOrNull?.Runs.Add(run);
-    protected override void OnSkillEnded(SkillRun run) => InputOrNull?.Runs.Remove(run);
+    protected override IEnumerable<IQuestionStrategy> QuestionStrategies() =>
+    [
+        new YuGiOhCardNameStrategy(Input),
+        new YuGiOhBattlePositionStrategy(Input),
+        new YuGiOhPlayUnitStrategy(Input),
+        new CardByZoneQuestionStrategy(Screens.FieldSelect, Input.ZoneOnField),
+        new CardScreenQuestionStrategy(Screens.CardSelect, Input.TagOf),
+        // "Apply 1 of the following": on the card whose effect owns the step asking, among the effects being used (anyone's)
+        new SkillOptionQuestionStrategy(SwipeUp, purpose => purpose is Step step ? Input.CardAsking(step) : null, CardDetails.Show),
+    ];
 
-    // The chain so far, for the responses
+    protected override IEnumerable<IConfirmationStrategy> ConfirmationStrategies() => [ new YuGiOhCardConfirmationStrategy(Input.CardPrompt) ];
+
+    // The effects being used and the chain so far
     protected override IEnumerable<IDisposable> Subscribe(EventBus eventBus) =>
     [
+        eventBus.Subscribe<SkillUseStartedEvent>(started =>
+        {
+            input?.Runs.Add(started.Run);
+            return Task.CompletedTask;
+        }),
+        eventBus.Subscribe<SkillUseEndedEvent>(ended =>
+        {
+            input?.Runs.Remove(ended.Run);
+            return Task.CompletedTask;
+        }),
         eventBus.Subscribe<ChainLinkAdded>(added =>
         {
-            InputOrNull?.Chain.Add(added.Link);
+            input?.Chain.Add(added.Link);
             return Task.CompletedTask;
         }),
         eventBus.Subscribe<ChainLinkResolved>(resolved =>
         {
-            InputOrNull?.Chain.Remove(resolved.Link);
+            input?.Chain.Remove(resolved.Link);
             return Task.CompletedTask;
         }),
         eventBus.Subscribe<ChainResolved>(_ =>
         {
-            InputOrNull?.Chain.Clear();
+            input?.Chain.Clear();
             return Task.CompletedTask;
         }),
     ];
@@ -94,25 +110,10 @@ public partial class YuGiOhInputProvider : GameInputProvider<YuGiOhGameSession, 
     {
         YuGiOhMainPhase => await new YuGiOhMainPhaseStrategy(Input, offered).Answer(),
         YuGiOhBattlePhase => await new YuGiOhBattlePhaseStrategy(Input, offered).Answer(),
-        OpenWindow open when IsResponseWindow(open) => await responses!.Answer(offered, open),
+        OpenWindow open when IsResponseWindow(open) => await responses.Answer(offered, open),
         _ => await base.Act(offered, where),
     };
 
-    /// <summary>
-    /// Cards onto zones in one answer (e.g. Exosister Stella's Special Summon: the card and its zone): placed on the
-    /// enlarged field (FieldSelectScreen), a row card dragged onto a zone, or a tap giving a zone the leftmost card.
-    /// </summary>
-    public async Task<IReadOnlyList<Placement<TCard, TSpace>>> Assign<TCard, TSpace>(Assigning<TCard, TSpace> question)
-        where TCard : CardBase
-        where TSpace : class, ISingleSpace, ICardDestination<TCard>
-    {
-        await Presenter.WhenIdle();
-        return question.Expect(await ResolvingSkills.Asking(() => Screens.FieldSelect.Assign(question)));
-    }
-
     private static bool IsResponseWindow(OpenWindow open)
         => ReferenceEquals(open.Window, YuGiOhWindows.Responses) || ReferenceEquals(open.Window, YuGiOhWindows.Priority) || ReferenceEquals(open.Window, YuGiOhWindows.Summon);
-
-    // "Apply 1 of the following": the card whose effect owns the step asking, among the effects being used (anyone's)
-    protected override CardBase? CardAsking(IQuestionPurpose purpose) => purpose is Step step ? InputOrNull?.CardAsking(step) : null;
 }

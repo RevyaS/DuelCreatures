@@ -30,7 +30,7 @@ public sealed class WeissSchwarzCounterStepPrompt(WeissSchwarzInput input, Offer
 
     private static CardDetail DetailOf(Request request) => request switch
     {
-        ActivateSkillRequest use => SkillPicks.FocusedOn(use),
+        ActivateSkillRequest use => CardDetail.FocusedOn(use),
         PlayAbilityRequest play => new CardDetail(play.Card),
         _ => throw new System.NotSupportedException($"No details for {request.GetType().Name}"),
     };

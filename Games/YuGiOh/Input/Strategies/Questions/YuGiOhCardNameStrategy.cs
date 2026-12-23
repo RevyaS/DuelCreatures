@@ -9,9 +9,9 @@ using ArC.CardGames.Setup;
 /// "Declare 1 card name" (ArC's <c>Choosing&lt;CardName&gt;</c>, e.g. Crossout Designator): one card per offered name on the
 /// card selection screen, with its name filter (type to narrow the list); the picked card's name answers.
 /// </summary>
-public sealed class YuGiOhCardNameDeclaration(YuGiOhInput input)
+public sealed class YuGiOhCardNameStrategy(YuGiOhInput input) : QuestionStrategy<CardName>
 {
-    public async Task<IReadOnlyList<CardName>> Answer(Choosing<CardName> question)
+    public override async Task<IReadOnlyList<CardName>> Answer(Choosing<CardName> question)
     {
         var known = input.PlayArea.ZonesByName.Values.Concat(input.OpponentPlayArea.ZonesByName.Values)
             .SelectMany(CardsIn)
@@ -20,7 +20,7 @@ public sealed class YuGiOhCardNameDeclaration(YuGiOhInput input)
             ?? throw new InvalidOperationException($"No card named {name} is in either play area to show for \"{question.Prompt}\""));
 
         var picked = await input.Screens.CardSelect.ChooseCards(new CardSelectRequest(cards, question.Prompt,
-            card => input.CardTags.For(card, input.PlayArea) ?? input.CardTags.For(card, input.OpponentPlayArea),
+            input.TagOf,
             Filterable: true));
         return picked.Select(CardName.Of).ToList();
     }
