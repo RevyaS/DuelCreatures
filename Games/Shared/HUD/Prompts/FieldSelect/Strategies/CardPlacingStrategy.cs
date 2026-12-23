@@ -69,12 +69,9 @@ public sealed class CardPlacingStrategy<TCard, TSpace>(Assigning<TCard, TSpace> 
     private void Place(TCard card, TSpace space)
     {
         placements.Add(new(card, space));
-        var view = driver.ViewOf(space) as CardArea
-            ?? throw new NotSupportedException($"{((Node)driver.ViewOf(space)).Name} can't preview a placed card: show its zone with a {nameof(CardArea)}");
-        view.ClearCard();
-        var node = CardScenes.Create(card);
-        node.IsFront = true;
-        view.AddCard(node);
+        var view = driver.ViewOf(space) as CardSlot
+            ?? throw new NotSupportedException($"{((Node)driver.ViewOf(space)).Name} can't preview a placed card: show its zone with a {nameof(CardSlot)}");
+        view.Preview(card);
     }
 
     // The board shows the game again: the placements arrive as moves once answered

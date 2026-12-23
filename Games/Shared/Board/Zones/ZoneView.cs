@@ -46,6 +46,12 @@ public partial class ZoneView : CardHolder, IZoneView, IBindable<GroupSpace>, IC
         {
             if(node.CurrentCard is { } card) LongPressed?.Invoke(this, card);
         };
+
+        // Cards keep their own presses, so what reaches the zone is a tap on its empty space
+        ZoneInput.PassClicksToZone(this);
+        var taps = new GestureDetector { Name = "EmptySpaceTaps" };
+        AddChild(taps);
+        taps.Tapped += () => Clicked?.Invoke(this, null);
     }
 
     #region Content
@@ -138,7 +144,7 @@ public partial class ZoneView : CardHolder, IZoneView, IBindable<GroupSpace>, IC
 
     #region Input
     public CardBase? CardAt(Vector2 globalPoint)
-        => Cards.GetNonEmptyCards().FirstOrDefault(node => UnderPointer.Contains(node, globalPoint))?.CurrentCard;
+        => UnderPointer.Find(Cards.GetNonEmptyCards(), globalPoint)?.CurrentCard;
 
     public Rect2? CardRect(CardBase card)
         => FindCardNode(card)?.GetParent() is Control slot ? slot.GetGlobalRect() : null;
@@ -162,7 +168,7 @@ public partial class ZoneView : CardHolder, IZoneView, IBindable<GroupSpace>, IC
 
     public void SetGestures(bool swipes, bool aims)
     {
-        if(swipes || aims) throw new NotSupportedException($"{GetPath()} ({GetType().Name}) doesn't take swipes or aims; only CardSlot and CardBox do");
+        if(swipes || aims) throw new NotSupportedException($"{GetPath()} ({GetType().Name}) doesn't take swipes or aims; only a CardSlot does");
     }
     #endregion
 }

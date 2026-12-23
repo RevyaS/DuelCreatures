@@ -30,7 +30,7 @@ public partial class ZoneCheck : Control
 
     StackZone Deck = null!, Graveyard = null!;
     ZoneView Hand = null!;
-    CardBox MonsterZone1 = null!;
+    CardSlot MonsterZone1 = null!;
     CardSlot SpellAndTrapZone1 = null!;
     ZoneView BanishZone = null!;
     Label Results = null!;
@@ -41,7 +41,7 @@ public partial class ZoneCheck : Control
         Deck = GetNode<StackZone>($"%{nameof(Deck)}");
         Graveyard = GetNode<StackZone>($"%{nameof(Graveyard)}");
         Hand = GetNode<ZoneView>($"%{nameof(Hand)}");
-        MonsterZone1 = GetNode<CardBox>($"%{nameof(MonsterZone1)}");
+        MonsterZone1 = GetNode<CardSlot>($"%{nameof(MonsterZone1)}");
         SpellAndTrapZone1 = GetNode<CardSlot>($"%{nameof(SpellAndTrapZone1)}");
         BanishZone = GetNode<ZoneView>($"%{nameof(BanishZone)}");
         Results = GetNode<Label>($"%{nameof(Results)}");
@@ -128,7 +128,7 @@ public partial class ZoneCheck : Control
             SpellAndTrapZone1.Apply(new ZoneCardTurned(spell, new([ new(spell, Facing.UP) ], Orientation.HORIZONTAL)), null);
             Fail("A CardSlot showed a sideways card");
         }
-        catch(InvalidOperationException e) when (e.Message.Contains(nameof(CardBox)))
+        catch(InvalidOperationException e) when (e.Message.Contains(nameof(CardSlot.AllowsSideways)))
         {
             Pass("A CardSlot refuses a sideways card");
         }

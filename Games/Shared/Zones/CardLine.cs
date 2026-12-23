@@ -108,7 +108,8 @@ public partial class CardLine : PanelContainer, ICardLocation
     public void AddCard(Card card, int? index = null)
     {
         var count = Container.GetChildCount();
-        var slot = new CardContainer();
+        // Presses beside its card are the line's
+        var slot = new CardContainer { MouseFilter = MouseFilterEnum.Pass };
         Container.AddChild(slot);
         slot.AddCard(card);
         Container.MoveChild(slot, Math.Clamp(index ?? count, 0, count));

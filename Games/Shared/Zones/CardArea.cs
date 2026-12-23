@@ -1,11 +1,13 @@
-using System;
 using ArC.CardGames.Components;
 using Godot;
 
-// Holds a single upright card, sized by CardScale. Turn it with a QuarterTurnContainer
-// when it needs to lie sideways (e.g. the trigger zone)
+/// <summary>
+/// Shows one card, sized by CardScale, in the container its scene holds (%Container). Changing the card is only for
+/// subclasses, one per source: <see cref="CardSlot"/> shows what its ArC zone holds. A zone that always lies sideways
+/// (e.g. the trigger zone) goes in a QuarterTurnContainer.
+/// </summary>
 [Tool]
-public partial class CardArea : PanelContainer, ICardLocation
+public abstract partial class CardArea : PanelContainer, ICardLocation
 {
     protected CardContainer Container { get; private set; } = null!;
 
@@ -18,7 +20,6 @@ public partial class CardArea : PanelContainer, ICardLocation
     public override void _Ready()
     {
         Container = GetNode<CardContainer>($"%{nameof(Container)}");
-        Container.CardPressed += card => CardPressed?.Invoke(card);
         Render();
     }
 
@@ -29,11 +30,7 @@ public partial class CardArea : PanelContainer, ICardLocation
             Container.FlippedAppearance = FlippedAppearance;
             Container.CardScale = CardScale;
         }
-        AppearanceChanged();
     }
-
-    /// <summary>The card scale or flipped appearance changed (or the area got ready): for subclasses drawing more around the card.</summary>
-    protected virtual void AppearanceChanged() {}
 
     public Card? FindCardNode(CardBase card)
     {
@@ -46,15 +43,13 @@ public partial class CardArea : PanelContainer, ICardLocation
         return Container.GetCardGlobalTransform();
     }
 
-    public void ClearCard()
+    protected void ClearCard()
     {
         Container.RemoveCardAndFree();
     }
 
-    public void AddCard(Card card)
+    protected void AddCard(Card card)
     {
         Container.AddCard(card);
     }
-
-    public event Action<Card>? CardPressed;
 }

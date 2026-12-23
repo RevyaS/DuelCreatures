@@ -286,8 +286,20 @@ public sealed class ZoneViewTests : ComponentTestBase
         Check(held.Count == 1 && ReferenceEquals(c[0], held[0]), $"{held.Count} long press(es)");
     }
 
-    // Placing the leftmost card with a tap on an empty back stage needs it (docs/games/Shared.md)
-    // A tap on its empty space reports the zone itself
+    // A tap beside its cards reports the zone itself, once; a tap on a card only the card
+    [TestCase]
+    public async Task ReportsSpaceBesideCards()
+    {
+        var c = NewCards(1);
+        var view = await View(Zone(c));
+        List<CardBase?> clicked = [];
+        view.Clicked += (_, card) => clicked.Add(card);
+        await Tap(view.GetGlobalRect().End - new Vector2(5, 20));
+        await Tap(CenterOf(view, c[0]));
+        Check(clicked.Count == 2 && clicked[0] is null && ReferenceEquals(c[0], clicked[1]), $"{clicked.Count} click(s) reported");
+    }
+
+    // A tap on an empty zone reports the zone itself: it places the leftmost card on an empty back stage (docs/games/Shared.md)
     [TestCase]
     public async Task ReportsEmptySpace()
     {

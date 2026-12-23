@@ -5,7 +5,7 @@ using ArC.CardGames.Components;
 
 /// <summary>
 /// A node showing one zone of a game. Binding (IBindable of the zone kinds it can show) gives it its zone and shows its
-/// content; afterwards it only changes through <see cref="Apply"/>. The zone scenes: CardSlot and CardBox (one card),
+/// content; afterwards it only changes through <see cref="Apply"/>. The zone scenes: CardSlot and CardBox (one card, both a CardSlot),
 /// ZoneView (several, in a line) and StackZone (a pile).
 /// </summary>
 public interface IZoneView : ICardLocation
@@ -50,7 +50,7 @@ public interface IZoneView : ICardLocation
     void OfferDrop(DropOffer? offer);
 
     /// <summary>
-    /// Whether it reports swipes and drags from it (aims). Only zones holding one card do (CardSlot, CardBox); asking
+    /// Whether it reports swipes and drags from it (aims). Only zones holding one card do (CardSlot); asking
     /// another kind of zone fails.
     /// </summary>
     void SetGestures(bool swipes, bool aims);

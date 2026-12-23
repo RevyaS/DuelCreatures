@@ -5,9 +5,9 @@ using Godot;
 using Orientation = ArC.CardGames.Components.Orientation;
 
 /// <summary>
-/// One card, in a space shaped like a card (e.g. a trigger zone, a field zone, a spell &amp; trap zone): its card is
-/// never turned sideways, and being told to is an error naming the zone (show it with a <see cref="CardBox"/>
-/// instead). Shows any one-card zone.
+/// An ArC zone of one card. It only changes through the zone: ArcDriver binds it and passes on its changes. A prompt
+/// shows a card that isn't there yet with <see cref="Preview"/>. Two scenes: CardSlot is shaped like a card (a trigger
+/// zone, a spell &amp; trap zone), CardBox is a square a card can also lie sideways in (<see cref="AllowsSideways"/>).
 /// </summary>
 [Tool]
 public partial class CardSlot : CardArea, IShowsSeveralZones, IBindable<ISingleSpace>
@@ -20,6 +20,9 @@ public partial class CardSlot : CardArea, IShowsSeveralZones, IBindable<ISingleS
     public event Action<IZoneView, CardBase, DropChoice, CardBase?>? CardDropped;
     public event Action<IZoneView, GestureDetector.SwipeDirection>? Swiped;
     public event Action<IZoneView, AimStep, Vector2>? Aiming;
+
+    /// <summary>Whether its card may lie sideways: only where its scene has room for one (CardBox); elsewhere it's an error.</summary>
+    [Export] public bool AllowsSideways { get; set; }
 
     [Export] public Color HighlightColor { get; set; } = new(1f, 0.85f, 0.2f);
     [Export] public float HighlightWidth { get; set; } = 4;
@@ -104,7 +107,12 @@ public partial class CardSlot : CardArea, IShowsSeveralZones, IBindable<ISingleS
         end();
     }
 
-    public void SetTargeted(bool targeted) => ShowTargeted(targeted);
+    /// <summary>Shows the marks its scene has for it (%TargetMark, e.g. a unit circle's arrows), or else a block over the slot.</summary>
+    public void SetTargeted(bool targeted)
+    {
+        if(GetNodeOrNull<Control>("%TargetMark") is { } mark) mark.Visible = targeted;
+        else ZoneInput.ShowTargetBlock(this, ref targetBlock, TargetColor, targeted);
+    }
 
     /// <summary>How far a lifted card rises, as a ratio of its height (SetLifted).</summary>
     [Export] public float LiftHeight { get; set; } = 0.06f;
@@ -136,9 +144,6 @@ public partial class CardSlot : CardArea, IShowsSeveralZones, IBindable<ISingleS
     }
 
     public DuelCreatures.Data.SleeveInfo? Sleeve { get; private set; }
-
-    /// <summary>How the slot shows it's targeted: a yellow block over it. A zone with its own target marks overrides this.</summary>
-    protected virtual void ShowTargeted(bool targeted) => ZoneInput.ShowTargetBlock(this, ref targetBlock, TargetColor, targeted);
 
     public void SetGestures(bool swipes, bool aims)
     {
@@ -198,9 +203,6 @@ public partial class CardSlot : CardArea, IShowsSeveralZones, IBindable<ISingleS
         }
     }
 
-    /// <summary>Whether a card here may lie sideways. A <see cref="CardBox"/>'s square fits one; a card-shaped slot doesn't.</summary>
-    protected virtual bool AllowsSideways => false;
-
     public void Bind(ISingleSpace space)
     {
         Space = space;
@@ -208,6 +210,12 @@ public partial class CardSlot : CardArea, IShowsSeveralZones, IBindable<ISingleS
         EnsureFits(snapshot);
         Render(snapshot);
     }
+
+    /// <summary>
+    /// Shows <paramref name="placed"/> face up instead of the zone's card, to preview an answer; the zone itself doesn't
+    /// change. Until <see cref="Resync"/>.
+    /// </summary>
+    public void Preview(CardBase placed) => Render(new([ new(placed, Facing.UP) ], Orientation.VERTICAL));
 
     public ZoneSnapshot Displayed => Container.CurrentCard is { CurrentCard: { } card } node
         ? new([ new(card, node.IsFront ? Facing.UP : Facing.DOWN) ], Container.CardOrientation)
@@ -274,6 +282,6 @@ public partial class CardSlot : CardArea, IShowsSeveralZones, IBindable<ISingleS
     {
         if(AllowsSideways || snapshot.Count == 0 || snapshot.Orientation != Orientation.HORIZONTAL) return;
         throw new InvalidOperationException(
-            $"{GetPath()} is a {nameof(CardSlot)}, which can't show a card sideways ({snapshot.Cards.First().Card.Name}): show this zone with a {nameof(CardBox)}");
+            $"{GetPath()} has no room for a card lying sideways ({snapshot.Cards.First().Card.Name}): show this zone with the CardBox scene ({nameof(AllowsSideways)})");
     }
 }

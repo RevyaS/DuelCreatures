@@ -5,7 +5,7 @@ using Godot;
 
 /// <summary>
 /// A pile showing its top card and, with ShowCount, how many it holds (a deck, a graveyard, a drop zone, the soul).
-/// With HideCards (a deck) the top card shows its back. Cards a presenter holds elsewhere (e.g. guards still shown in
+/// With HideCards (a deck) the top card shows its back. It only changes through its ArC zone. Cards a presenter holds elsewhere (e.g. guards still shown in
 /// the guard zone) aren't shown here until they are let go.
 /// </summary>
 [Tool]
@@ -42,8 +42,9 @@ public partial class StackZone : CardVerticalStack, IZoneView, IBindable<GroupSp
     }
 
     public event Action<IZoneView, CardBase, DropChoice, CardBase?>? CardDropped;
-    public event Action<IZoneView, GestureDetector.SwipeDirection>? Swiped;
-    public event Action<IZoneView, AimStep, Vector2>? Aiming;
+    // Only a zone of one card swipes or is aimed from (SetGestures)
+    public event Action<IZoneView, GestureDetector.SwipeDirection>? Swiped { add {} remove {} }
+    public event Action<IZoneView, AimStep, Vector2>? Aiming { add {} remove {} }
 
     DropChoicesOverlay? drops;
 
@@ -66,7 +67,7 @@ public partial class StackZone : CardVerticalStack, IZoneView, IBindable<GroupSp
     // Only a zone of one card swipes or is aimed from
     public void SetGestures(bool swipes, bool aims)
     {
-        if(swipes || aims) throw new NotSupportedException($"{GetPath()} ({GetType().Name}) doesn't take swipes or aims; only CardSlot and CardBox do");
+        if(swipes || aims) throw new NotSupportedException($"{GetPath()} ({GetType().Name}) doesn't take swipes or aims; only a CardSlot does");
     }
 
     public void SetHighlight(bool zone, Func<CardBase, bool>? cards)

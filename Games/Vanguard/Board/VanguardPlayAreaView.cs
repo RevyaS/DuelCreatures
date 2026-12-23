@@ -9,6 +9,10 @@ public partial class VanguardPlayAreaView : PlayAreaView
 {
     protected override void Flip(bool flipped)
     {
-        foreach(var circle in this.Descendants<UnitCircleZone>()) circle.FlippedAppearance = flipped;
+        foreach(var art in this.Descendants<UnitCircleArt>())
+        {
+            art.FlippedAppearance = flipped;
+            art.GetParent<CardSlot>().FlippedAppearance = flipped;
+        }
     }
 }

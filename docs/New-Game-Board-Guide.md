@@ -42,13 +42,13 @@ Use composition as much as possible, unless one of these applies:
 2. **A screen with variations that must keep the same screen logic: inheritance.**
 3. **Where the data comes from: inheritance.** The base is for any data; a specific source, like ArC, is a subclass whose
    data can't be changed from outside. E.g. `CardHolder`, with `CardDisplay` (shows what it's given) and `ZoneView` (only
-   its ArC zone).
+   its ArC zone). `CardArea`/`CardSlot` (one card) and `CardVerticalStack`/`StackZone` (a pile) are split the same way.
 
 **Room and data updates are never subclasses.** They're part of the one component: `CardLine.MaxCards` is its room, and
 data that changes is shown by calling `Show` again.
 
-`CardSlot`, `CardBox` and `StackZone` don't follow the source rule yet: they can still be changed from outside. Don't copy
-that in new components.
+**A different look is another scene, not a subclass.** `CardBox` and `UnitCircleZone` are scenes of `CardSlot`: a square
+container, art under the card, their own target marks.
 
 ---
 
@@ -132,8 +132,8 @@ Copy `Games/YuGiOh/Board/YuGiOhPlayAreaComponent.tscn` or `Games/Vanguard/Board/
 
 | Zone | Scene | Notes |
 |------|-------|-------|
-| One card, never sideways (trigger zone, spell & trap zone) | `CardSlot` | Sideways is a loud error, on purpose |
-| One card that can lie sideways (unit circle, monster zone) | `CardBox` | Square, so resting doesn't change the layout |
+| One card, never sideways (trigger zone, spell & trap zone) | `CardSlot` | Sideways is a loud error, on purpose (`AllowsSideways` off) |
+| One card that can lie sideways (unit circle, monster zone) | `CardBox` | A `CardSlot` in a square, so resting doesn't change the layout |
 | A row of cards (hand, damage zone, back stage, life, stock) | `ZoneView` | Cards may rest; `Inspectable` lists it on press. A hand usually goes on the board, not in the area |
 | A pile (deck, drop zone, graveyard) | `StackZone` | `HideCards` for a deck, `ShowCount`, `Inspectable` |
 
@@ -141,9 +141,11 @@ Copy `Games/YuGiOh/Board/YuGiOhPlayAreaComponent.tscn` or `Games/Vanguard/Board/
   `HideCards`, `ShowCount`, `MaxCards`. `MaxCards` 0 takes any number, overlapping them to fit the zone's width, so give
   the zone a width. A number always keeps the room of that many; a zone still holding more when a phase starts is
   reported as an error, so set it only when the game's rules have that limit.
-- **Only ArC changes a `ZoneView`'s cards.** A prompt shows cards that aren't there yet with `Preview`, until `Resync`.
+- **Only ArC changes a zone's cards.** A prompt shows cards that aren't there yet with `Preview` (`ZoneView`, `CardSlot`),
+  until `Resync`.
   For cards that aren't in an ArC zone use `CardDisplay` (`Games/Shared/Zones/`): the same row, showing what `Show` is given.
-- **A zone that needs its own look** subclasses one of these (`UnitCircleZone : CardBox`, circle art under the card).
+- **A zone that needs its own look** is a scene of its own using one of these scripts, with the extra art as a child
+  (`UnitCircleZone.tscn`: a `CardSlot` with a `UnitCircleArt`). A node named `%TargetMark` in it shows while it's targeted.
 - **The scene's root has `PlayAreaView`** (`Games/Shared/Board/PlayAreaView.cs`; any Control root, e.g. a
   MarginContainer). Vanguard's subclass, `VanguardPlayAreaView`, also flips its circles' icons.
 
@@ -306,7 +308,7 @@ Then copy `Games/Vanguard/Input/` (or `Games/YuGiOh/Input/`) for the strategies:
    `InputScope` with what the offered requests allow, awaits `scope.Next()`, and returns the matching request:
    - `Drag`/`Drop` with `DropChoice`s (labelled regions on the zone; an empty list: doesn't take this card);
    - `Aim`, or `Aim(…, via, …)` for a boost (no line until a target is under the pointer; the target shows
-	 `SetTargeted`: a yellow block on a `CardSlot`, or a zone's own marks by overriding `ShowTargeted`);
+	 `SetTargeted`: a yellow block on a `CardSlot`, or the zone's own `%TargetMark`);
    - `Swipe`, `LongPress`, `Cards`/`Zones` taps, `Numbered` for picks;
    - `Button(BoardButton.…)`;
    - `Activatable`/`Commands` for the card details;

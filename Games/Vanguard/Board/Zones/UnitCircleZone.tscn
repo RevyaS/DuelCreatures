@@ -1,6 +1,9 @@
-[gd_scene load_steps=7 format=3 uid="uid://dk4uk5atvw82b"]
+[gd_scene load_steps=10 format=3 uid="uid://dk4uk5atvw82b"]
 
-[ext_resource type="Script" uid="uid://5mqjcj0e7so4" path="res://Games/Vanguard/Board/Zones/UnitCircleZone.cs" id="1_zone"]
+[ext_resource type="Script" uid="uid://28bdt7fllktt" path="res://Games/Shared/Board/Zones/CardSlot.cs" id="1_zone"]
+[ext_resource type="Script" uid="uid://5mqjcj0e7so4" path="res://Games/Vanguard/Board/Zones/UnitCircleArt.cs" id="6_art"]
+[ext_resource type="Texture2D" uid="uid://bmabqsdncxul4" path="res://Assets/Vanguard/Board/fight_field@rgcircle_base.png" id="7_circle"]
+[ext_resource type="Texture2D" uid="uid://73eh8fb8nl0h" path="res://Assets/Vanguard/Board/fight_field@rgcircle_icon.png" id="8_icon"]
 [ext_resource type="Script" uid="uid://d0xdsvmtayatq" path="res://Games/Shared/Components/CardRotationContainer.cs" id="2_rotation"]
 [ext_resource type="PackedScene" uid="uid://b3rw6rjka7eon" path="res://Games/Shared/Cards/Card.tscn" id="3_card"]
 [ext_resource type="Script" uid="uid://b8i8tjo734bwk" path="res://Games/Vanguard/Board/Zones/UnitStats.cs" id="4_stats"]
@@ -11,14 +14,24 @@
 [node name="UnitCircleZone" type="PanelContainer"]
 theme_override_styles/panel = SubResource("StyleBoxEmpty_circle")
 script = ExtResource("1_zone")
+AllowsSideways = true
 
-[node name="CircleTexture" type="TextureRect" parent="."]
+[node name="Art" type="PanelContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_circle")
+script = ExtResource("6_art")
+Circle = ExtResource("7_circle")
+Icon = ExtResource("8_icon")
+CircleColor = Color(1, 0.9826667, 0.48000002, 1)
+
+[node name="CircleTexture" type="TextureRect" parent="Art"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 expand_mode = 1
 
-[node name="IconTexture" type="TextureRect" parent="."]
+[node name="IconTexture" type="TextureRect" parent="Art"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
@@ -46,13 +59,13 @@ scale = Vector2(0.225, 0.225)
 [node name="Stats" type="Node" parent="."]
 script = ExtResource("4_stats")
 
-[node name="TargetArrows" type="Control" parent="."]
+[node name="TargetMark" type="Control" parent="."]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 mouse_filter = 2
 
-[node name="TopArrow" type="TextureRect" parent="TargetArrows"]
+[node name="TopArrow" type="TextureRect" parent="TargetMark"]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
@@ -64,7 +77,7 @@ grow_horizontal = 2
 mouse_filter = 2
 texture = ExtResource("5_arrow")
 
-[node name="LeftArrow" type="TextureRect" parent="TargetArrows"]
+[node name="LeftArrow" type="TextureRect" parent="TargetMark"]
 layout_mode = 1
 anchors_preset = 4
 anchor_top = 0.5
@@ -79,7 +92,7 @@ pivot_offset = Vector2(29, 20.5)
 mouse_filter = 2
 texture = ExtResource("5_arrow")
 
-[node name="RightArrow" type="TextureRect" parent="TargetArrows"]
+[node name="RightArrow" type="TextureRect" parent="TargetMark"]
 layout_mode = 1
 anchors_preset = 6
 anchor_left = 1.0

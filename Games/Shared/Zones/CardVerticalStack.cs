@@ -2,9 +2,12 @@ using ArC.CardGames.Components;
 using DuelCreatures.Data;
 using Godot;
 
-// A pile showing its top card (deck, drop zone), sized by CardScale
+/// <summary>
+/// A pile showing its top card and, with ShowCount, how many it holds, sized by CardScale. Changing it is only for
+/// subclasses, one per source: <see cref="StackZone"/> shows what its ArC zone holds.
+/// </summary>
 [Tool]
-public partial class CardVerticalStack : PanelContainer, ICardLocation
+public abstract partial class CardVerticalStack : PanelContainer, ICardLocation
 {
     CardContainer cardContainer = null!;
     PressArea PressArea = null!;
@@ -17,7 +20,7 @@ public partial class CardVerticalStack : PanelContainer, ICardLocation
     public int CountValue
     {
         get => _countValue;
-        set
+        protected set
         {
             _countValue = value;
             Render();
@@ -37,13 +40,10 @@ public partial class CardVerticalStack : PanelContainer, ICardLocation
     [Export]
     public SleeveInfo SleeveInfo { get; set { field = value; Render(); } } = null!;
 
-    protected virtual void BeforeRender() {}
-
-    protected void Render()
+    private void Render()
     {
         if(!IsInsideTree() || !IsNodeReady()) return;
         FindNodes();
-        BeforeRender();
         CardCount.Visible = ShowCount;
         CardCount.Text = CountValue.ToString();
 
@@ -91,15 +91,14 @@ public partial class CardVerticalStack : PanelContainer, ICardLocation
         return cardContainer.GetCardGlobalTransform();
     }
 
-    protected virtual void OnPressed()
-    {
-    }
+    protected abstract void OnPressed();
 
-    public void ClearCard()
+    protected void ClearCard()
     {
         cardContainer.RemoveCardAndFree();
     }
-    public void SetCard(CardBase card)
+
+    protected void SetCard(CardBase card)
     {
         var cardComponent = CardScenes.Create(card);
         cardContainer.AddCard(cardComponent);
