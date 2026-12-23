@@ -93,7 +93,8 @@ complete. The rest of the client also needs typed `EventBus.Subscribe<T>` and `S
 - `Id`: the game's key in a profile (keep it once players have profiles);
 - `CardScene`: how a card looks in game (empty: the base card, art only);
 - `ArtFolder`: where the art is, one `.png` per card named after it without spaces and punctuation
-  (`res://Assets/Cards/<Game>/BlasterBlade.png`);
+  (`BlasterBlade.png`). Divide it into folders in any way, at any time: only the file name counts, so each may be used once
+  per game. The aim is at most 99 items in a folder and 5 folders deep (`Assets/Cards/Vanguard/Kagero/TD02/`);
 - `DefaultSleeve`, and `Sleeves`: the others a player may pick (sleeves are `ColorSleeveInfo` or
   `TextureSleeveInfo` resources, e.g. in `Games/<Game>/Sleeves/`).
 
@@ -420,7 +421,8 @@ Known gaps, left for later. Take an item out once it's done.
 
 ### Components
 
-Not reviewed yet: component strategies, input strategies, and assets (how they are fetched while running, and how they are organized).
+Not reviewed yet: component strategies, input strategies, and assets (how they are fetched while
+running, and how the ones other than card art are organized).
 
 ### Reference or value checks
 

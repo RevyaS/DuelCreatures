@@ -19,8 +19,11 @@ public partial class CardGameStyle : Resource
     /// <summary>The scene a card is shown with in game (its root a Card, e.g. with stats on it); none: the base card, art only.</summary>
     [Export] public PackedScene? CardScene { get; set; }
 
-    /// <summary>The folder holding the game's card art, one image per card: its name without spaces and punctuation, as a .png.</summary>
-    [Export(PropertyHint.Dir)] public string ArtFolder { get; set; } = "res://Assets/Cards";
+    /// <summary>
+    /// The folder holding the game's card art, one image per card: its name without spaces and punctuation, as a .png. It may
+    /// be divided into folders in any way (<see cref="CardArtIndex"/>).
+    /// </summary>
+    [Export(PropertyHint.Dir)] public string ArtFolder { get; set { field = value; art = null; } } = "res://Assets/Cards";
 
     /// <summary>The sleeve a player has until they pick one, and the opponent's.</summary>
     [Export] public SleeveInfo? DefaultSleeve { get; set; }
@@ -39,6 +42,8 @@ public partial class CardGameStyle : Resource
         .DistinctBy(sleeve => sleeve.ResourcePath)
         .ToList();
 
+    // Read when the first card is shown
+    CardArtIndex? art;
     readonly HashSet<string> missingArtWarned = [];
 
     /// <summary>
@@ -47,10 +52,11 @@ public partial class CardGameStyle : Resource
     /// </summary>
     public Texture2D? ArtOf(string cardName)
     {
-        var path = $"{ArtFolder.TrimEnd('/')}/{ArtFileName(cardName)}.png";
-        if(ResourceLoader.Exists(path)) return ResourceLoader.Load<Texture2D>(path);
+        var file = ArtFileName(cardName);
+        art ??= CardArtIndex.Of(ArtFolder);
         // Load would log an error for every card node and every flight
-        if(missingArtWarned.Add(path)) GD.PushWarning($"No card art for \"{cardName}\" ({path}); the card is shown without it");
+        if(art.Find(file) is { } path && ResourceLoader.Exists(path)) return ResourceLoader.Load<Texture2D>(path);
+        if(missingArtWarned.Add(file)) GD.PushWarning($"No card art for \"{cardName}\" ({file}.png in {ArtFolder} or a folder in it); the card is shown without it");
         return null;
     }
 

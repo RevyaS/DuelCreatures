@@ -13,7 +13,7 @@ public sealed class MoveRulesTests
     static readonly CardMove General = new(nameof(General));
     static readonly CardMove Special = new(nameof(Special));
 
-    readonly Hand hand = new(null!);
+    readonly Hand hand = new();
     readonly Deck deck = new([], null!, null!, null!);
     readonly TestZone zone = new();
 

@@ -1,0 +1,46 @@
+using DuelCreatures.Data;
+using GdUnit4;
+using Godot;
+using static ComponentTestBase;
+
+/// <summary>Card art is found by its file name, whatever folder it's in.</summary>
+[TestSuite]
+[RequireGodotRuntime]
+public sealed class CardArtIndexTests
+{
+    [TestCase]
+    public void FindsArtInAnyFolder()
+    {
+        var index = new CardArtIndex([ "res://Art/Loose.png", "res://Art/Kagero/TD02/DragonKnightAleph.png", "res://Art/Kagero/notes.txt" ]);
+        Same("res://Art/Loose.png", index.Find("Loose"), "art right in the art folder");
+        Same("res://Art/Kagero/TD02/DragonKnightAleph.png", index.Find("DragonKnightAleph"), "art two folders deep");
+        Same(null, index.Find("notes"), "a file that isn't an image");
+        Same(null, index.Find("Missing"), "art that isn't there");
+    }
+
+    [TestCase]
+    public void NamesDuplicates()
+    {
+        var index = new CardArtIndex([ "res://Art/TD02/Aleph.png", "res://Art/BT01/Aleph.png", "res://Art/BT01/Barri.png" ]);
+        Same("res://Art/BT01/Aleph.png", index.Find("Aleph"), "the one used of two");
+        Same(1, index.Duplicates.Count, "names used twice");
+        Same(2, index.Duplicates["Aleph"].Count, "places it was found");
+    }
+
+    [TestCase]
+    public void ReadsFoldersInFolders()
+    {
+        const string Root = "user://card_art_test";
+        DirAccess.MakeDirRecursiveAbsolute($"{Root}/Nikke/Yellow");
+        var image = Image.CreateEmpty(2, 2, false, Image.Format.Rgb8);
+        try
+        {
+            image.SavePng($"{Root}/Nikke/Yellow/Privaty.png");
+            Same($"{Root}/Nikke/Yellow/Privaty.png", CardArtIndex.Of(Root).Find("Privaty"), "an image two folders down");
+        }
+        finally
+        {
+            foreach(var path in new[] { "/Nikke/Yellow/Privaty.png", "/Nikke/Yellow", "/Nikke", "" }) DirAccess.RemoveAbsolute(Root + path);
+        }
+    }
+}
