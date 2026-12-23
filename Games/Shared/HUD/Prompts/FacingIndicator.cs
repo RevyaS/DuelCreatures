@@ -4,6 +4,7 @@ using Godot;
 /// How a card offered to pick will face: %FaceDown, %FaceUp or neither shows over it (<see cref="FacingMark"/>). The root
 /// covers the card at its full size (300x420, scaled with it); each state is a node to design freely.
 /// </summary>
+[Tool]
 public partial class FacingIndicator : Control
 {
     Control? faceDown, faceUp;
@@ -12,7 +13,11 @@ public partial class FacingIndicator : Control
 
     FacingMark mark;
 
-    public override void _Ready() => Mark = mark;
+    public override void _Ready()
+    {
+        // Its own scene shows both states in the editor
+        if(!Engine.IsEditorHint() || mark != FacingMark.None) Mark = mark;
+    }
 
     public FacingMark Mark
     {

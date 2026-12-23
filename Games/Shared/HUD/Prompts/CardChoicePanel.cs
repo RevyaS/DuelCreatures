@@ -9,12 +9,17 @@ using Godot;
 /// %Options, one <see cref="OptionScene"/> per answer showing the card as it would be. A panel in the middle of the
 /// screen (%Panel); a tap outside it cancels, when the question may be cancelled.
 /// </summary>
+[Tool]
 public partial class CardChoicePanel : Control
 {
     /// <summary>Each option's card size, as a ratio of the card component's own size.</summary>
-    [Export(PropertyHint.Range, "0.05, 2.0, 0.01, or_greater")] public float CardScale { get; set; } = 0.35f;
+    [Export(PropertyHint.Range, "0.05, 2.0, 0.01, or_greater")] public float CardScale { get; set { field = value; Preview(); } } = 0.35f;
     /// <summary>The scene shown per answer; its root is a CardChoiceOption.</summary>
-    [Export] public PackedScene OptionScene { get; set; } = null!;
+    [Export] public PackedScene OptionScene { get; set { field = value; Preview(); } } = null!;
+
+    /// <summary>Editor only: how many options to show, upright and sideways in turn; never shown in a game.</summary>
+    [ExportGroup("Editor preview")]
+    [Export(PropertyHint.Range, "0, 4, 1")] public int PreviewOptions { get; set { field = value; Preview(); } } = 2;
 
     Label prompt = null!;
     Container options = null!;
@@ -27,7 +32,32 @@ public partial class CardChoicePanel : Control
         prompt = GetNode<Label>("%Prompt");
         options = GetNode<Container>("%Options");
         panel = GetNode<Control>("%Panel");
+        if(Engine.IsEditorHint())
+        {
+            Preview();
+            return;
+        }
         Hide();
+    }
+
+    // The options have no owner, so they're never saved into the scene
+    private void Preview()
+    {
+        // Only in its own scene: over a board it would be in the way
+        if(!Engine.IsEditorHint() || !IsNodeReady() || !ReferenceEquals(GetTree().EditedSceneRoot, this)) return;
+        var holder = GetNode<Container>("%Options");
+        foreach(var option in holder.GetChildren())
+        {
+            if(option.Owner is null) option.Free();
+        }
+        if(OptionScene is null) return;
+        for(int i = 0; i < PreviewOptions; i++)
+        {
+            var option = OptionScene.Instantiate<CardChoiceOption>();
+            option.CardScale = CardScale;
+            option.Preview(i % 2 == 0 ? "Attack" : "Defense", lying: i % 2 == 1);
+            holder.AddChild(option);
+        }
     }
 
     /// <summary>
@@ -42,8 +72,9 @@ public partial class CardChoicePanel : Control
         for(int i = 0; i < choices.Count; i++)
         {
             var option = OptionScene.Instantiate<CardChoiceOption>();
+            option.CardScale = CardScale;
             options.AddChild(option);
-            option.Show(card, choices[i], CardScale, sleeve);
+            option.Show(card, choices[i], sleeve);
             int index = i;
             option.Pressed += () => answer.TrySetResult(index);
         }
@@ -71,6 +102,7 @@ public partial class CardChoicePanel : Control
     // later: while shown, the panel is kept at its content's size, in the middle of the screen
     public override void _Process(double delta)
     {
+        if(Engine.IsEditorHint()) return;
         if(Visible && panel.Size != panel.GetCombinedMinimumSize()) FitPanel();
     }
 

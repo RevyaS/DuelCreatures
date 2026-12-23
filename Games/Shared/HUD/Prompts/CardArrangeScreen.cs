@@ -57,7 +57,7 @@ public partial class CardArrangeScreen : InputScreen
     // A drag moves the card to the place of the card nearest the finger
     private void MakeDraggable(SelectableCard item, IReadOnlyList<SelectableCard> items)
     {
-        var gestures = item.GetNode<GestureDetector>("%Gestures");
+        var gestures = item.Gestures;
         gestures.Drags = true;
         gestures.ScrollsParent = false;
         gestures.DragStarted += _ => item.Modulate = DraggedTint;

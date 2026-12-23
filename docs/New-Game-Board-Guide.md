@@ -49,7 +49,11 @@ data that changes is shown by calling `Show` again.
 
 **A card is only looks.** Presses go through it, so what shows it never has to switch its input off. What wants presses on
 the card itself puts a `CardInput` on it: `CardContainer.TakesPresses` does, as card lines and the card list use it. What
-takes the presses itself (`CardSlot`, `SelectableCard`) needs nothing.
+takes the presses itself (`CardSlot`, `TappableCard`) needs nothing.
+
+**One card to press outside the board is a `TappableCard`**, of any game: tap, long press, flicks, drag. What's over it
+(a count, a pick number, a tag) is put in its `Overlays`, in a scene of its own: `BadgedCard`, `SelectableCard`,
+`CardChoiceOption`. In the editor they show a blank card, so their settings can be judged without a game.
 
 **A different look is another scene, not a subclass.** `CardBox` and `UnitCircleZone` are scenes of `CardSlot`: a square
 container, art under the card, their own target marks.
@@ -396,15 +400,13 @@ Known gaps, left for later. Take an item out once it's done.
 
 What doesn't follow the component rules yet, in the order to do it.
 
-1. **Three cards that can be tapped:** `SelectableCard`, `CardView` and `CardChoiceOption` do the same job. `CardView` only
-   takes Vanguard cards, so another game's deck builder can't use it. One component should do.
-2. **Each game writes its own stats:** `LifePointsLabel`, `UnitStats`, `GuardianShields` and `MemberStates` all read when the
+1. **Each game writes its own stats:** `LifePointsLabel`, `UnitStats`, `GuardianShields` and `MemberStates` all read when the
    game settles, then show. One bound component should do that part (8 in the redundancy review).
-3. **`GameOverDialog` has logic:** it works out the tickets won and saves them. It should only show a result it's given.
-4. **`PhaseLabel` knows the games:** it takes their names off the phase's by a fixed list without Weiss Schwarz, which
+2. **`GameOverDialog` has logic:** it works out the tickets won and saves them. It should only show a result it's given.
+3. **`PhaseLabel` knows the games:** it takes their names off the phase's by a fixed list without Weiss Schwarz, which
    therefore shows "Weiss Schwarz Main Phase". The game should give its phases' names.
-5. **Names that say another kind of component:** `CardView` and `StatView` aren't Views, while `InputScreen` and
-   `CardSelectScreen` are Views, not Screens.
+4. **Names that say another kind of component:** `StatView` isn't a View, while `InputScreen` and `CardSelectScreen` are
+   Views, not Screens.
 
 Not reviewed yet: tool component logic, component strategies, input strategies, animations and sound effects.
 

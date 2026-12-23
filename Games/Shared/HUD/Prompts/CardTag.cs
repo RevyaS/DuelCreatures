@@ -5,6 +5,7 @@ using Godot;
 /// shown at the card's top right (CardTagView). A tag with neither is an error once it's shown.
 /// </summary>
 [GlobalClass]
+[Tool]
 public partial class CardTag : Resource
 {
     [Export] public string Text { get; set; } = "";

@@ -7,10 +7,20 @@ using Godot;
 /// <summary>A deck's overview: starter, clan, trigger counts and its cards per grade.</summary>
 public partial class VanguardDeckList : VBoxContainer
 {
-    const float StarterScale = 0.35f;
-    const float CardScale = 0.28f;
-    const int CardsPerRow = 5;
-    const int FontSize = 32;
+    /// <summary>The starter's size, as a ratio of the card component's own size.</summary>
+    [Export(PropertyHint.Range, "0.05, 2.0, 0.01, or_greater")]
+    public float StarterScale { get; set { field = value; redraw?.Invoke(); } } = 0.35f;
+    /// <summary>The other cards' size.</summary>
+    [Export(PropertyHint.Range, "0.05, 2.0, 0.01, or_greater")]
+    public float CardScale { get; set { field = value; redraw?.Invoke(); } } = 0.28f;
+    [Export(PropertyHint.Range, "1, 10, 1, or_greater")]
+    public int CardsPerRow { get; set { field = value; redraw?.Invoke(); } } = 5;
+    /// <summary>The counts' font size.</summary>
+    [Export(PropertyHint.Range, "8, 100, 1, or_greater")]
+    public int FontSize { get; set { field = value; redraw?.Invoke(); } } = 32;
+
+    // Shows the same deck again, once it shows one
+    Action? redraw;
 
     static readonly VanguardTrigger[] Triggers = [VanguardTrigger.CRITICAL, VanguardTrigger.DRAW, VanguardTrigger.HEAL, VanguardTrigger.STAND];
 
@@ -20,7 +30,8 @@ public partial class VanguardDeckList : VBoxContainer
     Button BackButton = null!;
 
     public event Action? Closed;
-    public event Action<CardView>? CardPressed;
+    /// <summary>The id of the card pressed.</summary>
+    public event Action<string>? CardPressed;
 
     public override void _Ready()
     {
@@ -38,6 +49,7 @@ public partial class VanguardDeckList : VBoxContainer
 
     public void ShowDeck(DeckInfo deck, CardCatalog catalog, IReadOnlyList<string> problems)
     {
+        redraw = () => ShowDeck(deck, catalog, problems);
         var cards = deck.GetAllCards()
             .Where(card => catalog.Contains(card.Key))
             .Select(card => (Id: card.Key, Data: catalog.GetData(card.Key), Count: card.Value))
@@ -50,7 +62,7 @@ public partial class VanguardDeckList : VBoxContainer
         StarterSlot.FreeChildren();
         if(deck.FirstVanguardId is not null && catalog.Contains(deck.FirstVanguardId))
         {
-            StarterSlot.AddChild(CreateCardView(deck.FirstVanguardId, catalog, StarterScale, null));
+            StarterSlot.AddChild(CreateCard(deck.FirstVanguardId, catalog, StarterScale, ""));
         }
 
         TriggerTable.ClearRows();
@@ -71,7 +83,7 @@ public partial class VanguardDeckList : VBoxContainer
             var grid = new GridContainer { Columns = CardsPerRow };
             foreach(var card in grade)
             {
-                grid.AddChild(CreateCardView(card.Id, catalog, CardScale, $"x{card.Count}"));
+                grid.AddChild(CreateCard(card.Id, catalog, CardScale, $"x{card.Count}"));
             }
             CardsPerGrade.AddRow(info, grid);
         }
@@ -80,15 +92,15 @@ public partial class VanguardDeckList : VBoxContainer
         Problems.Text = string.Join("\n", problems);
     }
 
-    private CardView CreateCardView(string cardId, CardCatalog catalog, float scale, string? badge)
+    private TappableCard CreateCard(string cardId, CardCatalog catalog, float scale, string badge)
     {
-        var view = CardView.Create(cardId, catalog.Create(cardId), scale);
+        var view = TappableCard.CreateBadged(catalog.Create(cardId), scale);
         view.BadgeText = badge;
-        view.Pressed += pressed => CardPressed?.Invoke(pressed);
+        view.Pressed += () => CardPressed?.Invoke(cardId);
         return view;
     }
 
-    private static Label CreateLabel(string text)
+    private Label CreateLabel(string text)
     {
         var label = new Label { Text = text };
         label.AddThemeFontSizeOverride("font_size", FontSize);

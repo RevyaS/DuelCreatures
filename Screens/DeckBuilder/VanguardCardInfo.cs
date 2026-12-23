@@ -5,7 +5,11 @@ using Godot;
 /// <summary>A card shown big, with how many copies are owned and in the deck, and its details.</summary>
 public partial class VanguardCardInfo : VBoxContainer
 {
-    const float CardScale = 1.4f;
+    /// <summary>The card's size, as a ratio of the card component's own size.</summary>
+    [Export(PropertyHint.Range, "0.05, 2.0, 0.01, or_greater")]
+    public float CardScale { get; set { field = value; if(shown is not null) shown.CardScale = value; } } = 1.4f;
+
+    TappableCard? shown;
 
     Label Owned = null!;
     Control CardSlot = null!;
@@ -24,10 +28,11 @@ public partial class VanguardCardInfo : VBoxContainer
         BackButton.Pressed += () => Closed?.Invoke();
     }
 
-    public void ShowCard(string cardId, VanguardCard card, int owned, int inDeck)
+    public void ShowCard(VanguardCard card, int owned, int inDeck)
     {
         CardSlot.FreeChildren();
-        CardSlot.AddChild(CardView.Create(cardId, card, CardScale));
+        shown = TappableCard.CreateBadged(card, CardScale);
+        CardSlot.AddChild(shown);
 
         Owned.Text = $"Owned:{owned}      In Deck:{inDeck}";
         CardDetails.Show(new CardDetail(card));

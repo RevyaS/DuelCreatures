@@ -162,11 +162,11 @@ public partial class PackOpening : Control
         var tween = CreateTween().SetParallel();
         for(int i = 0; i < count; i++)
         {
-            var view = CardView.Create(cards[i].CardId, catalog.Create(cards[i].CardId), scale);
+            var view = TappableCard.CreateBadged(catalog.Create(cards[i].CardId), scale);
             var slot = GachaCardSlot.Create(cards[i], view, sleeve);
             // A held press reveals too, not only a tap
-            view.Pressed += _ => OnSlotPressed(slot);
-            view.LongPressed += _ => OnSlotPressed(slot);
+            view.Pressed += () => OnSlotPressed(slot);
+            view.LongPressed += () => OnSlotPressed(slot);
 
             float angle = (i - (count - 1) / 2f) * angleStep;
             var restCenter = arcCenter + new Vector2(Mathf.Sin(angle), -Mathf.Cos(angle)) * GachaConfig.ArcRadius;
@@ -250,7 +250,7 @@ public partial class PackOpening : Control
         tween.TweenProperty(slot, "scale:x", 0f, timing.Duration / 2).SetTrans(timing.Ease.ToTransitionType()).SetEase(Tween.EaseType.In);
         tween.TweenCallback(Callable.From(() =>
         {
-            slot.View.IsFront = true;
+            slot.View.FaceUp = true;
             PlayCue(GachaCue.Flip, rarity);
         }));
         tween.TweenProperty(slot, "scale:x", restScale.X, timing.Duration / 2).SetTrans(timing.Ease.ToTransitionType()).SetEase(Tween.EaseType.Out);

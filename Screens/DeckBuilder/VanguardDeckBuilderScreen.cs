@@ -10,9 +10,13 @@ using Godot;
 /// </summary>
 public partial class VanguardDeckBuilderScreen : Control
 {
-    const float PoolCardScale = 0.35f;
-    const float DeckCardScale = 0.35f;
-    static readonly Color StarterOutline = new(1f, 0.8f, 0.2f);
+    /// <summary>The pool's cards' size, as a ratio of the card component's own size.</summary>
+    [Export(PropertyHint.Range, "0.05, 2.0, 0.01, or_greater")]
+    public float PoolCardScale { get; set { field = value; if(IsNodeReady()) RenderPool(); } } = 0.35f;
+    /// <summary>The size of the deck's cards and its starter.</summary>
+    [Export(PropertyHint.Range, "0.05, 2.0, 0.01, or_greater")]
+    public float DeckCardScale { get; set { field = value; if(IsNodeReady()) RenderDeck(); } } = 0.35f;
+    [Export] public Color StarterOutline { get; set { field = value; if(IsNodeReady()) RenderDeck(); } } = new(1f, 0.8f, 0.2f);
 
     DataManager DataManager = null!;
     CardCatalog Catalog = null!;
@@ -121,38 +125,37 @@ public partial class VanguardDeckBuilderScreen : Control
     }
 
     #region Deck changes
-    private void AddCard(CardView view)
+    private void AddCard(string cardId)
     {
-        string? problem = CanAdd(view.CardId);
+        string? problem = CanAdd(cardId);
         if(problem is not null)
         {
             SetStatus(problem);
             return;
         }
-        Deck.Cards[view.CardId] = Deck.Cards.GetValueOrDefault(view.CardId) + 1;
-        ChangeDeck($"Added {view.ShownCard.Name}");
+        Deck.Cards[cardId] = Deck.Cards.GetValueOrDefault(cardId) + 1;
+        ChangeDeck($"Added {Catalog.GetData(cardId).Name}");
     }
 
-    private void RemoveCard(CardView view)
+    private void RemoveCard(string cardId)
     {
-        if(!Deck.Cards.TryGetValue(view.CardId, out int count)) return;
+        if(!Deck.Cards.TryGetValue(cardId, out int count)) return;
 
-        if(count > 1) Deck.Cards[view.CardId] = count - 1;
-        else Deck.Cards.Remove(view.CardId);
-        ChangeDeck($"Removed {view.ShownCard.Name}");
+        if(count > 1) Deck.Cards[cardId] = count - 1;
+        else Deck.Cards.Remove(cardId);
+        ChangeDeck($"Removed {Catalog.GetData(cardId).Name}");
     }
 
-    private void RemoveStarter(CardView view)
+    private void RemoveStarter(string cardId)
     {
         Deck.FirstVanguardId = null;
-        ChangeDeck($"Removed {view.ShownCard.Name} as the starter");
+        ChangeDeck($"Removed {Catalog.GetData(cardId).Name} as the starter");
     }
 
-    private void SetStarter(CardView view)
+    private void SetStarter(string cardId)
     {
-        string cardId = view.CardId;
         if(Deck.FirstVanguardId == cardId) return;
-        if(view.ShownCard.Grade != VanguardDeckRules.StarterGrade)
+        if(Catalog.GetData(cardId).Grade != VanguardDeckRules.StarterGrade)
         {
             SetStatus($"Only a grade {VanguardDeckRules.StarterGrade} can be the starter");
             return;
@@ -170,7 +173,7 @@ public partial class VanguardDeckBuilderScreen : Control
             if(Deck.Cards[cardId] == 0) Deck.Cards.Remove(cardId);
         }
         Deck.FirstVanguardId = cardId;
-        ChangeDeck($"{view.ShownCard.Name} is the starter");
+        ChangeDeck($"{Catalog.GetData(cardId).Name} is the starter");
     }
 
     /// <summary>Why another copy can't go in the deck, null when it can.</summary>
@@ -231,11 +234,11 @@ public partial class VanguardDeckBuilderScreen : Control
     private void RenderDeck()
     {
         StarterSlot.FreeChildren();
-        if(Deck.FirstVanguardId is not null)
+        if(Deck.FirstVanguardId is { } starterId)
         {
-            var starter = CreateCardView(Deck.FirstVanguardId, DeckCardScale);
+            var starter = CreateCard(starterId, DeckCardScale);
             starter.Outline = StarterOutline;
-            starter.SwipedDown += RemoveStarter;
+            starter.SwipedDown += () => RemoveStarter(starterId);
             StarterSlot.AddChild(starter);
         }
         else
@@ -251,10 +254,10 @@ public partial class VanguardDeckBuilderScreen : Control
         DeckCards.FreeChildren();
         foreach(var (cardId, count) in SortById(Deck.Cards))
         {
-            var view = CreateCardView(cardId, DeckCardScale);
+            var view = CreateCard(cardId, DeckCardScale);
             view.BadgeText = $"x{count}";
-            view.SwipedDown += RemoveCard;
-            view.LongPressed += SetStarter;
+            view.SwipedDown += () => RemoveCard(cardId);
+            view.LongPressed += () => SetStarter(cardId);
             DeckCards.AddChild(view);
         }
     }
@@ -273,20 +276,20 @@ public partial class VanguardDeckBuilderScreen : Control
             int owned = OwnedCards.GetValueOrDefault(card.Id);
             int inDeck = Deck.GetCount(card.Id);
 
-            var view = CreateCardView(card.Id, PoolCardScale);
+            var view = CreateCard(card.Id, PoolCardScale);
             view.BadgeText = $"{inDeck}/{owned}";
             view.Dimmed = CanAdd(card.Id) is not null;
-            view.SwipedUp += AddCard;
-            view.SwipedDown += RemoveCard;
-            view.LongPressed += SetStarter;
+            view.SwipedUp += () => AddCard(card.Id);
+            view.SwipedDown += () => RemoveCard(card.Id);
+            view.LongPressed += () => SetStarter(card.Id);
             CardPoolList.AddChild(view);
         }
     }
 
-    private CardView CreateCardView(string cardId, float scale)
+    private TappableCard CreateCard(string cardId, float scale)
     {
-        var view = CardView.Create(cardId, Catalog.Create(cardId), scale);
-        view.Pressed += ShowCardInfo;
+        var view = TappableCard.CreateBadged(Catalog.Create(cardId), scale);
+        view.Pressed += () => ShowCardInfo(cardId);
         return view;
     }
 
@@ -298,9 +301,9 @@ public partial class VanguardDeckBuilderScreen : Control
     #endregion
 
     #region Overlays and dialogs
-    private void ShowCardInfo(CardView view)
+    private void ShowCardInfo(string cardId)
     {
-        CardInfo.ShowCard(view.CardId, view.ShownCard, OwnedCards.GetValueOrDefault(view.CardId), Deck.GetCount(view.CardId));
+        CardInfo.ShowCard(Catalog.Create(cardId), OwnedCards.GetValueOrDefault(cardId), Deck.GetCount(cardId));
         CardInfoOverlay.Show();
     }
 

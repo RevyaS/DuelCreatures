@@ -5,6 +5,7 @@ using Godot;
 /// Shows a <see cref="CardTag"/> (where a card offered to pick is, or what it's for) over the card. The root covers the
 /// card at its full size (300x420, scaled with it); %Panel is the indicator, placed by its anchors.
 /// </summary>
+[Tool]
 public partial class CardTagView : Control
 {
     TextureRect? icon;
@@ -18,7 +19,8 @@ public partial class CardTagView : Control
 
     public override void _Ready()
     {
-        Tag = tag;
+        // Its own scene shows a sample in the editor
+        if(!Engine.IsEditorHint() || tag is not null) Tag = tag;
     }
 
     /// <summary>The tag shown, or null: hidden.</summary>

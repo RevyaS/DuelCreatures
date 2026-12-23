@@ -7,21 +7,21 @@ public partial class GachaCardSlot : Control
     const float AuraSize = 1.6f;
 
     public PackCard PackCard { get; private set; } = null!;
-    public CardView View { get; private set; } = null!;
+    public TappableCard View { get; private set; } = null!;
     public RarityAura Aura { get; private set; } = null!;
     public bool Revealed { get; set; }
 
     public Vector2 RestPosition { get; set; }
     public float RestRotation { get; set; }
 
-    public static GachaCardSlot Create(PackCard packCard, CardView view, SleeveInfo sleeve)
+    public static GachaCardSlot Create(PackCard packCard, TappableCard view, SleeveInfo sleeve)
     {
         var slot = new GachaCardSlot();
         slot.Initialize(packCard, view, sleeve);
         return slot;
     }
 
-    private void Initialize(PackCard packCard, CardView view, SleeveInfo sleeve)
+    private void Initialize(PackCard packCard, TappableCard view, SleeveInfo sleeve)
     {
         PackCard = packCard;
         View = view;
@@ -33,8 +33,8 @@ public partial class GachaCardSlot : Control
         ShowRarity(packCard.ShownRarity);
         AddChild(Aura);
 
-        View.SleeveInfo = sleeve;
-        View.IsFront = false;
+        View.Sleeve = sleeve;
+        View.FaceUp = false;
         AddChild(View);
     }
 

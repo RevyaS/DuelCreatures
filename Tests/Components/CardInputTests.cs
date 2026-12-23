@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using ArC.CardGames.Components;
-using ArC.CardGames.Vanguard;
 using GdUnit4;
 using Godot;
 
@@ -150,7 +149,7 @@ public sealed class CardInputTests : ComponentTestBase
         int pressed = 0, picked = 0;
         item.Pressed += _ => pressed++;
         item.SelectPressed += _ => picked++;
-        var center = item.GetNode<Control>("%CardSlot").GetGlobalRect().GetCenter();
+        var center = item.GetNode<Control>("%Tappable").GetGlobalRect().GetCenter();
         await Tap(center);
         Check(pressed == 1 && picked == 0, $"only to read: {pressed} pressed, {picked} picked");
         item.Selectable = true;
@@ -172,7 +171,7 @@ public sealed class CardInputTests : ComponentTestBase
         await LaidOut();
         List<Card> dropped = [];
         target.CardDropped += dropped.Add;
-        var center = item.GetNode<Control>("%CardSlot").GetGlobalRect().GetCenter();
+        var center = item.GetNode<Control>("%Tappable").GetGlobalRect().GetCenter();
         await Drag(center, target.GetGlobalRect().GetCenter());
         Same(0, dropped.Count, "drops while it isn't draggable");
         item.Draggable = true;
@@ -180,37 +179,109 @@ public sealed class CardInputTests : ComponentTestBase
         Check(dropped.Count == 1 && item.Shows(dropped[0]), $"{dropped.Count} drop(s)");
     }
 
-    // An answer shown as a card is pressed on the card
+    // The number survives whatever else changes on the card, and a picked card is never dimmed
+    [TestCase]
+    public async Task SelectableCardShowsItsPick()
+    {
+        var item = await Put<SelectableCard>("res://Games/Shared/HUD/Prompts/SelectableCard.tscn", 0, card => card.CardScale = CardScale);
+        item.Show(NewCards(1)[0]);
+        item.Selectable = true;
+        item.PickNumber = 2;
+        item.CanSelect = false;
+        item.CardScale = CardScale * 2;
+        item.Show(NewCards(1)[0]);
+        var badge = item.GetNode<SelectionBadge>("%Badge");
+        Check(badge.Visible && badge.Number == 2, $"the badge shows {badge.Text ?? "nothing"}");
+        Check(item.CardNode!.Outline == item.PickedOutline && item.CardNode.Modulate == Colors.White, "a picked card isn't outlined, or is dimmed");
+        item.PickNumber = null;
+        Check(!badge.Visible && item.CardNode.Outline is null && item.CardNode.Modulate == item.DimmedTint, "a card that can't be picked isn't dimmed");
+    }
+
+    // An answer shown as a card is pressed on the card and on its label
     [TestCase]
     public async Task ChoiceTakesTaps()
     {
-        var option = await Put<CardChoiceOption>("res://Games/Shared/HUD/Prompts/CardChoiceOption.tscn", 0, _ => {});
-        option.Show(NewCards(1)[0], new CardChoice<int>(1, "Attack", FaceUp: true, Sideways: false), CardScale, null);
+        var option = await Put<CardChoiceOption>("res://Games/Shared/HUD/Prompts/CardChoiceOption.tscn", 0, choice => choice.CardScale = CardScale);
+        option.Show(NewCards(1)[0], new CardChoice<int>(1, "Attack", FaceUp: true, Sideways: false), null);
         await LaidOut();
         var presses = 0;
         option.Pressed += () => presses++;
-        await Tap(option.GetNode<Control>("%CardSpace").GetGlobalRect().GetCenter());
-        Same(1, presses, "presses");
+        await Tap(option.GetNode<Control>("%Card").GetGlobalRect().GetCenter());
+        await Tap(option.GetNode<Control>("%Label").GetGlobalRect().GetCenter());
+        Same(2, presses, "presses");
     }
 
-    // The deck builder's card reports taps, long presses and flicks
+    // Upright and sideways answers take the same room, and the card lies as the answer says
     [TestCase]
-    public async Task CardViewTakesGestures()
+    public async Task ChoiceShowsTheAnswer()
     {
-        var card = new VanguardCard(1, "Component Test", VanguardClans.ROYAL_PALADIN, 7000, 1, 5000, VanguardCardSkill.BOOST, VanguardTrigger.NONE);
-        var view = CardView.Create("test", card, CardScale);
-        Stage.AddChild(view);
-        view.Position = new(40, 300);
-        view.Size = CardSize;
+        var option = await Put<CardChoiceOption>("res://Games/Shared/HUD/Prompts/CardChoiceOption.tscn", 0, choice => choice.CardScale = CardScale);
+        option.Show(NewCards(1)[0], new CardChoice<int>(1, "Set", FaceUp: false, Sideways: true), null);
         await LaidOut();
-        int tapped = 0, held = 0, up = 0;
-        view.Pressed += _ => tapped++;
-        view.LongPressed += _ => held++;
-        view.SwipedUp += _ => up++;
+        var card = option.GetNode<TappableCard>("%Card");
+        Same("Set", option.GetNode<Label>("%Label").Text, "label");
+        Check(!card.CardNode!.IsFront, "the card is face up");
+        Near(Mathf.Pi / 2, card.CardNode.Rotation, "turn", 0.01f);
+        Near(CardSize.Y, card.Size.X, "room across");
+        Near(CardSize.Y, card.Size.Y, "room down");
+    }
+
+    // The deck builder's card reports taps, long presses and flicks, for any game's card
+    [TestCase]
+    public async Task BadgedCardTakesGestures()
+    {
+        var view = await Badged();
+        int tapped = 0, held = 0, up = 0, down = 0;
+        view.Pressed += () => tapped++;
+        view.LongPressed += () => held++;
+        view.SwipedUp += () => up++;
+        view.SwipedDown += () => down++;
         var center = view.GetGlobalRect().GetCenter();
         await Tap(center);
         await Tap(center, heldFor: 0.8f);
         await Drag(center, center - new Vector2(0, 150));
-        Check(tapped == 1 && held == 1 && up == 1, $"{tapped} tap(s), {held} long press(es), {up} flick(s) up");
+        await Drag(center, center + new Vector2(0, 150));
+        Check(tapped == 1 && held == 1 && up == 1 && down == 1, $"{tapped} tap(s), {held} long press(es), {up} flick(s) up, {down} down");
+        view.TakesPresses = false;
+        await Tap(center);
+        Same(1, tapped, "taps once it only shows");
+    }
+
+    // Each setting shows as soon as it changes
+    [TestCase]
+    public async Task BadgedCardShowsItsSettings()
+    {
+        var view = await Badged();
+        var badge = view.GetNode<SelectionBadge>("%Badge");
+        Check(!badge.Visible, "a badge without a text shows");
+        view.BadgeText = "x3";
+        Check(badge.Visible && badge.Text == "x3", "the badge doesn't show its text");
+        view.CardScale = CardScale * 2;
+        Near(CardSize.X * 2, view.CustomMinimumSize.X, "width at twice the scale");
+        Near(CardScale * 2, view.CardNode!.Scale.X, "the card's scale", 0.001f);
+        view.Dimmed = true;
+        view.DimmedTint = Colors.Red;
+        Same(Colors.Red, view.CardNode.Modulate, "tint");
+        view.FaceUp = false;
+        Check(!view.CardNode.IsFront, "the card is still face up");
+        view.Sideways = true;
+        Near(CardSize.Y * 2, view.CustomMinimumSize.X, "width lying sideways");
+    }
+
+    // The card alone has nowhere to show a badge's text
+    [TestCase]
+    public async Task PlainCardHasNoBadge()
+    {
+        var view = await Put<TappableCard>("res://Games/Shared/Cards/TappableCard.tscn", 0, _ => {});
+        Fails<InvalidOperationException>(() => view.BadgeText = "x3", "a badge text without a badge");
+    }
+
+    private async Task<TappableCard> Badged()
+    {
+        var view = TappableCard.CreateBadged(NewCards(1)[0], CardScale);
+        Stage.AddChild(view);
+        view.Position = new(40, 300);
+        await LaidOut();
+        return view;
     }
 }
