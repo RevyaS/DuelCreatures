@@ -1,0 +1,30 @@
+Component tests (--vscode), eec4a2f uids
+
+NO TEST WAS RUN:
+Test run for /media/rev/DATA/Users/Files/Works/Revya/%28%29 H/Duel Maidens/Arc Engine based/DuelCreatures/.godot/mono/temp/bin/Debug/Duel Creatures.dll (.NETCoreApp,Version=v9.0)
+A total of 1 test files matched the specified pattern.
+You must install or update .NET to run this application.
+App: /media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/.godot/mono/temp/bin/Debug/testhost.dll
+Architecture: x64
+Framework: 'Microsoft.NETCore.App', version '9.0.0' (x64)
+.NET location: ~/.local/share/dotnetup/dotnet/
+The following frameworks were found:
+  10.0.16 at [~/.local/share/dotnetup/dotnet/shared/Microsoft.NETCore.App]
+Learn more:
+https://aka.ms/dotnet/app-launch-failed
+To install missing framework, download:
+https://aka.ms/dotnet-core-applaunch?framework=Microsoft.NETCore.App&framework_version=9.0.0&arch=x64&rid=linux-x64&os=linuxmint.22
+Testhost process for source(s) '/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/.godot/mono/temp/bin/Debug/Duel Creatures.dll' exited with error: You must install or update .NET to run this application.
+App: /media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/.godot/mono/temp/bin/Debug/testhost.dll
+Architecture: x64
+Framework: 'Microsoft.NETCore.App', version '9.0.0' (x64)
+.NET location: ~/.local/share/dotnetup/dotnet/
+The following frameworks were found:
+  10.0.16 at [~/.local/share/dotnetup/dotnet/shared/Microsoft.NETCore.App]
+Learn more:
+https://aka.ms/dotnet/app-launch-failed
+To install missing framework, download:
+https://aka.ms/dotnet-core-applaunch?framework=Microsoft.NETCore.App&framework_version=9.0.0&arch=x64&rid=linux-x64&os=linuxmint.22
+. Please check the diagnostic logs for more information.
+
+Test Run Aborted.
