@@ -62,6 +62,8 @@ ArC session ── CardsMoved / CardTurned / DeckShuffled ──▶ ArcDriver �
   no backing field: `[Export] public float X { get; set { field = value; Render(); } } = 1;`.
 - **Card sizes are ratios of the Card component** (`CardScale`), never fixed pixel sizes; layouts around cards are
   given in cards too.
+- **Composition over inheritance**, with three exceptions: "Component rules" in `docs/New-Game-Board-Guide.md`. Read it
+  before adding or changing a component.
 - **The UI is dumb.** Legality comes from ArC; strategies only limit which inputs are allowed.
 - **Strongly typed, fails loudly**, at build time where possible. Avoid `object`, strings and loose primitives.
 - **Touch first:** gestures, not action menus.

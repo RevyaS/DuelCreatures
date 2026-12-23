@@ -17,6 +17,41 @@ What you write per game, and what is shared:
 
 ---
 
+## Component rules
+
+The goal: reusable components, so making a game is only defining its components, and they connect to ArC by themselves.
+
+### Kinds of components
+
+| Kind | What it is |
+|------|------------|
+| Visual | Only looks, no logic |
+| Input | No logic; only signals that an input was made |
+| Composite | Combines visuals and inputs |
+| Container | A composite that shows items. Its items may be set once or follow data; its room may be a fixed number of items (more is an error, never a broken layout) or any number (it handles how they fit) |
+| Bound composite | A composite bound to game logic: ArC drives it |
+| View | A fixed scene combining any of the above, usually a pop-up; it never replaces the main Godot scene |
+| Screen | The main Godot scene. Built like a View, but never a child of another component |
+
+### Composition or inheritance
+
+Use composition as much as possible, unless one of these applies:
+
+1. **The same view logic with parts that differ: inheritance.** E.g. each game's cards and card details: different
+   stats and layout, one base class.
+2. **A screen with variations that must keep the same screen logic: inheritance.**
+3. **Where the data comes from: inheritance.** The base is for any data; a specific source, like ArC, is a subclass whose
+   data can't be changed from outside. E.g. `CardHolder`, with `CardDisplay` (shows what it's given) and `ZoneView` (only
+   its ArC zone).
+
+**Room and data updates are never subclasses.** They're part of the one component: `CardLine.MaxCards` is its room, and
+data that changes is shown by calling `Show` again.
+
+`CardSlot`, `CardBox` and `StackZone` don't follow the source rule yet: they can still be changed from outside. Don't copy
+that in new components.
+
+---
+
 ## 0. ArC: what the game must give the view
 
 The zone views only ever see `CardsMoved`, `CardTurned` and `DeckShuffledEvent`. Everything below depends on these being
