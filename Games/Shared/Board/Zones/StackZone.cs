@@ -39,6 +39,8 @@ public partial class StackZone : CardVerticalStack, IZoneView, IBindable<GroupSp
         base._Ready();
         if(Engine.IsEditorHint()) return;
         highlight = ZoneInput.AddHighlight(this, HighlightColor, HighlightWidth);
+        // Its PressArea takes the presses, whatever its scene draws over it
+        BoardMouse.LetThroughIn(this);
     }
 
     public event Action<IZoneView, CardBase, DropChoice, CardBase?>? CardDropped;

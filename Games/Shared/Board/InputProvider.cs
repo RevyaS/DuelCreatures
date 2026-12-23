@@ -83,6 +83,20 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
         // A skill activated from the details: they close, the skill goes on on the board
         InputBoard.Gestures.Subscribe<SkillActivated>(_ => CardDetails.Hide());
         Inspector = new(CardListComponent, CardDetails, InputBoard);
+
+        // The board and the layout around it; the HUD and the prompts, beside it, set their own
+        BoardMouse.LetThrough(this.GetChildren().First(child => child == Board || child.IsAncestorOf(Board)));
+        if(OS.IsDebugBuild()) ReportCoveredZones();
+    }
+
+    // What shows from the start: a prompt opening later may cover the board
+    private async void ReportCoveredZones()
+    {
+        var pressable = BoardMouse.Pressable(this);
+        // Until the containers placed everything
+        for(int i = 0; i < 2; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        if(!IsInstanceValid(this) || !IsInsideTree()) return;
+        foreach(var covered in BoardMouse.Covered(pressable.Where(IsInstanceValid).ToList())) GD.PushError(covered.Describe());
     }
 
     /// <summary>Where the hint is: the first InputHintLabel in the scene unless the game says.</summary>

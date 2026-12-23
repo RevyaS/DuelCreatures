@@ -146,6 +146,9 @@ Copy `Games/YuGiOh/Board/YuGiOhPlayAreaComponent.tscn` or `Games/Vanguard/Board/
   For cards that aren't in an ArC zone use `CardDisplay` (`Games/Shared/Zones/`): the same row, showing what `Show` is given.
 - **A zone that needs its own look** is a scene of its own using one of these scripts, with the extra art as a child
   (`UnitCircleZone.tscn`: a `CardSlot` with a `UnitCircleArt`). A node named `%TargetMark` in it shows while it's targeted.
+- **Leave the mouse filters alone.** When the game's screen opens, everything on the board that doesn't take input ignores
+  the mouse (`BoardMouse`), so a spacer or art over a zone never blocks it. Zones, buttons, scroll containers and controls
+  with a `GestureDetector` or their own `_GuiInput` keep theirs. The HUD's and the prompts' filters are still their own.
 - **The scene's root has `PlayAreaView`** (`Games/Shared/Board/PlayAreaView.cs`; any Control root, e.g. a
   MarginContainer). Vanguard's subclass, `VanguardPlayAreaView`, also flips its circles' icons.
 
@@ -371,12 +374,48 @@ which decks it lists, a random opponent, and how to play (`YuGiOhTab` is the sho
   - a zone with no view, or a view whose name matches no zone;
   - a view that can't show its kind of zone (a `CardSlot` on a group);
   - a zone bound twice.
+- **When the screen opens**, in debug builds: something that takes presses over the middle of a zone, naming both.
 - **While playing:**
   - a sideways card in a `CardSlot`;
   - a desync, in debug builds;
   - a phase, window or question nothing answers;
   - a gesture a scope allowed that its strategy doesn't handle;
   - a missing `BoardButtonView` for a button a scope offers.
+
+---
+
+## Debt
+
+Known gaps, left for later. Take an item out once it's done.
+
+### Components
+
+What doesn't follow the component rules yet, in the order to do it: the second needs the first.
+
+1. **A card is both its looks and its input.** `CardBaseComponent` has its own gestures and starts drags itself, so whatever
+   shows a card that shouldn't take presses turns them off with `IgnoreMouse()` (`CardSlot`, `SelectableCard`, `CardView`,
+   `CardChoiceOption`). The card should only be looks, with the input added by what needs it.
+2. **Three cards that can be tapped:** `SelectableCard`, `CardView` and `CardChoiceOption` do the same job. `CardView` only
+   takes Vanguard cards, so another game's deck builder can't use it. One component should do.
+3. **Each game writes its own stats:** `LifePointsLabel`, `UnitStats`, `GuardianShields` and `MemberStates` all read when the
+   game settles, then show. One bound component should do that part (8 in the redundancy review).
+4. **`GameOverDialog` has logic:** it works out the tickets won and saves them. It should only show a result it's given.
+5. **`PhaseLabel` knows the games:** it takes their names off the phase's by a fixed list without Weiss Schwarz, which
+   therefore shows "Weiss Schwarz Main Phase". The game should give its phases' names.
+6. **Names that say another kind of component:** `CardView` and `StatView` aren't Views, while `InputScreen` and
+   `CardSelectScreen` are Views, not Screens.
+
+Not reviewed yet: tool component logic, component strategies, input strategies, animations and sound effects.
+
+### Mouse filters (`BoardMouse`)
+
+- **The HUD and the prompts still set their own mouse filters.** Only the board and the layout around it get theirs by
+  themselves. Some of the others cover the board on purpose (a prompt's background), so they first need a way to say which
+  do; until then a spacer in the HUD can still block a zone.
+- **Only the middle of a zone is checked for something covering it.** One covered at its edge isn't reported. Checking more
+  points would also report overlaps that are meant, e.g. a hand over the edge of a zone.
+- **Controls added while playing are missed.** The filters are set, and the zones checked, once: when the screen opens. What
+  code adds to the board later has to ignore the mouse itself.
 
 ---
 
