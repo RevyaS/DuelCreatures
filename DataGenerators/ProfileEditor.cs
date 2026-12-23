@@ -33,12 +33,12 @@ public partial class ProfileEditor : Control
 
     private void ShowSlots()
     {
-        var dialog = RevGodotCoreSceneFactory.CreateSlotSelectorDialog(DataManager.GetProfileSlots(), SlotSelectorMode.LOAD);
+        var dialog = RevGodotCoreSceneFactory.CreateSlotSelectorDialog(DataManager.Profiles.Slots(), SlotSelectorMode.LOAD);
         dialog.Theme = GD.Load<Theme>("res://Resources/Themes/GUITheme.tres");
         dialog.MinSize = new Vector2I(900, 800);
         dialog.SlotSelected += slot =>
         {
-            DataManager.LoadProfile(slot);
+            DataManager.Profiles.Load(slot);
             SetStatus($"Loaded slot {slot.Number}");
             Render();
         };
@@ -52,30 +52,30 @@ public partial class ProfileEditor : Control
 
     private void SaveTickets()
     {
-        var profile = DataManager.CurrentProfile;
+        var profile = DataManager.Profiles.Current;
         if(profile is null) return;
 
         profile.Resources.Tickets = (int)TicketsInput.Value;
-        DataManager.SaveProfile();
+        DataManager.Profiles.Save();
         SetStatus($"Saved {profile.Resources.Tickets} tickets");
     }
 
     private void ResetBoxes()
     {
-        var profile = DataManager.CurrentProfile;
+        var profile = DataManager.Profiles.Current;
         if(profile is null) return;
 
         int boxes = profile.GachaBoxes.Count;
         profile.GachaBoxes.Clear();
-        DataManager.SaveProfile();
+        DataManager.Profiles.Save();
         SetStatus($"Removed {boxes} gacha boxes, the next pull rolls new ones");
     }
 
     private void Render()
     {
-        var profile = DataManager.CurrentProfile;
+        var profile = DataManager.Profiles.Current;
         bool loaded = profile is not null;
-        ProfileLabel.Text = loaded ? $"{profile!.Name} (slot {DataManager.CurrentSlot!.Number})" : "No profile, load one";
+        ProfileLabel.Text = loaded ? $"{profile!.Name} (slot {DataManager.Profiles.CurrentSlot!.Number})" : "No profile, load one";
         TicketsInput.Value = profile?.Resources.Tickets ?? 0;
         TicketsInput.Editable = loaded;
         Add100Button.Disabled = Add1000Button.Disabled = SaveButton.Disabled = ResetBoxesButton.Disabled = !loaded;

@@ -48,7 +48,7 @@ public partial class PackOpening : Control
         Results = GetNode<Control>($"%{nameof(Results)}");
         ResultsList = GetNode<VBoxContainer>($"%{nameof(ResultsList)}");
         EffectsPlayer = GetNode<AnimationPlayer>($"%{nameof(EffectsPlayer)}");
-        sleeve = DataManager.Get(this).SleeveFor<VanguardCard>();
+        sleeve = DataManager.Get(this).Sleeves.For<VanguardCard>();
 
         // A tap anywhere on the opening moves it along
         GetNode<GestureDetector>("%Gestures").Tapped += () => tap?.TrySetResult();
@@ -147,7 +147,7 @@ public partial class PackOpening : Control
     #region Arc
     private async Task DealArc(IReadOnlyList<PackCard> cards)
     {
-        var catalog = DataManager.Get(this).Cards;
+        var catalog = DataManager.Get(this).CardPools.Cards;
         int count = cards.Count;
         // Fan width = one card plus a step per other card, shrunk to fit when needed
         float stepFactor = 1 - GachaConfig.ArcOverlap;
@@ -288,7 +288,7 @@ public partial class PackOpening : Control
         if(result is null || slots.Any(slot => !slot.Revealed)) return;
         RevealAllButton.Hide();
 
-        var catalog = DataManager.Get(this).Cards;
+        var catalog = DataManager.Get(this).CardPools.Cards;
         foreach(var card in result.Cards.OrderByDescending(card => card.Rarity.Tier))
         {
             var notes = new List<string>();

@@ -50,7 +50,7 @@ public partial class VanguardSession : GameSessionView<VanguardGameSession, Vang
 
     protected override void PlayNextGame() => GUIManager.Get(this).PlayVanguardGame(SessionHelper.CopyDeck(PlayerDeck), SessionHelper.SelectRandomOpponent());
 
-    protected override IEnumerable<ChoiceDialog.Choice> DeckChoices() => DataManager.Get(this).GetDeckChoices()
+    protected override IEnumerable<ChoiceDialog.Choice> DeckChoices() => DataManager.Get(this).Decks.Choices()
         .Select(deck => new ChoiceDialog.Choice(deck.Label, () => GUIManager.Get(this).PlayVanguardGame(deck.Build(), SessionHelper.SelectRandomOpponent()), !deck.Playable));
 
     // A test position: uncomment to set one up

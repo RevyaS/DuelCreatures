@@ -18,8 +18,8 @@ public sealed class CardRegistry
     /// <summary>ArC's own cards, the reference the card pool validator compares against.</summary>
     public static CardRegistry ArC { get; } = new(typeof(VanguardCardsFactory));
 
-    /// <summary>The cards the game plays with, see <see cref="DataManager.CardFactory"/>.</summary>
-    public static CardRegistry Game => game ??= DataManager.CardFactory == ArC.FactoryType ? ArC : new(DataManager.CardFactory);
+    /// <summary>The cards the game plays with, see <see cref="CardPools.CardFactory"/>.</summary>
+    public static CardRegistry Game => game ??= CardPools.CardFactory == ArC.FactoryType ? ArC : new(CardPools.CardFactory);
 
     readonly Lazy<IReadOnlyDictionary<string, Func<VanguardCard>>> factories;
     readonly Lazy<ILookup<string, string>> idsByName;

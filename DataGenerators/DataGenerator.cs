@@ -29,10 +29,10 @@ public partial class DataGenerator : Control
         var data = RevDataManager.Get(this);
 
         var original = CardPoolValidator.ToPool(CardRegistry.Game);
-        data.Save(DataManager.GetCardPoolPath(CardPoolType.ORIGINAL), original);
+        data.Save(CardPools.PathOf(CardPoolType.ORIGINAL), original);
         Write($"Original card pool: {original.Cards.Count} cards from {CardRegistry.Game.FactoryType.Name}");
 
-        string balancedPath = DataManager.GetCardPoolPath(CardPoolType.BALANCED);
+        string balancedPath = CardPools.PathOf(CardPoolType.BALANCED);
         Dictionary<string, CardData> edited = data.TryLoad<CardPool>(balancedPath, out var existing)
             ? existing.Cards.ToDictionary(card => card.Id)
             : new();
@@ -62,7 +62,7 @@ public partial class DataGenerator : Control
         foreach(var poolType in new[] { CardPoolType.ORIGINAL, CardPoolType.BALANCED })
         {
             Write(string.Empty);
-            string path = DataManager.GetCardPoolPath(poolType);
+            string path = CardPools.PathOf(poolType);
             if(!data.TryLoad<CardPool>(path, out var pool))
             {
                 Write($"{poolType} card pool: not generated yet ({path})");
@@ -77,10 +77,10 @@ public partial class DataGenerator : Control
     {
         Log.Text = string.Empty;
         var dataManager = DataManager.Get(this);
-        var files = dataManager.GachaSetFiles;
-        Write($"{files.Count} gacha sets in {GachaConfig.SetsDirectory}, cards checked against the {(dataManager.HasCardPool ? $"{dataManager.CardPool} card pool" : CardRegistry.Game.FactoryType.Name)}");
+        var files = dataManager.Gacha.SetFiles;
+        Write($"{files.Count} gacha sets in {GachaConfig.SetsDirectory}, cards checked against the {(dataManager.CardPools.Exists ? $"{dataManager.CardPools.Type} card pool" : CardRegistry.Game.FactoryType.Name)}");
 
-        var problems = dataManager.ValidateGachaSets();
+        var problems = dataManager.Gacha.ValidateSets();
         foreach(var file in files)
         {
             Write(string.Empty);

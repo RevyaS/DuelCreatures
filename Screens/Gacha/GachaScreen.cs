@@ -47,7 +47,7 @@ public partial class GachaScreen : Control
         {
             if(CurrentSet is not null) ShowBox(CurrentSet);
         };
-        DataManager.ProfileChanged += RenderTickets;
+        DataManager.Profiles.Changed += RenderTickets;
 
         RenderTickets();
         ShowSets();
@@ -55,12 +55,12 @@ public partial class GachaScreen : Control
 
     public override void _ExitTree()
     {
-        DataManager.ProfileChanged -= RenderTickets;
+        DataManager.Profiles.Changed -= RenderTickets;
     }
 
     private void RenderTickets()
     {
-        Tickets.Text = $"Tickets: {DataManager.CurrentProfile?.Resources.Tickets ?? 0}";
+        Tickets.Text = $"Tickets: {DataManager.Profiles.Current?.Resources.Tickets ?? 0}";
     }
 
     private void ShowSets()
@@ -73,8 +73,8 @@ public partial class GachaScreen : Control
 
         SetList.FreeChildren();
         // Missing images only get placeholders, anything else makes the set unusable
-        var problems = DataManager.ValidateGachaSets(checkImages: false);
-        foreach(var file in DataManager.GachaSetFiles)
+        var problems = DataManager.Gacha.ValidateSets(checkImages: false);
+        foreach(var file in DataManager.Gacha.SetFiles)
         {
             var set = file.Set;
             var fileProblems = problems.GetValueOrDefault(file.Path);
@@ -98,7 +98,7 @@ public partial class GachaScreen : Control
             }
         }
 
-        if(DataManager.GachaSetFiles.Count == 0)
+        if(DataManager.Gacha.SetFiles.Count == 0)
         {
             StatusLabel.Text = $"No sets in {GachaConfig.SetsDirectory}";
         }
@@ -111,8 +111,8 @@ public partial class GachaScreen : Control
         SetsView.Hide();
         BoxView.Show();
 
-        int packsLeftBefore = DataManager.CurrentProfile!.GachaBoxes.GetValueOrDefault(set.Id)?.PacksLeft ?? -1;
-        var box = DataManager.GetGachaBox(set);
+        int packsLeftBefore = DataManager.Profiles.Loaded.GachaBoxes.GetValueOrDefault(set.Id)?.PacksLeft ?? -1;
+        var box = DataManager.Gacha.BoxOf(set);
         if(sameSet && packsLeftBefore == 0) StatusLabel.Text = "The box is empty, here's a new one!";
         else if(!sameSet) StatusLabel.Text = string.Empty;
 
@@ -161,7 +161,7 @@ public partial class GachaScreen : Control
     {
         if(CurrentSet is not GachaSet set) return;
 
-        var box = DataManager.GetGachaBox(set);
+        var box = DataManager.Gacha.BoxOf(set);
         ResetBoxDialog.DialogText = $"Start a new box of {set.Name}? The {box.PacksLeft} unopened packs of this box are discarded.";
         ResetBoxDialog.PopupCentered();
     }
@@ -170,21 +170,21 @@ public partial class GachaScreen : Control
     {
         if(CurrentSet is not GachaSet set) return;
 
-        DataManager.ResetGachaBox(set);
+        DataManager.Gacha.ResetBox(set);
         ShowBox(set);
         StatusLabel.Text = "Started a new box";
     }
 
     private void OpenPack(GachaSet set, GachaBox box, int packIndex)
     {
-        if(GachaService.CanOpen(DataManager.CurrentProfile!, set, box, packIndex) is string problem)
+        if(GachaService.CanOpen(DataManager.Profiles.Loaded, set, box, packIndex) is string problem)
         {
             StatusLabel.Text = problem;
             return;
         }
         StatusLabel.Text = string.Empty;
 
-        var result = DataManager.OpenPack(set, packIndex);
+        var result = DataManager.Gacha.OpenPack(set, packIndex);
         Opening.Open(result, LoadTexture(set.GetPackImage(packIndex)));
     }
 

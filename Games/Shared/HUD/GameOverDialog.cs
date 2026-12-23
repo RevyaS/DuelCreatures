@@ -49,12 +49,12 @@ public partial class GameOverDialog : PanelContainer
     {
         Result.Text = playerWins ? WinText : LoseText;
 
-        if(DataManager.CurrentProfile is not null)
+        if(DataManager.Profiles.Current is not null)
         {
             var reward = playerWins ? Rewards.WIN_GAME_TICKETS : Rewards.LOSE_TICKETS_PER_DAMAGE * damageDealt;
             TicketGained.Text = $"Tickets: {reward}";
             TicketGained.Show();
-            DataManager.AddTicketToProfile(reward);
+            DataManager.Profiles.AddTickets(reward);
         }
         else
         {

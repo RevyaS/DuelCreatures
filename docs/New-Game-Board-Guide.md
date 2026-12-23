@@ -63,8 +63,8 @@ none has a value (a spell's ATK bar). Parts show only face up. A card with value
 power) keeps them on its script too (`VanguardCardComponent`).
 
 **Sleeves on a board:** the board's `Show(session, presenter, sleeves)` calls `driver.UseSleeves(sleeves)`. The
-session passes `DataManager.BoardSleevesFor<MyCard>()` (the player's pick, the default for the opponent); a debug
-scene passes `BoardSleeves.Defaults<MyCard>()`. A player picks with `DataManager.ChooseSleeve<MyCard>(sleeve)`
+session passes `DataManager.Sleeves.ForBoard<MyCard>()` (the player's pick, the default for the opponent); a debug
+scene passes `BoardSleeves.Defaults<MyCard>()`. A player picks with `DataManager.Sleeves.Choose<MyCard>(sleeve)`
 (one of the style's `SleeveChoices`), saved in their profile.
 
 **Moves and sounds:** a `GamePresentation` subclass (copy `Games/WeissSchwarz/WeissSchwarzPresentation.cs`, or

@@ -8,16 +8,16 @@ public partial class VanguardTab : PickingGameTab<DeckChoice, OpponentType>
     public override void _Ready()
     {
         data = DataManager.Get(this);
-        data.ProfileChanged += ListDecks;
+        data.Profiles.Changed += ListDecks;
         base._Ready();
     }
 
     public override void _ExitTree()
     {
-        data.ProfileChanged -= ListDecks;
+        data.Profiles.Changed -= ListDecks;
     }
 
-    protected override IEnumerable<DeckChoice> Decks() => data.GetDeckChoices();
+    protected override IEnumerable<DeckChoice> Decks() => data.Decks.Choices();
     protected override OpponentType RandomOpponent() => SessionHelper.SelectRandomOpponent();
     protected override void Play(DeckChoice deck, OpponentType opponent) => GUIManager.Get(this).PlayVanguardGame(deck.Build(), opponent);
 }

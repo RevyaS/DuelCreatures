@@ -47,8 +47,8 @@ public partial class VanguardDeckBuilderScreen : Control
     public override void _Ready()
     {
         DataManager = DataManager.Get(this);
-        Catalog = DataManager.Cards;
-        OwnedCards = DataManager.CurrentProfile?.OwnedCards ?? throw new InvalidOperationException("The deck builder needs a loaded profile");
+        Catalog = DataManager.CardPools.Cards;
+        OwnedCards = DataManager.Profiles.Current?.OwnedCards ?? throw new InvalidOperationException("The deck builder needs a loaded profile");
 
         DeckName = GetNode<Label>($"%{nameof(DeckName)}");
         G1Count = GetNode<Label>($"%{nameof(G1Count)}");
@@ -197,10 +197,10 @@ public partial class VanguardDeckBuilderScreen : Control
 
     private void SaveDeck()
     {
-        DeckIndex = DataManager.SaveDeck(Deck.Clone(), DeckIndex);
+        DeckIndex = DataManager.Decks.Save(Deck.Clone(), DeckIndex);
         Dirty = false;
 
-        var problems = DataManager.ValidateDeck(Deck);
+        var problems = DataManager.Decks.Validate(Deck);
         SetStatus(problems.Count == 0
             ? "Saved"
             : $"Saved, not playable yet: {problems[0]}{(problems.Count > 1 ? $" (+{problems.Count - 1} more)" : string.Empty)}");
@@ -306,7 +306,7 @@ public partial class VanguardDeckBuilderScreen : Control
 
     private void ShowDeckList()
     {
-        DeckList.ShowDeck(Deck, Catalog, DataManager.ValidateDeck(Deck));
+        DeckList.ShowDeck(Deck, Catalog, DataManager.Decks.Validate(Deck));
         DeckListOverlay.Show();
     }
 

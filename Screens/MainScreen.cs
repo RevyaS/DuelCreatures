@@ -23,7 +23,7 @@ public partial class MainScreen : Control
     {
         GUITheme = GD.Load<Theme>("res://Resources/Themes/GUITheme.tres");
         DataManager = DataManager.Get(this);
-        DataManager.ProfileChanged += Render;
+        DataManager.Profiles.Changed += Render;
 
         Tickets = GetNode<Label>($"%{nameof(Tickets)}");
         ProfileLabel = GetNode<Label>($"%{nameof(ProfileLabel)}");
@@ -50,18 +50,18 @@ public partial class MainScreen : Control
 
     public override void _ExitTree()
     {
-        DataManager.ProfileChanged -= Render;
+        DataManager.Profiles.Changed -= Render;
     }
 
     private void Render()
     {
         PlayButton.Disabled = !OpenTab.CanPlay;
 
-        var profile = DataManager.CurrentProfile;
+        var profile = DataManager.Profiles.Current;
         ProfileLabel.Text = profile is null
             ? "No Profile"
             : $"{profile.Name} - {profile.Decks.Count} decks, {profile.OwnedCards.Values.Sum()} cards";
-        LoadProfile.Disabled = !DataManager.GetProfileSlots().Any(slot => slot.IsOccupied);
+        LoadProfile.Disabled = !DataManager.Profiles.Slots().Any(slot => slot.IsOccupied);
         EditDecks.Disabled = profile is null;
         Gacha.Disabled = profile is null;
 
@@ -75,17 +75,17 @@ public partial class MainScreen : Control
     #region Profiles
     private void NewProfilePressed()
     {
-        ShowSlotSelector(SlotSelectorMode.SAVE, slot => DataManager.CreateProfile(slot, $"Profile {slot.Number}"));
+        ShowSlotSelector(SlotSelectorMode.SAVE, slot => DataManager.Profiles.Create(slot, $"Profile {slot.Number}"));
     }
 
     private void LoadProfilePressed()
     {
-        ShowSlotSelector(SlotSelectorMode.LOAD, slot => DataManager.LoadProfile(slot));
+        ShowSlotSelector(SlotSelectorMode.LOAD, slot => DataManager.Profiles.Load(slot));
     }
 
     private void ShowSlotSelector(SlotSelectorMode mode, Action<SaveSlot> onSelected)
     {
-        var dialog = RevGodotCoreSceneFactory.CreateSlotSelectorDialog(DataManager.GetProfileSlots(), mode, DescribeSlot);
+        var dialog = RevGodotCoreSceneFactory.CreateSlotSelectorDialog(DataManager.Profiles.Slots(), mode, DescribeSlot);
         dialog.Theme = GUITheme;
         dialog.MinSize = new Vector2I(900, 800);
         dialog.SlotSelected += onSelected;
@@ -100,7 +100,7 @@ public partial class MainScreen : Control
     private string DescribeSlot(SaveSlot slot)
     {
         if(!slot.IsOccupied) return SlotSelectorDialog.DefaultDescription(slot);
-        var profile = DataManager.ReadProfile(slot);
+        var profile = DataManager.Profiles.Read(slot);
         return $"Slot {slot.Number} - {profile.Name} ({slot.LastModified:g})";
     }
     #endregion
@@ -111,9 +111,9 @@ public partial class MainScreen : Control
         if(!CheckCardPool()) return;
 
         var guiManager = GUIManager.Get(this);
-        var decks = DataManager.CurrentProfile!.Decks;
+        var decks = DataManager.Profiles.Loaded.Decks;
         var choices = decks
-            .Select((deck, index) => new ChoiceDialog.Choice(DataManager.DescribeDeck(deck), () => guiManager.OpenDeckBuilder(deck, index)))
+            .Select((deck, index) => new ChoiceDialog.Choice(DataManager.Decks.Describe(deck), () => guiManager.OpenDeckBuilder(deck, index)))
             .Append(new ChoiceDialog.Choice("+ New Deck", ShowClanChoice));
         ChoiceDialog.Show(this, "Edit Deck", choices);
     }
@@ -127,7 +127,7 @@ public partial class MainScreen : Control
     private void ShowClanChoice()
     {
         var guiManager = GUIManager.Get(this);
-        var clans = CardRegistry.Game.Clans.Where(clan => DataManager.Cards.GetCards(clan).Any());
+        var clans = CardRegistry.Game.Clans.Where(clan => DataManager.CardPools.Cards.GetCards(clan).Any());
         var choices = clans.Select(clan => new ChoiceDialog.Choice(clan.DisplayName, () =>
             guiManager.OpenDeckBuilder(new DeckInfo { Name = $"{clan.DisplayName} Deck", Clan = clan }, null)));
         ChoiceDialog.Show(this, "New Deck Clan", choices);
@@ -136,7 +136,7 @@ public partial class MainScreen : Control
     // Tells the player when the card pool, which decks and packs are made from, isn't generated yet
     private bool CheckCardPool()
     {
-        if(DataManager.HasCardPool) return true;
+        if(DataManager.CardPools.Exists) return true;
         ShowMessage("No card pool yet, run DataGenerators/DataGenerator.tscn and press Generate Card Pools");
         return false;
     }

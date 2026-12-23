@@ -2,7 +2,7 @@ using ArC.CardGames.Components;
 using DuelCreatures.Data;
 
 /// <summary>
-/// The sleeves a board shows face-down cards in: the player's (their pick for the game, DataManager.BoardSleevesFor)
+/// The sleeves a board shows face-down cards in: the player's (their pick for the game, DataManager.Sleeves.ForBoard)
 /// and the opponent's; SecondDeck is a game's second deck's sleeve (Hololive's cheer deck), both players'.
 /// <see cref="Defaults{TCard}"/> is the game's default for both (e.g. a bot-vs-bot debug scene).
 /// </summary>

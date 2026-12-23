@@ -61,7 +61,7 @@ public abstract partial class GameSessionView<TSession, TServices, TPlayArea, TB
         // flip's winner may be asked, the player on the turn order intro)
         var started = session.StartGame();
         OnGameStarted(session);
-        InputProviderComponent.Show(session, DataManager.Get(this).BoardSleevesFor<TCard>());
+        InputProviderComponent.Show(session, DataManager.Get(this).Sleeves.ForBoard<TCard>());
         await InputProviderComponent.ShowTurnOrder(started);
 
         if(!await SessionLoop.Run(session, InputProviderComponent.Presenter)) return;
