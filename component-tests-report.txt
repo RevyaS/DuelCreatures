@@ -1,0 +1,784 @@
+
+===== Setup =====
+
+$ date
+Wed Dec 23 16:12:14 PST 2026
+
+$ git log -1 --format=%h %s
+887b601 Added component test runner
+
+$ git status --short
+ m addons/rev_godot_core
+?? Scripts/VanguardAI/CurrentAI_updated_inputs.onnx
+?? Scripts/VanguardAI/vanguard_ai_with_currentselection_1.onnx
+?? Scripts/VanguardAI/vanguard_ai_with_currentselection_8.onnx
+?? component-tests-report.txt
+?? dotnet-fix-log.txt
+
+$ dotnet --list-sdks
+8.0.134 [/usr/lib/dotnet/sdk]
+9.0.124 [/usr/lib/dotnet/sdk]
+10.0.116 [/usr/lib/dotnet/sdk]
+GODOT_BIN wasn't set: using the path in .vscode/launch.json.
+GODOT_BIN=/media/rev/DATA/Program_Files_Linux/Godot_v4.5.1-stable_mono_linux_x86_64/Godot_v4.5.1-stable_mono_linux.x86_64
+
+$ timeout 60 /media/rev/DATA/Program_Files_Linux/Godot_v4.5.1-stable_mono_linux_x86_64/Godot_v4.5.1-stable_mono_linux.x86_64 --headless --version
+4.5.1.stable.mono.official.f62fdbde1
+
+===== VS Code =====
+
+$ code --version
+1.151.1
+5333c1dd678257d8b3d71cbd683e0923ad2d3d0d
+x64
+
+Installed .NET and Godot extensions:
+<email>
+<email>
+<email>
+<email>
+
+===== Build =====
+
+$ dotnet build Duel Creatures.csproj -c Debug -nologo -v quiet -consoleLoggerParameters:ErrorsOnly
+
+Build succeeded.
+    33 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:09.11
+
+===== Tests found =====
+
+$ dotnet test Duel Creatures.csproj --no-build --list-tests
+Test run for /media/rev/DATA/Users/Files/Works/Revya/%28%29 H/Duel Maidens/Arc Engine based/DuelCreatures/.godot/mono/temp/bin/Debug/Duel Creatures.dll (.NETCoreApp,Version=v9.0)
+VSTest version 18.0.2 (x64)
+
+The following Tests are available:
+    RefusesTooMany
+    ReportsLongPresses
+    ReportsTaps
+    ShowsAgain
+    ShowsCards
+    ShowsHowCardsAreTurned
+    AddsAtAPlace
+    AlignmentPlacesCards
+    CardsOverlapToFit
+    CardsSpreadOutAgain
+    CountsCards
+    DragsOnlyAllowed
+    FittingCardsDontOverlap
+    FixedRoomNeverChanges
+    HidesCards
+    KeepsItsHeight
+    ManyCardsFit
+    NextPlaceIsRight
+    OneMoreIsTemporary
+    RemovesByReference
+    RemovingAnotherFails
+    ResizingFitsAgain
+    RestingKeepsTheWidth
+    ScalesCards
+    StartsEmpty
+    Defaults
+    Draws
+    PicksMostSpecific
+    ArrivesAtItsPlace
+    BindingShowsTheZone
+    BindsAgain
+    BloomsWhenFull
+    FindsCardUnderPoint
+    FindsTopCard
+    HiddenStaysHidden
+    Highlights
+    PreviewIsReplaced
+    Previews
+    RaisesPresented
+    RefusesDrops
+    RefusesGestures
+    ReportsEmptySpace
+    ReportsLongPresses
+    ReportsTaps
+    SeveralLeave
+    ShowsTargeted
+    ShowsWhileHolding
+    SleevesEveryCard
+    TakesDrops
+    TellsItsCapacity
+    TurnsInPlace
+    UnknownChangeFails
+    UnknownLeavingFails
+
+===== Test run =====
+
+$ timeout 900 dotnet test Duel Creatures.csproj --no-build --settings Tests/.runsettings --logger console;verbosity=normal
+Test run for /media/rev/DATA/Users/Files/Works/Revya/%28%29 H/Duel Maidens/Arc Engine based/DuelCreatures/.godot/mono/temp/bin/Debug/Duel Creatures.dll (.NETCoreApp,Version=v9.0)
+VSTest version 18.0.2 (x64)
+
+Starting test execution, please wait...
+A total of 1 test files matched the specified pattern.
+[GdUnit4] VSTest Adapter: GdUnit4.TestAdapter 3.1.1.0 (64-bit .NET 9.0.23)
+[GdUnit4] Running on GdUnit4 test engine version: 5.1.0.0
+[GdUnit4] Discover tests from assembly: /media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/.godot/mono/temp/bin/Debug/Duel Creatures.dll
+[GdUnit4] Discover:  TestSuite CardDisplayTests with 6 TestCases found.
+[GdUnit4] Discover:  TestSuite CardLineTests with 19 TestCases found.
+[GdUnit4] Discover:  TestSuite MoveRulesTests with 3 TestCases found.
+[GdUnit4] Discover:  TestSuite ZoneViewTests with 25 TestCases found.
+[GdUnit4] Discover tests done, 4 TestSuites and total 53 Tests found.
+[GdUnit4] Set test session timeout to: 00:10:00
+[GdUnit4] Detected IDE Unknown
+[GdUnit4] [Duel Creatures] Starting tests for assembly: /media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/.godot/mono/temp/bin/Debug/Duel Creatures.dll
+[GdUnit4] [Duel Creatures] Search '.csproj' at /media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/.godot/mono/temp/bin/Debug/Duel Creatures.dll
+[GdUnit4] [Duel Creatures] Set current working directory to: /media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures
+[GdUnit4] [Duel Creatures] Installing GdUnit4TestRunner at
+[GdUnit4] [Duel Creatures] /media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/gdunit4_testadapter_v5
+[GdUnit4] [Duel Creatures] Running dotnet build to ensure dependencies are available...
+[GdUnit4] [Duel Creatures] dotnet/out: Build started 12/23/2026 16:12:34.
+[GdUnit4] [Duel Creatures] dotnet/out: 1>Project "/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/Duel Creatures.sln" on node 1 (Restore target(s)).
+[GdUnit4] [Duel Creatures] dotnet/out: 1>ValidateSolutionConfiguration:
+[GdUnit4] [Duel Creatures] dotnet/out: Building solution configuration "Debug|Any CPU".
+[GdUnit4] [Duel Creatures] dotnet/out: _GetAllRestoreProjectPathItems:
+[GdUnit4] [Duel Creatures] dotnet/out: Determining projects to restore...
+[GdUnit4] [Duel Creatures] dotnet/out: Restore:
+[GdUnit4] [Duel Creatures] dotnet/out: X.509 certificate chain validation will use the fallback certificate bundle at '/usr/lib/dotnet/sdk/10.0.116/trustedroots/codesignctl.pem'.
+[GdUnit4] [Duel Creatures] dotnet/out: X.509 certificate chain validation will use the fallback certificate bundle at '/usr/lib/dotnet/sdk/10.0.116/trustedroots/timestampctl.pem'.
+[GdUnit4] [Duel Creatures] dotnet/out: Assets file has not changed. Skipping assets file writing. Path: /media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/.godot/mono/temp/obj/project.assets.json
+[GdUnit4] [Duel Creatures] dotnet/out: Restored /media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/Duel Creatures.csproj (in 166 ms).
+[GdUnit4] [Duel Creatures] dotnet/out: NuGet Config files used:
+[GdUnit4] [Duel Creatures] dotnet/out: ~/.nuget/NuGet/NuGet.Config
+[GdUnit4] [Duel Creatures] dotnet/out: Feeds used:
+[GdUnit4] [Duel Creatures] dotnet/out: https://api.nuget.org/v3/index.json
+[GdUnit4] [Duel Creatures] dotnet/out: /usr/lib/dotnet/library-packs
+[GdUnit4] [Duel Creatures] dotnet/out: All projects are up-to-date for restore.
+[GdUnit4] [Duel Creatures] dotnet/out: 1>Done Building Project "/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/Duel Creatures.sln" (Restore target(s)).
+[GdUnit4] [Duel Creatures] dotnet/out: 1:2>Project "/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/Duel Creatures.sln" on node 1 (default targets).
+[GdUnit4] [Duel Creatures] dotnet/out: 1>ValidateSolutionConfiguration:
+[GdUnit4] [Duel Creatures] dotnet/out: Building solution configuration "Debug|Any CPU".
+[GdUnit4] [Duel Creatures] dotnet/out: 1:2>Project "/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/Duel Creatures.sln" (1:2) is building "/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/Duel Creatures.csproj" (2:6) on node 1 (default targets).
+[GdUnit4] [Duel Creatures] dotnet/out: 2>GenerateTargetFrameworkMonikerAttribute:
+[GdUnit4] [Duel Creatures] dotnet/out: Skipping target "GenerateTargetFrameworkMonikerAttribute" because all output files are up-to-date with respect to the input files.
+[GdUnit4] [Duel Creatures] dotnet/out: CoreGenerateAssemblyInfo:
+[GdUnit4] [Duel Creatures] dotnet/out: Skipping target "CoreGenerateAssemblyInfo" because all output files are up-to-date with respect to the input files.
+[GdUnit4] [Duel Creatures] dotnet/out: _GenerateSourceLinkFile:
+[GdUnit4] [Duel Creatures] dotnet/out: Source Link file '/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/.godot/mono/temp/obj/Debug/Duel Creatures.sourcelink.json' is up-to-date.
+[GdUnit4] [Duel Creatures] dotnet/out: CoreCompile:
+[GdUnit4] [Duel Creatures] dotnet/out: Setting DOTNET_ROOT to '/usr/lib/dotnet'
+[GdUnit4] [Duel Creatures] dotnet/out: /usr/lib/dotnet/sdk/10.0.116/Roslyn/bincore/csc /noconfig /unsafe- /checked- /nowarn:1701,1702,1701,1702 /fullpaths /nostdlib+ /errorreport:prompt /warn:9 /define:GODOT;GODOT_LINUXBSD;GODOT_PC;GODOT4;GODOT4_5;GODOT4_5_1;GODOT4_OR_GREATER;GODOT4_0_OR_GREATER;GODOT4_1_OR_GREATER;GODOT4_2_OR_GREATER;GODOT4_3_OR_GREATER;GODOT4_4_OR_GREATER;GODOT4_5_OR_GREATER;GODOT4_5_0_OR_GREATER;GODOT4_5_1_OR_GREATER;GDUNIT4NET_API_V5;TRACE;DEBUG;TOOLS;NET;NET9_0;NETCOREAPP;NET5_0_OR_GREATER;NET6_0_OR_GREATER;NET7_0_OR_GREATER;NET8_0_OR_GREATER;NET9_0_OR_GREATER;NETCOREAPP1_0_OR_GREATER;NETCOREAPP1_1_OR_GREATER;NETCOREAPP2_0_OR_GREATER;NETCOREAPP2_1_OR_GREATER;NETCOREAPP2_2_OR_GREATER;NETCOREAPP3_0_OR_GREATER;NETCOREAPP3_1_OR_GREATER /preferreduilang:en /highentropyva+ /nullable:enable /reference:/media/rev/DATA/Users/Files/Works/Revya/ArC/bin/Debug/net8.0/ArC.CardGames.dll /reference:/media/rev/DATA/Users/Files/Works/Revya/ArC/bin/Debug/net8.0/ArC.CardGames.Hololive.dll /reference:/media/rev/DATA/Users/Files/Works/Revya/ArC/bin/Debug/net8.0/ArC.CardGames.Vanguard.dll /reference:/media/rev/DATA/Users/Files/Works/Revya/ArC/bin/Debug/net8.0/ArC.CardGames.WeissSchwarz.dll /reference:/media/rev/DATA/Users/Files/Works/Revya/ArC/bin/Debug/net8.0/ArC.CardGames.YuGiOh.dll /reference:/media/rev/DATA/Users/Files/Works/Revya/ArC/bin/Debug/net8.0/ArC.Common.dll /reference:/media/rev/DATA/Users/Files/Works/Revya/ArC/bin/Debug/net9.0/ArC.VanguardAI.dll /reference:~/.nuget/packages/gdunit4.test.adapter/3.1.1/lib/net9.0/GdUnit4.TestAdapter.dll /reference:~/.nuget/packages/gdunit4.api/5.1.0-rc5/lib/net9.0/GdUnit4Api.dll /reference:~/.nuget/packages/godotsharp/4.5.1/lib/net8.0/GodotSharp.dll /reference:~/.nuget/packages/godotsharpeditor/4.5.1/lib/net8.0/GodotSharpEditor.dll /reference:~/.nuget/packages/messagepack.annotations/3.1.4/lib/netstandard2.0/MessagePack.Annotations.dll /reference:~/.nuget/packages/messagepack/3.1.4/lib/net9.0/MessagePack.dll /reference:~/.nuget/packages/microsoft.bcl.asyncinterfaces/9.0.0/lib/netstandard2.1/Microsoft.Bcl.AsyncInterfaces.dll /reference:~/.nuget/packages/microsoft.codeanalysis.csharp/5.0.0/lib/net9.0/Microsoft.CodeAnalysis.CSharp.dll /reference:~/.nuget/packages/microsoft.codeanalysis.csharp.workspaces/5.0.0/lib/net9.0/Microsoft.CodeAnalysis.CSharp.Workspaces.dll /reference:~/.nuget/packages/microsoft.codeanalysis.common/5.0.0/lib/net9.0/Microsoft.CodeAnalysis.dll /reference:~/.nuget/packages/microsoft.codeanalysis.visualbasic/5.0.0/lib/net9.0/Microsoft.CodeAnalysis.VisualBasic.dll /reference:~/.nuget/packages/microsoft.codeanalysis.visualbasic.workspaces/5.0.0/lib/net9.0/Microsoft.CodeAnalysis.VisualBasic.Workspaces.dll /reference:~/.nuget/packages/microsoft.codeanalysis.workspaces.common/5.0.0/lib/net9.0/Microsoft.CodeAnalysis.Workspaces.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/Microsoft.CSharp.dll /reference:~/.nuget/packages/microsoft.ml.onnxruntime.managed/1.30.0/lib/net8.0/Microsoft.ML.OnnxRuntime.dll /reference:~/.nuget/packages/microsoft.testplatform.adapterutilities/18.0.1/lib/net9.0/Microsoft.TestPlatform.AdapterUtilities.dll /reference:~/.nuget/packages/microsoft.testplatform.testhost/18.0.0/lib/net8.0/Microsoft.TestPlatform.CommunicationUtilities.dll /reference:~/.nuget/packages/microsoft.testplatform.objectmodel/18.0.1/lib/net8.0/Microsoft.TestPlatform.CoreUtilities.dll /reference:~/.nuget/packages/microsoft.testplatform.testhost/18.0.0/lib/net8.0/Microsoft.TestPlatform.CrossPlatEngine.dll /reference:~/.nuget/packages/microsoft.testplatform.objectmodel/18.0.1/lib/net8.0/Microsoft.TestPlatform.PlatformAbstractions.dll /reference:~/.nuget/packages/microsoft.testplatform.testhost/18.0.0/lib/net8.0/Microsoft.TestPlatform.Utilities.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/Microsoft.VisualBasic.Core.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/Microsoft.VisualBasic.dll /reference:~/.nuget/packages/microsoft.codecoverage/18.0.0/lib/net8.0/Microsoft.VisualStudio.CodeCoverage.Shim.dll /reference:~/.nuget/packages/microsoft.testplatform.testhost/18.0.0/lib/net8.0/Microsoft.VisualStudio.TestPlatform.Common.dll /reference:~/.nuget/packages/microsoft.testplatform.objectmodel/18.0.1/lib/net8.0/Microsoft.VisualStudio.TestPlatform.ObjectModel.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/Microsoft.Win32.Primitives.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/Microsoft.Win32.Registry.dll /reference:~/.nuget/packages/mono.cecil/0.11.6/lib/netstandard2.0/Mono.Cecil.dll /reference:~/.nuget/packages/mono.cecil/0.11.6/lib/netstandard2.0/Mono.Cecil.Mdb.dll /reference:~/.nuget/packages/mono.cecil/0.11.6/lib/netstandard2.0/Mono.Cecil.Pdb.dll /reference:~/.nuget/packages/mono.cecil/0.11.6/lib/netstandard2.0/Mono.Cecil.Rocks.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/mscorlib.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/netstandard.dll /reference:~/.nuget/packages/newtonsoft.json/13.0.4/lib/net6.0/Newtonsoft.Json.dll /reference:"/media/rev/DATA/Users/Files/Works/Godot Libraries/Rev Godot Core/.godot/mono/temp/bin/Debug/RevGodotCore.dll" /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.AppContext.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Buffers.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Collections.Concurrent.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Collections.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Collections.Immutable.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Collections.NonGeneric.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Collections.Specialized.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.ComponentModel.Annotations.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.ComponentModel.DataAnnotations.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.ComponentModel.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.ComponentModel.EventBasedAsync.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.ComponentModel.Primitives.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.ComponentModel.TypeConverter.dll /reference:~/.nuget/packages/system.composition.attributedmodel/9.0.0/lib/net9.0/System.Composition.AttributedModel.dll /reference:~/.nuget/packages/system.composition.convention/9.0.0/lib/net9.0/System.Composition.Convention.dll /reference:~/.nuget/packages/system.composition.hosting/9.0.0/lib/net9.0/System.Composition.Hosting.dll /reference:~/.nuget/packages/system.composition.runtime/9.0.0/lib/net9.0/System.Composition.Runtime.dll /reference:~/.nuget/packages/system.composition.typedparts/9.0.0/lib/net9.0/System.Composition.TypedParts.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Configuration.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Console.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Core.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Data.Common.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Data.DataSetExtensions.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Data.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Diagnostics.Contracts.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Diagnostics.Debug.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Diagnostics.DiagnosticSource.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Diagnostics.FileVersionInfo.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Diagnostics.Process.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Diagnostics.StackTrace.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Diagnostics.TextWriterTraceListener.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Diagnostics.Tools.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Diagnostics.TraceSource.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Diagnostics.Tracing.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Drawing.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Drawing.Primitives.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Dynamic.Runtime.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Formats.Asn1.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Formats.Tar.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Globalization.Calendars.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Globalization.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Globalization.Extensions.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.IO.Compression.Brotli.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.IO.Compression.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.IO.Compression.FileSystem.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.IO.Compression.ZipFile.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.IO.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.IO.FileSystem.AccessControl.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.IO.FileSystem.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.IO.FileSystem.DriveInfo.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.IO.FileSystem.Primitives.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.IO.FileSystem.Watcher.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.IO.IsolatedStorage.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.IO.MemoryMappedFiles.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.IO.Pipelines.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.IO.Pipes.AccessControl.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.IO.Pipes.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.IO.UnmanagedMemoryStream.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Linq.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Linq.Expressions.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Linq.Parallel.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Linq.Queryable.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Memory.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Net.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Net.Http.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Net.Http.Json.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Net.HttpListener.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Net.Mail.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Net.NameResolution.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Net.NetworkInformation.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Net.Ping.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Net.Primitives.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Net.Quic.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Net.Requests.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Net.Security.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Net.ServicePoint.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Net.Sockets.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Net.WebClient.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Net.WebHeaderCollection.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Net.WebProxy.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Net.WebSockets.Client.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Net.WebSockets.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Numerics.dll /reference:~/.nuget/packages/system.numerics.tensors/9.0.0/lib/net9.0/System.Numerics.Tensors.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Numerics.Vectors.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.ObjectModel.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Reflection.DispatchProxy.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Reflection.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Reflection.Emit.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Reflection.Emit.ILGeneration.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Reflection.Emit.Lightweight.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Reflection.Extensions.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Reflection.Metadata.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Reflection.Primitives.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Reflection.TypeExtensions.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Resources.Reader.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Resources.ResourceManager.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Resources.Writer.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Runtime.CompilerServices.Unsafe.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Runtime.CompilerServices.VisualC.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Runtime.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Runtime.Extensions.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Runtime.Handles.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Runtime.InteropServices.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Runtime.InteropServices.JavaScript.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Runtime.InteropServices.RuntimeInformation.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Runtime.Intrinsics.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Runtime.Loader.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Runtime.Numerics.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Runtime.Serialization.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Runtime.Serialization.Formatters.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Runtime.Serialization.Json.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Runtime.Serialization.Primitives.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Runtime.Serialization.Xml.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Security.AccessControl.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Security.Claims.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Security.Cryptography.Algorithms.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Security.Cryptography.Cng.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Security.Cryptography.Csp.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Security.Cryptography.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Security.Cryptography.Encoding.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Security.Cryptography.OpenSsl.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Security.Cryptography.Primitives.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Security.Cryptography.X509Certificates.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Security.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Security.Principal.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Security.Principal.Windows.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Security.SecureString.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.ServiceModel.Web.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.ServiceProcess.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Text.Encoding.CodePages.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Text.Encoding.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Text.Encoding.Extensions.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Text.Encodings.Web.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Text.Json.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Text.RegularExpressions.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Threading.Channels.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Threading.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Threading.Overlapped.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Threading.Tasks.Dataflow.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Threading.Tasks.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Threading.Tasks.Extensions.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Threading.Tasks.Parallel.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Threading.Thread.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Threading.ThreadPool.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Threading.Timer.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Transactions.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Transactions.Local.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.ValueTuple.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Web.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Web.HttpUtility.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Windows.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Xml.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Xml.Linq.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Xml.ReaderWriter.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Xml.Serialization.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Xml.XDocument.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Xml.XmlDocument.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Xml.XmlSerializer.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Xml.XPath.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Xml.XPath.XDocument.dll /reference:~/.nuget/packages/microsoft.testplatform.testhost/18.0.0/lib/net8.0/testhost.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/WindowsBase.dll /reference:~/.nuget/packages/yamldotnet/16.3.0/lib/net8.0/YamlDotNet.dll /debug+ /debug:portable /filealign:512 /optimize- /out:"/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/.godot/mono/temp/obj/Debug/Duel Creatures.dll" /refout:"/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/.godot/mono/temp/obj/Debug/refint/Duel Creatures.dll" /target:exe /warnaserror- /utf8output /deterministic+ /sourcelink:"/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/.godot/mono/temp/obj/Debug/Duel Creatures.sourcelink.json" /langversion:14 /embed:gdunit4_testadapter_v5/GdUnit4TestRunnerScene.cs /embed:~/.nuget/packages/microsoft.net.test.sdk/18.0.0/build/net8.0/Microsoft.NET.Test.Sdk.Program.cs /embed:"/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/.godot/mono/temp/obj/Debug/.NETCoreApp,Version=v9.0.AssemblyAttributes.cs" /embed:"/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/.godot/mono/temp/obj/Debug/Duel Creatures.AssemblyInfo.cs" /analyzerconfig:"/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/.editorconfig" /analyzerconfig:"/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/.godot/mono/temp/obj/Debug/Duel Creatures.GeneratedMSBuildEditorConfig.editorconfig" /analyzerconfig:/usr/lib/dotnet/sdk/10.0.116/Sdks/Microsoft.NET.Sdk/analyzers/build/config/analysislevel_9_default.globalconfig /analyzer:/usr/lib/dotnet/sdk/10.0.116/Sdks/Microsoft.NET.Sdk/targets/../analyzers/Microsoft.CodeAnalysis.CSharp.NetAnalyzers.dll /analyzer:/usr/lib/dotnet/sdk/10.0.116/Sdks/Microsoft.NET.Sdk/targets/../analyzers/Microsoft.CodeAnalysis.NetAnalyzers.dll /analyzer:~/.nuget/packages/godot.sourcegenerators/4.5.1/analyzers/dotnet/cs/Godot.SourceGenerators.dll /analyzer:~/.nuget/packages/messagepackanalyzer/3.1.4/analyzers/roslyn4.3/cs/MessagePack.Analyzers.CodeFixes.dll /analyzer:~/.nuget/packages/messagepackanalyzer/3.1.4/analyzers/roslyn4.3/cs/MessagePack.SourceGenerator.dll /analyzer:~/.nuget/packages/microsoft.codeanalysis.analyzers/3.11.0/analyzers/dotnet/cs/Microsoft.CodeAnalysis.Analyzers.dll /analyzer:~/.nuget/packages/microsoft.codeanalysis.analyzers/3.11.0/analyzers/dotnet/cs/Microsoft.CodeAnalysis.CSharp.Analyzers.dll /analyzer:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/analyzers/dotnet/cs/Microsoft.Interop.ComInterfaceGenerator.dll /analyzer:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/analyzers/dotnet/cs/Microsoft.Interop.JavaScript.JSImportGenerator.dll /analyzer:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/analyzers/dotnet/cs/Microsoft.Interop.LibraryImportGenerator.dll /analyzer:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/analyzers/dotnet/cs/Microsoft.Interop.SourceGeneration.dll /analyzer:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/analyzers/dotnet/cs/System.Text.Json.SourceGeneration.dll /analyzer:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/analyzers/dotnet/cs/System.Text.RegularExpressions.Generator.dll addons/rev_godot_core/Autoloads/RevDataManager.cs addons/rev_godot_core/Components/DragScrollContainer.cs addons/rev_godot_core/Components/GestureDetector.cs addons/rev_godot_core/Components/HBoxNodeContainer.cs addons/rev_godot_core/Components/HFlowNodeContainer.cs addons/rev_godot_core/Components/NodeContainer.cs addons/rev_godot_core/Components/UnderPointer.cs addons/rev_godot_core/Components/VBoxNodeContainer.cs addons/rev_godot_core/RevGodotCore.cs addons/rev_godot_core/Scenes/LabelValueContainer.cs addons/rev_godot_core/Scenes/RevGodotCoreSceneFactory.cs addons/rev_godot_core/Scenes/SlotSelectorDialog.cs addons/rev_godot_core/Scenes/Table.cs addons/rev_godot_core/Vfx/BloomScreen.cs Autoloads/Data/CardPools.cs Autoloads/Data/PlayerDecks.cs Autoloads/Data/PlayerGacha.cs Autoloads/Data/PlayerProfiles.cs Autoloads/Data/PlayerSleeves.cs Autoloads/DataManager.cs Autoloads/GUIManager.cs Cards/CardCatalog.cs Cards/CardFactory.cs Cards/CardPoolValidator.cs Cards/CardRegistry.cs Cards/Clan.cs Cards/HololiveDeckFactory.cs Cards/VanguardDeckFactory.cs Cards/VanguardDeckRules.cs Cards/WeissSchwarzDeckFactory.cs Cards/YuGiOhDeckFactory.cs Constants/Rewards.cs Constants/SizeConstants.cs Data/MessagePackObjects/CardData.cs Data/MessagePackObjects/CardPool.cs Data/MessagePackObjects/DeckInfo.cs Data/MessagePackObjects/DeckList.cs Data/MessagePackObjects/GachaBox.cs Data/MessagePackObjects/Profile.cs Data/MessagePackObjects/ProfileResources.cs Data/Resources/CardGameStyle.cs Data/Resources/ColorSleeveInfo.cs Data/Resources/SleeveInfo.cs Data/Resources/TextureSleeveInfo.cs DataGenerators/DataGenerator.cs DataGenerators/ProfileEditor.cs DebugBoardRunner/BotSessionView.cs DebugBoardRunner/HololiveBotSession.cs DebugBoardRunner/LayoutWatch.cs DebugBoardRunner/VanguardBotSession.cs DebugBoardRunner/WeissSchwarzBotSession.cs DebugBoardRunner/YuGiOhBotSession.cs DebugBoardRunner/ZoneCheck.cs Gacha/GachaConfig.cs Gacha/GachaService.cs Gacha/GachaSet.cs Gacha/GachaSetValidator.cs Gacha/Rarity.cs Games/CardGames.cs Games/Hololive/Board/HololiveBattleLines.cs Games/Hololive/Board/HololiveBoardView.cs Games/Hololive/Board/HololiveInputProvider.cs Games/Hololive/Board/HololiveSession.cs Games/Hololive/Board/MemberStates.cs Games/Hololive/Cards/CheerPill.cs Games/Hololive/Cards/DamageBadge.cs Games/Hololive/Cards/HololiveCardComponent.cs Games/Hololive/Cards/MemberState.cs Games/Hololive/HUD/CardDetails/HololiveArtsPart.cs Games/Hololive/HUD/CardDetails/HololiveBatonPassPart.cs Games/Hololive/HUD/CardDetails/HololiveCardDetails.cs Games/Hololive/HUD/CardDetails/HololiveInspectedCard.cs Games/Hololive/HUD/Prompts/HololiveCardTags.cs Games/Hololive/Input/HololiveInput.cs Games/Hololive/Input/Strategies/Phases/HololiveMainPhaseStrategy.cs Games/Hololive/Input/Strategies/Phases/HololivePerformanceStrategy.cs Games/Hololive/Input/Strategies/Questions/HololiveCheerStrategy.cs Games/Hololive/Input/Strategies/Questions/HololiveLifeCheerStrategy.cs Games/Hololive/Input/Strategies/Questions/HololiveMulliganStrategy.cs Games/Hololive/Input/Strategies/Questions/HololiveNewCenterStrategy.cs Games/Hololive/Input/Strategies/Questions/HololiveRedrawStrategy.cs Games/Hololive/Setup/HololiveOpponents.cs Games/Shared/Audio/AudioBalancer.cs Games/Shared/Audio/BoardSounds.cs Games/Shared/Audio/CommonSfx.cs Games/Shared/Audio/SfxBus.cs Games/Shared/Audio/SfxPlayer.cs Games/Shared/Board/BoardSleeves.cs Games/Shared/Board/BoardView.cs Games/Shared/Board/Driver/ArcDriver.cs Games/Shared/Board/Driver/BoardBinder.cs Games/Shared/Board/Driver/MoveRules.cs Games/Shared/Board/Driver/ShownZones.cs Games/Shared/Board/DropChoicesOverlay.cs Games/Shared/Board/GameSessionView.cs Games/Shared/Board/ICardsUnderPointer.cs Games/Shared/Board/InputProvider.cs Games/Shared/Board/IZoneView.cs Games/Shared/Board/PlayAreaView.cs Games/Shared/Board/SessionLoop.cs Games/Shared/Board/ZoneChanges.cs Games/Shared/Board/ZoneInput.cs Games/Shared/Board/ZoneLayout.cs Games/Shared/Board/ZoneLinesLayer.cs Games/Shared/Board/ZonePresentation.cs Games/Shared/Board/Zones/CardBox.cs Games/Shared/Board/Zones/CardSlot.cs Games/Shared/Board/Zones/ShowWhileHolding.cs Games/Shared/Board/Zones/StackZone.cs Games/Shared/Board/Zones/ZoneView.cs Games/Shared/Cards/Card.cs Games/Shared/Cards/CardBaseComponent.cs Games/Shared/Cards/CardDrag.cs Games/Shared/Cards/CardFaceIcon.cs Games/Shared/Cards/CardFacePanel.cs Games/Shared/Cards/CardFaceText.cs Games/Shared/Cards/CardScenes.cs Games/Shared/Cards/CardStyles.cs Games/Shared/Cards/ICardFacePart.cs Games/Shared/Cards/TurnedArt.cs Games/Shared/Components/BackgroundRect.cs Games/Shared/Components/CardContainer.cs Games/Shared/Components/CardRotationContainer.cs Games/Shared/Components/ChoiceDialog.cs Games/Shared/Components/QuarterTurnContainer.cs Games/Shared/Contracts/ICardLocation.cs Games/Shared/HUD/CardDetails/ActivationListPart.cs Games/Shared/HUD/CardDetails/CardCommandsPart.cs Games/Shared/HUD/CardDetails/CardDetail.cs Games/Shared/HUD/CardDetails/CardDetailsFooter.cs Games/Shared/HUD/CardDetails/CardDetailsView.cs Games/Shared/HUD/CardDetails/CardInspector.cs Games/Shared/HUD/CardDetails/CardNamePart.cs Games/Shared/HUD/CardDetails/CardTextWriter.cs Games/Shared/HUD/CardDetails/DetailAction.cs Games/Shared/HUD/CardDetails/GrantedSkillsPart.cs Games/Shared/HUD/CardDetails/ISkillTextInterpreter.cs Games/Shared/HUD/CardDetails/KeywordPopup.cs Games/Shared/HUD/CardDetails/PrintedTextInterpreter.cs Games/Shared/HUD/CardDetails/SkillListPart.cs Games/Shared/HUD/CardDetails/SkillTextPart.cs Games/Shared/HUD/CardDetailsOverlay.cs Games/Shared/HUD/CardList.cs Games/Shared/HUD/CardListPanel.cs Games/Shared/HUD/ChevronIndicator.cs Games/Shared/HUD/CoinFlip/CoinFlip.cs Games/Shared/HUD/CoinFlip/CoinSide.cs Games/Shared/HUD/DiceRoll/DiceRollPanel.cs Games/Shared/HUD/DropArea.cs Games/Shared/HUD/GameOverDialog.cs Games/Shared/HUD/ICollapsiblePrompt.cs Games/Shared/HUD/PhaseLabel.cs Games/Shared/HUD/PressArea.cs Games/Shared/HUD/PromptLayer.cs Games/Shared/HUD/Prompts/CardArrangeScreen.cs Games/Shared/HUD/Prompts/CardChoice.cs Games/Shared/HUD/Prompts/CardChoiceOption.cs Games/Shared/HUD/Prompts/CardChoicePanel.cs Games/Shared/HUD/Prompts/CardIndicators.cs Games/Shared/HUD/Prompts/CardPromptScreen.cs Games/Shared/HUD/Prompts/CardSelection.cs Games/Shared/HUD/Prompts/CardSelectRequest.cs Games/Shared/HUD/Prompts/CardSelectScreen.cs Games/Shared/HUD/Prompts/CardTag.cs Games/Shared/HUD/Prompts/CardTagView.cs Games/Shared/HUD/Prompts/DetailsSpace.cs Games/Shared/HUD/Prompts/FacingIndicator.cs Games/Shared/HUD/Prompts/FacingMark.cs Games/Shared/HUD/Prompts/FieldSelect/CardOnCardDrop.cs Games/Shared/HUD/Prompts/FieldSelect/EnlargedField.cs Games/Shared/HUD/Prompts/FieldSelect/FieldFocus.cs Games/Shared/HUD/Prompts/FieldSelect/FieldSelectScreen.cs Games/Shared/HUD/Prompts/FieldSelect/IFieldFit.cs Games/Shared/HUD/Prompts/FieldSelect/Strategies/CardPlacingStrategy.cs Games/Shared/HUD/Prompts/FieldSelect/Strategies/FieldCardPickingStrategy.cs Games/Shared/HUD/Prompts/FieldSelect/Strategies/FieldSelectStrategy.cs Games/Shared/HUD/Prompts/FieldSelect/Strategies/GroupPlacingStrategy.cs Games/Shared/HUD/Prompts/FieldSelect/Strategies/PickingStrategy.cs Games/Shared/HUD/Prompts/FieldSelect/Strategies/ZonePickingStrategy.cs Games/Shared/HUD/Prompts/InputScreen.cs Games/Shared/HUD/Prompts/InputScreens.cs Games/Shared/HUD/Prompts/PromptButton.cs Games/Shared/HUD/Prompts/PromptButtons.cs Games/Shared/HUD/Prompts/PromptHeader.cs Games/Shared/HUD/Prompts/SelectableCard.cs Games/Shared/HUD/Prompts/SelectionBadge.cs Games/Shared/HUD/Prompts/SelectionGrid.cs Games/Shared/HUD/Prompts/StatView.cs Games/Shared/HUD/Prompts/SwipeUpOption.cs Games/Shared/HUD/Prompts/SwipeUpPicker.cs Games/Shared/HUD/ResolvingSkillDetails.cs Games/Shared/HUD/ResolvingSkills.cs Games/Shared/HUD/TurnLabel.cs Games/Shared/HUD/TurnOrder/TurnOrder.cs Games/Shared/HUD/TurnOrder/TurnOrderIntro.cs Games/Shared/Input/AimChoicesOverlay.cs Games/Shared/Input/AimIndicatorLayer.cs Games/Shared/Input/BoardButtonView.cs Games/Shared/Input/GameInput.cs Games/Shared/Input/Gestures.cs Games/Shared/Input/InputBoard.cs Games/Shared/Input/InputHintLabel.cs Games/Shared/Input/InputScope.cs Games/Shared/Input/Offered.cs Games/Shared/Input/Prompts.cs Games/Shared/Input/Refs.cs Games/Shared/Input/SkillActivationArea.cs Games/Shared/Input/Strategies/Questions/ButtonQuestionStrategy.cs Games/Shared/Input/Strategies/Questions/CardByZoneQuestionStrategy.cs Games/Shared/Input/Strategies/Questions/CardScreenQuestionStrategy.cs Games/Shared/Input/Strategies/Questions/FieldCardQuestionStrategy.cs Games/Shared/Input/Strategies/Questions/IConfirmationStrategy.cs Games/Shared/Input/Strategies/Questions/IQuestionStrategy.cs Games/Shared/Input/Strategies/Questions/QuestionRouter.cs Games/Shared/Input/Strategies/Questions/SkillConfirmationStrategy.cs Games/Shared/Input/Strategies/Questions/SkillOptionQuestionStrategy.cs Games/Shared/Input/Strategies/Questions/SkillOrderQuestionStrategy.cs Games/Shared/Input/Strategies/Questions/YesNoConfirmationStrategy.cs Games/Shared/Input/Strategies/Questions/ZoneQuestionStrategy.cs Games/Shared/Input/UnansweredQuestion.cs Games/Shared/Presentation/AnimationSpec.cs Games/Shared/Presentation/CardFlightLayer.cs Games/Shared/Presentation/CardMotion.cs Games/Shared/Presentation/CardPath.cs Games/Shared/Presentation/CardPlacement.cs Games/Shared/Presentation/CardSightings.cs Games/Shared/Presentation/DefaultPresentation.cs Games/Shared/Presentation/GamePresentation.cs Games/Shared/Presentation/PresentationConfig.cs Games/Shared/Presentation/Presenter.cs Games/Shared/Presentation/SfxSpacing.cs Games/Shared/Vfx/AttackIndicator.cs Games/Shared/Zones/CardArea.cs Games/Shared/Zones/CardDisplay.cs Games/Shared/Zones/CardHolder.cs Games/Shared/Zones/CardLine.cs Games/Shared/Zones/CardVerticalStack.cs Games/Vanguard/Board/VanguardBattleLines.cs Games/Vanguard/Board/VanguardBoardView.cs Games/Vanguard/Board/VanguardInputProvider.cs Games/Vanguard/Board/VanguardPlayAreaView.cs Games/Vanguard/Board/VanguardSession.cs Games/Vanguard/Board/Zones/GuardianShields.cs Games/Vanguard/Board/Zones/UnitCircleZone.cs Games/Vanguard/Board/Zones/UnitStats.cs Games/Vanguard/Cards/CardView.cs Games/Vanguard/Cards/VanguardCardComponent.cs Games/Vanguard/HUD/CardDetailParts/VanguardCardDetails.cs Games/Vanguard/HUD/Prompts/VanguardBattleSummary.cs Games/Vanguard/HUD/Prompts/VanguardCardTags.cs Games/Vanguard/HUD/Prompts/VanguardGuardScreen.cs Games/Vanguard/HUD/Prompts/VanguardTriggerSelectScreen.cs Games/Vanguard/Input/Strategies/Phases/VanguardAttackPhaseStrategy.cs Games/Vanguard/Input/Strategies/Phases/VanguardMainPhaseStrategy.cs Games/Vanguard/Input/Strategies/Phases/VanguardRidePhaseStrategy.cs Games/Vanguard/Input/Strategies/Questions/CounterBlastStrategy.cs Games/Vanguard/Input/Strategies/Questions/CounterChargeStrategy.cs Games/Vanguard/Input/Strategies/Questions/HealStrategy.cs Games/Vanguard/Input/Strategies/Questions/VanguardMulliganStrategy.cs Games/Vanguard/Input/Strategies/Questions/VanguardTriggerStrategy.cs Games/Vanguard/Input/VanguardGuardPrompt.cs Games/Vanguard/Input/VanguardInput.cs Games/Vanguard/Setup/GodotLogger.cs Games/Vanguard/Setup/VanguardOpponents.cs Games/Vanguard/VanguardPresentation.cs Games/WeissSchwarz/Board/WeissSchwarzBoardView.cs Games/WeissSchwarz/Board/WeissSchwarzInputProvider.cs Games/WeissSchwarz/Board/WeissSchwarzSession.cs Games/WeissSchwarz/Cards/WeissSchwarzCardComponent.cs Games/WeissSchwarz/HUD/Prompts/WeissSchwarzCardTags.cs Games/WeissSchwarz/HUD/WeissSchwarzCardDetails.cs Games/WeissSchwarz/Input/Strategies/Phases/WeissSchwarzAttackPhaseStrategy.cs Games/WeissSchwarz/Input/Strategies/Phases/WeissSchwarzClimaxPhaseStrategy.cs Games/WeissSchwarz/Input/Strategies/Phases/WeissSchwarzMainPhaseStrategy.cs Games/WeissSchwarz/Input/Strategies/Questions/WeissSchwarzMulliganStrategy.cs Games/WeissSchwarz/Input/WeissSchwarzCounterStepPrompt.cs Games/WeissSchwarz/Input/WeissSchwarzInput.cs Games/WeissSchwarz/WeissSchwarzPresentation.cs Games/YuGiOh/Board/YuGiOhActivations.cs Games/YuGiOh/Board/YuGiOhBattleLines.cs Games/YuGiOh/Board/YuGiOhInputProvider.cs Games/YuGiOh/Board/YuGiOhPlayAreaComponent.cs Games/YuGiOh/Cards/YuGiOhCardComponent.cs Games/YuGiOh/HUD/CardDetails/YuGiOhCardDetails.cs Games/YuGiOh/HUD/LifePointsLabel.cs Games/YuGiOh/HUD/Prompts/YuGiOhCardTags.cs Games/YuGiOh/HUD/Prompts/YuGiOhSwipeUpPicker.cs Games/YuGiOh/Input/AlternativeSummonSkill.cs Games/YuGiOh/Input/Strategies/Phases/YuGiOhBattlePhaseStrategy.cs Games/YuGiOh/Input/Strategies/Phases/YuGiOhMainPhaseStrategy.cs Games/YuGiOh/Input/Strategies/Questions/YuGiOhBattlePositionStrategy.cs Games/YuGiOh/Input/Strategies/Questions/YuGiOhCardConfirmationStrategy.cs Games/YuGiOh/Input/Strategies/Questions/YuGiOhCardNameStrategy.cs Games/YuGiOh/Input/Strategies/Questions/YuGiOhPlayUnitStrategy.cs Games/YuGiOh/Input/YuGiOhInput.cs Games/YuGiOh/Input/YuGiOhResponsesPrompt.cs Games/YuGiOh/Setup/YuGiOhOpponents.cs Games/YuGiOh/YuGiOhBoardView.cs Games/YuGiOh/YuGiOhPresentation.cs Games/YuGiOh/YuGiOhSession.cs gdunit4_testadapter_v5/GdUnit4TestRunnerScene.cs Screens/DeckBuilder/VanguardCardInfo.cs Screens/DeckBuilder/VanguardDeckBuilderScreen.cs Screens/DeckBuilder/VanguardDeckList.cs Screens/Gacha/GachaCardSlot.cs Screens/Gacha/GachaScreen.cs Screens/Gacha/PackOpening.cs Screens/Gacha/RarityAura.cs Screens/GameTabs/GameTab.cs Screens/GameTabs/HololiveTab.cs Screens/GameTabs/IDeckChoice.cs Screens/GameTabs/PickingGameTab.cs Screens/GameTabs/VanguardTab.cs Screens/GameTabs/YuGiOhTab.cs Screens/MainScreen.cs Scripts/Helpers/SessionHelper.cs Tests/Components/CardDisplayTests.cs Tests/Components/CardLineTests.cs Tests/Components/ComponentTestBase.cs Tests/Components/MoveRulesTests.cs Tests/Components/TestZone.cs Tests/Components/ZoneViewTests.cs ~/.nuget/packages/microsoft.net.test.sdk/18.0.0/build/net8.0/Microsoft.NET.Test.Sdk.Program.cs "/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/.godot/mono/temp/obj/Debug/.NETCoreApp,Version=v9.0.AssemblyAttributes.cs" "/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/.godot/mono/temp/obj/Debug/Duel Creatures.AssemblyInfo.cs" /warnaserror+:NU1605,SYSLIB0011
+[GdUnit4] [Duel Creatures] dotnet/out: Compilation request Duel Creatures (net9.0), PathToTool=/usr/lib/dotnet/sdk/10.0.116/Roslyn/bincore/csc
+[GdUnit4] [Duel Creatures] dotnet/out: CommandLine = ' /noconfig'
+[GdUnit4] [Duel Creatures] dotnet/out: BuildResponseFile = '/unsafe- /checked- /nowarn:1701,1702,1701,1702 /fullpaths /nostdlib+ /errorreport:prompt /warn:9 /define:GODOT;GODOT_LINUXBSD;GODOT_PC;GODOT4;GODOT4_5;GODOT4_5_1;GODOT4_OR_GREATER;GODOT4_0_OR_GREATER;GODOT4_1_OR_GREATER;GODOT4_2_OR_GREATER;GODOT4_3_OR_GREATER;GODOT4_4_OR_GREATER;GODOT4_5_OR_GREATER;GODOT4_5_0_OR_GREATER;GODOT4_5_1_OR_GREATER;GDUNIT4NET_API_V5;TRACE;DEBUG;TOOLS;NET;NET9_0;NETCOREAPP;NET5_0_OR_GREATER;NET6_0_OR_GREATER;NET7_0_OR_GREATER;NET8_0_OR_GREATER;NET9_0_OR_GREATER;NETCOREAPP1_0_OR_GREATER;NETCOREAPP1_1_OR_GREATER;NETCOREAPP2_0_OR_GREATER;NETCOREAPP2_1_OR_GREATER;NETCOREAPP2_2_OR_GREATER;NETCOREAPP3_0_OR_GREATER;NETCOREAPP3_1_OR_GREATER /preferreduilang:en /highentropyva+ /nullable:enable /reference:/media/rev/DATA/Users/Files/Works/Revya/ArC/bin/Debug/net8.0/ArC.CardGames.dll /reference:/media/rev/DATA/Users/Files/Works/Revya/ArC/bin/Debug/net8.0/ArC.CardGames.Hololive.dll /reference:/media/rev/DATA/Users/Files/Works/Revya/ArC/bin/Debug/net8.0/ArC.CardGames.Vanguard.dll /reference:/media/rev/DATA/Users/Files/Works/Revya/ArC/bin/Debug/net8.0/ArC.CardGames.WeissSchwarz.dll /reference:/media/rev/DATA/Users/Files/Works/Revya/ArC/bin/Debug/net8.0/ArC.CardGames.YuGiOh.dll /reference:/media/rev/DATA/Users/Files/Works/Revya/ArC/bin/Debug/net8.0/ArC.Common.dll /reference:/media/rev/DATA/Users/Files/Works/Revya/ArC/bin/Debug/net9.0/ArC.VanguardAI.dll /reference:~/.nuget/packages/gdunit4.test.adapter/3.1.1/lib/net9.0/GdUnit4.TestAdapter.dll /reference:~/.nuget/packages/gdunit4.api/5.1.0-rc5/lib/net9.0/GdUnit4Api.dll /reference:~/.nuget/packages/godotsharp/4.5.1/lib/net8.0/GodotSharp.dll /reference:~/.nuget/packages/godotsharpeditor/4.5.1/lib/net8.0/GodotSharpEditor.dll /reference:~/.nuget/packages/messagepack.annotations/3.1.4/lib/netstandard2.0/MessagePack.Annotations.dll /reference:~/.nuget/packages/messagepack/3.1.4/lib/net9.0/MessagePack.dll /reference:~/.nuget/packages/microsoft.bcl.asyncinterfaces/9.0.0/lib/netstandard2.1/Microsoft.Bcl.AsyncInterfaces.dll /reference:~/.nuget/packages/microsoft.codeanalysis.csharp/5.0.0/lib/net9.0/Microsoft.CodeAnalysis.CSharp.dll /reference:~/.nuget/packages/microsoft.codeanalysis.csharp.workspaces/5.0.0/lib/net9.0/Microsoft.CodeAnalysis.CSharp.Workspaces.dll /reference:~/.nuget/packages/microsoft.codeanalysis.common/5.0.0/lib/net9.0/Microsoft.CodeAnalysis.dll /reference:~/.nuget/packages/microsoft.codeanalysis.visualbasic/5.0.0/lib/net9.0/Microsoft.CodeAnalysis.VisualBasic.dll /reference:~/.nuget/packages/microsoft.codeanalysis.visualbasic.workspaces/5.0.0/lib/net9.0/Microsoft.CodeAnalysis.VisualBasic.Workspaces.dll /reference:~/.nuget/packages/microsoft.codeanalysis.workspaces.common/5.0.0/lib/net9.0/Microsoft.CodeAnalysis.Workspaces.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/Microsoft.CSharp.dll /reference:~/.nuget/packages/microsoft.ml.onnxruntime.managed/1.30.0/lib/net8.0/Microsoft.ML.OnnxRuntime.dll /reference:~/.nuget/packages/microsoft.testplatform.adapterutilities/18.0.1/lib/net9.0/Microsoft.TestPlatform.AdapterUtilities.dll /reference:~/.nuget/packages/microsoft.testplatform.testhost/18.0.0/lib/net8.0/Microsoft.TestPlatform.CommunicationUtilities.dll /reference:~/.nuget/packages/microsoft.testplatform.objectmodel/18.0.1/lib/net8.0/Microsoft.TestPlatform.CoreUtilities.dll /reference:~/.nuget/packages/microsoft.testplatform.testhost/18.0.0/lib/net8.0/Microsoft.TestPlatform.CrossPlatEngine.dll /reference:~/.nuget/packages/microsoft.testplatform.objectmodel/18.0.1/lib/net8.0/Microsoft.TestPlatform.PlatformAbstractions.dll /reference:~/.nuget/packages/microsoft.testplatform.testhost/18.0.0/lib/net8.0/Microsoft.TestPlatform.Utilities.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/Microsoft.VisualBasic.Core.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/Microsoft.VisualBasic.dll /reference:~/.nuget/packages/microsoft.codecoverage/18.0.0/lib/net8.0/Microsoft.VisualStudio.CodeCoverage.Shim.dll /reference:~/.nuget/packages/microsoft.testplatform.testhost/18.0.0/lib/net8.0/Microsoft.VisualStudio.TestPlatform.Common.dll /reference:~/.nuget/packages/microsoft.testplatform.objectmodel/18.0.1/lib/net8.0/Microsoft.VisualStudio.TestPlatform.ObjectModel.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/Microsoft.Win32.Primitives.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/Microsoft.Win32.Registry.dll /reference:~/.nuget/packages/mono.cecil/0.11.6/lib/netstandard2.0/Mono.Cecil.dll /reference:~/.nuget/packages/mono.cecil/0.11.6/lib/netstandard2.0/Mono.Cecil.Mdb.dll /reference:~/.nuget/packages/mono.cecil/0.11.6/lib/netstandard2.0/Mono.Cecil.Pdb.dll /reference:~/.nuget/packages/mono.cecil/0.11.6/lib/netstandard2.0/Mono.Cecil.Rocks.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/mscorlib.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/netstandard.dll /reference:~/.nuget/packages/newtonsoft.json/13.0.4/lib/net6.0/Newtonsoft.Json.dll /reference:"/media/rev/DATA/Users/Files/Works/Godot Libraries/Rev Godot Core/.godot/mono/temp/bin/Debug/RevGodotCore.dll" /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.AppContext.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Buffers.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Collections.Concurrent.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Collections.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Collections.Immutable.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Collections.NonGeneric.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Collections.Specialized.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.ComponentModel.Annotations.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.ComponentModel.DataAnnotations.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.ComponentModel.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.ComponentModel.EventBasedAsync.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.ComponentModel.Primitives.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.ComponentModel.TypeConverter.dll /reference:~/.nuget/packages/system.composition.attributedmodel/9.0.0/lib/net9.0/System.Composition.AttributedModel.dll /reference:~/.nuget/packages/system.composition.convention/9.0.0/lib/net9.0/System.Composition.Convention.dll /reference:~/.nuget/packages/system.composition.hosting/9.0.0/lib/net9.0/System.Composition.Hosting.dll /reference:~/.nuget/packages/system.composition.runtime/9.0.0/lib/net9.0/System.Composition.Runtime.dll /reference:~/.nuget/packages/system.composition.typedparts/9.0.0/lib/net9.0/System.Composition.TypedParts.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Configuration.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Console.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Core.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Data.Common.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Data.DataSetExtensions.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Data.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Diagnostics.Contracts.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Diagnostics.Debug.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Diagnostics.DiagnosticSource.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Diagnostics.FileVersionInfo.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Diagnostics.Process.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Diagnostics.StackTrace.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Diagnostics.TextWriterTraceListener.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Diagnostics.Tools.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Diagnostics.TraceSource.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Diagnostics.Tracing.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Drawing.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Drawing.Primitives.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Dynamic.Runtime.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Formats.Asn1.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Formats.Tar.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Globalization.Calendars.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Globalization.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Globalization.Extensions.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.IO.Compression.Brotli.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.IO.Compression.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.IO.Compression.FileSystem.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.IO.Compression.ZipFile.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.IO.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.IO.FileSystem.AccessControl.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.IO.FileSystem.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.IO.FileSystem.DriveInfo.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.IO.FileSystem.Primitives.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.IO.FileSystem.Watcher.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.IO.IsolatedStorage.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.IO.MemoryMappedFiles.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.IO.Pipelines.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.IO.Pipes.AccessControl.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.IO.Pipes.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.IO.UnmanagedMemoryStream.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Linq.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Linq.Expressions.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Linq.Parallel.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Linq.Queryable.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Memory.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Net.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Net.Http.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Net.Http.Json.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Net.HttpListener.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Net.Mail.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Net.NameResolution.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Net.NetworkInformation.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Net.Ping.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Net.Primitives.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Net.Quic.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Net.Requests.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Net.Security.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Net.ServicePoint.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Net.Sockets.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Net.WebClient.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Net.WebHeaderCollection.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Net.WebProxy.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Net.WebSockets.Client.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Net.WebSockets.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Numerics.dll /reference:~/.nuget/packages/system.numerics.tensors/9.0.0/lib/net9.0/System.Numerics.Tensors.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Numerics.Vectors.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.ObjectModel.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Reflection.DispatchProxy.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Reflection.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Reflection.Emit.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Reflection.Emit.ILGeneration.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Reflection.Emit.Lightweight.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Reflection.Extensions.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Reflection.Metadata.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Reflection.Primitives.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Reflection.TypeExtensions.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Resources.Reader.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Resources.ResourceManager.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Resources.Writer.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Runtime.CompilerServices.Unsafe.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Runtime.CompilerServices.VisualC.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Runtime.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Runtime.Extensions.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Runtime.Handles.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Runtime.InteropServices.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Runtime.InteropServices.JavaScript.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Runtime.InteropServices.RuntimeInformation.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Runtime.Intrinsics.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Runtime.Loader.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Runtime.Numerics.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Runtime.Serialization.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Runtime.Serialization.Formatters.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Runtime.Serialization.Json.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Runtime.Serialization.Primitives.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Runtime.Serialization.Xml.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Security.AccessControl.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Security.Claims.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Security.Cryptography.Algorithms.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Security.Cryptography.Cng.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Security.Cryptography.Csp.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Security.Cryptography.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Security.Cryptography.Encoding.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Security.Cryptography.OpenSsl.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Security.Cryptography.Primitives.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Security.Cryptography.X509Certificates.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Security.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Security.Principal.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Security.Principal.Windows.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Security.SecureString.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.ServiceModel.Web.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.ServiceProcess.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Text.Encoding.CodePages.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Text.Encoding.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Text.Encoding.Extensions.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Text.Encodings.Web.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Text.Json.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Text.RegularExpressions.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Threading.Channels.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Threading.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Threading.Overlapped.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Threading.Tasks.Dataflow.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Threading.Tasks.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Threading.Tasks.Extensions.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Threading.Tasks.Parallel.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Threading.Thread.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Threading.ThreadPool.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Threading.Timer.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Transactions.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Transactions.Local.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.ValueTuple.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Web.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Web.HttpUtility.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Windows.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Xml.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Xml.Linq.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Xml.ReaderWriter.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Xml.Serialization.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Xml.XDocument.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Xml.XmlDocument.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Xml.XmlSerializer.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Xml.XPath.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/System.Xml.XPath.XDocument.dll /reference:~/.nuget/packages/microsoft.testplatform.testhost/18.0.0/lib/net8.0/testhost.dll /reference:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/ref/net9.0/WindowsBase.dll /reference:~/.nuget/packages/yamldotnet/16.3.0/lib/net8.0/YamlDotNet.dll /debug+ /debug:portable /filealign:512 /optimize- /out:"/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/.godot/mono/temp/obj/Debug/Duel Creatures.dll" /refout:"/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/.godot/mono/temp/obj/Debug/refint/Duel Creatures.dll" /target:exe /warnaserror- /utf8output /deterministic+ /sourcelink:"/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/.godot/mono/temp/obj/Debug/Duel Creatures.sourcelink.json" /langversion:14 /embed:gdunit4_testadapter_v5/GdUnit4TestRunnerScene.cs /embed:~/.nuget/packages/microsoft.net.test.sdk/18.0.0/build/net8.0/Microsoft.NET.Test.Sdk.Program.cs /embed:"/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/.godot/mono/temp/obj/Debug/.NETCoreApp,Version=v9.0.AssemblyAttributes.cs" /embed:"/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/.godot/mono/temp/obj/Debug/Duel Creatures.AssemblyInfo.cs" /analyzerconfig:"/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/.editorconfig" /analyzerconfig:"/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/.godot/mono/temp/obj/Debug/Duel Creatures.GeneratedMSBuildEditorConfig.editorconfig" /analyzerconfig:/usr/lib/dotnet/sdk/10.0.116/Sdks/Microsoft.NET.Sdk/analyzers/build/config/analysislevel_9_default.globalconfig /analyzer:/usr/lib/dotnet/sdk/10.0.116/Sdks/Microsoft.NET.Sdk/targets/../analyzers/Microsoft.CodeAnalysis.CSharp.NetAnalyzers.dll /analyzer:/usr/lib/dotnet/sdk/10.0.116/Sdks/Microsoft.NET.Sdk/targets/../analyzers/Microsoft.CodeAnalysis.NetAnalyzers.dll /analyzer:~/.nuget/packages/godot.sourcegenerators/4.5.1/analyzers/dotnet/cs/Godot.SourceGenerators.dll /analyzer:~/.nuget/packages/messagepackanalyzer/3.1.4/analyzers/roslyn4.3/cs/MessagePack.Analyzers.CodeFixes.dll /analyzer:~/.nuget/packages/messagepackanalyzer/3.1.4/analyzers/roslyn4.3/cs/MessagePack.SourceGenerator.dll /analyzer:~/.nuget/packages/microsoft.codeanalysis.analyzers/3.11.0/analyzers/dotnet/cs/Microsoft.CodeAnalysis.Analyzers.dll /analyzer:~/.nuget/packages/microsoft.codeanalysis.analyzers/3.11.0/analyzers/dotnet/cs/Microsoft.CodeAnalysis.CSharp.Analyzers.dll /analyzer:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/analyzers/dotnet/cs/Microsoft.Interop.ComInterfaceGenerator.dll /analyzer:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/analyzers/dotnet/cs/Microsoft.Interop.JavaScript.JSImportGenerator.dll /analyzer:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/analyzers/dotnet/cs/Microsoft.Interop.LibraryImportGenerator.dll /analyzer:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/analyzers/dotnet/cs/Microsoft.Interop.SourceGeneration.dll /analyzer:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/analyzers/dotnet/cs/System.Text.Json.SourceGeneration.dll /analyzer:/usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/9.0.23/analyzers/dotnet/cs/System.Text.RegularExpressions.Generator.dll addons/rev_godot_core/Autoloads/RevDataManager.cs addons/rev_godot_core/Components/DragScrollContainer.cs addons/rev_godot_core/Components/GestureDetector.cs addons/rev_godot_core/Components/HBoxNodeContainer.cs addons/rev_godot_core/Components/HFlowNodeContainer.cs addons/rev_godot_core/Components/NodeContainer.cs addons/rev_godot_core/Components/UnderPointer.cs addons/rev_godot_core/Components/VBoxNodeContainer.cs addons/rev_godot_core/RevGodotCore.cs addons/rev_godot_core/Scenes/LabelValueContainer.cs addons/rev_godot_core/Scenes/RevGodotCoreSceneFactory.cs addons/rev_godot_core/Scenes/SlotSelectorDialog.cs addons/rev_godot_core/Scenes/Table.cs addons/rev_godot_core/Vfx/BloomScreen.cs Autoloads/Data/CardPools.cs Autoloads/Data/PlayerDecks.cs Autoloads/Data/PlayerGacha.cs Autoloads/Data/PlayerProfiles.cs Autoloads/Data/PlayerSleeves.cs Autoloads/DataManager.cs Autoloads/GUIManager.cs Cards/CardCatalog.cs Cards/CardFactory.cs Cards/CardPoolValidator.cs Cards/CardRegistry.cs Cards/Clan.cs Cards/HololiveDeckFactory.cs Cards/VanguardDeckFactory.cs Cards/VanguardDeckRules.cs Cards/WeissSchwarzDeckFactory.cs Cards/YuGiOhDeckFactory.cs Constants/Rewards.cs Constants/SizeConstants.cs Data/MessagePackObjects/CardData.cs Data/MessagePackObjects/CardPool.cs Data/MessagePackObjects/DeckInfo.cs Data/MessagePackObjects/DeckList.cs Data/MessagePackObjects/GachaBox.cs Data/MessagePackObjects/Profile.cs Data/MessagePackObjects/ProfileResources.cs Data/Resources/CardGameStyle.cs Data/Resources/ColorSleeveInfo.cs Data/Resources/SleeveInfo.cs Data/Resources/TextureSleeveInfo.cs DataGenerators/DataGenerator.cs DataGenerators/ProfileEditor.cs DebugBoardRunner/BotSessionView.cs DebugBoardRunner/HololiveBotSession.cs DebugBoardRunner/LayoutWatch.cs DebugBoardRunner/VanguardBotSession.cs DebugBoardRunner/WeissSchwarzBotSession.cs DebugBoardRunner/YuGiOhBotSession.cs DebugBoardRunner/ZoneCheck.cs Gacha/GachaConfig.cs Gacha/GachaService.cs Gacha/GachaSet.cs Gacha/GachaSetValidator.cs Gacha/Rarity.cs Games/CardGames.cs Games/Hololive/Board/HololiveBattleLines.cs Games/Hololive/Board/HololiveBoardView.cs Games/Hololive/Board/HololiveInputProvider.cs Games/Hololive/Board/HololiveSession.cs Games/Hololive/Board/MemberStates.cs Games/Hololive/Cards/CheerPill.cs Games/Hololive/Cards/DamageBadge.cs Games/Hololive/Cards/HololiveCardComponent.cs Games/Hololive/Cards/MemberState.cs Games/Hololive/HUD/CardDetails/HololiveArtsPart.cs Games/Hololive/HUD/CardDetails/HololiveBatonPassPart.cs Games/Hololive/HUD/CardDetails/HololiveCardDetails.cs Games/Hololive/HUD/CardDetails/HololiveInspectedCard.cs Games/Hololive/HUD/Prompts/HololiveCardTags.cs Games/Hololive/Input/HololiveInput.cs Games/Hololive/Input/Strategies/Phases/HololiveMainPhaseStrategy.cs Games/Hololive/Input/Strategies/Phases/HololivePerformanceStrategy.cs Games/Hololive/Input/Strategies/Questions/HololiveCheerStrategy.cs Games/Hololive/Input/Strategies/Questions/HololiveLifeCheerStrategy.cs Games/Hololive/Input/Strategies/Questions/HololiveMulliganStrategy.cs Games/Hololive/Input/Strategies/Questions/HololiveNewCenterStrategy.cs Games/Hololive/Input/Strategies/Questions/HololiveRedrawStrategy.cs Games/Hololive/Setup/HololiveOpponents.cs Games/Shared/Audio/AudioBalancer.cs Games/Shared/Audio/BoardSounds.cs Games/Shared/Audio/CommonSfx.cs Games/Shared/Audio/SfxBus.cs Games/Shared/Audio/SfxPlayer.cs Games/Shared/Board/BoardSleeves.cs Games/Shared/Board/BoardView.cs Games/Shared/Board/Driver/ArcDriver.cs Games/Shared/Board/Driver/BoardBinder.cs Games/Shared/Board/Driver/MoveRules.cs Games/Shared/Board/Driver/ShownZones.cs Games/Shared/Board/DropChoicesOverlay.cs Games/Shared/Board/GameSessionView.cs Games/Shared/Board/ICardsUnderPointer.cs Games/Shared/Board/InputProvider.cs Games/Shared/Board/IZoneView.cs Games/Shared/Board/PlayAreaView.cs Games/Shared/Board/SessionLoop.cs Games/Shared/Board/ZoneChanges.cs Games/Shared/Board/ZoneInput.cs Games/Shared/Board/ZoneLayout.cs Games/Shared/Board/ZoneLinesLayer.cs Games/Shared/Board/ZonePresentation.cs Games/Shared/Board/Zones/CardBox.cs Games/Shared/Board/Zones/CardSlot.cs Games/Shared/Board/Zones/ShowWhileHolding.cs Games/Shared/Board/Zones/StackZone.cs Games/Shared/Board/Zones/ZoneView.cs Games/Shared/Cards/Card.cs Games/Shared/Cards/CardBaseComponent.cs Games/Shared/Cards/CardDrag.cs Games/Shared/Cards/CardFaceIcon.cs Games/Shared/Cards/CardFacePanel.cs Games/Shared/Cards/CardFaceText.cs Games/Shared/Cards/CardScenes.cs Games/Shared/Cards/CardStyles.cs Games/Shared/Cards/ICardFacePart.cs Games/Shared/Cards/TurnedArt.cs Games/Shared/Components/BackgroundRect.cs Games/Shared/Components/CardContainer.cs Games/Shared/Components/CardRotationContainer.cs Games/Shared/Components/ChoiceDialog.cs Games/Shared/Components/QuarterTurnContainer.cs Games/Shared/Contracts/ICardLocation.cs Games/Shared/HUD/CardDetails/ActivationListPart.cs Games/Shared/HUD/CardDetails/CardCommandsPart.cs Games/Shared/HUD/CardDetails/CardDetail.cs Games/Shared/HUD/CardDetails/CardDetailsFooter.cs Games/Shared/HUD/CardDetails/CardDetailsView.cs Games/Shared/HUD/CardDetails/CardInspector.cs Games/Shared/HUD/CardDetails/CardNamePart.cs Games/Shared/HUD/CardDetails/CardTextWriter.cs Games/Shared/HUD/CardDetails/DetailAction.cs Games/Shared/HUD/CardDetails/GrantedSkillsPart.cs Games/Shared/HUD/CardDetails/ISkillTextInterpreter.cs Games/Shared/HUD/CardDetails/KeywordPopup.cs Games/Shared/HUD/CardDetails/PrintedTextInterpreter.cs Games/Shared/HUD/CardDetails/SkillListPart.cs Games/Shared/HUD/CardDetails/SkillTextPart.cs Games/Shared/HUD/CardDetailsOverlay.cs Games/Shared/HUD/CardList.cs Games/Shared/HUD/CardListPanel.cs Games/Shared/HUD/ChevronIndicator.cs Games/Shared/HUD/CoinFlip/CoinFlip.cs Games/Shared/HUD/CoinFlip/CoinSide.cs Games/Shared/HUD/DiceRoll/DiceRollPanel.cs Games/Shared/HUD/DropArea.cs Games/Shared/HUD/GameOverDialog.cs Games/Shared/HUD/ICollapsiblePrompt.cs Games/Shared/HUD/PhaseLabel.cs Games/Shared/HUD/PressArea.cs Games/Shared/HUD/PromptLayer.cs Games/Shared/HUD/Prompts/CardArrangeScreen.cs Games/Shared/HUD/Prompts/CardChoice.cs Games/Shared/HUD/Prompts/CardChoiceOption.cs Games/Shared/HUD/Prompts/CardChoicePanel.cs Games/Shared/HUD/Prompts/CardIndicators.cs Games/Shared/HUD/Prompts/CardPromptScreen.cs Games/Shared/HUD/Prompts/CardSelection.cs Games/Shared/HUD/Prompts/CardSelectRequest.cs Games/Shared/HUD/Prompts/CardSelectScreen.cs Games/Shared/HUD/Prompts/CardTag.cs Games/Shared/HUD/Prompts/CardTagView.cs Games/Shared/HUD/Prompts/DetailsSpace.cs Games/Shared/HUD/Prompts/FacingIndicator.cs Games/Shared/HUD/Prompts/FacingMark.cs Games/Shared/HUD/Prompts/FieldSelect/CardOnCardDrop.cs Games/Shared/HUD/Prompts/FieldSelect/EnlargedField.cs Games/Shared/HUD/Prompts/FieldSelect/FieldFocus.cs Games/Shared/HUD/Prompts/FieldSelect/FieldSelectScreen.cs Games/Shared/HUD/Prompts/FieldSelect/IFieldFit.cs Games/Shared/HUD/Prompts/FieldSelect/Strategies/CardPlacingStrategy.cs Games/Shared/HUD/Prompts/FieldSelect/Strategies/FieldCardPickingStrategy.cs Games/Shared/HUD/Prompts/FieldSelect/Strategies/FieldSelectStrategy.cs Games/Shared/HUD/Prompts/FieldSelect/Strategies/GroupPlacingStrategy.cs Games/Shared/HUD/Prompts/FieldSelect/Strategies/PickingStrategy.cs Games/Shared/HUD/Prompts/FieldSelect/Strategies/ZonePickingStrategy.cs Games/Shared/HUD/Prompts/InputScreen.cs Games/Shared/HUD/Prompts/InputScreens.cs Games/Shared/HUD/Prompts/PromptButton.cs Games/Shared/HUD/Prompts/PromptButtons.cs Games/Shared/HUD/Prompts/PromptHeader.cs Games/Shared/HUD/Prompts/SelectableCard.cs Games/Shared/HUD/Prompts/SelectionBadge.cs Games/Shared/HUD/Prompts/SelectionGrid.cs Games/Shared/HUD/Prompts/StatView.cs Games/Shared/HUD/Prompts/SwipeUpOption.cs Games/Shared/HUD/Prompts/SwipeUpPicker.cs Games/Shared/HUD/ResolvingSkillDetails.cs Games/Shared/HUD/ResolvingSkills.cs Games/Shared/HUD/TurnLabel.cs Games/Shared/HUD/TurnOrder/TurnOrder.cs Games/Shared/HUD/TurnOrder/TurnOrderIntro.cs Games/Shared/Input/AimChoicesOverlay.cs Games/Shared/Input/AimIndicatorLayer.cs Games/Shared/Input/BoardButtonView.cs Games/Shared/Input/GameInput.cs Games/Shared/Input/Gestures.cs Games/Shared/Input/InputBoard.cs Games/Shared/Input/InputHintLabel.cs Games/Shared/Input/InputScope.cs Games/Shared/Input/Offered.cs Games/Shared/Input/Prompts.cs Games/Shared/Input/Refs.cs Games/Shared/Input/SkillActivationArea.cs Games/Shared/Input/Strategies/Questions/ButtonQuestionStrategy.cs Games/Shared/Input/Strategies/Questions/CardByZoneQuestionStrategy.cs Games/Shared/Input/Strategies/Questions/CardScreenQuestionStrategy.cs Games/Shared/Input/Strategies/Questions/FieldCardQuestionStrategy.cs Games/Shared/Input/Strategies/Questions/IConfirmationStrategy.cs Games/Shared/Input/Strategies/Questions/IQuestionStrategy.cs Games/Shared/Input/Strategies/Questions/QuestionRouter.cs Games/Shared/Input/Strategies/Questions/SkillConfirmationStrategy.cs Games/Shared/Input/Strategies/Questions/SkillOptionQuestionStrategy.cs Games/Shared/Input/Strategies/Questions/SkillOrderQuestionStrategy.cs Games/Shared/Input/Strategies/Questions/YesNoConfirmationStrategy.cs Games/Shared/Input/Strategies/Questions/ZoneQuestionStrategy.cs Games/Shared/Input/UnansweredQuestion.cs Games/Shared/Presentation/AnimationSpec.cs Games/Shared/Presentation/CardFlightLayer.cs Games/Shared/Presentation/CardMotion.cs Games/Shared/Presentation/CardPath.cs Games/Shared/Presentation/CardPlacement.cs Games/Shared/Presentation/CardSightings.cs Games/Shared/Presentation/DefaultPresentation.cs Games/Shared/Presentation/GamePresentation.cs Games/Shared/Presentation/PresentationConfig.cs Games/Shared/Presentation/Presenter.cs Games/Shared/Presentation/SfxSpacing.cs Games/Shared/Vfx/AttackIndicator.cs Games/Shared/Zones/CardArea.cs Games/Shared/Zones/CardDisplay.cs Games/Shared/Zones/CardHolder.cs Games/Shared/Zones/CardLine.cs Games/Shared/Zones/CardVerticalStack.cs Games/Vanguard/Board/VanguardBattleLines.cs Games/Vanguard/Board/VanguardBoardView.cs Games/Vanguard/Board/VanguardInputProvider.cs Games/Vanguard/Board/VanguardPlayAreaView.cs Games/Vanguard/Board/VanguardSession.cs Games/Vanguard/Board/Zones/GuardianShields.cs Games/Vanguard/Board/Zones/UnitCircleZone.cs Games/Vanguard/Board/Zones/UnitStats.cs Games/Vanguard/Cards/CardView.cs Games/Vanguard/Cards/VanguardCardComponent.cs Games/Vanguard/HUD/CardDetailParts/VanguardCardDetails.cs Games/Vanguard/HUD/Prompts/VanguardBattleSummary.cs Games/Vanguard/HUD/Prompts/VanguardCardTags.cs Games/Vanguard/HUD/Prompts/VanguardGuardScreen.cs Games/Vanguard/HUD/Prompts/VanguardTriggerSelectScreen.cs Games/Vanguard/Input/Strategies/Phases/VanguardAttackPhaseStrategy.cs Games/Vanguard/Input/Strategies/Phases/VanguardMainPhaseStrategy.cs Games/Vanguard/Input/Strategies/Phases/VanguardRidePhaseStrategy.cs Games/Vanguard/Input/Strategies/Questions/CounterBlastStrategy.cs Games/Vanguard/Input/Strategies/Questions/CounterChargeStrategy.cs Games/Vanguard/Input/Strategies/Questions/HealStrategy.cs Games/Vanguard/Input/Strategies/Questions/VanguardMulliganStrategy.cs Games/Vanguard/Input/Strategies/Questions/VanguardTriggerStrategy.cs Games/Vanguard/Input/VanguardGuardPrompt.cs Games/Vanguard/Input/VanguardInput.cs Games/Vanguard/Setup/GodotLogger.cs Games/Vanguard/Setup/VanguardOpponents.cs Games/Vanguard/VanguardPresentation.cs Games/WeissSchwarz/Board/WeissSchwarzBoardView.cs Games/WeissSchwarz/Board/WeissSchwarzInputProvider.cs Games/WeissSchwarz/Board/WeissSchwarzSession.cs Games/WeissSchwarz/Cards/WeissSchwarzCardComponent.cs Games/WeissSchwarz/HUD/Prompts/WeissSchwarzCardTags.cs Games/WeissSchwarz/HUD/WeissSchwarzCardDetails.cs Games/WeissSchwarz/Input/Strategies/Phases/WeissSchwarzAttackPhaseStrategy.cs Games/WeissSchwarz/Input/Strategies/Phases/WeissSchwarzClimaxPhaseStrategy.cs Games/WeissSchwarz/Input/Strategies/Phases/WeissSchwarzMainPhaseStrategy.cs Games/WeissSchwarz/Input/Strategies/Questions/WeissSchwarzMulliganStrategy.cs Games/WeissSchwarz/Input/WeissSchwarzCounterStepPrompt.cs Games/WeissSchwarz/Input/WeissSchwarzInput.cs Games/WeissSchwarz/WeissSchwarzPresentation.cs Games/YuGiOh/Board/YuGiOhActivations.cs Games/YuGiOh/Board/YuGiOhBattleLines.cs Games/YuGiOh/Board/YuGiOhInputProvider.cs Games/YuGiOh/Board/YuGiOhPlayAreaComponent.cs Games/YuGiOh/Cards/YuGiOhCardComponent.cs Games/YuGiOh/HUD/CardDetails/YuGiOhCardDetails.cs Games/YuGiOh/HUD/LifePointsLabel.cs Games/YuGiOh/HUD/Prompts/YuGiOhCardTags.cs Games/YuGiOh/HUD/Prompts/YuGiOhSwipeUpPicker.cs Games/YuGiOh/Input/AlternativeSummonSkill.cs Games/YuGiOh/Input/Strategies/Phases/YuGiOhBattlePhaseStrategy.cs Games/YuGiOh/Input/Strategies/Phases/YuGiOhMainPhaseStrategy.cs Games/YuGiOh/Input/Strategies/Questions/YuGiOhBattlePositionStrategy.cs Games/YuGiOh/Input/Strategies/Questions/YuGiOhCardConfirmationStrategy.cs Games/YuGiOh/Input/Strategies/Questions/YuGiOhCardNameStrategy.cs Games/YuGiOh/Input/Strategies/Questions/YuGiOhPlayUnitStrategy.cs Games/YuGiOh/Input/YuGiOhInput.cs Games/YuGiOh/Input/YuGiOhResponsesPrompt.cs Games/YuGiOh/Setup/YuGiOhOpponents.cs Games/YuGiOh/YuGiOhBoardView.cs Games/YuGiOh/YuGiOhPresentation.cs Games/YuGiOh/YuGiOhSession.cs gdunit4_testadapter_v5/GdUnit4TestRunnerScene.cs Screens/DeckBuilder/VanguardCardInfo.cs Screens/DeckBuilder/VanguardDeckBuilderScreen.cs Screens/DeckBuilder/VanguardDeckList.cs Screens/Gacha/GachaCardSlot.cs Screens/Gacha/GachaScreen.cs Screens/Gacha/PackOpening.cs Screens/Gacha/RarityAura.cs Screens/GameTabs/GameTab.cs Screens/GameTabs/HololiveTab.cs Screens/GameTabs/IDeckChoice.cs Screens/GameTabs/PickingGameTab.cs Screens/GameTabs/VanguardTab.cs Screens/GameTabs/YuGiOhTab.cs Screens/MainScreen.cs Scripts/Helpers/SessionHelper.cs Tests/Components/CardDisplayTests.cs Tests/Components/CardLineTests.cs Tests/Components/ComponentTestBase.cs Tests/Components/MoveRulesTests.cs Tests/Components/TestZone.cs Tests/Components/ZoneViewTests.cs ~/.nuget/packages/microsoft.net.test.sdk/18.0.0/build/net8.0/Microsoft.NET.Test.Sdk.Program.cs "/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/.godot/mono/temp/obj/Debug/.NETCoreApp,Version=v9.0.AssemblyAttributes.cs" "/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/.godot/mono/temp/obj/Debug/Duel Creatures.AssemblyInfo.cs" /warnaserror+:NU1605,SYSLIB0011'
+[GdUnit4] [Duel Creatures] dotnet/out: Attempt to open named pipe 'JBxISBgSZhL5kCffw2i8m6RPrZHFb_ZMcMBTMcSREr4'
+[GdUnit4] [Duel Creatures] dotnet/out: Attempt to connect named pipe 'JBxISBgSZhL5kCffw2i8m6RPrZHFb_ZMcMBTMcSREr4'
+[GdUnit4] [Duel Creatures] dotnet/out: Named pipe 'JBxISBgSZhL5kCffw2i8m6RPrZHFb_ZMcMBTMcSREr4' connected
+[GdUnit4] [Duel Creatures] dotnet/out: Begin writing request for Duel Creatures (net9.0)
+[GdUnit4] [Duel Creatures] dotnet/out: End writing request for Duel Creatures (net9.0)
+[GdUnit4] [Duel Creatures] dotnet/out: Begin reading response for Duel Creatures (net9.0)
+[GdUnit4] [Duel Creatures] dotnet/out: End reading response for Duel Creatures (net9.0)
+[GdUnit4] [Duel Creatures] dotnet/out: 2>/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/Games/Shared/Board/ZoneLinesLayer.cs(23,17): warning CS0108: 'ZoneLinesLayer.Draw(Control, Control, float, float)' hides inherited member 'CanvasItem.Draw'. Use the new keyword if hiding was intended. [/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/Duel Creatures.csproj]
+[GdUnit4] [Duel Creatures] dotnet/out: 2>/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/Games/Shared/Components/QuarterTurnContainer.cs(72,18): warning CS0108: 'QuarterTurnContainer.SortChildren()' hides inherited member 'Container.SortChildren'. Use the new keyword if hiding was intended. [/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/Duel Creatures.csproj]
+[GdUnit4] [Duel Creatures] dotnet/out: 2>/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/Games/Shared/HUD/CardDetails/CardDetail.cs(165,45): warning CS8603: Possible null reference return. [/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/Duel Creatures.csproj]
+[GdUnit4] [Duel Creatures] dotnet/out: 2>/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/Games/Shared/Board/Zones/StackZone.cs(46,55): warning CS0067: The event 'StackZone.Aiming' is never used [/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/Duel Creatures.csproj]
+[GdUnit4] [Duel Creatures] dotnet/out: 2>/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/Games/Shared/Board/Zones/StackZone.cs(45,69): warning CS0067: The event 'StackZone.Swiped' is never used [/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/Duel Creatures.csproj]
+[GdUnit4] [Duel Creatures] dotnet/out: CompilerServer: server - server processed compilation - Duel Creatures (net9.0)
+[GdUnit4] [Duel Creatures] dotnet/out: _WriteProjectDataUserFolder:
+[GdUnit4] [Duel Creatures] dotnet/out: Touching "/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/.godot/mono/temp/obj/Debug/Duel Creatures.csproj.lscache.stamp".
+[GdUnit4] [Duel Creatures] dotnet/out: GenerateBuildDependencyFile:
+[GdUnit4] [Duel Creatures] dotnet/out: Skipping target "GenerateBuildDependencyFile" because all output files are up-to-date with respect to the input files.
+[GdUnit4] [Duel Creatures] dotnet/out: GenerateBuildRuntimeConfigurationFiles:
+[GdUnit4] [Duel Creatures] dotnet/out: Skipping target "GenerateBuildRuntimeConfigurationFiles" because all output files are up-to-date with respect to the input files.
+[GdUnit4] [Duel Creatures] dotnet/out: CopyFilesToOutputDirectory:
+[GdUnit4] [Duel Creatures] dotnet/out: Copying file from "/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/.godot/mono/temp/obj/Debug/Duel Creatures.dll" to "/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/.godot/mono/temp/bin/Debug/Duel Creatures.dll".
+[GdUnit4] [Duel Creatures] dotnet/out: Copying reference assembly from "/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/.godot/mono/temp/obj/Debug/refint/Duel Creatures.dll" to "/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/.godot/mono/temp/obj/Debug/ref/Duel Creatures.dll".
+[GdUnit4] [Duel Creatures] dotnet/out: Duel Creatures -> /media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/.godot/mono/temp/bin/Debug/Duel Creatures.dll
+[GdUnit4] [Duel Creatures] dotnet/out: Copying file from "/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/.godot/mono/temp/obj/Debug/Duel Creatures.pdb" to "/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/.godot/mono/temp/bin/Debug/Duel Creatures.pdb".
+[GdUnit4] [Duel Creatures] dotnet/out: 2>Done Building Project "/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/Duel Creatures.csproj" (default targets).
+[GdUnit4] [Duel Creatures] dotnet/out: 1>Done Building Project "/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/Duel Creatures.sln" (default targets).
+[GdUnit4] [Duel Creatures] dotnet/out: Build succeeded.
+[GdUnit4] [Duel Creatures] dotnet/out: "/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/Duel Creatures.sln" (Restore target) (1) ->
+[GdUnit4] [Duel Creatures] dotnet/out: (Restore target) ->
+[GdUnit4] [Duel Creatures] dotnet/out: "/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/Duel Creatures.sln" (default target) (1:2) ->
+[GdUnit4] [Duel Creatures] dotnet/out: "/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/Duel Creatures.csproj" (default target) (2:6) ->
+[GdUnit4] [Duel Creatures] dotnet/out: (ResolvePackageAssets target) ->
+[GdUnit4] [Duel Creatures] dotnet/out: "/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/Duel Creatures.sln" (default target) (1:2) ->
+[GdUnit4] [Duel Creatures] dotnet/out: "/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/Duel Creatures.csproj" (default target) (2:6) ->
+[GdUnit4] [Duel Creatures] dotnet/out: (CoreCompile target) ->
+[GdUnit4] [Duel Creatures] dotnet/out: /media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/Games/Shared/Board/ZoneLinesLayer.cs(23,17): warning CS0108: 'ZoneLinesLayer.Draw(Control, Control, float, float)' hides inherited member 'CanvasItem.Draw'. Use the new keyword if hiding was intended. [/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/Duel Creatures.csproj]
+[GdUnit4] [Duel Creatures] dotnet/out: /media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/Games/Shared/Components/QuarterTurnContainer.cs(72,18): warning CS0108: 'QuarterTurnContainer.SortChildren()' hides inherited member 'Container.SortChildren'. Use the new keyword if hiding was intended. [/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/Duel Creatures.csproj]
+[GdUnit4] [Duel Creatures] dotnet/out: /media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/Games/Shared/HUD/CardDetails/CardDetail.cs(165,45): warning CS8603: Possible null reference return. [/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/Duel Creatures.csproj]
+[GdUnit4] [Duel Creatures] dotnet/out: /media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/Games/Shared/Board/Zones/StackZone.cs(46,55): warning CS0067: The event 'StackZone.Aiming' is never used [/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/Duel Creatures.csproj]
+[GdUnit4] [Duel Creatures] dotnet/out: /media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/Games/Shared/Board/Zones/StackZone.cs(45,69): warning CS0067: The event 'StackZone.Swiped' is never used [/media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/Duel Creatures.csproj]
+[GdUnit4] [Duel Creatures] dotnet/out: 33 Warning(s)
+[GdUnit4] [Duel Creatures] dotnet/out: 0 Error(s)
+[GdUnit4] [Duel Creatures] dotnet/out: Time Elapsed 00:00:12.34
+[GdUnit4] [Duel Creatures] dotnet build completed successfully
+[GdUnit4] [Duel Creatures] Set working dir /media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures
+[GdUnit4] [Duel Creatures] Rebuilding Godot Project ...
+[GdUnit4] [Duel Creatures] /media/rev/DATA/Program_Files_Linux/Godot_v4.5.1-stable_mono_linux_x86_64/Godot_v4.5.1-stable_mono_linux.x86_64 --path . -e --headless --quit-after 100 --verbose
+[GdUnit4] [Duel Creatures] Godot /out: WorkerThreadPool: 8 threads, 6 max low-priority.
+[GdUnit4] [Duel Creatures] Godot /out: Godot Engine v4.5.1.stable.mono.official.f62fdbde1 - https://godotengine.org
+[GdUnit4] [Duel Creatures] Godot /out: TextServer: Added interface "Dummy"
+[GdUnit4] [Duel Creatures] Godot /out: TextServer: Added interface "ICU / HarfBuzz / Graphite (Built-in)"
+[GdUnit4] [Duel Creatures] Godot /out: Unrecognized output string "misc2" in mapping:
+[GdUnit4] [Duel Creatures] Godot /out: 030000000d0f0000ab01000011010000,Horipad Steam,a:b0,b:b1,back:b10,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b12,leftshoulder:b6,leftstick:b13,lefttrigger:a5,leftx:a0,lefty:a1,misc2:b2,paddle1:b19,paddle2:b18,paddle3:b15,paddle4:b5,rightshoulder:b7,rightstick:b14,righttrigger:a4,rightx:a2,righty:a3,start:b11,x:b3,y:b4,platform:Linux,
+[GdUnit4] [Duel Creatures] Godot /out: Unrecognized output string "misc2" in mapping:
+[GdUnit4] [Duel Creatures] Godot /out: 050000000d0f00009601000091000000,Horipad Steam,a:b0,b:b1,back:b10,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b12,leftshoulder:b6,leftstick:b13,lefttrigger:a5,leftx:a0,lefty:a1,misc2:b2,paddle1:b19,paddle2:b18,paddle3:b15,paddle4:b5,rightshoulder:b7,rightstick:b14,righttrigger:a4,rightx:a2,righty:a3,start:b11,x:b3,y:b4,platform:Linux,
+[GdUnit4] [Duel Creatures] Godot /out: Unrecognized output string "misc2" in mapping:
+[GdUnit4] [Duel Creatures] Godot /out: 030000007e0500006920000011010000,Nintendo Switch 2 Pro Controller,a:b0,b:b1,back:b14,dpdown:b8,dpleft:b10,dpright:b9,dpup:b11,guide:b16,leftshoulder:b12,leftstick:b15,lefttrigger:b13,leftx:a0,lefty:a1~,misc1:b17,misc2:b20,paddle1:b18,paddle2:b19,rightshoulder:b4,rightstick:b7,righttrigger:b5,rightx:a2,righty:a3~,start:b6,x:b2,y:b3,platform:Linux,
+[GdUnit4] [Duel Creatures] Godot /out: SDL: Init OK!
+[GdUnit4] [Duel Creatures] Godot /out: Using "default" pen tablet driver...
+[GdUnit4] [Duel Creatures] Godot /out: TextServer: Primary interface set to: "ICU / HarfBuzz / Graphite (Built-in)".
+[GdUnit4] [Duel Creatures] Godot /out: .NET: Initializing module...
+[GdUnit4] [Duel Creatures] Godot /out: Found hostfxr: /usr/lib/dotnet/host/fxr/10.0.16/libhostfxr.so
+[GdUnit4] [Duel Creatures] Godot /out: .NET: hostfxr initialized
+[GdUnit4] [Duel Creatures] Godot /out: .NET: GodotPlugins initialized
+[GdUnit4] [Duel Creatures] Godot /out: CORE API HASH: 2580361198
+[GdUnit4] [Duel Creatures] Godot /out: EDITOR API HASH: 114773189
+[GdUnit4] [Duel Creatures] Godot /out: SceneTreeFTI: traversal method DEFAULT
+[GdUnit4] [Duel Creatures] Godot /out: Loading resource: ~/.config/godot/editor_settings-4.5.tres
+[GdUnit4] [Duel Creatures] Godot /out: EditorSettings: Load OK!
+[GdUnit4] [Duel Creatures] Godot /out: EditorTheme: Generating new theme for the config '66886095'.
+[GdUnit4] [Duel Creatures] Godot /out: EditorTheme: Generating new icons.
+[GdUnit4] [Duel Creatures] Godot /out: EditorTheme: Generating new fonts.
+[GdUnit4] [Duel Creatures] Godot /out: EditorTheme: Generating new styles.
+[GdUnit4] [Duel Creatures] Godot /out: Found .NET Sdk version '10.0.116': /usr/lib/dotnet/sdk/10.0.116
+[GdUnit4] [Duel Creatures] Godot /out: Regenerating editor help cache
+[GdUnit4] [Duel Creatures] Godot /out: Class 'AbstractPolygon2DEditor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'AbstractPolygon2DEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ActionMapEditor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'AnchorPresetPicker' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'AnimationBezierTrackEdit' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'AnimationLibraryEditor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'AnimationMarkerEdit' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'AnimationMarkerKeyEditEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'AnimationNodeBlendSpace1DEditor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'AnimationNodeBlendSpace2DEditor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'AnimationNodeBlendTreeEditor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'AnimationNodeStateMachineEditor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'AnimationPlayerEditor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'AnimationPlayerEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'AnimationTimelineEdit' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'AnimationTrackEditDefaultPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'AnimationTrackEditPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'AnimationTrackEditor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'AnimationTrackKeyEditEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'AnimationTreeEditor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'AnimationTreeEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'AnimationTreeNodeEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: YUYV 4:2:2 320x180@60/1fps
+[GdUnit4] [Duel Creatures] Godot /out: YUYV 4:2:2 320x180@30/1fps
+[GdUnit4] [Duel Creatures] Godot /out: YUYV 4:2:2 320x180@15/1fps
+[GdUnit4] [Duel Creatures] Godot /out: YUYV 4:2:2 320x180@5/1fps
+[GdUnit4] [Duel Creatures] Godot /out: YUYV 4:2:2 320x180@2/1fps
+[GdUnit4] [Duel Creatures] Godot /out: YUYV 4:2:2 320x240@60/1fps
+[GdUnit4] [Duel Creatures] Godot /out: YUYV 4:2:2 320x240@30/1fps
+[GdUnit4] [Duel Creatures] Godot /out: YUYV 4:2:2 320x240@15/1fps
+[GdUnit4] [Duel Creatures] Godot /out: YUYV 4:2:2 320x240@5/1fps
+[GdUnit4] [Duel Creatures] Godot /out: YUYV 4:2:2 320x240@2/1fps
+[GdUnit4] [Duel Creatures] Godot /out: YUYV 4:2:2 424x240@60/1fps
+[GdUnit4] [Duel Creatures] Godot /out: YUYV 4:2:2 424x240@30/1fps
+[GdUnit4] [Duel Creatures] Godot /out: YUYV 4:2:2 424x240@15/1fps
+[GdUnit4] [Duel Creatures] Godot /out: YUYV 4:2:2 424x240@5/1fps
+[GdUnit4] [Duel Creatures] Godot /out: YUYV 4:2:2 424x240@2/1fps
+[GdUnit4] [Duel Creatures] Godot /out: YUYV 4:2:2 640x360@60/1fps
+[GdUnit4] [Duel Creatures] Godot /out: YUYV 4:2:2 640x360@30/1fps
+[GdUnit4] [Duel Creatures] Godot /out: YUYV 4:2:2 640x360@15/1fps
+[GdUnit4] [Duel Creatures] Godot /out: YUYV 4:2:2 640x360@5/1fps
+[GdUnit4] [Duel Creatures] Godot /out: YUYV 4:2:2 640x360@2/1fps
+[GdUnit4] [Duel Creatures] Godot /out: YUYV 4:2:2 640x480@60/1fps
+[GdUnit4] [Duel Creatures] Godot /out: YUYV 4:2:2 640x480@30/1fps
+[GdUnit4] [Duel Creatures] Godot /out: YUYV 4:2:2 640x480@15/1fps
+[GdUnit4] [Duel Creatures] Godot /out: YUYV 4:2:2 640x480@5/1fps
+[GdUnit4] [Duel Creatures] Godot /out: YUYV 4:2:2 640x480@2/1fps
+[GdUnit4] [Duel Creatures] Godot /out: YUYV 4:2:2 848x480@60/1fps
+[GdUnit4] [Duel Creatures] Godot /out: YUYV 4:2:2 848x480@30/1fps
+[GdUnit4] [Duel Creatures] Godot /out: YUYV 4:2:2 848x480@15/1fps
+[GdUnit4] [Duel Creatures] Godot /out: YUYV 4:2:2 848x480@5/1fps
+[GdUnit4] [Duel Creatures] Godot /out: YUYV 4:2:2 848x480@2/1fps
+[GdUnit4] [Duel Creatures] Godot /out: YUYV 4:2:2 960x540@60/1fps
+[GdUnit4] [Duel Creatures] Godot /out: YUYV 4:2:2 960x540@30/1fps
+[GdUnit4] [Duel Creatures] Godot /out: YUYV 4:2:2 960x540@15/1fps
+[GdUnit4] [Duel Creatures] Godot /out: YUYV 4:2:2 960x540@5/1fps
+[GdUnit4] [Duel Creatures] Godot /out: YUYV 4:2:2 960x540@2/1fps
+[GdUnit4] [Duel Creatures] Godot /out: YUYV 4:2:2 1280x720@30/1fps
+[GdUnit4] [Duel Creatures] Godot /out: YUYV 4:2:2 1280x720@15/1fps
+[GdUnit4] [Duel Creatures] Godot /out: YUYV 4:2:2 1280x720@5/1fps
+[GdUnit4] [Duel Creatures] Godot /out: YUYV 4:2:2 1280x720@2/1fps
+[GdUnit4] [Duel Creatures] Godot /out: YUYV 4:2:2 1920x1080@30/1fps
+[GdUnit4] [Duel Creatures] Godot /out: YUYV 4:2:2 1920x1080@15/1fps
+[GdUnit4] [Duel Creatures] Godot /out: YUYV 4:2:2 1920x1080@5/1fps
+[GdUnit4] [Duel Creatures] Godot /out: YUYV 4:2:2 1920x1080@2/1fps
+[GdUnit4] [Duel Creatures] Godot /out: CameraServer: Registered camera Intel(R) RealSense(TM) 3D Camer with ID 1 and position 0 at index 0
+[GdUnit4] [Duel Creatures] Godot /out: YUYV 4:2:2 640x480@30/1fps
+[GdUnit4] [Duel Creatures] Godot /out: YUYV 4:2:2 640x240@30/1fps
+[GdUnit4] [Duel Creatures] Godot /out: 16-bit Depth 640x480@60/1fps
+[GdUnit4] [Duel Creatures] Godot /out: 16-bit Depth 640x480@30/1fps
+[GdUnit4] [Duel Creatures] Godot /out: 16-bit Depth 640x480@15/1fps
+[GdUnit4] [Duel Creatures] Godot /out: 16-bit Depth 640x480@5/1fps
+[GdUnit4] [Duel Creatures] Godot /out: 16-bit Depth 640x480@2/1fps
+[GdUnit4] [Duel Creatures] Godot /out: 16-bit Depth 640x240@110/1fps
+[GdUnit4] [Duel Creatures] Godot /out: 16-bit Depth 640x240@60/1fps
+[GdUnit4] [Duel Creatures] Godot /out: 16-bit Depth 640x240@30/1fps
+[GdUnit4] [Duel Creatures] Godot /out: 16-bit Depth 640x240@15/1fps
+[GdUnit4] [Duel Creatures] Godot /out: 16-bit Depth 640x240@5/1fps
+[GdUnit4] [Duel Creatures] Godot /out: 16-bit Depth 640x240@2/1fps
+[GdUnit4] [Duel Creatures] Godot /out: Planar 10:16 Greyscale Depth 640x480@60/1fps
+[GdUnit4] [Duel Creatures] Godot /out: Planar 10:16 Greyscale Depth 640x480@30/1fps
+[GdUnit4] [Duel Creatures] Godot /out: Planar 10:16 Greyscale Depth 640x480@15/1fps
+[GdUnit4] [Duel Creatures] Godot /out: Planar 10:16 Greyscale Depth 640x480@5/1fps
+[GdUnit4] [Duel Creatures] Godot /out: Planar 10:16 Greyscale Depth 640x480@2/1fps
+[GdUnit4] [Duel Creatures] Godot /out: Planar 10:16 Greyscale Depth 640x240@110/1fps
+[GdUnit4] [Duel Creatures] Godot /out: Planar 10:16 Greyscale Depth 640x240@60/1fps
+[GdUnit4] [Duel Creatures] Godot /out: Planar 10:16 Greyscale Depth 640x240@30/1fps
+[GdUnit4] [Duel Creatures] Godot /out: Planar 10:16 Greyscale Depth 640x240@15/1fps
+[GdUnit4] [Duel Creatures] Godot /out: Planar 10:16 Greyscale Depth 640x240@5/1fps
+[GdUnit4] [Duel Creatures] Godot /out: Planar 10:16 Greyscale Depth 640x240@2/1fps
+[GdUnit4] [Duel Creatures] Godot /out: 10-bit Greyscale 640x480@300/1fps
+[GdUnit4] [Duel Creatures] Godot /out: 10-bit Greyscale 640x480@5000000/20833fps
+[GdUnit4] [Duel Creatures] Godot /out: 10-bit Greyscale 640x480@120/1fps
+[GdUnit4] [Duel Creatures] Godot /out: 10-bit Greyscale 640x480@60/1fps
+[GdUnit4] [Duel Creatures] Godot /out: 10-bit Greyscale 640x480@30/1fps
+[GdUnit4] [Duel Creatures] Godot /out: 10-bit Greyscale 640x240@300/1fps
+[GdUnit4] [Duel Creatures] Godot /out: 10-bit Greyscale 640x240@5000000/20833fps
+[GdUnit4] [Duel Creatures] Godot /out: 10-bit Greyscale 640x240@120/1fps
+[GdUnit4] [Duel Creatures] Godot /out: 10-bit Greyscale 640x240@60/1fps
+[GdUnit4] [Duel Creatures] Godot /out: 10-bit Greyscale 640x240@30/1fps
+[GdUnit4] [Duel Creatures] Godot /out: CameraServer: Registered camera Intel(R) RealSense(TM) 3D Camer with ID 2 and position 0 at index 1
+[GdUnit4] [Duel Creatures] Godot /out: Class 'AssetLibraryEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'AtlasMergingDialog' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'AtlasTileProxyObject' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'AudioBusesEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'AudioStreamEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'AudioStreamImportSettingsDialog' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'AudioStreamInteractiveEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'AudioStreamInteractiveTransitionEditor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'AudioStreamPlayerInternal' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'AudioStreamPreviewGenerator' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'AudioStreamRandomizerEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'BackgroundProgress' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'BitMapEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'BoneMapEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'CPUParticles2DEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'CPUParticles3DEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'CSGShape3DGizmoPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'CSGShapeEditor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'Camera2DEditor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'Camera2DEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'Camera3DEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'CanvasItemEditor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'CanvasItemEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'CanvasItemEditorViewport' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'CanvasItemMaterialConversionPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'Cast2DEditor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'Cast2DEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'CollisionPolygon2DEditor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'CollisionPolygon2DEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'CollisionShape2DEditor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'CollisionShape2DEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ColorPickerShape' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ColorPickerShapeCircle' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ColorPickerShapeOKHLRectangle' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ColorPickerShapeOKHSLCircle' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ColorPickerShapeOKHSRectangle' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ColorPickerShapeVHSCircle' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ColorPickerShapeWheel' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ConnectDialog' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ConnectDialogBinds' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ConnectionsDock' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ControlEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ControlEditorPopupButton' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ControlEditorPresetPicker' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ControlEditorToolbar' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'CreateDialog' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'CurveEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'CurvePreviewGenerator' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'DebugAdapterParser' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'DebugAdapterServer' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'DebuggerEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'DefaultThemeEditorPreview' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'DependencyEditor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'DependencyEditorOwners' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'DependencyErrorDialog' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'DependencyRemoveDialog' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'DirectoryCreateDialog' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'DockContextPopup' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'DockSplitContainer' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'DynamicFontImportSettingsData' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'DynamicFontImportSettingsDialog' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorAbout' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorAssetLibrary' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorAudioBuses' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorAudioStreamPreviewPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorAudioStreamTooltipPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorAutoloadSettings' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorBitmapPreviewPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorBottomPanel' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorBuildProfileManager' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorConfigFileSyntaxHighlighter' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorContextMenuPluginManager' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorDebuggerInspector' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorDebuggerNode' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorDebuggerRemoteObjects' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorDebuggerTree' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorDirDialog' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorDockDragHint' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorDockManager' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorEventSearchBar' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorExport' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorExportGDScript' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorExpressionEvaluator' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorFeatureProfileManager' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorFileServer' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorFileSystemImportFormatSupportQueryBlend' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorFontPreviewPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorGradientPreviewPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorHelpBit' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorHelpSearch' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorImagePreviewPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorImportBlendRunner' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorInspectorCategory' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorInspectorDefaultPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorInspectorParticleProcessMaterialPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorInspectorPlugin3DTexture' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorInspectorPluginAnimationMarkerKeyEdit' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorInspectorPluginAnimationNodeAnimation' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorInspectorPluginAnimationTrackKeyEdit' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorInspectorPluginAudioStream' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorInspectorPluginAudioStreamInteractive' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorInspectorPluginBitMap' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorInspectorPluginBoneMap' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorInspectorPluginCamera3DPreview' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorInspectorPluginControl' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorInspectorPluginCurve' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorInspectorPluginFontPreview' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorInspectorPluginFontVariation' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorInspectorPluginGradient' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorInspectorPluginGradientTexture2D' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorInspectorPluginInputEvent' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorInspectorPluginLayeredTexture' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorInspectorPluginMaterial' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorInspectorPluginMesh' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorInspectorPluginPackedScene' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorInspectorPluginSkeleton' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorInspectorPluginStyleBox' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorInspectorPluginSubViewportPreview' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorInspectorPluginSystemFont' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorInspectorPluginTexture' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorInspectorPluginTextureRegion' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorInspectorPluginTileData' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorInspectorRootMotionPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorInspectorToolButtonPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorInspectorVisualShaderModePlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorJSONSyntaxHighlighter' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorLayoutsDialog' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorLocaleDialog' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorLog' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorMainScreen' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorMarkdownSyntaxHighlighter' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorMaterialPreviewPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorMeshPreviewPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorNativeShaderSourceVisualizer' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorNode' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorOBJImporter' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorObjectSelector' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorPackedScenePreviewPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorPerformanceProfiler' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorPluginCSG' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorPluginSettings' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorProfiler' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorPropertyInteger' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorPropertyNameProcessor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorPropertyPath' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorPropertyVector2i' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorPropertyVectorN' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorQuickOpenDialog' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorRunBar' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorRunNative' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorSceneExporterGLTFSettings' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorSceneFormatImporterCollada' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorSceneFormatImporterESCN' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorSceneTabs' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorScriptPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorScriptPreviewPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorSettingsDialog' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorSettingsInspectorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorTexturePreviewPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorTextureTooltipPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorTheme' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorTitleBar' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorTranslationPreviewButton' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorTranslationPreviewMenu' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorValidationPanel' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorVariantTypeOptionButton' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorVersionButton' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorVisualProfiler' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EditorZoomWidget' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EmbeddedProcess' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EmbeddedProcessBase' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'EventListenerLineEdit' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ExportTemplateManager' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'FBXImporterManager' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'FileSystemList' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'FindInFiles' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'FindInFilesDialog' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'FindInFilesPanel' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'FindReplaceBar' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'FogMaterialConversionPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'FontEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'GDScriptEditorTranslationParserPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'GDScriptLanguageServer' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'GDScriptNativeClass' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'GLTFDocumentExtensionPhysics' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'GLTFDocumentExtensionTextureKTX' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'GLTFDocumentExtensionTextureWebP' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'GPUParticles2DEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'GPUParticles3DEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'GPUParticlesCollisionSDF3DEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'GameView' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'GameViewDebugger' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'GameViewPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'GameViewPluginBase' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'Gizmo3DHelper' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'GodotNavigationServer2D' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'GodotPhysicsServer2D' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'GodotPhysicsServer3D' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'GodotSharp' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'GradientEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'GradientTexture2DEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'GraphEditFilter' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'GraphEditMinimap' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'GroupSettingsEditor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'GroupsEditor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'HistoryDock' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'IPUnix' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ImportDefaultsEditor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ImportDefaultsEditorSettings' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ImportDock' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ImportDockParameters' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'InputEventConfigurationDialog' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'InputEventEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'InspectorDock' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'LightOccluder2DEditor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'LightOccluder2DEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'LightmapGIEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'Line2DEditor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'Line2DEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'LocalizationEditor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ManagedCallableMiddleman' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'MaterialEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'MeshEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'MeshInstance3DEditor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'MeshInstance3DEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'MeshLibraryEditor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'MeshLibraryEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'MovieWriterMJPEG' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'MovieWriterOGV' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'MovieWriterPNGWAV' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'MultiMeshEditor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'MultiMeshEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'MultiplayerEditorDebugger' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'MultiplayerEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'NavigationLink2DEditor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'NavigationLink2DEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'NavigationLink3DEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'NavigationLink3DGizmoPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'NavigationObstacle2DEditor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'NavigationObstacle2DEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'NavigationObstacle3DEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'NavigationObstacle3DGizmoPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'NavigationRegion2DEditor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'NavigationRegion2DEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'NavigationRegion3DEditor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'NavigationRegion3DEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'NavigationRegion3DGizmoPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'Node3DEditor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'Node3DEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'Node3DEditorViewport' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'Node3DEditorViewportContainer' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'NodeDock' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'NoiseEditorInspectorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'NoiseEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ORMMaterial3DConversionPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'OccluderInstance3DEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'OrphanResourcesDialog' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'PackedSceneEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'PackedSceneEditorTranslationParserPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'PanoramaSkyMaterialConversionPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ParallaxBackgroundEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ParticleProcessMaterialConversionPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'Particles2DEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'Particles3DEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ParticlesEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'Path2DEditor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'Path2DEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'Path3DEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'Path3DGizmoPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'PhysicalBone3DEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'PhysicalSkyMaterialConversionPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'PluginConfigDialog' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'Polygon2DEditor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'Polygon2DEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'Polygon3DEditor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'Polygon3DEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'PostImportPluginSkeletonRenamer' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'PostImportPluginSkeletonRestFixer' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'PostImportPluginSkeletonTrackOrganizer' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'PreviewSunEnvPopup' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ProceduralSkyMaterialConversionPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ProgressDialog' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ProjectExportDialog' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ProjectExportTextureFormatError' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ProjectSettingsEditor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ProjectUpgradeTool' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'PropertySelector' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'QuickOpenResultContainer' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'RenameDialog' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ReparentDialog' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ReplicationEditor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ResourceFormatImporterSaver' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ResourcePreloaderEditor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ResourcePreloaderEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'RunInstancesDialog' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'SceneCacheInterface' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'SceneCreateDialog' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'SceneExporterGLTFPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'SceneImportSettingsData' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'SceneImportSettingsDialog' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'SceneRPCInterface' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'SceneReplicationInterface' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'SceneTileProxyObject' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: SceneTreeFTI: traversal method DEFAULT
+[GdUnit4] [Duel Creatures] Godot /out: Class 'SceneTreeDialog' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'SceneTreeDock' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'SceneTreeEditor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ScreenSelect' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ScriptEditorDebugger' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ScriptEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'SectionedInspector' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'SectionedInspectorFilter' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ShaderBakerExportPluginPlatform' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ShaderBakerExportPluginPlatformVulkan' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ShaderCreateDialog' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ShaderEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ShaderFileEditor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ShaderFileEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ShaderGlobalsEditor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ShaderGlobalsEditorInterface' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'SizeFlagPresetPicker' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'Skeleton2DEditor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'Skeleton2DEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'Skeleton3DEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'Skeleton3DGizmoPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'SkeletonIK3DEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'SnapDialog' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'SpinBoxLineEdit' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'SplitContainerDragger' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'Sprite2DEditor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'Sprite2DEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'SpriteFramesEditor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'SpriteFramesEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'StandardMaterial3DConversionPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'StyleBoxEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'SubViewportPreviewEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'Texture3DEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'TextureEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'TextureLayeredEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'TextureRegionEditor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'TextureRegionEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ThemeContext' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ThemeEditor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ThemeEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ThemeEditorPreview' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ThemeItemEditorDialog' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ThemeItemImportTree' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ThemeTypeDialog' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ThemeTypeEditor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'TileAtlasView' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'TileMapEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'TileMapLayerEditor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'TileMapLayerEditorTerrainsPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'TileMapLayerEditorTilesPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'TileProxiesManagerDialog' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'TileSetAtlasSourceEditor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'TileSetAtlasSourceProxyObject' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'TileSetEditor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'TileSetEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'TileSetScenesCollectionProxyObject' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'TileSetScenesCollectionSourceEditor' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'TileSourceInspectorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'TilesEditorUtils' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ToolButtonEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'VersionControlEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ViewPanner' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ViewportNavigationControl' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'ViewportRotationControl' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'VisualShaderConversionPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'VoxelGIEditorPlugin' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Class 'WindowWrapper' is not exposed, skipping.
+[GdUnit4] [Duel Creatures] Godot /out: Loaded system CA certificates
+[GdUnit4] [Duel Creatures] Godot /out: [   0% ] first_scan_filesystem | Started Project initialization (5 steps)
+[GdUnit4] [Duel Creatures] Godot /out: [   0% ] first_scan_filesystem | Scanning file structure...
+[GdUnit4] [Duel Creatures] Godot /out: [  16% ] first_scan_filesystem | Loading global class names...
+[GdUnit4] [Duel Creatures] Godot /out: [  33% ] first_scan_filesystem | Verifying GDExtensions...
+[GdUnit4] [Duel Creatures] Godot /out: [  50% ] first_scan_filesystem | Creating autoload scripts...
+[GdUnit4] [Duel Creatures] Godot /out: Loading resource: res://Autoloads/GUIManager.cs
+[GdUnit4] [Duel Creatures] Godot /out: Loading resource: res://addons/rev_godot_core/Autoloads/RevDataManager.cs
+[GdUnit4] [Duel Creatures] Godot /out: Loading resource: res://Autoloads/DataManager.cs
+[GdUnit4] [Duel Creatures] Godot /out: [  66% ] first_scan_filesystem | Initializing plugins...
+[GdUnit4] [Duel Creatures] Godot /out: Loading resource: res://addons/rev_godot_core/RevGodotCore.cs
+[GdUnit4] [Duel Creatures] Godot /out: Loading resource: res://addons/rev_godot_core/Components/NodeContainer.cs
+[GdUnit4] [Duel Creatures] Godot /out: Loading resource: res://addons/rev_godot_core/Assets/Icons/Container.svg
+[GdUnit4] [Duel Creatures] Godot /out: Loading resource: res://.godot/imported/Container.svg-469b335888ebdc1b6e79dccda82deea4.ctex
+[GdUnit4] [Duel Creatures] Godot /out: Loading resource: res://addons/rev_godot_core/Components/VBoxNodeContainer.cs
+[GdUnit4] [Duel Creatures] Godot /out: Loading resource: res://addons/rev_godot_core/Assets/Icons/VBoxContainer.svg
+[GdUnit4] [Duel Creatures] Godot /out: Loading resource: res://.godot/imported/VBoxContainer.svg-c457d9257e8c5a8d09e696b55d5310a7.ctex
+[GdUnit4] [Duel Creatures] Godot /out: Loading resource: res://addons/rev_godot_core/Components/HBoxNodeContainer.cs
+[GdUnit4] [Duel Creatures] Godot /out: Loading resource: res://addons/rev_godot_core/Assets/Icons/HBoxContainer.svg
+[GdUnit4] [Duel Creatures] Godot /out: Loading resource: res://.godot/imported/HBoxContainer.svg-1529cda38dd1493e751f0483e818e7ba.ctex
+[GdUnit4] [Duel Creatures] Godot /out: Loading resource: res://addons/rev_godot_core/Components/HFlowNodeContainer.cs
+[GdUnit4] [Duel Creatures] Godot /out: Loading resource: res://addons/rev_godot_core/Assets/Icons/HFlowContainer.svg
+[GdUnit4] [Duel Creatures] Godot /out: Loading resource: res://.godot/imported/HFlowContainer.svg-738762dc43da7d4e85fab57e33c607c7.ctex
+[GdUnit4] [Duel Creatures] Godot /out: Loading resource: res://addons/rev_godot_core/Components/DragScrollContainer.cs
+[GdUnit4] [Duel Creatures] Godot /out: [  83% ] first_scan_filesystem | Starting file scan...
+[GdUnit4] [Duel Creatures] Godot /out: [ DONE ] first_scan_filesystem
+[GdUnit4] [Duel Creatures] Godot /out: 
+[GdUnit4] [Duel Creatures] Godot /out: Unloading addon: res://addons/rev_godot_core/plugin.cfg
+[GdUnit4] [Duel Creatures] Godot /err: WARNING: Scan thread aborted...
+[GdUnit4] [Duel Creatures] Godot /err: at: _notification (editor/file_system/editor_file_system.cpp:1729)
+[GdUnit4] [Duel Creatures] Godot /out: Script docs haven't been properly loaded or regenerated, so don't save them to disk.
+[GdUnit4] [Duel Creatures] Godot /out: EditorSettings: Save OK!
+[GdUnit4] [Duel Creatures] Godot /out: Unloading: Disposing tracked instances...
+[GdUnit4] [Duel Creatures] Godot /out: Unloading: Finished disposing tracked instances.
+[GdUnit4] [Duel Creatures] Godot /out: XR: Clearing primary interface
+[GdUnit4] [Duel Creatures] Godot /out: XR: Removed interface "Native mobile"
+[GdUnit4] [Duel Creatures] Godot /out: XR: Removed interface "OpenXR"
+[GdUnit4] [Duel Creatures] Godot /out: Orphan StringName: Node (static: 5, total: 6)
+[GdUnit4] [Duel Creatures] Godot /out: StringName: 1 unclaimed string names at exit.
+[GdUnit4] [Duel Creatures] Rebuilding Godot Project ends with exit code: 0
+[GdUnit4] [Duel Creatures] Starting GodotRuntimeTestRunner
+[GdUnit4] [Duel Creatures] Arguments: --path . -s res://gdunit4_testadapter_v5/GdUnit4TestRunnerScene.cs  --pipe-name gdunit4-Duel Creatures
+[GdUnit4] [Duel Creatures] Godot /out: Godot Engine v4.5.1.stable.mono.official.f62fdbde1 - https://godotengine.org
+[GdUnit4] [Duel Creatures] Godot /out: Vulkan 1.3.277 - Forward Mobile - Using Device #1: NVIDIA - NVIDIA GeForce GTX 950M
+[GdUnit4] [Duel Creatures] Godot /out: GodotGdUnit4RestApi:: Waiting for client connecting.
+[GdUnit4] [Duel Creatures] Starting GodotRuntimeExecutor failed.
+	 The operation has timed out.
+[GdUnit4] [Duel Creatures] Failed to connect: Connection timeout
+[GdUnit4] [Duel Creatures] GodotRuntimeTestRunner is not terminated, force process kill.
+[GdUnit4] [Duel Creatures] Starting DefaultTestRunner
+[GdUnit4] [Duel Creatures] Completed tests for assembly: /media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/.godot/mono/temp/bin/Debug/Duel Creatures.dll
+[GdUnit4] Test execution stopped.
+  Passed MoveRulesTests.Draws [71 ms]
+  Passed MoveRulesTests.Defaults [10 ms]
+  Passed MoveRulesTests.PicksMostSpecific [10 ms]
+
+Test Run Failed.
+Total tests: 3
+     Passed: 3
+ Total time: 50.7630 Seconds
+(exit code 1)
+
+===== Result =====
+SOME TESTS FAILED, or the run broke: see "Test run" above.
+
+===== C# Dev Kit logs =====
+
+No C# Dev Kit logs in the last VS Code session: the extension did not start.
