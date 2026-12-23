@@ -1,0 +1,119 @@
+#!/usr/bin/env bash
+# Builds the project, runs the component tests in Godot, and writes what happened to component-tests-report.txt in the
+# project folder. Also reports the VS Code setup and the C# Dev Kit's logs, for when its Testing view shows no tests.
+# Installs nothing and changes no settings.
+#
+# Run:            bash Tests/run-component-tests.sh
+# Only one class: bash Tests/run-component-tests.sh CardLineTests
+#
+# Needs GODOT_BIN, the path of the Godot .NET executable. Without it, the path in .vscode/launch.json is used if it's
+# there. A Godot window opens while the tests run: keep the mouse off it.
+
+set -uo pipefail
+export LC_ALL=C.UTF-8 DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_CLI_UI_LANGUAGE=en
+
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
+project="Duel Creatures.csproj"
+report="component-tests-report.txt"
+filter="${1:-}"
+log_lines=150
+
+section() { printf '\n===== %s =====\n' "$1"; }
+
+# Prints a command, then its output, and its exit code when it fails. Returns that code.
+run() {
+    local code=0
+    printf '\n$ %s\n' "$*"
+    "$@" 2>&1 </dev/null || code=$?
+    [ "$code" -eq 0 ] || printf '(exit code %s)\n' "$code"
+    return "$code"
+}
+
+# Leaves out colours and the package vulnerability warnings; hides the home folder's name and email addresses.
+clean() {
+    sed -u -E -e 's/\x1b\[[0-9;]*[A-Za-z]//g' -e '/warning NU190[0-9]/d' \
+        -e "s|${HOME:-/nonexistent}|~|g" -e 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z0-9.-]+/<email>/g'
+}
+
+find_godot() {
+    [ -z "${GODOT_BIN:-}" ] || return 0
+    local launch
+    launch=$(sed -nE 's/.*"program": *"([^"]*[Gg]odot[^"]*)".*/\1/p' .vscode/launch.json 2>/dev/null | head -n 1)
+    if [ -x "$launch" ]; then
+        export GODOT_BIN="$launch"
+        echo "GODOT_BIN wasn't set: using the path in .vscode/launch.json."
+    fi
+}
+
+vscode_logs() {
+    local newest file found=false
+    newest=$(ls -d "$HOME"/.config/Code/logs/*/ 2>/dev/null | tail -n 1)
+    if [ -z "$newest" ]; then
+        printf '\nNo VS Code logs found.\n'
+        return
+    fi
+    while IFS= read -r file; do
+        found=true
+        printf '\n--- %s (last %s lines)\n' "${file#"$newest"}" "$log_lines"
+        tail -n "$log_lines" "$file"
+    done < <(find "$newest" -type f -size +0 \( -ipath '*csdevkit*.log' -o -iname '*C# Dev Kit*.log' -o -iname '*Test Explorer*.log' \) | sort)
+    $found || printf '\nNo C# Dev Kit logs in the last VS Code session: the extension did not start.\n'
+}
+
+collect() {
+    local result=0 godot_works=false
+
+    section "Setup"
+    run date
+    run git log -1 --format='%h %s'
+    run git status --short
+    run dotnet --list-sdks
+    find_godot
+    echo "GODOT_BIN=${GODOT_BIN:-(not set)}"
+    if [ -n "${GODOT_BIN:-}" ]; then run timeout 60 "$GODOT_BIN" --headless --version && godot_works=true; fi
+
+    section "VS Code"
+    if command -v code >/dev/null; then
+        run code --version
+        printf '\nInstalled .NET and Godot extensions:\n'
+        code --list-extensions --show-versions 2>/dev/null | grep -iE 'dotnet|csharp|godot'
+    else
+        printf '\nThe code command was not found.\n'
+    fi
+
+    section "Build"
+    if ! run dotnet build "$project" -c Debug -nologo -v quiet -consoleLoggerParameters:ErrorsOnly; then
+        section "Result"
+        echo "THE BUILD FAILED: no test was run."
+        result=1
+    else
+        section "Tests found"
+        run dotnet test "$project" --no-build --list-tests
+
+        section "Test run"
+        local command=(dotnet test "$project" --no-build --settings Tests/.runsettings --logger "console;verbosity=normal")
+        [ -z "$filter" ] || command+=(--filter "FullyQualifiedName~$filter")
+        run timeout 900 "${command[@]}" || result=$?
+
+        section "Result"
+        if ! $godot_works; then
+            echo "GODOT DID NOT START: set GODOT_BIN to the Godot .NET executable. No test is known to have passed."
+            result=1
+        elif [ "$result" -eq 124 ]; then
+            echo "STOPPED: the tests took longer than 15 minutes."
+        elif [ "$result" -ne 0 ]; then
+            echo "SOME TESTS FAILED, or the run broke: see \"Test run\" above."
+        else
+            echo "ALL TESTS THAT RAN PASSED."
+        fi
+    fi
+
+    section "C# Dev Kit logs"
+    vscode_logs
+    return "$result"
+}
+
+collect 2>&1 | clean | tee "$report"
+result=${PIPESTATUS[0]}
+printf '\nWritten to %s\n' "$PWD/$report"
+exit "$result"
