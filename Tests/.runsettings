@@ -1,10 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- For the component tests. Godot's path comes from the GODOT_BIN environment variable of whoever runs them -->
+<!-- For the component tests -->
 <RunSettings>
   <RunConfiguration>
     <MaxCpuCount>1</MaxCpuCount>
     <ResultsDirectory>../.godot/TestResults</ResultsDirectory>
     <TestSessionTimeout>600000</TestSessionTimeout>
+    <EnvironmentVariables>
+      <!-- The Godot .NET executable this project's tests run in. It's used instead of a GODOT_BIN set on the machine, so
+           other projects can use another version -->
+      <GODOT_BIN>/media/rev/DATA/Program_Files_Linux/Godot_v4.5.1-stable_mono_linux_x86_64/Godot_v4.5.1-stable_mono_linux.x86_64</GODOT_BIN>
+    </EnvironmentVariables>
   </RunConfiguration>
   <GdUnit4>
     <DisplayName>FullyQualifiedName</DisplayName>

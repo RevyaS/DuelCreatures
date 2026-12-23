@@ -96,7 +96,8 @@ public abstract class ComponentTestBase
 
     public static void Check(bool holds, string what)
     {
-        AssertBool(holds).OverrideFailureMessage(what).IsTrue();
+        // Only when it fails: there may be nothing to say while it holds, and gdUnit4 refuses an empty message
+        if(!holds) AssertBool(holds).OverrideFailureMessage(what).IsTrue();
     }
 
     public static void Same<T>(T expected, T actual, string what)

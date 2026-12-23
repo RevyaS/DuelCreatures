@@ -242,8 +242,8 @@ bot on each side (`Build`).
 
 ### Component tests
 
-`Tests/Components/` tests each component on real nodes, without a game (gdUnit4, a Debug-only package). Set the
-environment variable `GODOT_BIN` to the Godot .NET executable, then run them from the IDE's test explorer (choose
+`Tests/Components/` tests each component on real nodes, without a game (gdUnit4, a Debug-only package). Set
+`GODOT_BIN` in `Tests/.runsettings` to your Godot .NET executable, then run them from the IDE's test explorer (choose
 `Tests/.runsettings` as its settings) or with:
 
 ```bash

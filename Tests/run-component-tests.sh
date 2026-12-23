@@ -6,8 +6,7 @@
 # Run:            bash Tests/run-component-tests.sh
 # Only one class: bash Tests/run-component-tests.sh CardLineTests
 #
-# Needs GODOT_BIN, the path of the Godot .NET executable. Without it, the path in .vscode/launch.json is used if it's
-# there. A Godot window opens while the tests run: keep the mouse off it.
+# Godot's path is GODOT_BIN in Tests/.runsettings. A Godot window opens while the tests run: keep the mouse off it.
 
 set -uo pipefail
 export LC_ALL=C.UTF-8 DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_CLI_UI_LANGUAGE=en
@@ -45,14 +44,9 @@ clean() {
         -e 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z][A-Za-z0-9.-]*/<email>/g'
 }
 
+# The tests' Godot, from their settings.
 find_godot() {
-    [ -z "${GODOT_BIN:-}" ] || return 0
-    local launch
-    launch=$(sed -nE 's/.*"program": *"([^"]*[Gg]odot[^"]*)".*/\1/p' .vscode/launch.json 2>/dev/null | head -n 1)
-    if [ -x "$launch" ]; then
-        export GODOT_BIN="$launch"
-        echo "GODOT_BIN wasn't set: using the path in .vscode/launch.json."
-    fi
+    GODOT_BIN=$(sed -nE 's|.*<GODOT_BIN>(.*)</GODOT_BIN>.*|\1|p' Tests/.runsettings | head -n 1)
 }
 
 vscode_logs() {
@@ -110,7 +104,7 @@ collect() {
 
         section "Result"
         if ! $godot_works; then
-            echo "GODOT DID NOT START: set GODOT_BIN to the Godot .NET executable. No test is known to have passed."
+            echo "GODOT DID NOT START: set GODOT_BIN in Tests/.runsettings to the Godot .NET executable. No test is known to have passed."
             result=1
         elif [ "$result" -eq 124 ]; then
             echo "STOPPED: the tests took longer than 15 minutes."
