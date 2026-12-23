@@ -5,6 +5,9 @@
 #
 # Run:            bash Tests/run-component-tests.sh
 # Only one class: bash Tests/run-component-tests.sh CardLineTests
+# Only VS Code:   bash Tests/run-component-tests.sh --vscode
+#                 No tests: just the settings and logs of VS Code, in vscode-tests-report.txt. First run the tests in
+#                 its Testing view, and leave it open.
 #
 # Godot's path is GODOT_BIN in Tests/.runsettings. A Godot window opens while the tests run: keep the mouse off it.
 
@@ -16,6 +19,12 @@ project="Duel Creatures.csproj"
 report="component-tests-report.txt"
 filter="${1:-}"
 log_lines=150
+vscode_only=false
+if [ "$filter" = --vscode ]; then
+    vscode_only=true
+    report="vscode-tests-report.txt"
+    log_lines=600
+fi
 
 section() { printf '\n===== %s =====\n' "$1"; }
 
@@ -47,6 +56,15 @@ clean() {
 # The tests' Godot, from their settings.
 find_godot() {
     GODOT_BIN=$(sed -nE 's|.*<GODOT_BIN>(.*)</GODOT_BIN>.*|\1|p' Tests/.runsettings | head -n 1)
+}
+
+# The lines about .NET in the user's and the project's settings, not the rest of them.
+vscode_settings() {
+    local file
+    for file in "$HOME/.config/Code/User/settings.json" .vscode/settings.json; do
+        printf '\n.NET settings in %s:\n' "$file"
+        grep -nE '"(dotnet|csharp|omnisharp|godot|testing)[^"]*" *:' "$file" 2>/dev/null || echo "(none)"
+    done
 }
 
 vscode_logs() {
@@ -86,6 +104,13 @@ collect() {
         code --list-extensions --show-versions 2>/dev/null | grep -iE 'dotnet|csharp|godot'
     else
         printf '\nThe code command was not found.\n'
+    fi
+    vscode_settings
+
+    if $vscode_only; then
+        section "C# Dev Kit logs"
+        vscode_logs
+        return
     fi
 
     section "Build"
