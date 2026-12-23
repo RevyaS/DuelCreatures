@@ -2,6 +2,10 @@ using System;
 using DuelCreatures.Data;
 using Godot;
 
+/// <summary>
+/// How a card looks: its art, back, border and outline. It takes no input: presses go through it to what's beneath, unless
+/// a <see cref="CardInput"/> is put on it.
+/// </summary>
 [Tool]
 public abstract partial class CardBaseComponent : Control
 {
@@ -9,9 +13,6 @@ public abstract partial class CardBaseComponent : Control
     ColorRect FaceColor = null!;
     TextureRect Front = null!;
     BackgroundRect Back = null!;
-    // Press, long press and drag (see GestureDetector)
-    GestureDetector? gestures = null;
-    const string Gestures = "Gestures";
 
     private bool _currentlyDragged = false;
     // The card stays where it is but can't be seen while a copy of it is dragged around.
@@ -24,18 +25,6 @@ public abstract partial class CardBaseComponent : Control
             Modulate = _currentlyDragged ? Colors.Transparent : Colors.White;
         }
     }
-
-    private bool _draggable = false;
-    public bool Draggable
-    {
-        get => _draggable;
-        set
-        {
-            _draggable = value;
-            if(gestures is not null) gestures.Drags = value;
-        }
-    }
-
 
     /// <summary>
     /// Art wider than it is tall (e.g. Weiss Schwarz's climaxes) is turned a quarter in <see cref="LandscapeArtTurn"/>,
@@ -77,21 +66,8 @@ public abstract partial class CardBaseComponent : Control
         CustomMinimumSize = SizeConstants.CardDefaultSize;
         FindNodes();
 
-        if(!Engine.IsEditorHint())
-        {
-            // Set up in the card scene (a card dragged out of a list drags in any direction instead of scrolling it)
-            gestures = GetNode<GestureDetector>($"%{nameof(Gestures)}");
-            gestures.Drags = _draggable;
-            gestures.Tapped += OnPressed;
-            gestures.LongPressed += OnLongPress;
-            gestures.DragStarted += position =>
-            {
-                if(this is Card card) CardDrag.Begin(card, position);
-            };
-            gestures.DragMoved += CardDrag.Move;
-            gestures.DragEnded += CardDrag.End;
-            gestures.DragCancelled += CardDrag.Cancel;
-        }
+        // Whatever its scene draws with; the card itself is set in the scene, since a CardInput may already be on it
+        if(!Engine.IsEditorHint()) foreach(var part in GetChildren()) part.IgnoreMouse();
         Render();
     }
 
@@ -131,19 +107,6 @@ public abstract partial class CardBaseComponent : Control
         SetSleeveInfo(SleeveInfo);
     }
 
-    // The drag session reports through this card's events
-    public void NotifyDragStarted() => CardDragging?.Invoke(this);
-    public void NotifyDragCancelled() => CardDragCancelled?.Invoke(this);
-
-    protected virtual void OnLongPress()
-    {
-        
-    }
-
-    protected virtual void OnPressed()
-    {
-    }
-
     public void SetSleeveInfo(SleeveInfo sleeveInfo)
     {
         if(sleeveInfo is null) return;
@@ -166,7 +129,4 @@ public abstract partial class CardBaseComponent : Control
     }
 
     public abstract CardBaseComponent CreateClone();
-
-    public Action<CardBaseComponent>? CardDragging;
-    public Action<CardBaseComponent>? CardDragCancelled;
 }

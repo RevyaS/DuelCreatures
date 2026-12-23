@@ -42,8 +42,6 @@ public partial class CardView : Control
         // The card scene is centered on its parent and scales around its center
         card.Scale = new Vector2(scale, scale);
         GetNode("%CardSlot").AddChild(card);
-        // This view takes every press; the card only shows
-        card.IgnoreMouse();
 
         var gestures = GetNode<GestureDetector>("%Gestures");
         gestures.Tapped += () => Pressed?.Invoke(this);

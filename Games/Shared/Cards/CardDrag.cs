@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Godot;
 
@@ -15,7 +16,7 @@ public interface ICardDropTarget
 /// <summary>
 /// The card being dragged. A copy follows the pointer above everything, and the drop goes to the topmost
 /// registered <see cref="ICardDropTarget"/> under the pointer that accepts it. Drags are started by the
-/// control that recognized the gesture (the card itself, or e.g. the unit circle holding it).
+/// control that recognized the gesture (a card's CardInput, or e.g. the unit circle holding it).
 /// </summary>
 public static class CardDrag
 {
@@ -37,6 +38,18 @@ public static class CardDrag
         if(ReferenceEquals(hovered, target)) hovered = null;
     }
 
+    /// <summary>Drags of <paramref name="gestures"/> carry the card <paramref name="card"/> gives when they start; none if it gives null.</summary>
+    public static void Follow(GestureDetector gestures, Func<Card?> card)
+    {
+        gestures.DragStarted += position =>
+        {
+            if(card() is { } carried) Begin(carried, position);
+        };
+        gestures.DragMoved += Move;
+        gestures.DragEnded += End;
+        gestures.DragCancelled += Cancel;
+    }
+
     public static void Begin(Card card, Vector2 pointer)
     {
         if(dragged is not null) Cancel();
@@ -44,7 +57,6 @@ public static class CardDrag
         dragged = card;
         preview = CreatePreview(card);
         card.CurrentlyDragged = true;
-        card.NotifyDragStarted();
         Move(pointer);
     }
 
@@ -72,7 +84,6 @@ public static class CardDrag
         else
         {
             card.CurrentlyDragged = false;
-            card.NotifyDragCancelled();
         }
     }
 
@@ -85,7 +96,6 @@ public static class CardDrag
         if(GodotObject.IsInstanceValid(card))
         {
             card.CurrentlyDragged = false;
-            card.NotifyDragCancelled();
         }
     }
 
@@ -120,7 +130,6 @@ public static class CardDrag
         copy.PivotOffset = Vector2.Zero;
         copy.Scale = card.GetGlobalTransform().Scale;
         copy.ZIndex = 100;
-        copy.IgnoreMouse();
         return copy;
     }
 

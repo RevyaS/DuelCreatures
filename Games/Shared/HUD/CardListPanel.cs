@@ -63,6 +63,7 @@ public partial class CardListPanel : PanelContainer, ICollapsiblePrompt
 
     private void ConfigureContainer(CardContainer container)
     {
+        container.TakesPresses = true;
         container.Draggable = CardsDraggable;
         container.CardScale = CardScale;
     }
@@ -90,9 +91,9 @@ public partial class CardListPanel : PanelContainer, ICollapsiblePrompt
         CardContainerList.AddChild(container);
     }
 
-    private void OnCardDragging(CardBaseComponent component)
+    private void OnCardDragging(Card card)
     {
-        CardDragging?.Invoke(component);
+        CardDragging?.Invoke(card);
     }
 
     private void OnCardPressed(Card card)
@@ -108,5 +109,5 @@ public partial class CardListPanel : PanelContainer, ICollapsiblePrompt
 
     public event Action<Card>? CardPressed;
     public event Action<Card>? CardDropped;
-    public event Action<CardBaseComponent>? CardDragging;
+    public event Action<Card>? CardDragging;
 }

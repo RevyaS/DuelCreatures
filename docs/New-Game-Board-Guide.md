@@ -47,6 +47,10 @@ Use composition as much as possible, unless one of these applies:
 **Room and data updates are never subclasses.** They're part of the one component: `CardLine.MaxCards` is its room, and
 data that changes is shown by calling `Show` again.
 
+**A card is only looks.** Presses go through it, so what shows it never has to switch its input off. What wants presses on
+the card itself puts a `CardInput` on it: `CardContainer.TakesPresses` does, as card lines and the card list use it. What
+takes the presses itself (`CardSlot`, `SelectableCard`) needs nothing.
+
 **A different look is another scene, not a subclass.** `CardBox` and `UnitCircleZone` are scenes of `CardSlot`: a square
 container, art under the card, their own target marks.
 
@@ -390,19 +394,16 @@ Known gaps, left for later. Take an item out once it's done.
 
 ### Components
 
-What doesn't follow the component rules yet, in the order to do it: the second needs the first.
+What doesn't follow the component rules yet, in the order to do it.
 
-1. **A card is both its looks and its input.** `CardBaseComponent` has its own gestures and starts drags itself, so whatever
-   shows a card that shouldn't take presses turns them off with `IgnoreMouse()` (`CardSlot`, `SelectableCard`, `CardView`,
-   `CardChoiceOption`). The card should only be looks, with the input added by what needs it.
-2. **Three cards that can be tapped:** `SelectableCard`, `CardView` and `CardChoiceOption` do the same job. `CardView` only
+1. **Three cards that can be tapped:** `SelectableCard`, `CardView` and `CardChoiceOption` do the same job. `CardView` only
    takes Vanguard cards, so another game's deck builder can't use it. One component should do.
-3. **Each game writes its own stats:** `LifePointsLabel`, `UnitStats`, `GuardianShields` and `MemberStates` all read when the
+2. **Each game writes its own stats:** `LifePointsLabel`, `UnitStats`, `GuardianShields` and `MemberStates` all read when the
    game settles, then show. One bound component should do that part (8 in the redundancy review).
-4. **`GameOverDialog` has logic:** it works out the tickets won and saves them. It should only show a result it's given.
-5. **`PhaseLabel` knows the games:** it takes their names off the phase's by a fixed list without Weiss Schwarz, which
+3. **`GameOverDialog` has logic:** it works out the tickets won and saves them. It should only show a result it's given.
+4. **`PhaseLabel` knows the games:** it takes their names off the phase's by a fixed list without Weiss Schwarz, which
    therefore shows "Weiss Schwarz Main Phase". The game should give its phases' names.
-6. **Names that say another kind of component:** `CardView` and `StatView` aren't Views, while `InputScreen` and
+5. **Names that say another kind of component:** `CardView` and `StatView` aren't Views, while `InputScreen` and
    `CardSelectScreen` are Views, not Screens.
 
 Not reviewed yet: tool component logic, component strategies, input strategies, animations and sound effects.

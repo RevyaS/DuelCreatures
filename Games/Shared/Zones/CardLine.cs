@@ -178,7 +178,7 @@ public partial class CardLine : PanelContainer, ICardLocation
     private void ConfigureContainer(CardContainer container)
     {
         container.CardScale = CardScale;
-        container.Draggable = Draggable;
+        container.TakesPresses = true;
         container.FlippedAppearance = FlippedAppearance;
         container.SetSleeveInfo(SleeveInfo);
     }
@@ -188,10 +188,7 @@ public partial class CardLine : PanelContainer, ICardLocation
     private void ApplyCardState(Card card)
     {
         if(HideCards) card.IsFront = false;
-        if(CanDragCard is not null && !CanDragCard(card))
-        {
-            card.Draggable = false;
-        }
+        SlotOf(card).Draggable = Draggable && CanDragCard?.Invoke(card) != false;
         card.Outline = OutlineCard?.Invoke(card);
         DecorateCard?.Invoke(card);
     }

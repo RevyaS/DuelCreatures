@@ -42,7 +42,6 @@ public partial class CardChoiceOption : Control
         var cardNode = CardScenes.Create(card);
         holder.AddCard(cardNode);
         cardNode.IsFront = look.FaceUp;
-        cardNode.IgnoreMouse();
         holder.ChangeOrientation(look.Sideways ? Orientation.HORIZONTAL : Orientation.VERTICAL);
         holder.Size = holder.CustomMinimumSize;
         holder.Position = (new Vector2(side, side) - holder.Size) / 2;

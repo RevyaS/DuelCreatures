@@ -9,6 +9,8 @@ using Orientation = ArC.CardGames.Components.Orientation;
 public partial class CardContainer : Control
 {
     Card? currentCard = null;
+    // On its card while TakesPresses
+    CardInput? input;
     private SleeveInfo sleeveInfo = null!;
     private Orientation orientation = Orientation.VERTICAL;
 
@@ -23,16 +25,11 @@ public partial class CardContainer : Control
     [Export(PropertyHint.Range, "0.05, 2.0, 0.01, or_greater")]
     public float CardScale { get; set { field = value; Render(); } } = SizeConstants.DefaultCardScale;
 
-    private bool _draggable = false;
-    public bool Draggable
-    {
-        get => _draggable;
-        set
-        {
-            _draggable = value;
-            Render();
-        }
-    }
+    /// <summary>Whether its card can be pressed (CardPressed, CardLongPressed); otherwise it only shows and presses go through it.</summary>
+    public bool TakesPresses { get; set { field = value; Render(); } }
+
+    /// <summary>With <see cref="TakesPresses"/>: whether its card can be dragged.</summary>
+    public bool Draggable { get; set { field = value; Render(); } }
 
     [Export]
     public bool FlippedAppearance { get; set { field = value; Render(); } } = false;
@@ -114,18 +111,37 @@ public partial class CardContainer : Control
 
         CurrentCard.Scale = new Vector2(CardScale, CardScale);
         CurrentCard.SleeveInfo = sleeveInfo;
-        CurrentCard.Draggable = _draggable;
         CurrentCard.Rotation = CalculateCardRotation(orientation);
+        UpdateInput(CurrentCard);
     }
 
-    private void OnCardDragCancelled(CardBaseComponent component)
+    private void UpdateInput(Card card)
     {
-        CardDragCancelled?.Invoke(component);
+        if(Engine.IsEditorHint()) return;
+        if(!TakesPresses)
+        {
+            RemoveInput();
+            return;
+        }
+        if(input is null)
+        {
+            input = new CardInput(card);
+            input.Pressed += OnCardPressed;
+            input.LongPressed += OnCardLongPressed;
+            input.DragStarted += OnCardDragging;
+        }
+        input.Drags = Draggable;
     }
 
-    private void OnCardDragging(CardBaseComponent component)
+    private void RemoveInput()
     {
-        CardDragging?.Invoke(component);
+        input?.Remove();
+        input = null;
+    }
+
+    private void OnCardDragging(Card card)
+    {
+        CardDragging?.Invoke(card);
     }
 
     public void RemoveCardAndFree()
@@ -160,10 +176,9 @@ public partial class CardContainer : Control
         if(!ReferenceEquals(currentCard, card)) return;
 
         currentCard = null;
-        card.CardDragging -= OnCardDragging;
-        card.CardDragCancelled -= OnCardDragCancelled;
-        card.CardPressed -= OnCardPressed;
-        card.CardLongPressed -= OnCardLongPressed;
+        // A card being freed takes its input with it
+        if(card.IsQueuedForDeletion()) input = null;
+        else RemoveInput();
         card.Scale = Vector2.One;
     }
 
@@ -203,10 +218,6 @@ public partial class CardContainer : Control
     private void AdoptCard(Card card)
     {
         currentCard = card;
-        card.CardDragging += OnCardDragging;
-        card.CardDragCancelled += OnCardDragCancelled;
-        card.CardPressed += OnCardPressed;
-        card.CardLongPressed += OnCardLongPressed;
         Render();
         CardAdded?.Invoke(card);
     }
@@ -238,8 +249,7 @@ public partial class CardContainer : Control
         Render();
     }
 
-    public Action<CardBaseComponent>? CardDragging;
-    public Action<CardBaseComponent>? CardDragCancelled;
+    public event Action<Card>? CardDragging;
     public event Action<Card>? CardPressed;
     public event Action<Card>? CardLongPressed;
     public event Action<Card>? CardAdded;

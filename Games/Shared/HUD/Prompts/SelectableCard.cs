@@ -57,13 +57,7 @@ public partial class SelectableCard : Control
             Pressed?.Invoke(this);
         };
         // A drag carries the card (CardDrag) to whatever takes it, e.g. a circle on the enlarged field
-        gestures.DragStarted += position =>
-        {
-            if(draggable && cardNode is not null) CardDrag.Begin(cardNode, position);
-        };
-        gestures.DragMoved += CardDrag.Move;
-        gestures.DragEnded += CardDrag.End;
-        gestures.DragCancelled += CardDrag.Cancel;
+        CardDrag.Follow(gestures, () => draggable ? cardNode : null);
         Badge.Number = pickNumber;
         Draggable = draggable;
     }
@@ -100,8 +94,6 @@ public partial class SelectableCard : Control
         CardSlot.AddChild(cardNode);
         // Under the overlays
         CardSlot.MoveChild(cardNode, 0);
-        // This view takes every press; the card only shows
-        cardNode.IgnoreMouse();
         FitCard();
         ShowState();
     }

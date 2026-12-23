@@ -138,7 +138,6 @@ public partial class HololiveInspectedCard : Control, ICardDetailPart
         {
             var card = stack[(front + depth) % stack.Count];
             var node = CardScenes.Create(card);
-            node.IgnoreMouse();
             AddChild(node);
             // Listed at once, so it's sized and freed with the others whatever comes next
             shown.Add(node);

@@ -11,7 +11,7 @@ public partial class CardList : Control, ICardDropTarget, ICollapsiblePrompt
     public bool IsShowing => IsVisibleInTree();
 
     CardListPanel CardListPanel = null!;
-    CardBaseComponent? draggedCard = null;
+    Card? draggedCard = null;
     
     public bool CanClose { get; set; } = true;
 
@@ -50,9 +50,9 @@ public partial class CardList : Control, ICardDropTarget, ICollapsiblePrompt
         VisibilityChanged += OnVisibilityChanged;
     }
 
-    private void OnCardDragging(CardBaseComponent component)
+    private void OnCardDragging(Card card)
     {
-        draggedCard = component;
+        draggedCard = card;
     }
 
     // Let go back over the panel (its drop area wins over the list's, being later in the tree): nothing is picked
@@ -60,7 +60,6 @@ public partial class CardList : Control, ICardDropTarget, ICollapsiblePrompt
     {
         draggedCard = null;
         card.CurrentlyDragged = false;
-        card.NotifyDragCancelled();
     }
 
     private void OnVisibilityChanged()

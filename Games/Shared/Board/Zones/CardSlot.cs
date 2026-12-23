@@ -53,8 +53,6 @@ public partial class CardSlot : CardArea, IShowsSeveralZones, IBindable<ISingleS
         ZoneInput.PassClicksToZone(this);
 
         // The slot takes every press (its card only shows): a tap, a swipe, or a drag from it
-        Container.CardAdded += card => card.IgnoreMouse();
-        Container.CurrentCard?.IgnoreMouse();
         gestures = new GestureDetector
         {
             Name = "Gestures",

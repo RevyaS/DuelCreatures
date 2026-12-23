@@ -272,9 +272,10 @@ public sealed class CardLineTests : ComponentTestBase
         var line = await Line(600);
         var cards = await Fill(line, 2);
         line.CanDragCard = node => ReferenceEquals(node.CurrentCard, cards[0]);
-        Check(line.GetNonEmptyCards().All(node => !node.Draggable), "a card is draggable though the line isn't");
+        bool Drags(Card node) => node.GetParent<CardContainer>().Draggable;
+        Check(line.GetNonEmptyCards().All(node => !Drags(node)), "a card is draggable though the line isn't");
         line.Draggable = true;
-        Check(line.FindCardNode(cards[0])!.Draggable, "the allowed card isn't draggable");
-        Check(!line.FindCardNode(cards[1])!.Draggable, "the other card is draggable");
+        Check(Drags(line.FindCardNode(cards[0])!), "the allowed card isn't draggable");
+        Check(!Drags(line.FindCardNode(cards[1])!), "the other card is draggable");
     }
 }
