@@ -167,7 +167,7 @@ faces the other player. Anything you put in the scene appears on both sides, so 
 
 1. **Put the node anywhere in the play area scene.** It doesn't need a unique name or a path.
 2. **If it shows something about the play area** (life points, a deck count), give it a script implementing
-   `IBindable<TPlayArea>` (like `LifePointsLabel : IBindable<YuGiOhPlayArea>`). The driver binds every such node in
+   `IBindable<TPlayArea>` (like `LifePoints : IBindable<YuGiOhPlayArea>`). The driver binds every such node in
    the scene to that side's play area when the board is shown; nothing is wired by hand. If it shows something about
    the whole game instead (the phase), use `IBindable<GameSession>`; the board's `BindAll` binds it.
 3. **If it must read upright from its own side** (any text, a pile's count), wrap it in a `QuarterTurnContainer` and
@@ -184,7 +184,7 @@ What not to do: don't bind such nodes by hand in the board script (they'd be bou
 yourself (the far side's rotation is set for you).
 
 Example (YuGiOh): `VBoxContainer/FacingOwner` (a `QuarterTurnContainer`, Faces Owner ticked) holds a
-`MarginContainer` with `%LifePoints` (`LifePointsLabel`) and `PlayerPhaseLabel` (`PhaseLabel`, Only On Its Areas
+`MarginContainer` with `%LifePoints` (a `CountingLabel`, its `LifePoints` reader under it) and `PlayerPhaseLabel` (`PhaseLabel`, Only On Its Areas
 Turn). `YuGiOhBoardView.tscn` ticks Flipped Appearance on `Player2Area`.
 
 ## 3. Board scene and script
@@ -232,11 +232,12 @@ These are scripts placed in the scenes. Binding finds them; nothing wires them b
 | Kind | Where | Implements | Example |
 |------|-------|-----------|---------|
 | Zone extension | Child of a zone view | `IBindable<TZone>` | `UnitStats` (power/critical), `GuardianShields` |
-| Play area component | Anywhere in the play area scene | `IBindable<TPlayArea>` | `LifePointsLabel` (see "Placing things in a play area") |
+| Play area component | Anywhere in the play area scene | `IBindable<TPlayArea>` | `LifePoints` (see "Placing things in a play area") |
 | Session component | Anywhere under the board or HUD | `IBindable<GameSession>` or `IBindable<MySession>` | `PhaseLabel`, `TurnLabel`, `VanguardBattleLines` |
 
-- Values with no event of their own (stats with continuous effects, life points) are read on `EventBus.Settled`,
-  then shown through `presentation.Present(…)`, so they stay in step with the animations.
+- Values with no event of their own (stats with continuous effects, life points) use `SettledReading.Of(eventBus,
+  presentation, read, show)`: it reads each time the game settles and shows in step with the animations. Say only what to
+  read and how to show it, and dispose it in `_ExitTree`. A plain number can go on a `CountingLabel` (`CountTo`).
 - Lines between zones: subclass `ZoneLinesLayer` and draw on your game's events; `Target(view)` marks a zone
   (`SetTargeted`) until `Clear()`. `VanguardBattleLines` and `YuGiOhBattleLines` show every attack, the player's and
   the opponent's (a bot's too), from the `AttackRequest` until its battle (`VanguardBattle`, `YuGiOhBattle`) is published, once over. A YuGiOh direct attack points at the
@@ -400,12 +401,10 @@ Known gaps, left for later. Take an item out once it's done.
 
 What doesn't follow the component rules yet, in the order to do it.
 
-1. **Each game writes its own stats:** `LifePointsLabel`, `UnitStats`, `GuardianShields` and `MemberStates` all read when the
-   game settles, then show. One bound component should do that part (8 in the redundancy review).
-2. **`GameOverDialog` has logic:** it works out the tickets won and saves them. It should only show a result it's given.
-3. **`PhaseLabel` knows the games:** it takes their names off the phase's by a fixed list without Weiss Schwarz, which
+1. **`GameOverDialog` has logic:** it works out the tickets won and saves them. It should only show a result it's given.
+2. **`PhaseLabel` knows the games:** it takes their names off the phase's by a fixed list without Weiss Schwarz, which
    therefore shows "Weiss Schwarz Main Phase". The game should give its phases' names.
-4. **Names that say another kind of component:** `StatView` isn't a View, while `InputScreen` and `CardSelectScreen` are
+3. **Names that say another kind of component:** `StatView` isn't a View, while `InputScreen` and `CardSelectScreen` are
    Views, not Screens.
 
 Not reviewed yet: tool component logic, component strategies, input strategies, animations and sound effects.
@@ -416,9 +415,8 @@ ArC's cards, zones, players, requests and skills now compare by reference, also 
 still does about it by itself, and what ArC could take over (ArC's side is in its `Remaining work.md`, "Checks the clients do
 themselves"):
 
-1. **Broken: a play completed with its zone (`InputProvider.Completes`)** compares two requests by value (`open == play with
-   { To = null }`), which is now never true. A YuGiOh Normal Summon or Set dropped on a zone is therefore refused. Compare
-   the player, card and mechanic; better, ArC says whether a request completes an offered one.
+1. **A play completed with its zone (`InputProvider.Completes`)** is matched to the offered one by its player, card and
+   mechanic. ArC should say whether a request completes an offered one.
 2. **Matching a gesture to an offered request** is most of the checks: each strategy compares `request.Card`, `To` and
    `Zone` itself. ArC could answer it (the offered plays of this card, onto this zone), leaving `Offered` to ask.
 3. **Where a card is** is looked up by hand in each game: `CircleOf`, `ZoneOnField`, `OnStage`, and the card tags' chains of
@@ -457,9 +455,8 @@ These were found by building Vanguard after YuGiOh. They're ordered by how much 
 7. **(Done) `Descendants(node)` was written seven times, `IgnoreMouse` three:** both are now Rev-Godot-Core
    extensions (`node.Descendants()`, `node.Descendants<T>()`, `node.IgnoreMouse()`).
    It belongs in Rev-Godot-Core next to `UniqueNodes`.
-8. **The "read on `Settled`, then present" pattern is repeated:** `LifePointsLabel`, `UnitStats` and
-   `GuardianShields` each write the subscribe/unsubscribe/present plumbing. A small base (`SettledReader<TModel>`
-   with `Read()` and `Show(value)`) would make the next one a few lines.
+8. **(Done) The "read on `Settled`, then present" pattern was repeated** in four components: they now use
+   `SettledReading`.
 9. **Two line layers:** `AimIndicatorLayer` (the line while aiming) and `ZoneLinesLayer` (battle lines) both
    instantiate and place `AttackIndicator`s. One layer with "temporary" and "until cleared" lines would do both.
 

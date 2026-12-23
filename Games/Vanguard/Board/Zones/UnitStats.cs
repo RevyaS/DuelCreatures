@@ -1,3 +1,4 @@
+using System;
 using System.Threading.Tasks;
 using ArC.CardGames.Vanguard;
 using Godot;
@@ -9,27 +10,21 @@ using Godot;
 /// </summary>
 public partial class UnitStats : Node, IBindable<UnitCircle>
 {
-    UnitCircle? circle;
+    // The unit on the circle and its numbers; none on an empty circle
+    private sealed record Reading(VanguardCard Card, int Power, int Critical);
+
     CardArea zone = null!;
     PresentationContext? presentation;
+    IDisposable? reading;
 
     public void Bind(UnitCircle circle)
     {
-        Unbind();
-        zone = GetParent() as CardArea ?? throw new System.InvalidOperationException($"{GetPath()}: {nameof(UnitStats)} goes directly under a unit circle zone");
+        reading?.Dispose();
+        zone = GetParent() as CardArea ?? throw new InvalidOperationException($"{GetPath()}: {nameof(UnitStats)} goes directly under a unit circle zone");
         presentation = this.DependOn<PresentationContext>();
-        this.circle = circle;
-        circle.EventBus.Settled += OnSettled;
-    }
-
-    private Task OnSettled()
-    {
-        // Read now: the game runs ahead of what is shown
-        if(circle?.Card is not { } card) return Task.CompletedTask;
-        var power = circle.GetOverallPower();
-        var critical = circle.GetOverallCritical();
-        presentation.Present(() => Show(card, power, critical));
-        return Task.CompletedTask;
+        reading = SettledReading.Of(circle.EventBus, presentation,
+            () => circle.Card is { } card ? new Reading(card, circle.GetOverallPower(), circle.GetOverallCritical()) : null,
+            read => read is null ? Task.CompletedTask : Show(read.Card, read.Power, read.Critical));
     }
 
     private async Task Show(VanguardCard card, int power, int critical)
@@ -59,11 +54,5 @@ public partial class UnitStats : Node, IBindable<UnitCircle>
         }
     }
 
-    private void Unbind()
-    {
-        if(circle is not null) circle.EventBus.Settled -= OnSettled;
-        circle = null;
-    }
-
-    public override void _ExitTree() => Unbind();
+    public override void _ExitTree() => reading?.Dispose();
 }

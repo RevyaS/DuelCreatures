@@ -261,6 +261,7 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
     // (ArC's menu checks it by its rules, as it does any request of a type the menu allows)
     private static bool Completes(ActionChoice choice, Request chosen)
         => chosen is PlayUnitRequest { To: not null } play
-        && choice.Available.OfType<PlayUnitRequest>().Any(open => open.To is null && open == play with { To = null });
+        && choice.Available.OfType<PlayUnitRequest>().Any(open => open.To is null
+            && open.Player.IsSame(play.Player) && open.Card.IsSame(play.Card) && open.Mechanic.IsSame(play.Mechanic));
     #endregion
 }

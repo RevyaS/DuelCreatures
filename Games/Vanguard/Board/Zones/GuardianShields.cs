@@ -1,8 +1,7 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading.Tasks;
 using ArC.CardGames.Components;
-using ArC.CardGames.Flow;
 using ArC.CardGames.Stats;
 using ArC.CardGames.Vanguard;
 using Godot;
@@ -14,21 +13,21 @@ using Godot;
 /// </summary>
 public partial class GuardianShields : Node, IBindable<GuardZone>
 {
-    GuardZone? guardZone;
-    EventBus? eventBus;
-    ZoneView zone = null!;
-    PresentationContext? presentation;
+    IDisposable? reading;
     readonly Dictionary<CardBase, int> shields = new(ReferenceEqualityComparer.Instance);
 
     public void Bind(GuardZone guardZone)
     {
-        Unbind();
-        zone = GetParent() as ZoneView ?? throw new System.InvalidOperationException($"{GetPath()}: {nameof(GuardianShields)} goes directly under the guardian circle's zone");
-        presentation = this.DependOn<PresentationContext>();
-        var session = this.DependOn<VanguardGameSession>();
-        eventBus = session.EventBus;
-        this.guardZone = guardZone;
-        eventBus.Settled += OnSettled;
+        reading?.Dispose();
+        var zone = GetParent() as ZoneView ?? throw new InvalidOperationException($"{GetPath()}: {nameof(GuardianShields)} goes directly under the guardian circle's zone");
+        reading = SettledReading.Of(this.DependOn<VanguardGameSession>().EventBus, this.DependOn<PresentationContext>(),
+            () => guardZone.CardsInPlay.Select(guardian => (guardian.Card, Shield: StatService.ValueOf(guardian, VanguardStats.Shield))).ToList(),
+            read =>
+            {
+                shields.Clear();
+                foreach(var (card, shield) in read) shields[card] = shield;
+                zone.Refresh();
+            });
 
         // Every card shown here is a guardian: its shield as last read (printed until then)
         zone.Decorate(node =>
@@ -39,26 +38,5 @@ public partial class GuardianShields : Node, IBindable<GuardZone>
         });
     }
 
-    private Task OnSettled()
-    {
-        if(guardZone is null) return Task.CompletedTask;
-        // Read now: the game runs ahead of what is shown
-        var read = guardZone.CardsInPlay.Select(guardian => (card: guardian.Card, shield: StatService.ValueOf(guardian, VanguardStats.Shield))).ToList();
-        presentation.Present(() =>
-        {
-            shields.Clear();
-            foreach(var (card, shield) in read) shields[card] = shield;
-            zone.Refresh();
-        });
-        return Task.CompletedTask;
-    }
-
-    private void Unbind()
-    {
-        if(eventBus is not null) eventBus.Settled -= OnSettled;
-        eventBus = null;
-        guardZone = null;
-    }
-
-    public override void _ExitTree() => Unbind();
+    public override void _ExitTree() => reading?.Dispose();
 }

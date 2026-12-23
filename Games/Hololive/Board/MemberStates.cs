@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading.Tasks;
 using ArC.CardGames.Components;
 using ArC.CardGames.Flow;
 using ArC.CardGames.Hololive;
@@ -17,34 +16,27 @@ public sealed class MemberStates : IDisposable
 {
     readonly HololiveGameSession session;
     readonly ArcDriver driver;
+    readonly SettledReading reading;
     readonly IDisposable moves;
 
     public MemberStates(HololiveGameSession session, ArcDriver driver)
     {
         this.session = session;
         this.driver = driver;
-        moves = session.EventBus.Subscribe<CardsMovedEvent>(_ => Read());
-        session.EventBus.Settled += OnSettled;
+        reading = SettledReading.Of(session.EventBus, driver.ContextFor(BoardSide.Both), ReadStates, Show);
+        moves = session.EventBus.Subscribe<CardsMovedEvent>(_ => reading.Read());
     }
 
-    private Task OnSettled()
-    {
-        Read();
-        return Task.CompletedTask;
-    }
-
-    // Read now: the game runs ahead of what is shown
-    private void Read()
+    private List<(CardBase Card, MemberState State)> ReadStates()
     {
         var board = session.Game.Board;
-        var states = new[] { board.Player1Area, board.Player2Area }
+        return new[] { board.Player1Area, board.Player2Area }
             .SelectMany(area => area.MembersInPlay)
             .Select(member => (member.Card, State: new MemberState(
                 member.Attached(HololiveAttachments.Cheers).Cards,
                 StatService.ValueOf(member, HololiveStats.Hp),
                 StatService.ValueOf(member, HololiveStats.Damage))))
-            .ToList();
-        driver.ContextFor(BoardSide.Both).Present(() => Show(states));
+            .ToList<(CardBase Card, MemberState State)>();
     }
 
     private void Show(List<(CardBase Card, MemberState State)> states)
@@ -61,6 +53,6 @@ public sealed class MemberStates : IDisposable
     public void Dispose()
     {
         moves.Dispose();
-        session.EventBus.Settled -= OnSettled;
+        reading.Dispose();
     }
 }
