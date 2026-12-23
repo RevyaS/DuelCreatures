@@ -73,14 +73,20 @@ public partial class YuGiOhBattleLines : ZoneLinesLayer, IBindable<YuGiOhGameSes
                 && defender.FieldSpaceOf<MonsterZone>(unit.Card) is { } monster ? monster : defender.Hand;
             var (from, to) = (driver.ViewOf(battle.AttackerSpace), driver.ViewOf(target));
             var side = driver.SideOf(session.PlayAreaOf(battle.Player));
-            presentation.Present(async () =>
-            {
-                Draw((Control)from, (Control)to, Speed, TextureScale);
-                Target(to);
-                if(Presenter.Animates(side)) await Lunge(from, (Control)to, presentation.Presenter.Flights);
-                await ToSignal(GetTree().CreateTimer(AttackHold), SceneTreeTimer.SignalName.Timeout);
-            });
+            presentation.Present(() => PlayAttack(from, to, Presenter.Animates(side) ? presentation.Presenter.Flights : null));
         }
+    }
+
+    /// <summary>
+    /// Draws the attack from <paramref name="from"/> on <paramref name="to"/>, its monster lunging on <paramref name="flights"/>
+    /// (null: it stays put); the line stays until <see cref="ZoneLinesLayer.Clear"/>.
+    /// </summary>
+    public async Task PlayAttack(IZoneView from, IZoneView to, CardFlightLayer? flights)
+    {
+        Draw((Control)from, (Control)to, Speed, TextureScale);
+        Target(to);
+        await Lunge(from, (Control)to, flights);
+        await ToSignal(GetTree().CreateTimer(AttackHold), SceneTreeTimer.SignalName.Timeout);
     }
 
     // A copy of the attacker turns to face the target, draws back, dashes at it and goes back; the monster shows again after

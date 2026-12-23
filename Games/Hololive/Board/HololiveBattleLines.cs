@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using ArC.CardGames.Components;
 using ArC.CardGames.Hololive;
 using Godot;
@@ -35,15 +36,18 @@ public partial class HololiveBattleLines : ZoneLinesLayer, IBindable<HololiveGam
         subscriptions.Add(session.EventBus.Subscribe<PerformArtDeclarationEvent>(declared =>
         {
             var (from, to) = (driver.ViewOf(SpaceOf(declared.From)), driver.ViewOf(SpaceOf(declared.To)));
-            presentation.Present(async () =>
-            {
-                Clear();
-                Draw((Control)from, (Control)to, Speed, TextureScale);
-                Target(to);
-                await ToSignal(GetTree().CreateTimer(AttackHold), SceneTreeTimer.SignalName.Timeout);
-            });
+            presentation.Present(() => PlayAttack(from, to));
         }));
         subscriptions.Add(session.EventBus.Subscribe<ArtPerformedEvent>(_ => presentation.Present(Clear)));
+    }
+
+    /// <summary>Draws a performance from <paramref name="from"/> on <paramref name="to"/> instead of the last one; the line stays until <see cref="ZoneLinesLayer.Clear"/>.</summary>
+    public async Task PlayAttack(IZoneView from, IZoneView to)
+    {
+        Clear();
+        Draw((Control)from, (Control)to, Speed, TextureScale);
+        Target(to);
+        await ToSignal(GetTree().CreateTimer(AttackHold), SceneTreeTimer.SignalName.Timeout);
     }
 
     private void Unbind()

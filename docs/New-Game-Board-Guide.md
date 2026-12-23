@@ -134,7 +134,9 @@ registers it and applies it. Override what the game has:
 - A move with more to it than a flight (shown on the way, waiting for other cards): give its `CardMove` a path,
   `presenter.UsePath(move, flight => …)` (`CardPath`, `CardFlight`), moving `flight.Copy` with `CardFlightLayer.Travel` and
   `PlayPoses` (`CardPose`, `PoseFrames`). Animations not tied to a move (an activation) are presented from the game's
-  events, on a copy (`CardFlightLayer.CreateCopy`) with the card's node hidden meanwhile. See `YuGiOhActivations`.
+  events. Keep how it looks apart from when it plays, so the animation sandbox can play it too: `YuGiOhEffects` (how) and
+  `YuGiOhActivations` (when).
+- Timings and keyframes stay in C#, written like CSS. Try them in the animation sandbox (step 5).
 
 ## 2. Play area scene
 
@@ -261,6 +263,17 @@ bot on each side (`Build`).
 - Errors such as `ArcDriver: <zone> doesn't match its zone` come from the debug desync check, which compares every
   view with the game at each settle.
 - `LayoutWatch` warns when anything in a play area changes size.
+
+### Animation sandbox
+
+`DebugBoardRunner/AnimationSandbox.tscn` (F6) plays every game's animations without a game, with the code and timings the
+board uses. Pick a game, press an effect; set how many cards move, a hidden hand (the opponent's), landing face down, the
+speed, and loop. A change in C# needs a build and another run.
+
+- **Listed by themselves:** every move in the presentation's `Moves`, every `PoseFrames` and `Keyframes` property it has,
+  and its sounds. So new keyframes can be tried before anything uses them.
+- **Written in `SandboxGames`:** the game itself, where each of its moves goes from and to (`Routes`), and effects made of
+  several parts (`Effects`), each calling the code the board calls. One named like a move or keyframes replaces it.
 
 ### Component tests
 
@@ -424,14 +437,12 @@ hash code still follows their state. Views, nodes and drop choices are the clien
 
 ### Animations
 
-1. **Timings are in code.** Each game's `GamePresentation` and `PresentationConfig` are C# classes, so tuning needs a
-   rebuild. As a resource per game, like `<Game>Style.tres`, they'd be edited in the inspector.
-2. **YuGiOh's activations are YuGiOh's only.** A card rising as it activates, shown from the hand, or greyed out when
+1. **YuGiOh's activations are YuGiOh's only.** A card rising as it activates, shown from the hand, or greyed out when
    negated is nothing a game should write itself; Vanguard, Weiss Schwarz and Hololive show no activation. Only the Xyz
    Summon is YuGiOh's own.
-3. **Battle lines are written three times:** the same subscriptions, line settings and hold in Vanguard, Hololive and
+2. **Battle lines are written three times:** the same subscriptions, line settings and hold in Vanguard, Hololive and
    YuGiOh. The game should only say who attacks what, and when it's over.
-4. **Hololive has no `GamePresentation`:** its moves all use the default timing and it has no sounds of its own.
+3. **Hololive has no `GamePresentation`:** its moves all use the default timing and it has no sounds of its own.
 
 ### Sounds
 

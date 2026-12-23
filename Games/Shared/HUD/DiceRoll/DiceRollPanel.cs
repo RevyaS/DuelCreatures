@@ -51,7 +51,8 @@ public partial class DiceRollPanel : Control
         });
     }
 
-    private async Task Roll(int sides, int result, bool mine)
+    /// <summary>Rolls a die of <paramref name="sides"/> sides landing on <paramref name="result"/>, the player's when <paramref name="mine"/>.</summary>
+    public async Task Roll(int sides, int result, bool mine)
     {
         roller.Text = string.Format(mine ? PlayerRollsText : OpponentRollsText, sides);
         face.PivotOffset = face.Size / 2;

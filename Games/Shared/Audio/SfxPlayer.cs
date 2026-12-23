@@ -11,7 +11,8 @@ public partial class SfxPlayer : Node
     readonly List<AudioStreamPlayer> voices = [];
     // Each voice's volume as set in the scene: a cue's balance is added to it
     readonly Dictionary<AudioStreamPlayer, float> voiceVolumes = [];
-    readonly Dictionary<SfxCue, AudioStream> streams = [];
+    // By file: the same cue may play another game's file later
+    readonly Dictionary<string, AudioStream> streams = [];
     int nextVoice = 0;
     // Per spaced cue: when it may play next (seconds, engine time), and how many plays are waiting
     readonly Dictionary<SfxCue, (double NextAt, int Waiting)> spaced = [];
@@ -89,11 +90,11 @@ public partial class SfxPlayer : Node
 
     private AudioStream? GetStream(SfxCue cue)
     {
-        if(streams.TryGetValue(cue, out var cached)) return cached;
         if(!PresentationConfig.SfxStreams.TryGetValue(cue, out var path)) return null;
+        if(streams.TryGetValue(path, out var cached)) return cached;
 
         var stream = ResourceLoader.Load<AudioStream>(path);
-        streams[cue] = stream;
+        streams[path] = stream;
         return stream;
     }
 }

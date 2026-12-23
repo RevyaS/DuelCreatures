@@ -27,9 +27,12 @@ public partial class UnitStats : Node, IBindable<UnitCircle>
             read => read is null ? Task.CompletedTask : Show(read.Card, read.Power, read.Critical));
     }
 
-    private async Task Show(VanguardCard card, int power, int critical)
+    private Task Show(VanguardCard card, int power, int critical)
+        => zone.FindCardNode(card) is VanguardCardComponent node ? Show(node, power, critical, presentation) : Task.CompletedTask;
+
+    /// <summary>Counts <paramref name="node"/>'s power and critical to these while their panel pulses; at once when its side doesn't animate.</summary>
+    public static async Task Show(VanguardCardComponent node, int power, int critical, PresentationContext? presentation)
     {
-        if(zone.FindCardNode(card) is not VanguardCardComponent node) return;
         var oldPower = node.Power;
         var oldCritical = node.Critical;
         if(oldPower == power && oldCritical == critical) return;

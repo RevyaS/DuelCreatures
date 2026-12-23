@@ -25,7 +25,7 @@ public partial class VanguardBattleLines : ZoneLinesLayer, IBindable<VanguardGam
         Unbind();
         var presentation = this.DependOn<PresentationContext>();
         var driver = this.DependOn<ArcDriver>();
-        Control ViewOf(UnitCircle circle) => (Control)driver.ViewOf(circle);
+        IZoneView ViewOf(UnitCircle circle) => driver.ViewOf(circle);
 
         // The declared attack, boosted or not; published inside its battle, which holds the circles
         subscriptions.Add(session.EventBus.Subscribe<AttackRequest>(_ =>
@@ -34,19 +34,22 @@ public partial class VanguardBattleLines : ZoneLinesLayer, IBindable<VanguardGam
             var from = ViewOf(battle.AttackerSpace);
             var targets = battle.TargetSpaces.Select(ViewOf).ToList();
             var booster = battle.Booster is { } boosting ? ViewOf(boosting) : null;
-            presentation.Present(() =>
-            {
-                if(booster is not null) Draw(booster, from, BoostSpeed, BoostTextureScale);
-                presentation.PlaySfx(VanguardSfx.Target);
-                foreach(var to in targets)
-                {
-                    Draw(from, to, AttackSpeed, AttackTextureScale);
-                    Target((IZoneView)to);
-                }
-            });
+            presentation.Present(() => DrawBattle(from, targets, booster, presentation));
         }));
         // A battle is published once it's over
         subscriptions.Add(session.EventBus.Subscribe<VanguardBattle>(_ => presentation.Present(Clear)));
+    }
+
+    /// <summary>Draws an attack from <paramref name="from"/> on each of <paramref name="targets"/>, with its sound and its boost if any, until <see cref="ZoneLinesLayer.Clear"/>.</summary>
+    public void DrawBattle(IZoneView from, IReadOnlyList<IZoneView> targets, IZoneView? booster, PresentationContext presentation)
+    {
+        if(booster is not null) Draw((Control)booster, (Control)from, BoostSpeed, BoostTextureScale);
+        presentation.PlaySfx(VanguardSfx.Target);
+        foreach(var to in targets)
+        {
+            Draw((Control)from, (Control)to, AttackSpeed, AttackTextureScale);
+            Target(to);
+        }
     }
 
     private void Unbind()

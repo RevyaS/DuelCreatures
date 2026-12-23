@@ -20,6 +20,9 @@ public class Presenter
 
     public bool IsIdle => !running;
 
+    /// <summary>A step failed. It was reported, and the next ones still play.</summary>
+    public event Action<Exception>? StepFailed;
+
     // Where each card was last shown, for card flights
     public CardSightings Sightings { get; } = new();
 
@@ -89,6 +92,12 @@ public class Presenter
     // Whether a step for this side should animate, or just apply its end state
     public static bool Animates(BoardSide side) => PresentationConfig.Animations.Includes(side);
 
+    private void Report(Exception e)
+    {
+        GD.PushError(e.ToString());
+        StepFailed?.Invoke(e);
+    }
+
     private async Task RunAsync()
     {
         running = true;
@@ -102,7 +111,7 @@ public class Presenter
                 }
                 catch(Exception e)
                 {
-                    GD.PushError(e.ToString());
+                    Report(e);
                 }
             }
 
@@ -116,7 +125,7 @@ public class Presenter
             }
             catch(Exception e)
             {
-                GD.PushError(e.ToString());
+                Report(e);
             }
         }
         running = false;

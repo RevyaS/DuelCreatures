@@ -1,0 +1,173 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using ArC.CardGames.Components;
+using ArC.CardGames.Hololive;
+using ArC.CardGames.Hololive.Bots;
+using ArC.CardGames.Vanguard.Bots;
+using ArC.CardGames.WeissSchwarz.Bots;
+using ArC.CardGames.YuGiOh;
+using Godot;
+
+/// <summary>
+/// The games of the animation sandbox. A new game adds itself here with its presentation; an effect made of several parts
+/// is added to its game's <see cref="SandboxGame.Effects"/>, calling the code the board calls.
+/// </summary>
+public static class SandboxGames
+{
+    /// <summary>Effects every game has.</summary>
+    public static IReadOnlyList<AnimationSample> SharedEffects { get; } =
+    [
+        Effect(nameof(PresentationConfig.Flip), async stage =>
+        {
+            var card = await stage.PutOne(StageZone.Zone);
+            stage.Turn(StageZone.Zone, card, Facing.DOWN);
+            stage.Turn(StageZone.Zone, card, Facing.UP);
+        }),
+        Effect(nameof(PresentationConfig.Shuffle), stage =>
+        {
+            stage.Shuffle();
+            return Task.CompletedTask;
+        }),
+        Effect("CoinFlip", stage => stage.FlipCoin()),
+        Effect("DiceRoll", stage => stage.RollDie()),
+    ];
+
+    public static IReadOnlyList<SandboxGame> All { get; } = [ YuGiOh(), Vanguard(), Hololive(), WeissSchwarz() ];
+
+    private static SandboxGame YuGiOh()
+    {
+        var look = new YuGiOhPresentation();
+        return new("YuGiOh", look, () => YuGiOhDeckFactory.ExosisterTacticalTryDeck.MainDeck.GetCards())
+        {
+            Effects =
+            [
+                Effect("Activate on the field", async stage =>
+                {
+                    var card = await stage.PutOne(StageZone.Zone);
+                    await new YuGiOhEffects(look, stage.Presenter).Rise(card, stage.View(StageZone.Zone), stage.Context);
+                }),
+                Effect("Activate from the hand, then discard", async stage =>
+                {
+                    var card = (await stage.Put(StageZone.Hand))[0];
+                    await new YuGiOhEffects(look, stage.Presenter).RevealFromHand(card, stage.View(StageZone.Hand), stage.Center, stage.Context);
+                    stage.Move(new("Discard"), [ card ], StageZone.Hand, StageZone.Pile);
+                }),
+                Effect(nameof(YuGiOhMoves.PlayFromHand), stage =>
+                {
+                    stage.Presenter.UsePath(YuGiOhMoves.PlayFromHand, new YuGiOhEffects(look, stage.Presenter).PlayFromHand);
+                    return stage.PlayMove(YuGiOhMoves.PlayFromHand, StageZone.Hand, StageZone.Zone);
+                }),
+                Effect("Negated", async stage =>
+                {
+                    var card = await stage.PutOne(StageZone.Zone);
+                    await new YuGiOhEffects(look, stage.Presenter).Negate(stage.View(StageZone.Zone).FindCardNode(card), stage.Context);
+                }),
+                Effect(nameof(YuGiOhMoves.XyzSummon), async stage =>
+                {
+                    var effects = new YuGiOhEffects(look, stage.Presenter);
+                    var materials = stage.Take(2);
+                    var monster = stage.Take(3)[2];
+                    await stage.Put(StageZone.Zone, [ materials[0] ]);
+                    await stage.Put(StageZone.Target, [ materials[1] ]);
+                    stage.Presenter.UsePath(YuGiOhMoves.XyzSummon, flight => effects.XyzSummon(flight, materials));
+
+                    KeepAndLeave(StageZone.Zone, materials[0]);
+                    KeepAndLeave(StageZone.Target, materials[1]);
+                    stage.Arrive(YuGiOhMoves.XyzSummon, [ monster ], StageZone.Deck, StageZone.Zone);
+
+                    void KeepAndLeave(StageZone zone, CardBase material)
+                    {
+                        stage.Context.Present(() => effects.KeepShowing(material, stage.View(zone), stage.Context));
+                        stage.Leave(zone, [ material ]);
+                    }
+                }),
+                Effect("Attack", stage => Attack(stage, StageZone.Target)),
+                Effect("Direct attack", stage => Attack(stage, StageZone.Hand)),
+            ],
+        };
+
+        static async Task Attack(AnimationStage stage, StageZone target)
+        {
+            await stage.PutOne(StageZone.Zone);
+            await stage.Put(target, stage.Take(4).Skip(1).Take(target == StageZone.Hand ? 3 : 1).ToList());
+            await stage.WithLines<YuGiOhBattleLines>(lines => lines.PlayAttack(stage.View(StageZone.Zone), stage.View(target), stage.Flights));
+        }
+    }
+
+    private static SandboxGame Vanguard() => new("Vanguard", new VanguardPresentation(), () => RoyalPaladinTrialDeckBot.Deck.MainDeck.GetCards())
+    {
+        Routes = new Dictionary<CardMove, (StageZone From, StageZone To)>
+        {
+            [VanguardMoves.DeckToTriggerZone] = (StageZone.Deck, StageZone.Zone),
+            [VanguardMoves.TriggerToDamage] = (StageZone.Zone, StageZone.Row),
+            [VanguardMoves.ToDropZone] = (StageZone.Row, StageZone.Pile),
+            [VanguardMoves.GuardToDropZone] = (StageZone.Row, StageZone.Pile),
+            [VanguardMoves.ToGuardZone] = (StageZone.Hand, StageZone.Row),
+            [VanguardMoves.ToUnitCircle] = (StageZone.Hand, StageZone.Zone),
+            [VanguardMoves.ToSoul] = (StageZone.Row, StageZone.Pile),
+        },
+        Effects =
+        [
+            Effect(nameof(PresentationConfig.StatChangePulse), async stage =>
+            {
+                var card = await stage.PutOne(StageZone.Zone);
+                var node = (VanguardCardComponent)stage.View(StageZone.Zone).FindCardNode(card)!;
+                await UnitStats.Show(node, node.Power + 5000, node.Critical + 1, stage.Context);
+            }),
+            Effect("Attack with a boost", async stage =>
+            {
+                await stage.PutOne(StageZone.Zone);
+                await stage.Put(StageZone.Target, [ stage.Take(2)[1] ]);
+                await stage.Put(StageZone.Row, [ stage.Take(3)[2] ]);
+                await stage.WithLines<VanguardBattleLines>(async lines =>
+                {
+                    lines.DrawBattle(stage.View(StageZone.Zone), [ stage.View(StageZone.Target) ], stage.View(StageZone.Row), stage.Context);
+                    await stage.Hold();
+                });
+            }),
+        ],
+    };
+
+    private static SandboxGame Hololive() => new("Hololive", new DefaultPresentation(),
+        () => TokinoSoraDeckBot.TokinoSoraDeck.MainDeck.GetCards().OfType<HololiveMemberCard>().ToList<CardBase>())
+    {
+        Effects =
+        [
+            Effect("Damage", async stage =>
+            {
+                var card = await stage.PutOne(StageZone.Zone);
+                var node = (HololiveCardComponent)stage.View(StageZone.Zone).FindCardNode(card)!;
+                var hp = ((HololiveMemberCard)card).HP;
+                // From none, then on top of some: the badge appears, then counts up
+                foreach(var damage in new[] { 0, 20, 50 })
+                {
+                    node.ShowInPlay(new MemberState([], hp, damage));
+                    await stage.Hold();
+                }
+            }),
+            Effect("Performance", async stage =>
+            {
+                await stage.PutOne(StageZone.Zone);
+                await stage.Put(StageZone.Target, [ stage.Take(2)[1] ]);
+                await stage.WithLines<HololiveBattleLines>(lines => lines.PlayAttack(stage.View(StageZone.Zone), stage.View(StageZone.Target)));
+            }),
+        ],
+    };
+
+    private static SandboxGame WeissSchwarz() => new("Weiss Schwarz", new WeissSchwarzPresentation(), () => NikkeTrialDeckBot.NikkeTrialDeck.MainDeck.GetCards())
+    {
+        Routes = new Dictionary<CardMove, (StageZone From, StageZone To)>
+        {
+            [WeissSchwarzMoves.DeckToCheckZone] = (StageZone.Deck, StageZone.Zone),
+            [WeissSchwarzMoves.DeckToDamage] = (StageZone.Deck, StageZone.Row),
+            [WeissSchwarzMoves.DamageToClock] = (StageZone.Row, StageZone.Hand),
+            [WeissSchwarzMoves.DamageCanceled] = (StageZone.Row, StageZone.Pile),
+            [WeissSchwarzMoves.Refresh] = (StageZone.Pile, StageZone.Deck),
+            [WeissSchwarzMoves.ClockToLevel] = (StageZone.Row, StageZone.Zone),
+            [WeissSchwarzMoves.ToWaitingRoom] = (StageZone.Row, StageZone.Pile),
+        },
+    };
+
+    private static AnimationSample Effect(string name, System.Func<AnimationStage, Task> play) => new(SandboxGame.EffectsGroup, name, play);
+}

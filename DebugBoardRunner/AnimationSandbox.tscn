@@ -1,0 +1,240 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://DebugBoardRunner/AnimationSandbox.cs" id="sandbox"]
+[ext_resource type="Script" path="res://DebugBoardRunner/AnimationStage.cs" id="stage"]
+[ext_resource type="PackedScene" path="res://Games/Shared/Board/Zones/StackZone.tscn" id="stack"]
+[ext_resource type="PackedScene" path="res://Games/Shared/Board/Zones/ZoneView.tscn" id="line"]
+[ext_resource type="PackedScene" path="res://Games/Shared/Board/Zones/CardBox.tscn" id="box"]
+[ext_resource type="Script" path="res://Games/Shared/Presentation/CardFlightLayer.cs" id="flights"]
+[ext_resource type="PackedScene" path="res://Games/Shared/Vfx/AttackIndicator.tscn" id="indicator"]
+[ext_resource type="PackedScene" path="res://Games/Shared/Audio/SfxPlayer.tscn" id="sfx"]
+[ext_resource type="PackedScene" path="res://Games/Shared/HUD/CoinFlip/CoinFlip.tscn" id="coin"]
+[ext_resource type="PackedScene" path="res://Games/Shared/HUD/DiceRoll/DiceRollPanel.tscn" id="dice"]
+
+[node name="AnimationSandbox" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("sandbox")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.12, 0.14, 0.18, 1)
+
+[node name="Layout" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 16
+
+[node name="Stage" type="Control" parent="Layout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 1120)
+layout_mode = 2
+script = ExtResource("stage")
+IndicatorScene = ExtResource("indicator")
+
+[node name="Zones" type="VBoxContainer" parent="Layout/Stage"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 30
+alignment = 1
+
+[node name="Far" type="HBoxContainer" parent="Layout/Stage/Zones"]
+layout_mode = 2
+theme_override_constants/separation = 140
+alignment = 1
+
+[node name="Deck" parent="Layout/Stage/Zones/Far" instance=ExtResource("stack")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+ShowCount = true
+HideCards = true
+
+[node name="Target" parent="Layout/Stage/Zones/Far" instance=ExtResource("box")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="Pile" parent="Layout/Stage/Zones/Far" instance=ExtResource("stack")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+ShowCount = true
+
+[node name="Row" parent="Layout/Stage/Zones" instance=ExtResource("line")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(900, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="Zone" parent="Layout/Stage/Zones" instance=ExtResource("box")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="Hand" parent="Layout/Stage/Zones" instance=ExtResource("line")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(900, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="LineRoom" type="Control" parent="Layout/Stage"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="CardFlights" type="Control" parent="Layout/Stage"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("flights")
+
+[node name="CoinFlip" parent="Layout/Stage" instance=ExtResource("coin")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -80.0
+offset_top = -80.0
+offset_right = 80.0
+offset_bottom = 80.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="DiceRollPanel" parent="Layout/Stage" instance=ExtResource("dice")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="SfxPlayer" parent="Layout/Stage" instance=ExtResource("sfx")]
+unique_name_in_owner = true
+
+[node name="Status" type="Label" parent="Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Settings" type="HFlowContainer" parent="Layout"]
+layout_mode = 2
+theme_override_constants/h_separation = 20
+
+[node name="Game" type="OptionButton" parent="Layout/Settings"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+
+[node name="PlayAll" type="Button" parent="Layout/Settings"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "Play all"
+
+[node name="Stop" type="Button" parent="Layout/Settings"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "Stop"
+
+[node name="Loop" type="CheckButton" parent="Layout/Settings"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Loop"
+
+[node name="HiddenHand" type="CheckButton" parent="Layout/Settings"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Hidden hand"
+
+[node name="FaceDown" type="CheckButton" parent="Layout/Settings"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Lands face down"
+
+[node name="CardCountText" type="Label" parent="Layout/Settings"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Cards"
+
+[node name="CardCount" type="SpinBox" parent="Layout/Settings"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 80)
+layout_mode = 2
+min_value = 1.0
+max_value = 10.0
+value = 3.0
+
+[node name="SpeedText" type="Label" parent="Layout/Settings"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Speed"
+
+[node name="Speed" type="HSlider" parent="Layout/Settings"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 80)
+layout_mode = 2
+min_value = 0.1
+max_value = 2.0
+step = 0.05
+value = 1.0
+
+[node name="SpeedValue" type="Label" parent="Layout/Settings"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "1.0x"
+
+[node name="Scroll" type="ScrollContainer" parent="Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Effects" type="VBoxContainer" parent="Layout/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
