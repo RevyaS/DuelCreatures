@@ -2,24 +2,26 @@ using System.Collections.Generic;
 
 // Presentation settings every game shares: who gets animations/Sfx, and the shared timings.
 // Reads like CSS: Transition ~ `transition: <duration> <timing-function> <delay>`,
-// Keyframes ~ `@keyframes`. A game adds its own moves and sounds with Register
-// (e.g. VanguardPresentationConfig).
+// Keyframes ~ `@keyframes`. The moves and sounds are the shared ones plus those of the game being shown (Use).
 public static class PresentationConfig
 {
     public static BoardSide Animations = BoardSide.Both;
     public static BoardSide Sfx = BoardSide.Both;
 
-    public static readonly Dictionary<CardMove, Transition> Moves = new()
+    static readonly Dictionary<CardMove, Transition> sharedMoves = new()
     {
         [CardMoves.DeckToHand] = new(0.35f, Easing.EaseOut, Stagger: 0.08f),
         [CardMoves.ToHand]     = new(0.35f, Easing.EaseInOut),
         [CardMoves.ToDeck]     = new(0.30f, Easing.EaseIn, Stagger: 0.06f),
     };
 
+    // The shared moves' timings, with the shown game's own
+    static readonly Dictionary<CardMove, Transition> moves = new(sharedMoves);
+
     // For a move no game gave a timing
     public static Transition DefaultMove = new(0.30f, Easing.EaseInOut);
 
-    public static Transition TimingOf(CardMove move) => Moves.TryGetValue(move, out var timing) ? timing : DefaultMove;
+    public static Transition TimingOf(CardMove move) => moves.TryGetValue(move, out var timing) ? timing : DefaultMove;
 
     // @keyframes flip (the face swaps at the frame where ScaleX is 0)
     public static readonly Keyframes Flip = new(new(0.25f, Easing.EaseInOut),
@@ -48,21 +50,22 @@ public static class PresentationConfig
     // Sfx cue -> how close together it may play (cues without one play at once, every time)
     public static readonly Dictionary<SfxCue, SfxSpacing> SfxSpacings = new();
 
-    // Adds (or replaces) a game's moves, sounds and sound spacings
-    public static void Register(IReadOnlyDictionary<CardMove, Transition> moves, IReadOnlyDictionary<SfxCue, string> sfxStreams,
-        IReadOnlyDictionary<SfxCue, SfxSpacing>? sfxSpacings = null)
+    /// <summary>
+    /// The timings and sounds of <paramref name="game"/>, on top of the shared ones (which it may replace). Those of the game
+    /// shown before are dropped.
+    /// </summary>
+    public static void Use(GamePresentation game)
     {
-        foreach(var (cue, spacing) in sfxSpacings ?? new Dictionary<SfxCue, SfxSpacing>())
-        {
-            SfxSpacings[cue] = spacing;
-        }
-        foreach(var (move, timing) in moves)
-        {
-            Moves[move] = timing;
-        }
-        foreach(var (cue, stream) in sfxStreams)
-        {
-            SfxStreams[cue] = stream;
-        }
+        Fill(moves, sharedMoves, game.Moves);
+        Fill(SfxStreams, CommonSfx.SfxStreams, game.SfxStreams);
+        Fill(SfxSpacings, CommonSfx.SfxSpacings, game.SfxSpacings);
+    }
+
+    private static void Fill<TKey, TValue>(Dictionary<TKey, TValue> used, IReadOnlyDictionary<TKey, TValue> shared, IReadOnlyDictionary<TKey, TValue> own)
+        where TKey : notnull
+    {
+        used.Clear();
+        foreach(var (key, value) in shared) used[key] = value;
+        foreach(var (key, value) in own) used[key] = value;
     }
 }

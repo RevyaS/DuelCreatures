@@ -31,10 +31,10 @@ public abstract class GamePresentation
     /// <summary>Every sound the game's events play (see BoardSounds); the common ones (draws, shuffles) by default.</summary>
     public virtual BoardSounds Sounds(BoardSounds sounds) => sounds.Common();
 
-    /// <summary>Makes the timings and sounds known to the shared presentation (the board does it once it's ready).</summary>
+    /// <summary>Plays with these timings and sounds from now on, instead of the last game's (the board does it once it's ready).</summary>
     public void Register()
     {
-        PresentationConfig.Register(Moves, SfxStreams, SfxSpacings);
-        AudioBalancer.Register(SfxBalance);
+        PresentationConfig.Use(this);
+        AudioBalancer.Use(SfxBalance);
     }
 }

@@ -4,8 +4,8 @@ using Godot;
 
 /// <summary>
 /// How loud each sound plays, as a ratio of its file's own volume: 1 as recorded, 0.5 half as loud, 2 twice as loud,
-/// 0 silent. Lets the sounds be balanced against each other here instead of editing every audio file. Games register
-/// theirs (<see cref="Register"/>); a cue without a ratio plays at 1.
+/// 0 silent. Lets the sounds be balanced against each other here instead of editing every audio file. Each game has
+/// its own (<see cref="Use"/>); a cue without a ratio plays at 1.
 /// </summary>
 public static class AudioBalancer
 {
@@ -14,9 +14,10 @@ public static class AudioBalancer
 
     static readonly Dictionary<SfxCue, float> ratios = [];
 
-    /// <summary>Adds (or replaces) the ratios of a game's cues; a ratio outside 0 to 2 fails.</summary>
-    public static void Register(IReadOnlyDictionary<SfxCue, float> balance)
+    /// <summary>Plays with a game's ratios from now on, instead of the last game's; a ratio outside 0 to 2 fails.</summary>
+    public static void Use(IReadOnlyDictionary<SfxCue, float> balance)
     {
+        ratios.Clear();
         foreach(var (cue, ratio) in balance)
         {
             if(ratio is < MinRatio or > MaxRatio || float.IsNaN(ratio))

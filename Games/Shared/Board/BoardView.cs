@@ -36,9 +36,7 @@ public abstract partial class BoardView<TSession, TPlayArea> : Control, IProvide
     {
         PlayerHand = GetNode<ZoneView>($"%{nameof(PlayerHand)}");
         OppHand = GetNode<ZoneView>($"%{nameof(OppHand)}");
-        // The shared sounds' streams; a game registers its own after this (BoardView._Ready first)
-        CommonSfx.Register();
-        // The game's own timings and sounds, after the common ones (it may replace them)
+        // The game's own timings and sounds, on top of the shared ones (it may replace them)
         Presentation.Register();
         GetNode<SfxPlayer>("%SfxPlayer").Listen(Sfx);
     }

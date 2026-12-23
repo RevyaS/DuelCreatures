@@ -56,9 +56,6 @@ public static class CardMotion
         if(source.IsSame(destination) && sourceNode is null) return;
 
         var node = destination.FindCardNode(card);
-        SetHidden(node, true);
-        SetHidden(sourceNode, true);
-
         var transition = PresentationConfig.TimingOf(move);
         // A pile shows only its top card, so a card arriving under it (or leaving from under it) has no node: the
         // zones' own sleeve, so a face-down flight shows the side's sleeve, not the default one
@@ -90,18 +87,7 @@ public static class CardMotion
 
         await flights.Fly(card, from,
             () => IsAlive(node) ? node!.GetGlobalTransform() : destination.GetCardTransform(card),
-            transition, isFront, sleeve, path);
-
-        SetHidden(node, false);
-        SetHidden(sourceNode, false);
-    }
-
-    private static void SetHidden(Card? node, bool hidden)
-    {
-        if(IsAlive(node))
-        {
-            node!.Modulate = hidden ? Colors.Transparent : Colors.White;
-        }
+            transition, isFront, sleeve, [node, sourceNode], path);
     }
 
     private static bool IsAlive(Card? node) => node is not null && GodotObject.IsInstanceValid(node) && !node.IsQueuedForDeletion();

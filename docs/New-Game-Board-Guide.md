@@ -120,7 +120,7 @@ registers it and applies it. Override what the game has:
 
 - `Moves`: `CardMove`s with their `Transition`s; `SfxStreams`: `SfxCue`s with their files; `SfxBalance`: a volume
   ratio per cue (0 silent, 1 as recorded, 2 twice as loud); `SfxSpacings`: how close a burst of one cue may play. Draw and shuffle are `CommonSfx` (streams in
-  `Assets/Shared/Sfx/`, registered by `BoardView`); a game may map them to its own files in its `SfxStreams`.
+  `Assets/Sfx/Shared/`); a game may map them to its own files in its `SfxStreams`.
 - Sounds of the game's events, all in one list: override `Sounds(BoardSounds)` (default `sounds.Common()`: draw,
   shuffle) with `sounds.Common().On<TEvent>(cue, when, where)`, as `VanguardPresentation` does. Only
   the player's own input (a button, an aim) plays sounds from its code.
@@ -129,6 +129,8 @@ registers it and applies it. Override what the game has:
   before the game goes on. The most specific registered reason type wins. A reason that moves cards to several places
   (a request or procedure being resolved) is told apart by its zones: `.Animate<VanguardBattle, GuardZone, DropZone>(…)`,
   checked first. Moves to the hand and the deck have defaults.
+- A copy of a card animated above the board is a `StandIn`, held with `using`: it hides the card meanwhile, and gives it back
+  even when the animation fails.
 - A move with more to it than a flight (shown on the way, waiting for other cards): give its `CardMove` a path,
   `presenter.UsePath(move, flight => …)` (`CardPath`, `CardFlight`), moving `flight.Copy` with `CardFlightLayer.Travel` and
   `PlayPoses` (`CardPose`, `PoseFrames`). Animations not tied to a move (an activation) are presented from the game's
@@ -405,7 +407,7 @@ Known gaps, left for later. Take an item out once it's done.
 
 ### Components
 
-Not reviewed yet: tool component logic, component strategies, input strategies, animations and sound effects.
+Not reviewed yet: component strategies, input strategies, and assets (how they are fetched while running, and how they are organized).
 
 ### Reference or value checks
 
@@ -419,6 +421,31 @@ play area or the whole board. Whose play area it is: `session.IsPlayAreaOf`.
 
 Keep `ReferenceEqualityComparer.Instance` on a `Dictionary`, `HashSet` or `Distinct` of zones, play areas or procedures: their
 hash code still follows their state. Views, nodes and drop choices are the client's own, so ArC has no part in those.
+
+### Animations
+
+1. **Timings are in code.** Each game's `GamePresentation` and `PresentationConfig` are C# classes, so tuning needs a
+   rebuild. As a resource per game, like `<Game>Style.tres`, they'd be edited in the inspector.
+2. **YuGiOh's activations are YuGiOh's only.** A card rising as it activates, shown from the hand, or greyed out when
+   negated is nothing a game should write itself; Vanguard, Weiss Schwarz and Hololive show no activation. Only the Xyz
+   Summon is YuGiOh's own.
+3. **Battle lines are written three times:** the same subscriptions, line settings and hold in Vanguard, Hololive and
+   YuGiOh. The game should only say who attacks what, and when it's over.
+4. **Hololive has no `GamePresentation`:** its moves all use the default timing and it has no sounds of its own.
+
+### Sounds
+
+1. **A sound without a file is silent and nothing says so:** YuGiOh's `Activation` and `Negated` have none. Report each
+   missing one once, as the board opens.
+2. **The main phase button's sound is played by three Vanguard strategies;** the button could say it itself.
+
+### Tool components
+
+1. **Exports that show nothing in the editor:** the card details parts (skills, arts, granted skills, baton pass), the
+   zones' highlight and target colours, `SkillActivationArea`, and the falling damage of `DamageBadge`. They need sample
+   content or a preview switch, like `TappableCard`.
+2. **Components with looks but no `[Tool]`:** `StatDisplay`, `PromptHeader`, `TurnLabel`, `DiceRollPanel`, `CoinFlip`,
+   `TurnOrderIntro`, `LookedAtPanel`, the card tags.
 
 ### Mouse filters (`BoardMouse`)
 

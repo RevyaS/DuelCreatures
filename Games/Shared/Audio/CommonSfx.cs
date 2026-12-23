@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-// Sounds every game has. Their streams default to the shared files (Assets/Shared/Sfx); a game may give its own
+// Sounds every game has. Their streams default to the shared files (Assets/Sfx/Shared); a game may give its own
 // (e.g. VanguardPresentation.SfxStreams) and BoardSounds.Common plays them.
 public static class CommonSfx
 {
@@ -19,7 +19,4 @@ public static class CommonSfx
     {
         [Draw] = new(Gap: 0.08f, MaxWaiting: 5),
     };
-
-    // When any board starts, before the game's own (which may replace these streams)
-    public static void Register() => PresentationConfig.Register(new Dictionary<CardMove, Transition>(), SfxStreams, SfxSpacings);
 }

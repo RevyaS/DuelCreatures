@@ -12,15 +12,16 @@ public partial class CardFlightLayer : Control
     const string CardScenePath = "res://Games/Shared/Cards/Card.tscn";
 
     // Flies a copy of `card` from `from` to wherever `to` says (re-read every frame, so it
-    // follows a destination that's still moving, e.g. a hand re-spacing its cards); along `path` when the move has one
+    // follows a destination that's still moving, e.g. a hand re-spacing its cards); along `path` when the move has one.
+    // `hides` (the card's own nodes) are hidden until it's over, even when it fails
     public async Task Fly(CardBase card, Transform2D from, Func<Transform2D> to, Transition transition,
-        bool faceUp, SleeveInfo? sleeve, Func<Card, Task>? path = null)
+        bool faceUp, SleeveInfo? sleeve, IReadOnlyList<Card?> hides, Func<Card, Task>? path = null)
     {
-        var copy = CreateCopy(card, from, faceUp, sleeve);
+        using var standIn = new StandIn(this, card, from, faceUp, sleeve, hides);
+        var copy = standIn.Copy;
         if(path is not null)
         {
             await path(copy);
-            copy.QueueFree();
             return;
         }
 
@@ -35,7 +36,6 @@ public partial class CardFlightLayer : Control
             .SetEase(transition.Ease.ToEaseType());
 
         await ToSignal(tween, Tween.SignalName.Finished);
-        copy.QueueFree();
     }
 
     // Turns a card over in place; the face swaps at the keyframe where ScaleX reaches 0

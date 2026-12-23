@@ -108,14 +108,10 @@ public sealed class YuGiOhActivations : IDisposable
 
         var node = view.FindCardNode(card);
         var rest = node?.GetGlobalTransform() ?? view.GetCardTransform(card);
-        var copy = flights.CreateCopy(card, rest, true, view.Sleeve);
-        SetHidden(node, true);
+        using var standIn = new StandIn(flights, card, rest, true, view.Sleeve, node);
 
         context.PlaySfx(YuGiOhSfx.Activation);
-        await flights.PlayPoses(copy, () => rest, look.Rise);
-
-        copy.QueueFree();
-        SetHidden(node, false);
+        await flights.PlayPoses(standIn.Copy, () => rest, look.Rise);
     }
 
     // Out of the hand to the middle of the field, turning face up; rises and stays up until the card moves on
@@ -127,18 +123,20 @@ public sealed class YuGiOhActivations : IDisposable
         var from = node?.GetGlobalTransform() ?? hand.GetCardTransform(card);
         var startsFaceUp = node?.IsFront ?? false;
         var shownAt = RevealSpot(area);
-        var copy = flights.CreateCopy(card, from, startsFaceUp, hand.Sleeve);
-        SetHidden(node, true);
-
-        await flights.Travel(copy, from, () => shownAt, look.RevealFromHand, Revealing(copy, !startsFaceUp));
-        context.PlaySfx(YuGiOhSfx.Activation);
-        await flights.PlayPoses(copy, () => shownAt, look.RiseFromHand);
-
-        presenter.Sightings.Park(card, CardFlightLayer.Posed(shownAt, look.RiseFromHand.End), () =>
+        // It stays up after this, until the card moves on: taken down here only when showing it fails
+        var standIn = new StandIn(flights, card, from, startsFaceUp, hand.Sleeve, node);
+        try
         {
-            copy.QueueFree();
-            SetHidden(node, false);
-        });
+            await flights.Travel(standIn.Copy, from, () => shownAt, look.RevealFromHand, Revealing(standIn.Copy, !startsFaceUp));
+            context.PlaySfx(YuGiOhSfx.Activation);
+            await flights.PlayPoses(standIn.Copy, () => shownAt, look.RiseFromHand);
+            presenter.Sightings.Park(card, CardFlightLayer.Posed(shownAt, look.RiseFromHand.End), standIn.Dispose);
+        }
+        catch
+        {
+            standIn.Dispose();
+            throw;
+        }
     }
 
     // The card held up from the hand goes back to it, unless it already went somewhere (its arrival took it down)
@@ -247,12 +245,18 @@ public sealed class YuGiOhActivations : IDisposable
         }
         var gathered = materials.Where(shownMaterials.ContainsKey).Select(material => shownMaterials[material]).ToList();
         foreach(var material in materials) shownMaterials.Remove(material);
-        await Task.WhenAll(gathered.Select(copy => flight.Layer.Travel(copy, copy.GetGlobalTransform(), Above, look.XyzGather)));
+        try
+        {
+            await Task.WhenAll(gathered.Select(copy => flight.Layer.Travel(copy, copy.GetGlobalTransform(), Above, look.XyzGather)));
 
-        // Down together: the materials follow the monster to its zone, then go
-        await Task.WhenAll(gathered.Select(copy => flight.Layer.Travel(copy, Above(), flight.To, look.XyzLand))
-            .Append(flight.Layer.Travel(flight.Copy, Above(), flight.To, look.XyzLand)));
-        foreach(var copy in gathered) copy.QueueFree();
+            // Down together: the materials follow the monster to its zone, then go
+            await Task.WhenAll(gathered.Select(copy => flight.Layer.Travel(copy, Above(), flight.To, look.XyzLand))
+                .Append(flight.Layer.Travel(flight.Copy, Above(), flight.To, look.XyzLand)));
+        }
+        finally
+        {
+            foreach(var copy in gathered) copy.QueueFree();
+        }
     }
     #endregion
 
@@ -277,11 +281,6 @@ public sealed class YuGiOhActivations : IDisposable
 
     // The control's centre on screen, rotated or not (the far side's play area is turned half a turn)
     public static Vector2 CenterOf(Control control) => control.GetGlobalTransform() * (control.Size / 2);
-
-    private static void SetHidden(Card? node, bool hidden)
-    {
-        if(node is not null && GodotObject.IsInstanceValid(node)) node.Modulate = hidden ? Colors.Transparent : Colors.White;
-    }
 
     public void Dispose()
     {

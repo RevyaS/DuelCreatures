@@ -106,15 +106,13 @@ public partial class YuGiOhBattleLines : ZoneLinesLayer, IBindable<YuGiOhGameSes
         var drawnBack = new CardPose(1, Lift: away, RotationDeg: facing, Scale: LungeScale);
         var struck = new CardPose(1, Lift: reach, RotationDeg: facing, Scale: LungeScale);
 
-        var copy = flights.CreateCopy(shown.Card, rest, node.IsFront, node.SleeveInfo);
-        node.Modulate = Colors.Transparent;
+        using var standIn = new StandIn(flights, shown.Card, rest, node.IsFront, node.SleeveInfo, node);
+        var copy = standIn.Copy;
         // Drawing back eases out (slows as it gets there), the dash eases in (fastest as it hits)
         await flights.PlayPoses(copy, () => rest, new(new(LungeWindBackTime, Easing.EaseOut), CardPose.Rest, drawnBack));
         await flights.Wait(LungePause);
         await flights.PlayPoses(copy, () => rest, new(new(LungeDashTime, Easing.EaseIn), drawnBack with { At = 0 }, struck));
         await flights.PlayPoses(copy, () => rest, new(new(LungeReturnTime, Easing.EaseInOut), struck with { At = 0 }, CardPose.Rest with { At = 1 }));
-        copy.QueueFree();
-        if(IsInstanceValid(node)) node.Modulate = Colors.White;
     }
 
     private void Unbind()

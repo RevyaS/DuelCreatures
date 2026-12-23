@@ -5,8 +5,11 @@ using System.ComponentModel.DataAnnotations;
 [Tool]
 public partial class AttackIndicator : Path2D
 {
-    Sprite2D Sprite2D = null!;
-    PathFollow2D PathFollow2D = null!;
+    Sprite2D? sprite;
+    PathFollow2D? follow;
+    // Looked up when used: in the editor, rebuilding the C# project resets these fields while the node stays ready
+    Sprite2D Sprite2D => sprite ??= GetNode<Sprite2D>($"%{nameof(Sprite2D)}");
+    PathFollow2D PathFollow2D => follow ??= GetNode<PathFollow2D>($"%{nameof(PathFollow2D)}");
 
     int TextureHeight, TextureWidth;
 
@@ -26,8 +29,6 @@ public partial class AttackIndicator : Path2D
 
     public override void _Ready()
     {
-        Sprite2D = GetNode<Sprite2D>($"%{nameof(Sprite2D)}");
-        PathFollow2D = GetNode<PathFollow2D>($"%{nameof(PathFollow2D)}");
         TextureHeight = Sprite2D.Texture.GetHeight();
         TextureWidth = Sprite2D.Texture.GetWidth();
         VisibilityChanged += OnVisibilityChanged;

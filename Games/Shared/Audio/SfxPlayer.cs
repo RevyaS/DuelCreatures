@@ -68,6 +68,8 @@ public partial class SfxPlayer : Node
         spaced[cue] = (startAt + spacing.Gap, waiting + 1);
         GetTree().CreateTimer(startAt - now).Timeout += () =>
         {
+            // The board may have closed while it waited
+            if(!IsInstanceValid(this)) return;
             if(spaced.TryGetValue(cue, out var state)) spaced[cue] = (state.NextAt, state.Waiting - 1);
             Play(cue, stream);
         };

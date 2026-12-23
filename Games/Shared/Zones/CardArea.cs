@@ -10,7 +10,9 @@ using Godot;
 [Tool]
 public abstract partial class CardArea : PanelContainer, ICardLocation
 {
-    protected CardContainer Container { get; private set; } = null!;
+    CardContainer? container;
+    // Looked up when used: in the editor, rebuilding the C# project resets the field while the node stays ready
+    protected CardContainer Container => container ??= GetNode<CardContainer>($"%{nameof(Container)}");
 
     [Export(PropertyHint.Range, "0.05, 2.0, 0.01, or_greater")]
     public float CardScale { get; set { field = value; Render(); } } = SizeConstants.DefaultCardScale;
@@ -18,11 +20,7 @@ public abstract partial class CardArea : PanelContainer, ICardLocation
     [Export]
     public bool FlippedAppearance { get; set { field = value; Render(); } } = false;
 
-    public override void _Ready()
-    {
-        Container = GetNode<CardContainer>($"%{nameof(Container)}");
-        Render();
-    }
+    public override void _Ready() => Render();
 
     private void Render()
     {
