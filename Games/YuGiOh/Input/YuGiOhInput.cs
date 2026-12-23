@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using ArC.CardGames.Components;
 using ArC.CardGames.Skills;
 using ArC.CardGames.YuGiOh;
@@ -24,8 +23,5 @@ public sealed class YuGiOhInput(
     public CardTag? TagOf(CardBase card) => CardTags.For(card, PlayArea) ?? CardTags.For(card, OpponentPlayArea);
 
     /// <summary>The monster, spell or trap zone (either player's) holding <paramref name="card"/>; null when it isn't on the field.</summary>
-    public ICardSpace? ZoneOnField(CardBase card)
-        => new[] { PlayArea, OpponentPlayArea }
-            .SelectMany(area => area.MonsterZones.Cast<ICardSpace>().Concat(area.ExtraMonsterZones).Concat(area.SpellAndTrapZones).Append(area.FieldZone))
-            .FirstOrDefault(zone => ZoneSnapshot.Of(zone).Cards.Any(shown => ReferenceEquals(shown.Card, card)));
+    public ICardSpace? ZoneOnField(CardBase card) => Session.Game.Board.FindZoneOf(card) as IFieldSpace;
 }

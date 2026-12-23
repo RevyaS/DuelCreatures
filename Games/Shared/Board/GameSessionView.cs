@@ -68,7 +68,7 @@ public abstract partial class GameSessionView<TSession, TServices, TPlayArea, TB
         if(!await SessionLoop.Run(session, InputProviderComponent.Presenter)) return;
 
         var winner = session.Winner();
-        var playerWins = winner is not null && ReferenceEquals(session.PlayAreaOf(winner), InputProviderComponent.PlayArea);
+        var playerWins = winner is not null && session.IsPlayAreaOf(InputProviderComponent.PlayArea, winner);
         GD.Print(playerWins ? "You won" : "You lose", ". Result ", session.Actions.End.Result);
         GameOverDialog.Set(playerWins, GiveTickets(Rewards.TicketsFor(playerWins, DamageDealt(session, services))));
         HUD.Show();

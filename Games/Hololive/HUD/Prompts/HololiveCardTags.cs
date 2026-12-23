@@ -1,4 +1,3 @@
-using System.Linq;
 using ArC.CardGames.Components;
 using ArC.CardGames.Hololive;
 using Godot;
@@ -29,13 +28,12 @@ public partial class HololiveCardTags : CardIndicators
     public CardTag? For(CardBase card, HololivePlayArea area)
     {
         EnsureComplete();
-        var zone = area.Zones.FirstOrDefault(zone => zone is ICardSource source && source.Holds(card));
-        if(zone is not null) return For(zone, area);
-        return area.AttachedZones.Any(attached => Refs.Has(attached.Cards, card)) ? Attached : null;
+        return area.FindZoneOf(card) is { } zone ? For(zone, area) : null;
     }
 
     private CardTag? For(ICardSpace zone, HololivePlayArea area) => zone switch
     {
+        AttachedCards => Attached,
         _ when ReferenceEquals(zone, area.Hand) => Hand,
         _ when ReferenceEquals(zone, area.Deck) => Deck,
         _ when ReferenceEquals(zone, area.CheerDeck) => CheerDeck,

@@ -1,4 +1,3 @@
-using System.Linq;
 using ArC.CardGames.Components;
 using ArC.CardGames.WeissSchwarz;
 
@@ -11,6 +10,5 @@ public sealed class WeissSchwarzInput(WeissSchwarzInputProvider player, WeissSch
     /// <summary>The tag of the place holding <paramref name="card"/>, either player's; null when none does.</summary>
     public CardTag? TagOf(CardBase card) => CardTags.For(card, PlayArea) ?? CardTags.For(card, OpponentPlayArea);
 
-    public bool OnStage(CardBase card)
-        => new[] { PlayArea, OpponentPlayArea }.Any(area => area.StagePositions.Any(stage => ReferenceEquals(stage.InPlay?.Card, card)));
+    public bool OnStage(CardBase card) => Session.Game.Board.FindZoneOf(card) is StagePosition;
 }

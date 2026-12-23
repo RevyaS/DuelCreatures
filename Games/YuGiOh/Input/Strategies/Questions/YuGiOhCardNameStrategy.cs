@@ -13,9 +13,7 @@ public sealed class YuGiOhCardNameStrategy(YuGiOhInput input) : QuestionStrategy
 {
     public override async Task<IReadOnlyList<CardName>> Answer(Choosing<CardName> question)
     {
-        var known = input.PlayArea.ZonesByName.Values.Concat(input.OpponentPlayArea.ZonesByName.Values)
-            .SelectMany(CardsIn)
-            .ToList();
+        var known = input.PlayArea.AllCards.Concat(input.OpponentPlayArea.AllCards).ToList();
         var cards = question.ShownAs(name => known.FirstOrDefault(card => card.Name == name.Value)
             ?? throw new InvalidOperationException($"No card named {name} is in either play area to show for \"{question.Prompt}\""));
 
@@ -24,11 +22,4 @@ public sealed class YuGiOhCardNameStrategy(YuGiOhInput input) : QuestionStrategy
             Filterable: true));
         return picked.Select(CardName.Of).ToList();
     }
-
-    private static IEnumerable<CardBase> CardsIn(ICardSpace zone) => zone switch
-    {
-        ISingleSpace single => single.Card is { } card ? [ card ] : [],
-        GroupSpace group => group.Cards,
-        _ => [],
-    };
 }

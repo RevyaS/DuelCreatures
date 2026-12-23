@@ -46,7 +46,7 @@ public partial class DiceRollPanel : Control
         subscription?.Dispose();
         subscription = session.EventBus.Subscribe<DieRolledEvent>(rolled =>
         {
-            var mine = ReferenceEquals(session.PlayAreaOf(rolled.Roll.Player), playArea);
+            var mine = session.IsPlayAreaOf(playArea, rolled.Roll.Player);
             presentation.Present(() => Roll(rolled.Roll.Sides, rolled.Result, mine));
         });
     }

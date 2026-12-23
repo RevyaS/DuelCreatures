@@ -1,4 +1,3 @@
-using System.Linq;
 using ArC.CardGames.Components;
 using ArC.CardGames.Vanguard;
 
@@ -16,18 +15,10 @@ public sealed class VanguardInput(
 
     /// <summary>The tag of the zone holding <paramref name="card"/>, either player's; null when none does.</summary>
     public CardTag? TagOf(CardBase card)
-    {
-        foreach(var area in new[] { PlayArea, OpponentPlayArea })
-        {
-            var zone = area.Zones.FirstOrDefault(zone => zone is ICardSource source && source.Holds(card));
-            if(zone is not null) return CardTags.For(zone, area);
-        }
-        return null;
-    }
+        => TagIn(PlayArea, card) ?? TagIn(OpponentPlayArea, card);
+
+    private CardTag? TagIn(VanguardPlayArea area, CardBase card) => area.FindZoneOf(card) is { } zone ? CardTags.For(zone, area) : null;
 
     /// <summary>The circle whose unit <paramref name="card"/> is, either player's; null when it isn't a unit.</summary>
-    public UnitCircle? CircleOf(CardBase card)
-        => new[] { PlayArea, OpponentPlayArea }
-            .SelectMany(area => area.Rearguards.Cast<UnitCircle>().Prepend(area.Vanguard))
-            .FirstOrDefault(circle => ReferenceEquals(circle.Card, card));
+    public UnitCircle? CircleOf(CardBase card) => Session.Game.Board.FindZoneOf(card) as UnitCircle;
 }

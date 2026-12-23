@@ -37,7 +37,7 @@ public partial class LookedAtPanel : Control
         subscription?.Dispose();
         subscription = session.EventBus.Subscribe<CardsLookedAtEvent>(looked =>
         {
-            var mine = ReferenceEquals(session.PlayAreaOf(looked.Player), playArea);
+            var mine = session.IsPlayAreaOf(playArea, looked.Player);
             presentation.Present(() => ShowLook(looked, mine));
         });
     }

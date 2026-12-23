@@ -100,7 +100,7 @@ public sealed class YuGiOhResponsesPrompt(YuGiOhInput input)
         return string.Format(Text.PhaseEnding, Whose(session.CurrentPlayer), PhaseNames.Of(session.CurrentPhase, session));
     }
 
-    private bool IsMine(PlayerProfile player) => ReferenceEquals(input.Session.PlayAreaOf(player), input.PlayArea);
+    private bool IsMine(PlayerProfile player) => input.Session.IsPlayAreaOf(input.PlayArea, player);
     private string Whose(PlayerProfile player) => IsMine(player) ? Text.Yours : Text.Theirs;
 
     // What the response is about: the opponent's field; in the damage step both, the battle being on both sides

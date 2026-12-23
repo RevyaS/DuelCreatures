@@ -416,12 +416,7 @@ themselves"):
 
 1. **Matching a gesture to an offered request** is most of the checks: each strategy compares `request.Card`, `To` and
    `Zone` itself. ArC could answer it (the offered plays of this card, onto this zone), leaving `Offered` to ask.
-2. **Where a card is** is looked up by hand in each game: `CircleOf`, `ZoneOnField`, `OnStage`, and the card tags' chains of
-   `zone is area.Hand`. ArC has `ZoneOf`, which throws when the card isn't there: it needs one that returns null, one over
-   both players, and a zone's name.
-3. **Whose it is** (`session.PlayAreaOf(player)` compared with the player's own area) is repeated in the HUD and the
-   sounds. ArC could say whether a player owns a play area.
-4. **`Refs` repeats ArC's `ContainsSame`**, and `ReferenceEquals` compiles for two things that can never be the same: use
+2. **`Refs` repeats ArC's `ContainsSame`**, and `ReferenceEquals` compiles for two things that can never be the same: use
    `IsSame` and `ContainsSame`, then delete `Refs`.
 
 Keep `ReferenceEqualityComparer.Instance` on a `Dictionary`, `HashSet` or `Distinct` of zones, play areas or procedures: their

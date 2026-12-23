@@ -58,8 +58,8 @@ public sealed class BoardSounds : IDisposable
 
     /// <summary>The play area <paramref name="zone"/> belongs to; null for a shared zone.</summary>
     public PlayAreaBase? AreaOf(ICardSpace zone)
-        => playerArea.ZonesByName.Values.Contains(zone, ReferenceEqualityComparer.Instance) ? playerArea
-        : opponentArea.ZonesByName.Values.Contains(zone, ReferenceEqualityComparer.Instance) ? opponentArea
+        => playerArea.Owns(zone) ? playerArea
+        : opponentArea.Owns(zone) ? opponentArea
         : null;
 
     /// <summary>Cards from the deck into the hand (a draw, whatever its reason).</summary>

@@ -42,7 +42,7 @@ public abstract partial class BotSessionView<TSession, TServices, TPlayArea, TBo
         if(!await SessionLoop.Run(session, InputProviderComponent.Presenter)) return;
 
         var winner = session.Winner();
-        var side = winner is null ? "nobody" : ReferenceEquals(session.PlayAreaOf(winner), InputProviderComponent.PlayArea) ? "player 1" : "player 2";
+        var side = winner is null ? "nobody" : session.IsPlayAreaOf(InputProviderComponent.PlayArea, winner) ? "player 1" : "player 2";
         GD.Print($"Bot game over: {side} won ({session.Actions.End.Result}), turn {session.TurnCount}");
     }
 }

@@ -34,7 +34,7 @@ public sealed class TurnOrder(TurnOrderIntro intro)
             await started;
             throw new InvalidOperationException("The game started without a coin flip (TurnOrderCoinFlippedEvent); was SetEventBus called before StartGame?");
         }
-        bool IsPlayers(PlayerProfile profile) => ReferenceEquals(session.PlayAreaOf(profile), playArea);
+        bool IsPlayers(PlayerProfile profile) => session.IsPlayAreaOf(playArea, profile);
         await intro.Play(IsPlayers(coinFlipWinner.Task.Result), started, () => IsPlayers(session.StartingPlayer));
         await started;
     }

@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using ArC.CardGames.Components;
 using ArC.CardGames.YuGiOh;
 using Godot;
@@ -27,13 +26,12 @@ public partial class YuGiOhCardTags : CardIndicators
     public CardTag? For(CardBase card, YuGiOhPlayArea area)
     {
         EnsureComplete();
-        var zone = area.Zones.FirstOrDefault(zone => zone is ICardSource source && source.Holds(card));
-        if(zone is not null) return For(zone, area);
-        return area.AttachedZones.Any(attached => Refs.Has(attached.Cards, card)) ? Material : null;
+        return area.FindZoneOf(card) is { } zone ? For(zone, area) : null;
     }
 
     private CardTag For(ICardSpace zone, YuGiOhPlayArea area) => zone switch
     {
+        AttachedCards => Material,
         HandSpace => Hand,
         _ when ReferenceEquals(zone, area.ExtraMonsterDeck) => ExtraDeck,
         _ when ReferenceEquals(zone, area.Deck) => Deck,

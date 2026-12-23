@@ -1,4 +1,3 @@
-using System.Linq;
 using ArC.CardGames.Components;
 using ArC.CardGames.WeissSchwarz;
 using Godot;
@@ -27,10 +26,8 @@ public partial class WeissSchwarzCardTags : CardIndicators
     public CardTag? For(CardBase card, WeissSchwarzPlayArea area)
     {
         EnsureComplete();
-        // A character on the stage is held as a card in play
-        if(area.StagePositions.Any(stage => ReferenceEquals(stage.InPlay?.Card, card))) return Stage;
-        var zone = area.Zones.FirstOrDefault(zone => zone is ICardSource source && source.Holds(card));
-        return zone is null ? null : For(zone, area);
+        // A marker under a character has no tag
+        return area.FindZoneOf(card) is { } zone and not AttachedCards ? For(zone, area) : null;
     }
 
     private CardTag For(ICardSpace zone, WeissSchwarzPlayArea area) => zone switch
