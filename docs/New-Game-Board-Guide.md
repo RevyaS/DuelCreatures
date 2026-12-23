@@ -329,8 +329,8 @@ Then copy `Games/Vanguard/Input/` (or `Games/YuGiOh/Input/`) for the strategies:
    - `Hint`.
 4. **Rules for a strategy:**
    - Return a request ArC offered (`Offered.Of<T>()`), not one you built: `Expect` throws. Each question offers new
-	 objects, so never keep one for later. The one exception is a play offered with its zone open (`Completes` in
-	 `InputProvider`).
+	 objects, so never keep one for later. The one exception is a play offered with its zone open (`play with { To = zone }`):
+	 `Expect` takes it.
    - Legality is only "is there an offered request for this?". Read the board for direction and placement, never
 	 for permission.
    - Always `using var scope`: disposing it is what switches its drags, highlights and buttons off. A gesture in
@@ -414,16 +414,14 @@ ArC's cards, zones, players, requests and skills now compare by reference, also 
 still does about it by itself, and what ArC could take over (ArC's side is in its `Remaining work.md`, "Checks the clients do
 themselves"):
 
-1. **A play completed with its zone (`InputProvider.Completes`)** is matched to the offered one by its player, card and
-   mechanic. ArC should say whether a request completes an offered one.
-2. **Matching a gesture to an offered request** is most of the checks: each strategy compares `request.Card`, `To` and
+1. **Matching a gesture to an offered request** is most of the checks: each strategy compares `request.Card`, `To` and
    `Zone` itself. ArC could answer it (the offered plays of this card, onto this zone), leaving `Offered` to ask.
-3. **Where a card is** is looked up by hand in each game: `CircleOf`, `ZoneOnField`, `OnStage`, and the card tags' chains of
+2. **Where a card is** is looked up by hand in each game: `CircleOf`, `ZoneOnField`, `OnStage`, and the card tags' chains of
    `zone is area.Hand`. ArC has `ZoneOf`, which throws when the card isn't there: it needs one that returns null, one over
    both players, and a zone's name.
-4. **Whose it is** (`session.PlayAreaOf(player)` compared with the player's own area) is repeated in the HUD and the
+3. **Whose it is** (`session.PlayAreaOf(player)` compared with the player's own area) is repeated in the HUD and the
    sounds. ArC could say whether a player owns a play area.
-5. **`Refs` repeats ArC's `ContainsSame`**, and `ReferenceEquals` compiles for two things that can never be the same: use
+4. **`Refs` repeats ArC's `ContainsSame`**, and `ReferenceEquals` compiles for two things that can never be the same: use
    `IsSame` and `ContainsSame`, then delete `Refs`.
 
 Keep `ReferenceEqualityComparer.Instance` on a `Dictionary`, `HashSet` or `Distinct` of zones, play areas or procedures: their

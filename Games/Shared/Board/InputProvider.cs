@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using ArC.CardGames;
 using ArC.CardGames.Actions;
 using ArC.CardGames.Components;
 using ArC.CardGames.Flow;
@@ -221,7 +220,7 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
     }
 
     public Task<Request> ChooseAction(ActionChoice choice)
-        => Ask(null, () => Act(new Offered(choice), choice.Where), chosen => Completes(choice, chosen) ? chosen : choice.Expect(chosen));
+        => Ask(null, () => Act(new Offered(choice), choice.Where), choice.Expect);
 
     public Task<IReadOnlyList<T>> Choose<T>(Choosing<T> question) => Ask(question.AskedBy, () => router.Answer(question), question.Expect);
 
@@ -256,12 +255,5 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
     /// <summary>The game's strategy for <paramref name="where"/> (the phase or window asking) picks one of <paramref name="offered"/>.</summary>
     protected virtual Task<Request> Act(Offered offered, object where)
         => throw new NotSupportedException($"{GetType().Name} has no gesture for a choice in {where}. Offered: {offered.Describe()}");
-
-    // A play offered with its zone left open, given the zone the card was dropped on: it stands for the offered one
-    // (ArC's menu checks it by its rules, as it does any request of a type the menu allows)
-    private static bool Completes(ActionChoice choice, Request chosen)
-        => chosen is PlayUnitRequest { To: not null } play
-        && choice.Available.OfType<PlayUnitRequest>().Any(open => open.To is null
-            && open.Player.IsSame(play.Player) && open.Card.IsSame(play.Card) && open.Mechanic.IsSame(play.Mechanic));
     #endregion
 }
