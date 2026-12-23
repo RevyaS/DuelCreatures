@@ -9,7 +9,8 @@ Beside [Shared.md](Shared.md):
   reaches it first), then to the target. Targets show three arrows.
 - **Guard:** the guard screen. On top the battle: the attacker, its power and critical, against your overall power, which
   previews the picked shields. Below, the hand cards that can guard (shield shown) and the front rear-guards that can
-  intercept. **Guard** answers, **No Guard** passes; nothing moves until then.
+  intercept. **Guard** answers, **No Guard** passes; nothing moves until then. When several units are attacked, the screen
+  asks for each in turn ("1 of 2"), without the cards already used; the attack's lines go to every one of them.
 - **Triggers:** the trigger screen, with the battle and the revealed trigger on top. Tap a unit to pick it (the battle
   previews the effect), another to move the pick, OK.
 - **Skill targets:** the field selection screen, the opponent's cards turned to face you.

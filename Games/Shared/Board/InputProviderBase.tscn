@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/FieldSelect/FieldSelectScreen.tscn" id="6_field"]
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/TurnOrder/TurnOrderIntro.tscn" id="7_turnorder"]
 [ext_resource type="Script" uid="uid://ch3mfwt2or72k" path="res://Games/Shared/HUD/CardDetailsOverlay.cs" id="8_overlay"]
+[ext_resource type="PackedScene" path="res://Games/Shared/HUD/LookedAt/LookedAtPanel.tscn" id="8_looked"]
 
 [node name="InputProviderBase" type="Control"]
 layout_mode = 3
@@ -69,6 +70,11 @@ visible = false
 layout_mode = 1
 
 [node name="TurnOrderIntro" parent="HUD" instance=ExtResource("7_turnorder")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
+[node name="LookedAt" parent="HUD" instance=ExtResource("8_looked")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1

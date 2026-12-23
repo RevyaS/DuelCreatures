@@ -16,7 +16,7 @@ Beside [Shared.md](Shared.md):
 - **A member downed:** its life card goes as a cheer to a member (drag or tap, field selection screen). **An empty
   center:** drag a back member onto it (**Center**), or tap the member, on the board.
 - **Card details:** the card big, as in play, with what's attached stacked behind; swipe left or right to turn the stack,
-  the details follow the front card. Below: arts (cost, name, damage), skills as printed, tags and baton pass cost.
+  the details follow the front card. Below: arts (cost, name, damage, effect), skills as printed, tags and baton pass cost.
 - **On the stage:** a member shows its HP and its damage on a badge; new damage drops onto the badge, then it counts up. A
   rested back member lies sideways without widening the line.
 - **Die rolls** (both players'): the die pops up, tumbles, shows the result, hides; the board waits.

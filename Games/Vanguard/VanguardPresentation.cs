@@ -80,9 +80,9 @@ public sealed class VanguardPresentation : GamePresentation
         .Animate<RetireRequest>(VanguardMoves.ToDropZone)
         .Animate<CallGuardianRequest>(VanguardMoves.ToGuardZone)
         .Animate<InterceptRequest>(VanguardMoves.ToGuardZone)
-        // The battle moves the guardians and a hit rear-guard; a check reveals a card, then its trigger check sends it on
-        .Animate<VanguardBattle, GuardZone, DropZone>(VanguardMoves.GuardToDropZone)
-        .Animate<VanguardBattle, ICardSpace, DropZone>(VanguardMoves.ToDropZone)
+        // After the battle the guardians go, and a hit rear-guard; a check reveals a card, then its trigger check sends it on
+        .Animate<ClearGuardiansRequest>(VanguardMoves.GuardToDropZone)
+        .Animate<HitRearGuardRequest>(VanguardMoves.ToDropZone)
         .Animate<CheckTopCardRequest>(VanguardMoves.DeckToTriggerZone)
         .Animate<TriggerCheck, TriggerZone, DamageZone>(VanguardMoves.TriggerToDamage)
         .Animate<TriggerCheck, DamageZone, DropZone>(VanguardMoves.ToDropZone)
@@ -97,8 +97,6 @@ public sealed class VanguardPresentation : GamePresentation
     /// </summary>
     public override BoardSounds Sounds(BoardSounds sounds) => sounds
         .Common()
-        // The mulligan's draws (the opening hand, the redraw) are its phase's
-        .On<CardsMovedEvent>(CommonSfx.Draw, moved => BoardSounds.IsDraw(moved) && moved.Reason is PhaseProcedure { Phase: MulliganPhase }, moved => moved.PlayArea)
         .On<PhaseStartedEvent>(VanguardSfx.PhaseChange, started => started.Phase is VanguardAttackPhase or EndPhase)
         .On<SkillUseStartedEvent>(VanguardSfx.SkillActivated, where: started => started.Run.PlayArea)
         // A power up, not a guard's shield or a boost (the battle shows those)

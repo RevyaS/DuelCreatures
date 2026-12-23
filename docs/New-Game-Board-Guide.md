@@ -293,7 +293,7 @@ game's has: the card flights, the aim line, the HUD with its prompt layer, the z
 and %CardDetails. The game adds:
 - its own script on the root, and its card tags;
 - the board, as the first child, so everything else draws over it;
-- %CardSelect (`CardSelectScreen.tscn` or `CardSelectSheet.tscn`) and %SwipeUp under `HUD/Prompts`;
+- %CardSelect (`CardSelectScreen.tscn` or `CardSelectSheet.tscn`), %SwipeUp and %CardPrompt (`CardPromptScreen.tscn`) under `HUD/Prompts`;
 - its details scene under %CardDetails, and the same scene as `CardDetails` on each input screen (also %FieldSelect).
 
 The base script does the rest: showing the game, card details and zone lists
@@ -409,6 +409,28 @@ What doesn't follow the component rules yet, in the order to do it.
    Views, not Screens.
 
 Not reviewed yet: tool component logic, component strategies, input strategies, animations and sound effects.
+
+### Reference or value checks
+
+ArC's cards, zones, players, requests and skills now compare by reference, also with `==` and `Contains`. What the client
+still does about it by itself, and what ArC could take over (ArC's side is in its `Remaining work.md`, "Checks the clients do
+themselves"):
+
+1. **Broken: a play completed with its zone (`InputProvider.Completes`)** compares two requests by value (`open == play with
+   { To = null }`), which is now never true. A YuGiOh Normal Summon or Set dropped on a zone is therefore refused. Compare
+   the player, card and mechanic; better, ArC says whether a request completes an offered one.
+2. **Matching a gesture to an offered request** is most of the checks: each strategy compares `request.Card`, `To` and
+   `Zone` itself. ArC could answer it (the offered plays of this card, onto this zone), leaving `Offered` to ask.
+3. **Where a card is** is looked up by hand in each game: `CircleOf`, `ZoneOnField`, `OnStage`, and the card tags' chains of
+   `zone is area.Hand`. ArC has `ZoneOf`, which throws when the card isn't there: it needs one that returns null, one over
+   both players, and a zone's name.
+4. **Whose it is** (`session.PlayAreaOf(player)` compared with the player's own area) is repeated in the HUD and the
+   sounds. ArC could say whether a player owns a play area.
+5. **`Refs` repeats ArC's `ContainsSame`**, and `ReferenceEquals` compiles for two things that can never be the same: use
+   `IsSame` and `ContainsSame`, then delete `Refs`.
+
+Keep `ReferenceEqualityComparer.Instance` on a `Dictionary`, `HashSet` or `Distinct` of zones, play areas or procedures: their
+hash code still follows their state. Views, nodes and drop choices are the client's own, so ArC has no part in those.
 
 ### Mouse filters (`BoardMouse`)
 

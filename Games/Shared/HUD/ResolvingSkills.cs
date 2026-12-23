@@ -1,19 +1,25 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using ArC.CardGames.Components;
 using ArC.CardGames.Rules;
+using ArC.CardGames.Setup;
 
 /// <summary>
 /// The player's skills being activated or resolved, innermost last (a skill used while another one resolves is on
-/// top). The input provider feeds it from ArC's skill events; every view of "the skill asking" reads it (the pinned
+/// top), and whichever card asks them something now, the opponent's too. The input provider feeds it from ArC's skill
+/// events and questions; every view of "the skill asking" reads it (the pinned
 /// ResolvingSkillDetails, an input screen's skill banner), so they always agree.
 /// </summary>
 public sealed class ResolvingSkills
 {
     readonly List<(CardBase Card, ISkill Skill)> resolving = [];
 
-    /// <summary>The innermost skill being used, or null.</summary>
-    public (CardBase Card, ISkill Skill)? Current => resolving.Count == 0 ? null : resolving[^1];
+    // Whose question is being answered, when it says so
+    (CardBase Card, ISkill? Skill)? asking;
+
+    /// <summary>What asks now, else the innermost skill being used, or null. Without a skill, the card itself asks.</summary>
+    public (CardBase Card, ISkill? Skill)? Current => asking ?? (resolving.Count == 0 ? null : resolving[^1]);
 
     /// <summary>
     /// Whether the player is being asked something now (the input provider sets it once the board is idle and clears it
@@ -24,18 +30,21 @@ public sealed class ResolvingSkills
 
     public event Action? Changed;
 
-    /// <summary>Runs <paramref name="answer"/> (a question being answered) with <see cref="IsAsking"/> set.</summary>
-    public async System.Threading.Tasks.Task<T> Asking<T>(Func<System.Threading.Tasks.Task<T>> answer)
+    /// <summary>
+    /// Runs <paramref name="answer"/> (a question being answered) with <see cref="IsAsking"/> set, <paramref name="by"/>
+    /// being <see cref="Current"/> meanwhile; null when the question doesn't say whose it is.
+    /// </summary>
+    public async Task<T> Asking<T>(QuestionSource? by, Func<Task<T>> answer)
     {
-        SetAsking(true);
+        SetAsking(true, by is null ? null : (by.Card, by.Skill));
         try { return await answer(); }
-        finally { SetAsking(false); }
+        finally { SetAsking(false, null); }
     }
 
-    private void SetAsking(bool asking)
+    private void SetAsking(bool isAsking, (CardBase, ISkill?)? by)
     {
-        if(IsAsking == asking) return;
-        IsAsking = asking;
+        IsAsking = isAsking;
+        asking = by;
         Changed?.Invoke();
     }
 

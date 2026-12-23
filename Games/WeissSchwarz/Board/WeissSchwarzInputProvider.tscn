@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://Games/Shared/Input/AimChoicesOverlay.tscn" id="22_choices"]
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/CardArrangeScreen.tscn" id="23_arrange"]
 [ext_resource type="Resource" path="res://Games/WeissSchwarz/HUD/Prompts/WeissSchwarzCardTags.tres" id="24_tags"]
+[ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/CardPromptScreen.tscn" id="39_prompt"]
 
 [node name="WeissSchwarzInputProvider" instance=ExtResource("0_base")]
 script = ExtResource("1_script")
@@ -65,6 +66,12 @@ layout_mode = 1
 CardDetails = ExtResource("9_ilble")
 
 [node name="SwipeUp" parent="HUD/Prompts" index="4" instance=ExtResource("10_sy5nw")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+CardDetails = ExtResource("9_ilble")
+
+[node name="CardPrompt" parent="HUD/Prompts" index="5" instance=ExtResource("39_prompt")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1

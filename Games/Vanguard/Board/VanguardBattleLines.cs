@@ -1,11 +1,12 @@
 using ArC.CardGames.Actions;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using ArC.CardGames.Vanguard;
 using Godot;
 
 /// <summary>
-/// Draws each Vanguard battle on the board: a line from the attacker to its target (marked with its arrows), and from
+/// Draws each Vanguard battle on the board: a line from the attacker to each of its targets (marked with their arrows), and from
 /// the booster to the unit it boosts, until the battle ends. Both players' attacks, so a bot's are easy to follow.
 /// Bound to the session (ArcDriver.BindAll); finds the circles' views through the ArcDriver an ancestor provides, and
 /// draws in step with the board.
@@ -30,14 +31,18 @@ public partial class VanguardBattleLines : ZoneLinesLayer, IBindable<VanguardGam
         subscriptions.Add(session.EventBus.Subscribe<AttackRequest>(_ =>
         {
             if(session.Actions.Current<VanguardBattle>() is not { } battle) return;
-            var (from, to) = (ViewOf(battle.AttackerSpace), ViewOf(battle.TargetSpace!));
+            var from = ViewOf(battle.AttackerSpace);
+            var targets = battle.TargetSpaces.Select(ViewOf).ToList();
             var booster = battle.Booster is { } boosting ? ViewOf(boosting) : null;
             presentation.Present(() =>
             {
                 if(booster is not null) Draw(booster, from, BoostSpeed, BoostTextureScale);
                 presentation.PlaySfx(VanguardSfx.Target);
-                Draw(from, to, AttackSpeed, AttackTextureScale);
-                Target((IZoneView)to);
+                foreach(var to in targets)
+                {
+                    Draw(from, to, AttackSpeed, AttackTextureScale);
+                    Target((IZoneView)to);
+                }
             });
         }));
         // A battle is published once it's over

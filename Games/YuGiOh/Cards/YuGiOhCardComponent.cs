@@ -5,7 +5,7 @@ using Godot;
 
 /// <summary>
 /// A YuGiOh card: its frame colour by kind, and on a monster its Level (or an Xyz monster's Rank), ATK and DEF, in the
-/// scene's face texts (%Level, %Attack, %Defense); spells and traps hide them.
+/// scene's face texts (%Level, %Attack, %Defense), and a Link Monster's arrows (%LinkArrows); spells and traps hide them.
 /// </summary>
 [Tool]
 public partial class YuGiOhCardComponent : Card
@@ -14,6 +14,7 @@ public partial class YuGiOhCardComponent : Card
     [Export] public string RankPrefix { get; set; } = "☆";
 
     CardFaceText Level = null!, Attack = null!, Defense = null!;
+    LinkArrows LinkArrows = null!;
 
     protected override void FindNodes()
     {
@@ -21,6 +22,7 @@ public partial class YuGiOhCardComponent : Card
         Level = GetNode<CardFaceText>($"%{nameof(Level)}");
         Attack = GetNode<CardFaceText>($"%{nameof(Attack)}");
         Defense = GetNode<CardFaceText>($"%{nameof(Defense)}");
+        LinkArrows = GetNode<LinkArrows>($"%{nameof(LinkArrows)}");
     }
 
     public override void LoadCard(CardBase card)
@@ -49,6 +51,8 @@ public partial class YuGiOhCardComponent : Card
         }
         var stats = card as YuGiOhMonsterCard;
         Attack.Show(stats?.Attack);
-        Defense.Show(stats?.Defense);
+        // A Link Monster has no DEF
+        Defense.Show(card is YuGiOhLinkMonsterCard ? null : stats?.Defense);
+        LinkArrows.Show(card is YuGiOhLinkMonsterCard link ? link.Arrows : []);
     }
 }

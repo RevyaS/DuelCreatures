@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using ArC.CardGames.Actions;
 using ArC.CardGames.Components;
@@ -9,7 +10,7 @@ using Godot;
 /// <summary>
 /// Draws each YuGiOh battle on the board: a line from the attacking monster to the monster it attacks (marked), or to
 /// the defending player's hand for a direct attack, until the battle ends. Both players' attacks, so a bot's are easy
-/// to follow. Bound to the session (ArcDriver.BindAll); finds the zones' views through the ArcDriver an ancestor
+/// to follow. An attack on another target once its own left (ChangeAttackTargetsRequest) is drawn anew. Bound to the session (ArcDriver.BindAll); finds the zones' views through the ArcDriver an ancestor
 /// provides, and draws in step with the board.
 /// </summary>
 public partial class YuGiOhBattleLines : ZoneLinesLayer, IBindable<YuGiOhGameSession>
@@ -50,8 +51,26 @@ public partial class YuGiOhBattleLines : ZoneLinesLayer, IBindable<YuGiOhGameSes
         subscriptions.Add(session.EventBus.Subscribe<AttackRequest>(_ =>
         {
             if(session.Actions.Current<YuGiOhBattle>() is not { } battle) return;
+            ShowAttack(battle, battle.Attack.Targets);
+        }));
+        // The battle finds its new target's zone only later: it's looked up here
+        subscriptions.Add(session.EventBus.Subscribe<ChangeAttackTargetsRequest>(change =>
+        {
+            if(change.Battle is not YuGiOhBattle battle) return;
+            presentation.Present(Clear);
+            ShowAttack(battle, change.NewTargets);
+        }));
+        // A battle is published once it's over
+        subscriptions.Add(session.EventBus.Subscribe<YuGiOhBattle>(_ => presentation.Present(Clear)));
+
+        // No targets: the attack was stopped
+        void ShowAttack(YuGiOhBattle battle, IReadOnlyList<AttackTarget> targets)
+        {
+            if(targets.Count == 0) return;
+            var defender = session.PlayAreaOf(battle.Opponent);
             // A direct attack is on the defending player: their hand stands for them
-            ICardSpace target = battle.TargetSpace is { } monster ? monster : session.PlayAreaOf(battle.Opponent).Hand;
+            ICardSpace target = targets.OfType<AttackTarget.Unit>().FirstOrDefault() is { } unit
+                && defender.FieldSpaceOf<MonsterZone>(unit.Card) is { } monster ? monster : defender.Hand;
             var (from, to) = (driver.ViewOf(battle.AttackerSpace), driver.ViewOf(target));
             var side = driver.SideOf(session.PlayAreaOf(battle.Player));
             presentation.Present(async () =>
@@ -61,9 +80,7 @@ public partial class YuGiOhBattleLines : ZoneLinesLayer, IBindable<YuGiOhGameSes
                 if(Presenter.Animates(side)) await Lunge(from, (Control)to, presentation.Presenter.Flights);
                 await ToSignal(GetTree().CreateTimer(AttackHold), SceneTreeTimer.SignalName.Timeout);
             });
-        }));
-        // A battle is published once it's over
-        subscriptions.Add(session.EventBus.Subscribe<YuGiOhBattle>(_ => presentation.Present(Clear)));
+        }
     }
 
     // A copy of the attacker turns to face the target, draws back, dashes at it and goes back; the monster shows again after

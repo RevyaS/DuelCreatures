@@ -69,7 +69,8 @@ ArC session ── CardsMovedEvent / CardTurnedEvent / DeckShuffled ──▶ Ar
 - **The UI is dumb.** Legality comes from ArC; strategies only limit which inputs are allowed.
 - **Strongly typed, fails loudly**, at build time where possible. Avoid `object`, strings and loose primitives.
 - **Touch first:** gestures, not action menus.
-- ArC's cards and zones are **records**: compare by reference (`ReferenceEquals`, `Refs`), never `==`/`Contains`.
+- ArC's cards, zones and requests **compare by reference**, also with `==`/`Contains`: write `IsSame`/`ContainsSame`. A
+  `Dictionary`/`HashSet`/`Distinct` of zones needs `ReferenceEqualityComparer.Instance`.
 - Strategies end in `Strategy` and live in a `Strategies/` folder beside what uses them.
 - Godot scripts: one class per file; `[Tool]` scripts must cope with the editor (look nodes up again after a rebuild).
 - Walk subtrees with `node.Descendants()`, not hand-written recursion.

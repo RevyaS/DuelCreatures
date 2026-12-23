@@ -7,18 +7,27 @@ using ArC.CardGames.YuGiOh;
 /// <summary>
 /// The Battle Phase by touch, for the turn player: drag from a monster that can attack onto the monster to attack, or
 /// onto the opponent's hand for a direct attack. Only a target an offered attack names shows the line and its marker;
-/// let go anywhere else, nothing happens. Next Phase ends the Battle Phase.
+/// let go anywhere else, nothing happens. Next Phase ends the Battle Phase. When the attacked monster left before the
+/// battle was fought (<see cref="AnswerNewTarget"/>), the same drag picks what the attacker attacks instead.
 /// </summary>
 public sealed class YuGiOhBattlePhaseStrategy(YuGiOhInput input, Offered offered)
 {
     public static class Text
     {
         public static string Attack = "Battle Phase: drag a monster onto the one to attack, or onto your opponent's hand to attack directly";
+        /// <summary>{0}: the attacking monster.</summary>
+        public static string NewTarget = "The attacked monster is gone: drag {0} onto a new one, or onto your opponent's hand to attack directly. Confirm to stop the attack";
     }
 
-    public async Task<Request> Answer()
+    public Task<Request> Answer() => Attack(BoardButton.NextPhase, Text.Attack, offered.EndPhase);
+
+    /// <summary>What the attacker of <paramref name="battle"/> attacks now, or a pass: the attack stops.</summary>
+    public Task<Request> AnswerNewTarget(YuGiOhBattle battle)
+        => Attack(BoardButton.Confirm, string.Format(Text.NewTarget, battle.Attack.Attacker.Card.Name), offered.Pass);
+
+    private async Task<Request> Attack(BoardButton decline, string hint, Request declined)
     {
-        using var scope = input.Board.Scope().Button(BoardButton.NextPhase).Hint(Text.Attack);
+        using var scope = input.Board.Scope().Button(decline).Hint(hint);
         var attackers = offered.Of<AttackRequest>()
             .Select(attack => input.PlayArea.FieldSpaceOf<MonsterZone>(attack.Attacker))
             .OfType<MonsterZone>()
@@ -33,7 +42,7 @@ public sealed class YuGiOhBattlePhaseStrategy(YuGiOhInput input, Offered offered
         return await scope.Next() switch
         {
             Aimed { From: MonsterZone attacker } aim => AttackOn(attacker, aim.Target)!,
-            _ => offered.EndPhase,
+            _ => declined,
         };
     }
 

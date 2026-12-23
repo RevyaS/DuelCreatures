@@ -15,7 +15,11 @@ What the player can do and what they see, in every game. A game's own file adds 
   highlighted zone, or tap a zone to give it the leftmost; tap a placed card to take it back; OK.
 - **Card details** list every skill, keywords linked to their meaning. Tap a usable skill's row, then **Activate**;
   commands (e.g. Xyz Summon) stack above it.
-- The player's own skill stays pinned while it's used. Prompts collapse with a swipe down (to see the board) and return
+- **Yes | No about a card:** the card prompt screen with the cards it's about (the card asking when the question names
+  none); a tap on one shows its details. Any other Yes | No is a plain dialog.
+- **Looking at cards** (e.g. the top of a deck): their faces show for a moment to the player who looks; the other only sees
+  how many were looked at.
+- The player's own skill stays pinned while it's used, and the opponent's while it asks the player something. Prompts collapse with a swipe down (to see the board) and return
   with a swipe up or a tap.
 - Only what ArC allows is offered. Next Phase / Confirm show only while offered; the hint says what is asked.
 - **Game start:** the board loads, a coin flip; where the winner chooses (all but Vanguard) they pick Go First / Go

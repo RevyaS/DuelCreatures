@@ -103,7 +103,7 @@ public partial class SkillListPart : VBoxContainer, ICardDetailPart
             // What the card does besides its skills (e.g. a YuGiOh monster's own Special Summon), read like a skill
             foreach(var action in this.DependOn<IDetailActions?>(null)?.ActionsOf(detail) ?? [])
             {
-                AddRow(action.Skill, new CardText(action.Text), pickable: gate is not null, action.ButtonLabel);
+                AddRow(action.Skill, action.Text, pickable: gate is not null, action.ButtonLabel);
             }
             if(shown.Count == 0 && !detail.AllSkills.Except(detail.GrantedSkills).Any() && NoSkillsText.Length > 0)
                 AddRow(null, new CardText(NoSkillsText), pickable: false);

@@ -20,6 +20,5 @@ public sealed class HololiveInput : GameInput<HololiveInputProvider, HololiveGam
     {
         CardTags = cardTags;
         CardPrompt = player.GetNode<CardPromptScreen>($"%{nameof(CardPrompt)}");
-        CardPrompt.CardPressed += card => ShowDetails(new CardDetail(card));
     }
 }

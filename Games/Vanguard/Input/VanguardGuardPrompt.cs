@@ -8,11 +8,12 @@ using ArC.CardGames.Predefined.Common;
 using ArC.CardGames.Vanguard;
 
 /// <summary>
-/// Guarding one of the player's units (VanguardAttackPhase.GuardStep), on the guard screen: tap the hand cards and
-/// interceptors to pick, Guard to answer, No Guard to pass.
+/// Guarding the player's attacked units (VanguardAttackPhase.GuardStep), on the guard screen: tap the hand cards and
+/// interceptors to pick, Guard to answer, No Guard to pass. A guard protects one unit, so when several are attacked the
+/// screen asks for each in turn, with the cards the ones before didn't use.
 /// <para>
 /// Nothing moves in the game until Guard. ArC asks again after every guardian until the player passes, so the staged
-/// guards are answered one per question, each matched (by card and circle) against what it offers, then the window is passed.
+/// guards are answered one per question, each matched (by card, circle and unit protected) against what it offers, then the window is passed.
 /// </para>
 /// </summary>
 public sealed class VanguardGuardPrompt(VanguardInput input)
@@ -20,11 +21,13 @@ public sealed class VanguardGuardPrompt(VanguardInput input)
     public static class Text
     {
         public static string Guard = "Select the cards to guard with";
+        /// <summary>When several units are attacked: {0} is the one guarded now, {1} its number, {2} how many there are.</summary>
+        public static string GuardOneOf = "Select the cards to guard {0} with ({1} of {2})";
     }
 
     // The guard step being answered, and what's left of what the player staged in it
     OpenWindow? window;
-    readonly Queue<object> staged = new();
+    readonly Queue<Func<Offered, Request>> staged = new();
 
     VanguardPlayArea PlayArea => input.PlayArea;
 
@@ -35,27 +38,39 @@ public sealed class VanguardGuardPrompt(VanguardInput input)
             window = open;
             staged.Clear();
             var battle = open.About as VanguardBattle ?? throw new InvalidOperationException($"The guard step is about {open.About?.ToString() ?? "nothing"}, not a battle");
-            var (guards, intercepts) = await Stage(offered, battle);
-            foreach(var circle in intercepts) staged.Enqueue(circle);
-            foreach(var card in guards) staged.Enqueue(card);
+            await Stage(offered, battle);
         }
 
-        if(staged.Count == 0) return offered.Pass;
-        return staged.Dequeue() switch
-        {
-            RearGuard circle => offered.One<InterceptRequest>(intercept => ReferenceEquals(intercept.RearGuard, circle), $"Intercepting with {circle}"),
-            VanguardCard card => offered.One<CallGuardianRequest>(call => ReferenceEquals(call.Guardian, card), $"Guarding with {card.Name}"),
-            var other => throw new InvalidOperationException($"Staged {other} is neither a guardian nor an interceptor"),
-        };
+        return staged.TryDequeue(out var guard) ? guard(offered) : offered.Pass;
     }
 
-    private async Task<(List<CardBase> Guards, List<RearGuard> Intercepts)> Stage(Offered offered, VanguardBattle battle)
+    private async Task Stage(Offered offered, VanguardBattle battle)
     {
-        var guardians = offered.Of<CallGuardianRequest>().Select(call => call.Guardian).Cast<VanguardCard>().ToList();
-        var interceptors = offered.Of<InterceptRequest>().Select(intercept => intercept.RearGuard).ToList();
-        var (picked, intercepts) = await input.GuardScreen.Stage(Text.Guard, battle.AttackerSpace,
-            battle.TargetSpace ?? throw new InvalidOperationException($"The battle {battle} has no target circle"), PlayArea,
-            guardians, interceptors, input.CardTags);
-        return (picked.Cast<CardBase>().ToList(), intercepts);
+        var attacked = battle.TargetSpaces.Where(circle => !circle.IsEmpty).ToList();
+        var used = new HashSet<object>(ReferenceEqualityComparer.Instance);
+        for(int i = 0; i < attacked.Count; i++)
+        {
+            var circle = attacked[i];
+            var guardians = offered.Of<CallGuardianRequest>().Where(call => ReferenceEquals(call.Protects, circle) && !used.Contains(call.Guardian))
+                .Select(call => call.Guardian).ToList();
+            var interceptors = offered.Of<InterceptRequest>().Where(intercept => ReferenceEquals(intercept.Protects, circle) && !used.Contains(intercept.RearGuard))
+                .Select(intercept => intercept.RearGuard).ToList();
+            if(guardians.Count == 0 && interceptors.Count == 0) continue;
+            var hint = attacked.Count == 1 ? Text.Guard : string.Format(Text.GuardOneOf, circle.Card!.Name, i + 1, attacked.Count);
+            var (picked, intercepts) = await input.GuardScreen.Stage(hint, battle.AttackerSpace, circle, PlayArea, guardians, interceptors, input.CardTags);
+
+            foreach(var rearGuard in intercepts)
+            {
+                used.Add(rearGuard);
+                staged.Enqueue(now => now.One<InterceptRequest>(
+                    intercept => ReferenceEquals(intercept.RearGuard, rearGuard) && ReferenceEquals(intercept.Protects, circle), $"Intercepting with {rearGuard}"));
+            }
+            foreach(var card in picked)
+            {
+                used.Add(card);
+                staged.Enqueue(now => now.One<CallGuardianRequest>(
+                    call => ReferenceEquals(call.Guardian, card) && ReferenceEquals(call.Protects, circle), $"Guarding with {card.Name}"));
+            }
+        }
     }
 }

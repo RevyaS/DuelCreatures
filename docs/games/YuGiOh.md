@@ -27,10 +27,18 @@ Beside [Shared.md](Shared.md):
   phase ending, the attack, the summon). The chain so far is above it: tap a link to read its effect, without answering.
   The opponent's field shows enlarged on top; in the damage step, both.
 
+- **The attacked monster left** before the battle: drag the attacker onto a new target, or **Confirm** to stop the attack.
+  The line moves to the new target.
+- Under the chain, what each link targets is named (a face-down card isn't).
+
+## Reading
+
+- **Equipped cards:** the details say what a card is equipped to, and what a monster is equipped with.
+- **Link Monsters** show their arrows around the card.
+
 ## Questions
 
-- **Yes | No about a card:** the card prompt screen with that card (the card asking when the question names none), the
-  board visible above; a tap on the card shows its details.
+- **Yes | No about a card:** the board stays visible above the card prompt.
 - **A summon to pick** (e.g. "Normal Summon 1 'Cyberdark' monster"): its monsters on the card selection screen.
 - **Declare a card name:** the card selection screen, one card per name, with a filter to type in.
 - **Your skill being used** shows at the top until it's done; it can't be closed. A tapped card's details cover it meanwhile.

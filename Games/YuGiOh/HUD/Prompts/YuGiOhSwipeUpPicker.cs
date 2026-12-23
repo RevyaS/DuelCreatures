@@ -8,7 +8,7 @@ using Godot;
 /// <summary>
 /// YuGiOh's swipe-up picker: the shared one (effects, options, "activate?"), plus the chain being responded to, shown
 /// in the prompt band above the row (%ChainSection's %Chain, a SelectionGrid, only to read): a tap on a link shows the
-/// effect it activated, without answering. Its top is see-through: the board shows behind it, and <see cref="ShowField"/>
+/// effect it activated, without answering; %ChainTargets names what each link targets. Its top is see-through: the board shows behind it, and <see cref="ShowField"/>
 /// enlarges the play areas worth reading (e.g. the opponent's field while responding) into %FieldFocus, fitted by the
 /// Field exports. Give it the board with <see cref="Attach"/>.
 /// </summary>
@@ -33,6 +33,11 @@ public partial class YuGiOhSwipeUpPicker : SwipeUpPicker, IFieldFit
         if(IsInsideTree() && chainCardScale > 0 && GetNodeOrNull<SelectionGrid>("%Chain") is { } chainGrid) chainGrid.CardScale = chainCardScale;
     }
 
+    /// <summary>A link's line in %ChainTargets: {0} its number, {1} its card, {2} its targets.</summary>
+    [Export] public string TargetsFormat { get; set; } = "{0}. {1} targets {2}";
+    /// <summary>What a face-down target reads as.</summary>
+    [Export] public string FaceDownText { get; set; } = "a face-down card";
+
     /// <summary>1 fits the shown play areas into %FieldFocus; more zooms in on <see cref="FieldZoomCenter"/>.</summary>
     [ExportGroup("Field")]
     [Export(PropertyHint.Range, "1.0, 3.0, 0.05, or_greater")]
@@ -53,6 +58,7 @@ public partial class YuGiOhSwipeUpPicker : SwipeUpPicker, IFieldFit
 
     Control chainSection = null!;
     SelectionGrid chain = null!;
+    Label chainTargets = null!;
     // Null in the editor
     EnlargedField enlarged = null!;
     ArcDriver? driver;
@@ -64,6 +70,7 @@ public partial class YuGiOhSwipeUpPicker : SwipeUpPicker, IFieldFit
         if(Engine.IsEditorHint()) return;
         chainSection = GetNode<Control>("%ChainSection");
         chain = GetNode<SelectionGrid>("%Chain");
+        chainTargets = GetNode<Label>("%ChainTargets");
         enlarged = new(this, GetNode<FieldFocus>("%FieldFocus"));
         chainSection.Hide();
     }
@@ -103,6 +110,8 @@ public partial class YuGiOhSwipeUpPicker : SwipeUpPicker, IFieldFit
             showLink(links[index]);
         }
         chain.CardPressed += OnPressed;
+        chainTargets.Text = string.Join("\n", links.Select(TargetsOf).OfType<string>());
+        chainTargets.Visible = chainTargets.Text.Length > 0;
         chainSection.Show();
         return new Disposable(() =>
         {
@@ -110,6 +119,13 @@ public partial class YuGiOhSwipeUpPicker : SwipeUpPicker, IFieldFit
             chain.Clear();
             chainSection.Hide();
         });
+    }
+
+    // Null for a link that targets nothing; a face-down card isn't named
+    private string? TargetsOf(ChainLink link)
+    {
+        var names = link.Targets.Select(target => target.TargetedCard).OfType<CardBase>().Select(card => card.IsFaceUp ? card.Name : FaceDownText).ToList();
+        return names.Count == 0 ? null : string.Format(TargetsFormat, link.Number, link.Activation.Card.Name, string.Join(", ", names));
     }
 
     protected override void OnCollapsedChanged(bool collapsed) => enlarged.OnCollapsedChanged(collapsed);

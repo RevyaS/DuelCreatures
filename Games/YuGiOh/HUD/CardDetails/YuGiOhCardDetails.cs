@@ -5,7 +5,8 @@ using ArC.CardGames.YuGiOh;
 using Godot;
 
 /// <summary>
-/// YuGiOh's card details: fills the card's values (%Level, %Attack, %Defense, %CardType). Skills read as printed, keywords
+/// YuGiOh's card details: fills the card's values (%Level, %Attack, %Defense, %CardType), and in a game what it's
+/// equipped to or with (%Equipped). Skills read as printed, keywords
 /// linked (PrintedTextInterpreter, SkillListPart); one with no text written reads its name when it can be used. A Set
 /// card is activated with the details' Activate command and a spell from the hand by dropping it on a zone
 /// (YuGiOhMainPhaseStrategy).
@@ -21,6 +22,11 @@ public partial class YuGiOhCardDetails : CardDetailsView
     /// <summary>What an Extra Deck monster's materials read as: {0} is the materials (e.g. "Materials: 2 Level 4 monsters").</summary>
     [Export] public string MaterialsFormat { get; set; } = "Materials: {0}";
 
+    /// <summary>An equipped card's line: {0} is the monster it's equipped to.</summary>
+    [Export] public string EquippedToFormat { get; set; } = "Equipped to {0}";
+    /// <summary>A monster's line: {0} is the cards equipped to it.</summary>
+    [Export] public string EquippedWithFormat { get; set; } = "Equipped with {0}";
+
     protected override ISkillTextInterpreter SkillText => PrintedTextInterpreter.Instance;
 
     // A monster's own ways to be Special Summoned, as rows (an Xyz Monster's are its Xyz Summon command's)
@@ -32,7 +38,7 @@ public partial class YuGiOhCardDetails : CardDetailsView
             YuGiOhFusionMonsterCard fusion => fusion.AlternativeSummons,
             _ => [],
         };
-        return summons.Select(summon => new DetailAction(new AlternativeSummonSkill(summon), summon.Text.ToString(), AlternativeSummonLabel));
+        return summons.Select(summon => new DetailAction(new AlternativeSummonSkill(summon), summon.Text, AlternativeSummonLabel));
     }
 
     protected override void ShowValues(CardDetail detail)
@@ -57,6 +63,18 @@ public partial class YuGiOhCardDetails : CardDetailsView
             _ => null,
         });
         SetValue(GetNode<Label>("%Materials"), MaterialsOf(card) is { } materials ? string.Format(MaterialsFormat, materials) : null);
+        SetValue(GetNode<Label>("%Equipped"), EquipsOf(card));
+    }
+
+    // Null outside a game, and for a card with no equips
+    private string? EquipsOf(CardBase card)
+    {
+        if(this.DependOn<YuGiOhGameSession?>(null) is not { } session) return null;
+        var history = session.Actions.History;
+        if(history.FindEquippedMonster(card) is { } monster) return string.Format(EquippedToFormat, monster.Name);
+        YuGiOhPlayArea[] areas = [ session.GetCurrentPlayerPlayArea(), session.GetCurrentOpponentPlayArea() ];
+        var equips = history.FindCardsEquippedTo(card, areas).Select(zone => zone.Card!.Name).ToList();
+        return equips.Count == 0 ? null : string.Format(EquippedWithFormat, string.Join(", ", equips));
     }
 
     // An Extra Deck monster's summoning materials, in words; null for any other card

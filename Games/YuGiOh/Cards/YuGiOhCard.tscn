@@ -1,9 +1,10 @@
-[gd_scene load_steps=6 format=3 uid="uid://cyyv18sljb87o"]
+[gd_scene load_steps=7 format=3 uid="uid://cyyv18sljb87o"]
 
 [ext_resource type="PackedScene" uid="uid://b3rw6rjka7eon" path="res://Games/Shared/Cards/Card.tscn" id="1_card"]
 [ext_resource type="Script" path="res://Games/YuGiOh/Cards/YuGiOhCardComponent.cs" id="2_01b6i"]
 [ext_resource type="Script" uid="uid://h8fmiw4q5bli" path="res://Games/Shared/Cards/CardFaceText.cs" id="2_text"]
 [ext_resource type="Script" uid="uid://dlx0iriqbw2l0" path="res://Games/Shared/Cards/CardFacePanel.cs" id="5_panel"]
+[ext_resource type="Script" path="res://Games/YuGiOh/Cards/LinkArrows.cs" id="6_arrows"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_face"]
 bg_color = Color(0, 0, 0, 0.6)
@@ -68,3 +69,14 @@ theme_override_font_sizes/font_size = 100
 text = "1000"
 horizontal_alignment = 1
 script = ExtResource("2_text")
+
+[node name="LinkArrows" type="Control" parent="Border" index="4"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("6_arrows")

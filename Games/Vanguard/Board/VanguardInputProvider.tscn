@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/SwipeUpPicker.tscn" id="36_swipe"]
 [ext_resource type="PackedScene" path="res://Games/Vanguard/HUD/Prompts/VanguardTriggerSelectScreen.tscn" id="37_trigger"]
 [ext_resource type="PackedScene" uid="uid://c7irlkmv0ly6c" path="res://Games/Vanguard/HUD/Prompts/VanguardGuardScreen.tscn" id="38_guard"]
+[ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/CardPromptScreen.tscn" id="39_prompt"]
 
 [node name="InputProviderComponent" instance=ExtResource("0_base")]
 script = ExtResource("1_mnfo1")
@@ -70,6 +71,12 @@ layout_mode = 1
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
+
+[node name="CardPrompt" parent="HUD/Prompts" index="7" instance=ExtResource("39_prompt")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+CardDetails = ExtResource("32_details")
 
 [node name="CardDetails" parent="." index="4"]
 mouse_filter = 0

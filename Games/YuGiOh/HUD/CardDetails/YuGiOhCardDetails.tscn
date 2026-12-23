@@ -93,6 +93,13 @@ theme_override_font_sizes/font_size = 30
 text = "2 Level 4 monsters"
 autowrap_mode = 3
 
+[node name="Equipped" type="Label" parent="MarginContainer/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "Equipped to Cyber Dragon"
+autowrap_mode = 3
+
 [node name="SkillsScroll" type="ScrollContainer" parent="MarginContainer/Content"]
 custom_minimum_size = Vector2(0, 200)
 layout_mode = 2

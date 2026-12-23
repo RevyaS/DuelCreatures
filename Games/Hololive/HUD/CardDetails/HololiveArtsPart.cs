@@ -3,7 +3,7 @@ using ArC.CardGames.Hololive;
 using Godot;
 
 /// <summary>
-/// A member's arts, one row each: cheer cost, name, damage. The other skills stay with the SkillTextPart (set its
+/// A member's arts, one row each: cheer cost, name, damage, and under them what else it does, if anything. The other skills stay with the SkillTextPart (set its
 /// IncludeAttacks off). With an IActivationGate provided (in a game), a row is a button, enabled while the art can be
 /// performed; pressing it declares the attack. Hidden while one skill is in focus.
 /// </summary>
@@ -11,6 +11,8 @@ using Godot;
 public partial class HololiveArtsPart : VBoxContainer, ICardDetailPart
 {
     [Export] public int FontSize { get; set; } = 32;
+    /// <summary>The size of an art's effect, under its name.</summary>
+    [Export] public int TextFontSize { get; set; } = 26;
     [Export] public Color DamageColor { get; set; } = Colors.White;
     /// <summary>The cheer icons of a cost, by colour; one unset shows as a dot of the colour below.</summary>
     [Export] public Texture2D? WhiteCheer { get; set; }
@@ -72,7 +74,17 @@ public partial class HololiveArtsPart : VBoxContainer, ICardDetailPart
         damage.AddThemeColorOverride("font_color", DamageColor);
         labels.AddChild(name);
         labels.AddChild(damage);
-        row.AddChild(labels);
+        if(art.Text is not { } text || text.Parts.Count == 0)
+        {
+            row.AddChild(labels);
+            return row;
+        }
+        var lines = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+        var effect = new Label { Text = text.ToString(), AutowrapMode = TextServer.AutowrapMode.WordSmart, MouseFilter = MouseFilterEnum.Ignore };
+        effect.AddThemeFontSizeOverride("font_size", TextFontSize);
+        lines.AddChild(labels);
+        lines.AddChild(effect);
+        row.AddChild(lines);
         return row;
     }
 

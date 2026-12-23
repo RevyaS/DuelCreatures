@@ -163,6 +163,8 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
         shown = new(session, player, opponent, driver);
 
         Inspector.Follow(driver);
+        // Cards either player's effects look at, in step with the board
+        GetNode<LookedAtPanel>("%LookedAt").Bind(session, player, new(Presenter, Board.Sfx, BoardSide.Both));
         Screens.Attach(InputBoard, driver, FieldRoot);
         OnShown(driver, session);
         InputBoard.Attach(driver);
@@ -171,13 +173,14 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
             [
                 ..QuestionStrategies(),
                 new ZoneQuestionStrategy(Screens.FieldSelect),
-                new SkillOptionQuestionStrategy(Screens.SwipeUp, _ => ResolvingSkills.Current?.Card, CardDetails.Show),
+                new SkillOptionQuestionStrategy(Screens.SwipeUp, CardDetails.Show),
                 new SkillOrderQuestionStrategy(Screens.SwipeUp, ChooseSkillToResolveText, CardDetails.Show),
                 new ButtonQuestionStrategy(this),
             ],
             [
                 ..ConfirmationStrategies(),
                 new SkillConfirmationStrategy(Screens.SwipeUp, ActivateSkillText, CardDetails.Show),
+                new CardConfirmationStrategy(Screens.CardPrompt, YesText, NoText),
                 new YesNoConfirmationStrategy(this, YesText, NoText),
             ]);
     }
@@ -205,36 +208,39 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
 
     #region Asked
     /// <summary>
-    /// How every question is answered: once the board has shown what happened, the player answers with their own skill
-    /// pinned, the answer is checked, and the details read meanwhile close (they'd cover what the answer starts).
+    /// How every question is answered: once the board has shown what happened, the player answers with the skill
+    /// asking (<paramref name="by"/>, either player's) pinned, the answer is checked, and the details read meanwhile close (they'd cover what the answer starts).
     /// </summary>
-    private async Task<T> Ask<T>(Func<Task<T>> answer, Func<T, T> check)
+    private async Task<T> Ask<T>(QuestionSource? by, Func<Task<T>> answer, Func<T, T> check)
     {
         if(shown is null) throw new InvalidOperationException($"{Name} was asked something before the game was shown ({nameof(Show)})");
         await Presenter.WhenIdle();
-        var answered = check(await ResolvingSkills.Asking(answer));
+        var answered = check(await ResolvingSkills.Asking(by, answer));
         CardDetails.Hide();
         return answered;
     }
 
     public Task<Request> ChooseAction(ActionChoice choice)
-        => Ask(() => Act(new Offered(choice), choice.Where), chosen => Completes(choice, chosen) ? chosen : choice.Expect(chosen));
+        => Ask(null, () => Act(new Offered(choice), choice.Where), chosen => Completes(choice, chosen) ? chosen : choice.Expect(chosen));
 
-    public Task<IReadOnlyList<T>> Choose<T>(Choosing<T> question) => Ask(() => router.Answer(question), question.Expect);
+    public Task<IReadOnlyList<T>> Choose<T>(Choosing<T> question) => Ask(question.AskedBy, () => router.Answer(question), question.Expect);
 
     // Who goes first is asked as the game starts, before it is shown
     public Task<bool> Confirm(Confirmation question) => question.Purpose is GoFirstQuestion
         ? turnOrder.AskGoFirst()
-        : Ask(() => router.Confirm(question), answer => answer);
+        : Ask(AskerShown(question), () => router.Confirm(question), answer => answer);
+
+    // "Use this skill?" shows the skill's card itself
+    private static QuestionSource? AskerShown(Confirmation question) => question.Purpose is ActivateSkillRequest ? null : question.AskedBy;
 
     /// <summary>Cards onto zones in one answer: placed on the enlarged field.</summary>
     public Task<IReadOnlyList<Placement<TCard, TSpace>>> Assign<TCard, TSpace>(Assigning<TCard, TSpace> question)
         where TCard : CardBase
         where TSpace : class, ISingleSpace, ICardDestination<TCard>
-        => Ask(() => Screens.FieldSelect.Assign(question), question.Expect);
+        => Ask(question.AskedBy, () => Screens.FieldSelect.Assign(question), question.Expect);
 
     /// <summary>Cards put in order on the card arrange screen (%CardArrange); anything else, or no such screen, has no gesture.</summary>
-    public Task<IReadOnlyList<T>> Order<T>(Ordering<T> question) => Ask(() => Arrange(question), question.Expect);
+    public Task<IReadOnlyList<T>> Order<T>(Ordering<T> question) => Ask(question.AskedBy, () => Arrange(question), question.Expect);
 
     private async Task<IReadOnlyList<T>> Arrange<T>(Ordering<T> question)
     {

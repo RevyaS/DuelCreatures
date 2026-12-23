@@ -14,10 +14,10 @@ using Godot;
 
 /// <summary>
 /// The human player of YuGiOh (see InputProvider for what every game does). ChooseAction goes to the strategy of the
-/// phase or window asking: the Main Phases, the Battle Phase, the chain responses, priority and summon windows. The chain
-/// so far and the effects being used are kept for the responses and for "Apply 1 of the following".
+/// phase or window asking: the Main Phases, the Battle Phase (and a battle whose target left), the chain responses, priority and summon windows. The chain
+/// so far is kept for the responses. The card details read the game from it (what a card is equipped to).
 /// </summary>
-public partial class YuGiOhInputProvider : InputProvider<YuGiOhGameSession, YuGiOhPlayArea, YuGiOhBoardView>, IProvide<PresentationContext>
+public partial class YuGiOhInputProvider : InputProvider<YuGiOhGameSession, YuGiOhPlayArea, YuGiOhBoardView>, IProvide<PresentationContext>, IProvide<YuGiOhGameSession?>
 {
     YuGiOhSwipeUpPicker SwipeUp = null!;
     // The board and the HUD rows under it: what the field selection screen enlarges (no container holds it)
@@ -53,13 +53,15 @@ public partial class YuGiOhInputProvider : InputProvider<YuGiOhGameSession, YuGi
     PresentationContext? hudPresentation;
     PresentationContext IProvide<PresentationContext>.Value() => hudPresentation ??= new(Presenter, Board.Sfx, BoardSide.Both);
 
+    // For the card details; null until the game is shown
+    YuGiOhGameSession? IProvide<YuGiOhGameSession?>.Value() => input?.Session;
+
     protected override void OnShown(ArcDriver driver, YuGiOhGameSession session)
     {
         driver.BindAll<GameSession>(this, session);
         SwipeUp.Attach(driver, FieldRoot);
         input = new(this, SwipeUp, CardTags);
         responses = new(input);
-        input.CardPrompt.CardPressed += card => CardDetails.Show(new CardDetail(card));
     }
 
     protected override IEnumerable<IQuestionStrategy> QuestionStrategies() =>
@@ -69,25 +71,11 @@ public partial class YuGiOhInputProvider : InputProvider<YuGiOhGameSession, YuGi
         new YuGiOhPlayUnitStrategy(Input),
         new CardByZoneQuestionStrategy(Screens.FieldSelect, Input.ZoneOnField),
         new CardScreenQuestionStrategy(Screens.CardSelect, Input.TagOf),
-        // "Apply 1 of the following": on the card whose effect owns the step asking, among the effects being used (anyone's)
-        new SkillOptionQuestionStrategy(SwipeUp, purpose => purpose is Step step ? Input.CardAsking(step) : null, CardDetails.Show),
     ];
 
-    protected override IEnumerable<IConfirmationStrategy> ConfirmationStrategies() => [ new YuGiOhCardConfirmationStrategy(Input.CardPrompt) ];
-
-    // The effects being used and the chain so far
+    // The chain so far
     protected override IEnumerable<IDisposable> Subscribe(EventBus eventBus) =>
     [
-        eventBus.Subscribe<SkillUseStartedEvent>(started =>
-        {
-            input?.Runs.Add(started.Run);
-            return Task.CompletedTask;
-        }),
-        eventBus.Subscribe<SkillUseEndedEvent>(ended =>
-        {
-            input?.Runs.Remove(ended.Run);
-            return Task.CompletedTask;
-        }),
         eventBus.Subscribe<ChainLinkAddedEvent>(added =>
         {
             input?.Chain.Add(added.Link);
@@ -109,6 +97,7 @@ public partial class YuGiOhInputProvider : InputProvider<YuGiOhGameSession, YuGi
     {
         YuGiOhMainPhase => await new YuGiOhMainPhaseStrategy(Input, offered).Answer(),
         YuGiOhBattlePhase => await new YuGiOhBattlePhaseStrategy(Input, offered).Answer(),
+        YuGiOhBattle battle => await new YuGiOhBattlePhaseStrategy(Input, offered).AnswerNewTarget(battle),
         OpenWindow open when IsResponseWindow(open) => await responses.Answer(offered, open),
         _ => await base.Act(offered, where),
     };
