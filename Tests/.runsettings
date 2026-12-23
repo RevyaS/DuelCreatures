@@ -11,5 +11,8 @@
     <CaptureStdOut>true</CaptureStdOut>
     <!-- Milliseconds Godot may take to build the project first -->
     <CompileProcessTimeout>180000</CompileProcessTimeout>
+    <!-- gdUnit4 passes Godot the pipe name they talk through without quotes, so the space in "Duel Creatures" cuts it off and
+         they never connect. Godot takes the first one given, which is this: "gdunit4-" and the assembly's name -->
+    <Parameters>--pipe-name "gdunit4-Duel Creatures"</Parameters>
   </GdUnit4>
 </RunSettings>

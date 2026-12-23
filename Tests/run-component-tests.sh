@@ -29,10 +29,20 @@ run() {
     return "$code"
 }
 
-# Leaves out colours and the package vulnerability warnings; hides the home folder's name and email addresses.
+# A path as a pattern for sed -E.
+pattern() { printf '%s' "$1" | sed -E 's/[][(){}.*+?^$|\\]/\\&/g'; }
+
+# Leaves out colours, the package vulnerability warnings and what Godot and dotnet print while gdUnit4 prepares the run;
+# hides where the project and the home folder are, and email addresses.
 clean() {
-    sed -u -E -e 's/\x1b\[[0-9;]*[A-Za-z]//g' -e '/warning NU190[0-9]/d' \
-        -e "s|${HOME:-/nonexistent}|~|g" -e 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z0-9.-]+/<email>/g'
+    local project_folder home_folder
+    project_folder=$(pattern "$PWD")
+    home_folder=$(pattern "${HOME:-/nonexistent}")
+    sed -u -E -e 's/\x1b\[[0-9;]*[A-Za-z]//g' -e 's/%28/(/g; s/%29/)/g; s/%20/ /g' -e '/warning NU190[0-9]/d' \
+        -e '/dotnet\/out: /{/ error /!d}' \
+        -e '/Godot \/out: .*(YUYV|MJPG|Motion-JPEG|Greyscale|16-bit Depth|is not exposed|Loading resource|in mapping:|,platform:)/d' \
+        -e "s|$project_folder|<project>|g" -e "s|$home_folder|~|g" \
+        -e 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z][A-Za-z0-9.-]*/<email>/g'
 }
 
 find_godot() {
@@ -47,17 +57,20 @@ find_godot() {
 
 vscode_logs() {
     local newest file found=false
-    newest=$(ls -d "$HOME"/.config/Code/logs/*/ 2>/dev/null | tail -n 1)
+    # Only sessions with a window: the code command makes log folders too
+    newest=$(ls -d "$HOME"/.config/Code/logs/*/window*/ 2>/dev/null | tail -n 1)
     if [ -z "$newest" ]; then
         printf '\nNo VS Code logs found.\n'
         return
     fi
+    printf '\nExtensions with logs in the last session (%s):\n' "$(basename "$(dirname "$newest")")"
+    ls "$newest/exthost" 2>/dev/null
     while IFS= read -r file; do
         found=true
         printf '\n--- %s (last %s lines)\n' "${file#"$newest"}" "$log_lines"
         tail -n "$log_lines" "$file"
     done < <(find "$newest" -type f -size +0 \( -ipath '*csdevkit*.log' -o -iname '*C# Dev Kit*.log' -o -iname '*Test Explorer*.log' \) | sort)
-    $found || printf '\nNo C# Dev Kit logs in the last VS Code session: the extension did not start.\n'
+    $found || printf '\nNo C# Dev Kit logs in the last VS Code session: the extension may not have started.\n'
 }
 
 collect() {
