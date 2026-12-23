@@ -4,7 +4,7 @@ using System.Linq;
 using Godot;
 
 /// <summary>
-/// The rect of an input screen the field is enlarged into. <see cref="Focus"/> scales and moves the real board so the
+/// The rect of an input view the field is enlarged into. <see cref="Focus"/> scales and moves the real board so the
 /// given play areas fill it; <see cref="Release"/> puts it back. The board itself is transformed, not a copy, so its
 /// zones, highlights and drops, and whatever uses global positions, keep working. It's the board's root that moves,
 /// as containers would lay out anything they hold again. The rect is this one less the margins its screen gives (IFieldFit).

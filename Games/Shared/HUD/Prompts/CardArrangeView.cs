@@ -11,7 +11,7 @@ using Godot;
 /// to the place under the finger. OK answers with the order shown, first to last.
 /// </summary>
 [Tool]
-public partial class CardArrangeScreen : InputScreen
+public partial class CardArrangeView : InputView
 {
     /// <summary>How the card being dragged is tinted.</summary>
     [Export] public Color DraggedTint { get; set; } = new(1, 1, 1, 0.6f);

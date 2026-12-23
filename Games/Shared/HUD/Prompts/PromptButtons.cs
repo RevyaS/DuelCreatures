@@ -2,7 +2,7 @@ using System;
 using Godot;
 
 /// <summary>
-/// An input screen's OK (%Ok) and Cancel (%Cancel). Cancel shows only while the question may be declined
+/// An input view's OK (%Ok) and Cancel (%Cancel). Cancel shows only while the question may be declined
 /// (<see cref="CanCancel"/>); OK is disabled until the answer fits (<see cref="CanConfirm"/>, or a followed
 /// CardSelection's picks). Their texts are exported, set per screen. Laid out in PromptButtons.tscn.
 /// </summary>

@@ -8,7 +8,7 @@ using Godot;
 public sealed class HololiveInput : GameInput<HololiveInputProvider, HololiveGameSession, HololivePlayArea, HololiveBoardView>
 {
     /// <summary>A question about cards answered by its buttons (the provider's %CardPrompt), e.g. "Redraw your hand?".</summary>
-    public CardPromptScreen CardPrompt { get; }
+    public CardPromptView CardPrompt { get; }
 
     public HololiveCardTags CardTags { get; }
 
@@ -20,6 +20,6 @@ public sealed class HololiveInput : GameInput<HololiveInputProvider, HololiveGam
     public HololiveInput(HololiveInputProvider player, HololiveCardTags cardTags) : base(player)
     {
         CardTags = cardTags;
-        CardPrompt = player.GetNode<CardPromptScreen>($"%{nameof(CardPrompt)}");
+        CardPrompt = player.GetNode<CardPromptView>($"%{nameof(CardPrompt)}");
     }
 }

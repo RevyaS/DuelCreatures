@@ -4,13 +4,13 @@ using ArC.CardGames.Vanguard;
 /// <summary>Everything Vanguard's strategies and prompts work with: what every game has (GameInput), and Vanguard's own screens.</summary>
 public sealed class VanguardInput(
     VanguardInputProvider player,
-    VanguardTriggerSelectScreen triggerSelect,
-    VanguardGuardScreen guardScreen,
+    VanguardTriggerSelectView triggerSelect,
+    VanguardGuardView guardView,
     VanguardCardTags cardTags)
     : GameInput<VanguardInputProvider, VanguardGameSession, VanguardPlayArea, VanguardBoardView>(player)
 {
-    public VanguardTriggerSelectScreen TriggerSelect { get; } = triggerSelect;
-    public VanguardGuardScreen GuardScreen { get; } = guardScreen;
+    public VanguardTriggerSelectView TriggerSelect { get; } = triggerSelect;
+    public VanguardGuardView GuardView { get; } = guardView;
     public VanguardCardTags CardTags { get; } = cardTags;
 
     /// <summary>The tag of the zone holding <paramref name="card"/>, either player's; null when none does.</summary>

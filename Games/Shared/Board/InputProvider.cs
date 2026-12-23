@@ -23,8 +23,8 @@ using Godot;
 /// (the question strategies, the game's before the shared ones).</item>
 /// </list>
 /// Only "who goes first?" is asked before Shown: the turn order intro answers it.
-/// The scene has %CardListComponent, %CardDetails (a CardDetailsOverlay), %CardFlights, %TurnOrderIntro, the input screens
-/// (<see cref="InputScreens"/>) and the game's board view anywhere under it.
+/// The scene has %CardListComponent, %CardDetails (a CardDetailsOverlay), %CardFlights, %TurnOrderIntro, the input views
+/// (<see cref="InputViews"/>) and the game's board view anywhere under it.
 /// </summary>
 public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : Control, IPlayerInput, IProvide<IActivationGate>
     where TSession : GameSession
@@ -40,7 +40,7 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
     public TBoardView Board { get; private set; } = null!;
     public CardList CardListComponent { get; private set; } = null!;
     public CardDetailsOverlay CardDetails { get; private set; } = null!;
-    public InputScreens Screens { get; private set; } = null!;
+    public InputViews Views { get; private set; } = null!;
     public InputBoard InputBoard { get; private set; } = null!;
     /// <summary>Card details and zone lists, on taps that answer nothing.</summary>
     protected CardInspector Inspector { get; private set; } = null!;
@@ -71,8 +71,8 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
             resolution.Visible = false;
             resolution.Presented += content => resolution.Visible = content.Count > 0;
         }
-        Screens = InputScreens.Find(this, CardDetails.Show);
-        InputScreens.FollowSkills(this, ResolvingSkills);
+        Views = InputViews.Find(this, CardDetails.Show);
+        InputViews.FollowSkills(this, ResolvingSkills);
         // The details stay usable while a card list is open (reading them doesn't close it)
         CardListComponent.LetThrough(CardDetails.Details);
         // Card flights draw above the board and below the HUD (see the scene)
@@ -165,22 +165,22 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
         Inspector.Follow(driver);
         // Cards either player's effects look at, in step with the board
         GetNode<LookedAtPanel>("%LookedAt").Bind(session, player, new(Presenter, Board.Sfx, BoardSide.Both));
-        Screens.Attach(InputBoard, driver, FieldRoot);
+        Views.Attach(InputBoard, driver, FieldRoot);
         OnShown(driver, session);
         InputBoard.Attach(driver);
 
         router = new(
             [
                 ..QuestionStrategies(),
-                new ZoneQuestionStrategy(Screens.FieldSelect),
-                new SkillOptionQuestionStrategy(Screens.SwipeUp, CardDetails.Show),
-                new SkillOrderQuestionStrategy(Screens.SwipeUp, ChooseSkillToResolveText, CardDetails.Show),
+                new ZoneQuestionStrategy(Views.FieldSelect),
+                new SkillOptionQuestionStrategy(Views.SwipeUp, CardDetails.Show),
+                new SkillOrderQuestionStrategy(Views.SwipeUp, ChooseSkillToResolveText, CardDetails.Show),
                 new ButtonQuestionStrategy(this),
             ],
             [
                 ..ConfirmationStrategies(),
-                new SkillConfirmationStrategy(Screens.SwipeUp, ActivateSkillText, CardDetails.Show),
-                new CardConfirmationStrategy(Screens.CardPrompt, YesText, NoText),
+                new SkillConfirmationStrategy(Views.SwipeUp, ActivateSkillText, CardDetails.Show),
+                new CardConfirmationStrategy(Views.CardPrompt, YesText, NoText),
                 new YesNoConfirmationStrategy(this, YesText, NoText),
             ]);
     }
@@ -237,7 +237,7 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
     public Task<IReadOnlyList<Placement<TCard, TSpace>>> Assign<TCard, TSpace>(Assigning<TCard, TSpace> question)
         where TCard : CardBase
         where TSpace : class, ISingleSpace, ICardDestination<TCard>
-        => Ask(question.AskedBy, () => Screens.FieldSelect.Assign(question), question.Expect);
+        => Ask(question.AskedBy, () => Views.FieldSelect.Assign(question), question.Expect);
 
     /// <summary>Cards put in order on the card arrange screen (%CardArrange); anything else, or no such screen, has no gesture.</summary>
     public Task<IReadOnlyList<T>> Order<T>(Ordering<T> question) => Ask(question.AskedBy, () => Arrange(question), question.Expect);
@@ -248,7 +248,7 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
         {
             throw new UnansweredQuestion(question.Purpose, question.Prompt, typeof(T), "only cards can be put in order");
         }
-        var arrange = Screens.CardArrange
+        var arrange = Views.CardArrange
             ?? throw new UnansweredQuestion(question.Purpose, question.Prompt, typeof(T), "the input provider has no %CardArrange screen");
         return (await arrange.Arrange(question.Items.Cast<CardBase>().ToList(), question.Prompt)).Cast<T>().ToList();
     }

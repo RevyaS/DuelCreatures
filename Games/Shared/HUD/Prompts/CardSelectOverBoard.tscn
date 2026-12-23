@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://Games/Shared/HUD/Prompts/CardSelectScreen.cs" id="1_screen"]
+[ext_resource type="Script" path="res://Games/Shared/HUD/Prompts/CardSelectView.cs" id="1_screen"]
 [ext_resource type="Script" path="res://Games/Shared/HUD/ResolvingSkillDetails.cs" id="2_banner"]
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/DetailsSpace.tscn" id="4_space"]
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/PromptHeader.tscn" id="5_header"]

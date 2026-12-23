@@ -10,7 +10,7 @@ using ArC.CardGames.Setup;
 /// The player's skills being activated or resolved, innermost last (a skill used while another one resolves is on
 /// top), and whichever card asks them something now, the opponent's too. The input provider feeds it from ArC's skill
 /// events and questions; every view of "the skill asking" reads it (the pinned
-/// ResolvingSkillDetails, an input screen's skill banner), so they always agree.
+/// ResolvingSkillDetails, an input view's skill banner), so they always agree.
 /// </summary>
 public sealed class ResolvingSkills
 {

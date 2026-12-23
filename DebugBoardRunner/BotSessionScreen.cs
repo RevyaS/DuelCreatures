@@ -10,7 +10,7 @@ using Godot;
 /// a listing zone lists it). Warns about anything in the play areas that changes size (LayoutWatch). A game says only
 /// which bots play (<see cref="Build"/>). Run the scene with F6.
 /// </summary>
-public abstract partial class BotSessionView<TSession, TServices, TPlayArea, TBoardView, TInputProvider, TCard> : Control
+public abstract partial class BotSessionScreen<TSession, TServices, TPlayArea, TBoardView, TInputProvider, TCard> : Control
     where TSession : GameSession
     where TPlayArea : PlayAreaBase
     where TBoardView : BoardView<TSession, TPlayArea>

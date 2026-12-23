@@ -7,14 +7,14 @@ using Godot;
 /// The battle at a glance, for the trigger and guard screens: the attacking unit (%AttackerCard, a SelectableCard that
 /// only shows; a tap is <see cref="CardPressed"/>), its power in this battle, boost included (%AttackerPower) and its
 /// critical (%AttackerCritical), against the defender's overall power: its power plus the shield on its guardian circle
-/// (%DefensePower). Every number is a StatView. It decides nothing: prompts show the battle and any would-be numbers.
+/// (%DefensePower). Every number is a StatDisplay. It decides nothing: prompts show the battle and any would-be numbers.
 /// Laid out in VanguardBattleSummary.tscn.
 /// </summary>
 public partial class VanguardBattleSummary : Control
 {
     SelectableCard AttackerCard = null!;
     SelectableCard TargetCard = null!;
-    StatView attackerPower = null!, attackerCritical = null!, defensePower = null!;
+    StatDisplay attackerPower = null!, attackerCritical = null!, defensePower = null!;
 
     public event Action<CardBase>? CardPressed;
 
@@ -22,9 +22,9 @@ public partial class VanguardBattleSummary : Control
     {
         AttackerCard = GetNode<SelectableCard>($"%{nameof(AttackerCard)}");
         TargetCard = GetNode<SelectableCard>($"%{nameof(TargetCard)}");
-        attackerPower = GetNode<StatView>("%AttackerPower");
-        attackerCritical = GetNode<StatView>("%AttackerCritical");
-        defensePower = GetNode<StatView>("%DefensePower");
+        attackerPower = GetNode<StatDisplay>("%AttackerPower");
+        attackerCritical = GetNode<StatDisplay>("%AttackerCritical");
+        defensePower = GetNode<StatDisplay>("%DefensePower");
         AttackerCard.Selectable = false;
         AttackerCard.Pressed += card => CardPressed?.Invoke(card.Card);
         TargetCard.Pressed += card => CardPressed?.Invoke(card.Card);

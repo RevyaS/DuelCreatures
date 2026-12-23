@@ -2,7 +2,7 @@ using System;
 using Godot;
 
 /// <summary>
-/// What an input screen asks: the hint (%Hint), while cards are picked, how many of how many (%Counter, e.g.
+/// What an input view asks: the hint (%Hint), while cards are picked, how many of how many (%Counter, e.g.
 /// "2 / 3"), and at the mulligan whether the player goes first or second (%TurnOrder). Laid out in PromptHeader.tscn;
 /// the wordings are exported.
 /// </summary>

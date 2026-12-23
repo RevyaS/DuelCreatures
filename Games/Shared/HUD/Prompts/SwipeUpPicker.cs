@@ -10,7 +10,7 @@ using Godot;
 /// declines: a press elsewhere never does.
 /// </summary>
 [Tool]
-public partial class SwipeUpPicker : InputScreen
+public partial class SwipeUpPicker : InputView
 {
     PromptHeader header = null!;
     SelectionGrid row = null!;

@@ -1,8 +1,8 @@
 [gd_scene load_steps=2 format=3]
 
-[ext_resource type="Script" path="res://Games/Shared/HUD/Prompts/StatView.cs" id="1_stat"]
+[ext_resource type="Script" path="res://Games/Shared/HUD/Prompts/StatDisplay.cs" id="1_stat"]
 
-[node name="StatView" type="HBoxContainer"]
+[node name="StatDisplay" type="HBoxContainer"]
 offset_right = 200.0
 offset_bottom = 56.0
 mouse_filter = 2

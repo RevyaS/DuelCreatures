@@ -3,8 +3,8 @@ using ArC.CardGames.Setup;
 using ArC.CardGames.Vanguard;
 using ArC.CardGames.Vanguard.Bots;
 
-/// <summary>Debug only: the Royal Paladin and Kagero trial deck bots play a whole Vanguard game (see BotSessionView). Run it with F6.</summary>
-public partial class VanguardBotSession : BotSessionView<VanguardGameSession, VanguardServices, VanguardPlayArea, VanguardBoardView, VanguardInputProvider, VanguardCard>
+/// <summary>Debug only: the Royal Paladin and Kagero trial deck bots play a whole Vanguard game (see BotSessionScreen). Run it with F6.</summary>
+public partial class VanguardBotSession : BotSessionScreen<VanguardGameSession, VanguardServices, VanguardPlayArea, VanguardBoardView, VanguardInputProvider, VanguardCard>
 {
     protected override SessionSetup<VanguardGameSession, VanguardServices> Build() => new VanguardSessionBuilder()
         .Player1(new(RoyalPaladinTrialDeckBot.Deck), services =>

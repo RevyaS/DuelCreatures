@@ -3,8 +3,8 @@ using ArC.CardGames.Hololive;
 using ArC.CardGames.Hololive.Bots;
 using ArC.CardGames.Setup;
 
-/// <summary>Debug only: two Todoroki Hajime starter deck bots play a whole Hololive game (see BotSessionView). Run it with F6.</summary>
-public partial class HololiveBotSession : BotSessionView<HololiveGameSession, HololiveServices, HololivePlayArea, HololiveBoardView, HololiveInputProvider, HololiveCard>
+/// <summary>Debug only: two Todoroki Hajime starter deck bots play a whole Hololive game (see BotSessionScreen). Run it with F6.</summary>
+public partial class HololiveBotSession : BotSessionScreen<HololiveGameSession, HololiveServices, HololivePlayArea, HololiveBoardView, HololiveInputProvider, HololiveCard>
 {
     protected override SessionSetup<HololiveGameSession, HololiveServices> Build() => new HololiveSessionBuilder()
         // .Player1(HajimeStarterDeckBot.Profile(), services =>

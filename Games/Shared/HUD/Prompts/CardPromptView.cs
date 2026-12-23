@@ -10,7 +10,7 @@ using Godot;
 /// %Buttons reading the two answers. Above, the asking skill (a ResolvingSkillDetails banner, if the layout has one).
 /// </summary>
 [Tool]
-public partial class CardPromptScreen : InputScreen
+public partial class CardPromptView : InputView
 {
     PromptHeader header = null!;
     SelectionGrid grid = null!;

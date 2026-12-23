@@ -20,7 +20,7 @@ public partial class PlayAreaView : Control
 
     /// <summary>
     /// While true, everything in the area reads upright for the player looking at the screen, even on the far side (an
-    /// input screen enlarging the opponent's field): the circles stay where they are, but the cards and labels that
+    /// input view enlarging the opponent's field): the circles stay where they are, but the cards and labels that
     /// face their owner across the table turn to face the viewer. False gives them back.
     /// </summary>
     public void FaceViewer(bool face)

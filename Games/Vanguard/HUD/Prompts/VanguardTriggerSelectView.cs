@@ -13,7 +13,7 @@ using ArC.CardGames.Vanguard;
 /// it). A tap picks a unit (numbered), a tap on another moves the pick, OK answers (ConfirmSinglePick in the scene).
 /// </summary>
 [Tool]
-public partial class VanguardTriggerSelectScreen : FieldSelectScreen
+public partial class VanguardTriggerSelectView : FieldSelectView
 {
     /// <summary>The unit answering <paramref name="question"/> (a TriggerQuestion): always one, never declined.</summary>
     public async Task<ICardSpace> ChooseTriggerTarget(Choosing<ICardSpace> question, string hint)

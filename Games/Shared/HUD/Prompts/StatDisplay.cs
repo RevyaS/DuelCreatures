@@ -2,10 +2,10 @@ using Godot;
 
 /// <summary>
 /// One number with its picture (a power, a critical, a shield): %Icon and %Value. A would-be number
-/// (<see cref="Preview"/>) shows instead of the number in <see cref="PreviewColor"/>. Laid out in StatView.tscn; give
+/// (<see cref="Preview"/>) shows instead of the number in <see cref="PreviewColor"/>. Laid out in StatDisplay.tscn; give
 /// each instance its icon.
 /// </summary>
-public partial class StatView : Control
+public partial class StatDisplay : Control
 {
     [Export] public Texture2D? Icon { get; set; }
     /// <summary>How the number reads: {0} is the number (e.g. "{0}" or "x{0}").</summary>

@@ -4,8 +4,8 @@ using System.Linq;
 using ArC.CardGames.Setup;
 using ArC.CardGames.YuGiOh;
 
-/// <summary>A YuGiOh game against a bot (see GameSessionView).</summary>
-public partial class YuGiOhSession : GameSessionView<YuGiOhGameSession, YuGiOhServices, YuGiOhPlayArea, YuGiOhBoardView, YuGiOhInputProvider, YuGiOhCard>
+/// <summary>A YuGiOh game against a bot (see GameSessionScreen).</summary>
+public partial class YuGiOhSession : GameSessionScreen<YuGiOhGameSession, YuGiOhServices, YuGiOhPlayArea, YuGiOhBoardView, YuGiOhInputProvider, YuGiOhCard>
 {
     // Set by the main screen before the scene enters the tree; the defaults are for running the scene alone (F6)
     YuGiOhDeckBuilder playerDeck = YuGiOhDeckFactory.ExosisterTacticalTryDeck;

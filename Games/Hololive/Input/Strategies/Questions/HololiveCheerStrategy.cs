@@ -20,6 +20,6 @@ public sealed class HololiveCheerStrategy(HololiveInput input) : QuestionStrateg
     {
         // The cheer to attach is the top of the cheer deck, revealed as it's attached
         IReadOnlyList<CardBase>? cheer = PlayArea.CheerDeck.Cards.Count > 0 ? [ PlayArea.CheerDeck.Peek() ] : null;
-        return await input.Screens.FieldSelect.PickCardsOnField(question, cheer);
+        return await input.Views.FieldSelect.PickCardsOnField(question, cheer);
     }
 }

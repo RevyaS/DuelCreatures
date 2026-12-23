@@ -1,11 +1,11 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/PromptScreenBase.tscn" id="0_base"]
-[ext_resource type="Script" path="res://Games/Shared/HUD/Prompts/CardArrangeScreen.cs" id="1_screen"]
+[ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/PromptViewBase.tscn" id="0_base"]
+[ext_resource type="Script" path="res://Games/Shared/HUD/Prompts/CardArrangeView.cs" id="1_screen"]
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/SelectionGrid.tscn" id="6_grid"]
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/PromptButtons.tscn" id="7_buttons"]
 
-[node name="CardArrangeScreen" instance=ExtResource("0_base")]
+[node name="CardArrangeView" instance=ExtResource("0_base")]
 script = ExtResource("1_screen")
 
 [node name="Grid" parent="Layout/Bottom/Margin/Content" index="0" instance=ExtResource("6_grid")]

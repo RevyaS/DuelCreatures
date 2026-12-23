@@ -5,7 +5,7 @@ using ArC.CardGames.Setup;
 using ArC.CardGames.Vanguard;
 
 /// <summary>The unit a trigger gives its power, critical or stand to: tapped on the trigger screen, the battle on top.</summary>
-public sealed class VanguardTriggerStrategy(VanguardTriggerSelectScreen screen) : QuestionStrategy<ICardSpace>
+public sealed class VanguardTriggerStrategy(VanguardTriggerSelectView screen) : QuestionStrategy<ICardSpace>
 {
     public static class Text
     {

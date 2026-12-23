@@ -6,7 +6,7 @@ using Godot;
 /// card at its full size (300x420, scaled with it); %Panel is the indicator, placed by its anchors.
 /// </summary>
 [Tool]
-public partial class CardTagView : Control
+public partial class CardTagDisplay : Control
 {
     TextureRect? icon;
     Label? text;

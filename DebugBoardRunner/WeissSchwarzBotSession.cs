@@ -3,8 +3,8 @@ using ArC.CardGames.Setup;
 using ArC.CardGames.WeissSchwarz;
 using ArC.CardGames.WeissSchwarz.Bots;
 
-/// <summary>Debug only: two NIKKE trial deck bots play a whole Weiss Schwarz game (see BotSessionView). Run it with F6.</summary>
-public partial class WeissSchwarzBotSession : BotSessionView<WeissSchwarzGameSession, WeissSchwarzServices, WeissSchwarzPlayArea, WeissSchwarzBoardView, WeissSchwarzInputProvider, WeissSchwarzCard>
+/// <summary>Debug only: two NIKKE trial deck bots play a whole Weiss Schwarz game (see BotSessionScreen). Run it with F6.</summary>
+public partial class WeissSchwarzBotSession : BotSessionScreen<WeissSchwarzGameSession, WeissSchwarzServices, WeissSchwarzPlayArea, WeissSchwarzBoardView, WeissSchwarzInputProvider, WeissSchwarzCard>
 {
     protected override SessionSetup<WeissSchwarzGameSession, WeissSchwarzServices> Build() => new WeissSchwarzSessionBuilder()
         .Player1(new(NikkeTrialDeckBot.NikkeTrialDeck), services =>

@@ -9,7 +9,7 @@ using ArC.CardGames.Setup;
 /// it takes any cards, with the question's own prompt: the last of a game's card strategies. One for a particular pick
 /// (a mulligan, a cost) derives from it and says which questions it handles, its hint, and what marks the cards.
 /// </summary>
-public class CardScreenQuestionStrategy(CardSelectScreen screen, Func<CardBase, CardTag?> tagOf) : QuestionStrategy<CardBase>
+public class CardSelectQuestionStrategy(CardSelectView screen, Func<CardBase, CardTag?> tagOf) : QuestionStrategy<CardBase>
 {
     public override Task<IReadOnlyList<CardBase>> Answer(Choosing<CardBase> question) => Ask(question, question.Prompt);
 

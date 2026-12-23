@@ -4,7 +4,7 @@ using System.Linq;
 using Godot;
 
 /// <summary>
-/// Where card details go on an input screen: CardDetailsOverlay fits them into this rect instead of its own place. Two
+/// Where card details go on an input view: CardDetailsOverlay fits them into this rect instead of its own place. Two
 /// showing at once is an error, as only one screen is up at a time. A collapsed screen has none.
 /// <para>
 /// Details without a size of their own (CardDetailsView.OwnBounds) take the space's width and, with
@@ -43,7 +43,7 @@ public partial class DetailsSpace : Control
             0 => null,
             1 => showing[0],
             _ => throw new InvalidOperationException(
-                $"{showing.Count} details spaces are showing at once ({string.Join(", ", showing.Select(space => space.GetPath()))}): only one input screen may be up"),
+                $"{showing.Count} details spaces are showing at once ({string.Join(", ", showing.Select(space => space.GetPath()))}): only one input view may be up"),
         };
     }
 }

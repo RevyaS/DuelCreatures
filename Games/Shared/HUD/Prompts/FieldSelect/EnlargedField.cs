@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 using Godot;
 
 /// <summary>
-/// The part of the board an input screen enlarges into its %FieldFocus: fitted while the screen is up (and again whenever
+/// The part of the board an input view enlarges into its %FieldFocus: fitted while the screen is up (and again whenever
 /// the field rect moves), put back while the screen is hidden or its layer collapsed. The screen says what to show
 /// (<see cref="Show"/>) and passes its layer's collapsing on (<see cref="OnCollapsedChanged"/>).
 /// </summary>
@@ -13,11 +13,11 @@ public sealed class EnlargedField
     // Turned: the play areas turned to face the player while enlarged
     sealed record Shown(Control Board, IReadOnlyCollection<Control> Areas, IReadOnlyCollection<Control>? Spaces, IReadOnlyCollection<PlayAreaView> Turned);
 
-    readonly InputScreen screen;
+    readonly InputView screen;
     readonly FieldFocus focus;
     Shown? shown;
 
-    public EnlargedField(InputScreen screen, FieldFocus focus)
+    public EnlargedField(InputView screen, FieldFocus focus)
     {
         this.screen = screen;
         this.focus = focus;

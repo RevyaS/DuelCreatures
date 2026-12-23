@@ -17,7 +17,7 @@ public sealed class YuGiOhCardNameStrategy(YuGiOhInput input) : QuestionStrategy
         var cards = question.ShownAs(name => known.FirstOrDefault(card => card.Name == name.Value)
             ?? throw new InvalidOperationException($"No card named {name} is in either play area to show for \"{question.Prompt}\""));
 
-        var picked = await input.Screens.CardSelect.ChooseCards(new CardSelectRequest(cards, question.Prompt,
+        var picked = await input.Views.CardSelect.ChooseCards(new CardSelectRequest(cards, question.Prompt,
             input.TagOf,
             Filterable: true));
         return picked.Select(CardName.Of).ToList();

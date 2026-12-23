@@ -51,7 +51,7 @@ public static class ZoneInput
 
     /// <summary>
     /// Shows <paramref name="number"/> over <paramref name="zone"/> (which pick it was) in a SelectionBadge, the same scene
-    /// the input screens number their cards with, or hides it when null; added the first time it's shown. The badge
+    /// the input views number their cards with, or hides it when null; added the first time it's shown. The badge
     /// covers the zone and its scene places the number in it. It never takes clicks.
     /// </summary>
     public static void ShowPickNumber(Control zone, ref SelectionBadge? badge, int? number)

@@ -3,7 +3,7 @@ using ArC.CardGames.Components;
 using ArC.CardGames.Setup;
 
 /// <summary>
-/// What a CardSelectScreen asks: <paramref name="Question"/>, its cards in the order offered, with
+/// What a CardSelectView asks: <paramref name="Question"/>, its cards in the order offered, with
 /// <paramref name="Hint"/> as the prompt. <paramref name="TagOf"/> gives each card's location tag;
 /// <paramref name="FacingOf"/>, when set, how a card will face, given whether it's picked (counter blast / charge).
 /// <paramref name="GoesFirst"/>, when set (the

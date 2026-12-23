@@ -5,7 +5,7 @@ using ArC.CardGames.Components;
 using Godot;
 
 /// <summary>
-/// The cards an input screen offers, one <see cref="ItemScene"/> each, in rows that wrap (%Items) and scroll. Given a
+/// The cards an input view offers, one <see cref="ItemScene"/> each, in rows that wrap (%Items) and scroll. Given a
 /// <see cref="CardSelection{T}"/>, a tap picks or drops a card through it. It's as tall as its rows, up to
 /// <see cref="VisibleRows"/>, so a layout can keep it at the bottom.
 /// </summary>

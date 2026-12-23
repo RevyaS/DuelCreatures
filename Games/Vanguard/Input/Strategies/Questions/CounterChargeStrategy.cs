@@ -10,7 +10,7 @@ using ArC.CardGames.Skills;
 /// Counter Charge: an effect's "as many as possible" pick of the player's face-down damage. Unpicked cards show the
 /// face-down indicator; a pick shows face up, a preview of the unflip. ArC has no type for this pick yet, so it's told by its quantity and the cards offered.
 /// </summary>
-public sealed class CounterChargeStrategy(VanguardInput input) : CardScreenQuestionStrategy(input.Screens.CardSelect, input.TagOf)
+public sealed class CounterChargeStrategy(VanguardInput input) : CardSelectQuestionStrategy(input.Views.CardSelect, input.TagOf)
 {
     public static class Text
     {

@@ -12,7 +12,7 @@ using Godot;
 /// </para>
 /// </summary>
 [Tool]
-public abstract partial class InputScreen : Control, ICollapsiblePrompt
+public abstract partial class InputView : Control, ICollapsiblePrompt
 {
     Node? bannerDetails;
 
@@ -66,11 +66,11 @@ public abstract partial class InputScreen : Control, ICollapsiblePrompt
         PlaceBannerDetails();
         if(Banner is { } banner) banner.Visible = ShowSkillBanner && bannerDetails is not null;
     }
-    static InputScreen? current;
+    static InputView? current;
     static string currentQuestion = "";
 
     /// <summary>The screen up now, or null.</summary>
-    public static InputScreen? Current => current;
+    public static InputView? Current => current;
     public static event Action? CurrentChanged;
 
     PromptLayer? layer;
@@ -139,7 +139,7 @@ public abstract partial class InputScreen : Control, ICollapsiblePrompt
     /// <summary>The layer collapsed (the board shows) or expanded again, while this screen is up.</summary>
     protected virtual void OnCollapsedChanged(bool collapsed) {}
 
-    private static void SetCurrentPrompt(InputScreen? screen, string question)
+    private static void SetCurrentPrompt(InputView? screen, string question)
     {
         current = screen;
         currentQuestion = question;

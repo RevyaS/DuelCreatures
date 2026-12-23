@@ -4,7 +4,7 @@ using Godot;
 /// <summary>
 /// The player's skill being used (<see cref="ResolvingSkills"/>), in the game's card details scene, shown only while it
 /// asks them things. It can't be closed. A skill used while another resolves is shown on top, then the outer one again.
-/// Pinned over the board in a PromptLayer, it steps aside while an input screen is up; inside an input screen, it's that
+/// Pinned over the board in a PromptLayer, it steps aside while an input view is up; inside an input view, it's that
 /// screen's skill banner.
 /// </summary>
 public partial class ResolvingSkillDetails : Control, ICollapsiblePrompt
@@ -18,7 +18,7 @@ public partial class ResolvingSkillDetails : Control, ICollapsiblePrompt
     CardDetailsView? details;
     ResolvingSkills? source;
 
-    // The game's card details scene under it: placed in the scene, or by the input screen holding it (InputScreen.CardDetails)
+    // The game's card details scene under it: placed in the scene, or by the input view holding it (InputView.CardDetails)
     CardDetailsView Details => details ??= this.Descendants<CardDetailsView>().FirstOrDefault()
         ?? throw new System.InvalidOperationException($"{GetPath()}: a {nameof(ResolvingSkillDetails)} holds the game's card details scene");
 
@@ -30,11 +30,11 @@ public partial class ResolvingSkillDetails : Control, ICollapsiblePrompt
 
     public override void _Ready() => Refresh();
 
-    public override void _EnterTree() => InputScreen.CurrentChanged += Refresh;
+    public override void _EnterTree() => InputView.CurrentChanged += Refresh;
 
     public override void _ExitTree()
     {
-        InputScreen.CurrentChanged -= Refresh;
+        InputView.CurrentChanged -= Refresh;
         if(source is not null) source.Changed -= Refresh;
     }
 
@@ -47,8 +47,8 @@ public partial class ResolvingSkillDetails : Control, ICollapsiblePrompt
         Refresh();
     }
 
-    // An input screen is up, and this isn't its banner
-    bool SteppedAside => InputScreen.Current is { } screen && !screen.IsAncestorOf(this);
+    // An input view is up, and this isn't its banner
+    bool SteppedAside => InputView.Current is { } screen && !screen.IsAncestorOf(this);
 
     private void Refresh()
     {

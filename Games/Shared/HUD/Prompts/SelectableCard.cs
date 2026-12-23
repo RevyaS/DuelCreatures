@@ -4,7 +4,7 @@ using ArC.CardGames.Components;
 using Godot;
 
 /// <summary>
-/// One card offered on an input screen: a TappableCard (%Tappable) with what a pick needs over it (%Badge, %Tag, %Facing).
+/// One card offered on an input view: a TappableCard (%Tappable) with what a pick needs over it (%Badge, %Tag, %Facing).
 /// <para>
 /// A tap is <see cref="Pressed"/> and, while it may be picked, <see cref="SelectPressed"/> too. It only shows what it's
 /// told: whoever owns the selection sets <see cref="PickNumber"/> and <see cref="CanSelect"/>.
@@ -38,7 +38,7 @@ public partial class SelectableCard : Control
 
     TappableCard Tappable => GetNode<TappableCard>("%Tappable");
     SelectionBadge Badge => GetNode<SelectionBadge>("%Badge");
-    CardTagView TagView => GetNode<CardTagView>("%Tag");
+    CardTagDisplay TagDisplay => GetNode<CardTagDisplay>("%Tag");
     FacingIndicator FacingView => GetNode<FacingIndicator>("%Facing");
 
     /// <summary>A tap while the card may be picked: pick or drop it.</summary>
@@ -89,8 +89,8 @@ public partial class SelectableCard : Control
     /// <summary>Where the card is or what it's for (icon and/or text), or none.</summary>
     public CardTag? Tag
     {
-        get => TagView.Tag;
-        set => TagView.Tag = value;
+        get => TagDisplay.Tag;
+        set => TagDisplay.Tag = value;
     }
 
     /// <summary>How the card will face once answered (counter blast / charge), or none.</summary>

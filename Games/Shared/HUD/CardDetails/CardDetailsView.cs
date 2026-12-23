@@ -17,7 +17,7 @@ public partial class CardDetailsView : Control, IProvide<ISkillTextInterpreter>,
     protected virtual ISkillTextInterpreter SkillText => SkillKindInterpreter.Instance;
 
     /// <summary>
-    /// Null: the details fill whatever rect they're given (an input screen's DetailsSpace). Else they keep their own
+    /// Null: the details fill whatever rect they're given (an input view's DetailsSpace). Else they keep their own
     /// size, drawn over this rect (relative to the view, e.g. with cards stacked outside it), and are scaled to fit.
     /// </summary>
     public virtual Rect2? OwnBounds => null;

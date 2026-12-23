@@ -12,7 +12,7 @@ What you write per game, and what is shared:
 | Board | a play area scene, a board scene, a small board script | zone scenes, `ArcDriver` (moves, clicks, desync check; `BoardBinder` binds, `ShownZones` looks up, `MoveRules` picks animations), `DropChoicesOverlay` |
 | Extras | game-specific extensions (stats, shields, battle lines, life points) | `PhaseLabel`, `TurnLabel`, `ZoneLinesLayer`, `IBindable`/`DependOn` |
 | Details | a details scene from parts, maybe a stat part or two | `CardDetailsView` + parts, `IActivationGate`, `CardDetailsOverlay` |
-| Input | input context, phase and question strategies, input provider, HUD scene | `InputProvider`, `GameInput`, `QuestionStrategy`, `InputBoard`, `InputScope`, gestures, `InputScreens`, `Prompts` |
+| Input | input context, phase and question strategies, input provider, HUD scene | `InputProvider`, `GameInput`, `QuestionStrategy`, `InputBoard`, `InputScope`, gestures, `InputViews`, `Prompts` |
 | Session | the session scene script | `SessionLoop` |
 
 ---
@@ -32,6 +32,10 @@ The goal: reusable components, so making a game is only defining its components,
 | Bound composite | A composite bound to game logic: ArC drives it |
 | View | A fixed scene combining any of the above, usually a pop-up; it never replaces the main Godot scene |
 | Screen | The main Godot scene. Built like a View, but never a child of another component |
+
+A name says its kind: `...View` for a pop-up (`CardSelectView`), `...Screen` for a main scene (`GameSessionScreen`),
+`...Display` for looks only (`StatDisplay`). The board's own parts keep `View` for what they show of the game: `ZoneView`,
+`PlayAreaView`, `BoardView`.
 
 ### Composition or inheritance
 
@@ -249,7 +253,7 @@ These are scripts placed in the scenes. Binding finds them; nothing wires them b
 ## 5. Watch it before playing it
 
 Copy `DebugBoardRunner/VanguardBotSession.tscn/.cs`: two bots play on your board with F6. The scene is the game's input
-provider scene as %InputProviderComponent; the script derives from `BotSessionView<…>` and only builds the game with a
+provider scene as %InputProviderComponent; the script derives from `BotSessionScreen<…>` and only builds the game with a
 bot on each side (`Build`).
 
 - Errors such as `ArcDriver: <zone> doesn't match its zone` come from the debug desync check, which compares every
@@ -296,8 +300,8 @@ game's has: the card flights, the aim line, the HUD with its prompt layer, the z
 and %CardDetails. The game adds:
 - its own script on the root, and its card tags;
 - the board, as the first child, so everything else draws over it;
-- %CardSelect (`CardSelectScreen.tscn` or `CardSelectSheet.tscn`), %SwipeUp and %CardPrompt (`CardPromptScreen.tscn`) under `HUD/Prompts`;
-- its details scene under %CardDetails, and the same scene as `CardDetails` on each input screen (also %FieldSelect).
+- %CardSelect (`CardSelectView.tscn` or `CardSelectSheet.tscn`), %SwipeUp and %CardPrompt (`CardPromptView.tscn`) under `HUD/Prompts`;
+- its details scene under %CardDetails, and the same scene as `CardDetails` on each input view (also %FieldSelect).
 
 The base script does the rest: showing the game, card details and zone lists
 on taps, the pinned skill, who goes first (the coin flip and ArC's `GoFirstQuestion`), and every question ArC asks. The game says only
@@ -315,7 +319,7 @@ Then copy `Games/Vanguard/Input/` (or `Games/YuGiOh/Input/`) for the strategies:
    game's own screens.
 2. **Question strategies**, one per kind of question: `QuestionStrategy<TAsked>` with `Handles` (by the question's purpose) and
    `Answer`. Any kind of zone is asked as `ICardSpace`, any card or card in play as `CardBase`. For cards, end the list with the shared
-   ones: `CardByZoneQuestionStrategy` or `FieldCardQuestionStrategy` (cards on the field), then `CardScreenQuestionStrategy`
+   ones: `CardByZoneQuestionStrategy` or `FieldCardQuestionStrategy` (cards on the field), then `CardSelectQuestionStrategy`
    (anywhere else, with the game's tags), which takes any cards.
 3. **Phase strategies**, one per phase or window, picked in `Act` by `where` (never on `PhaseStarted`: a window opened
    in the middle of a phase asks too). `VanguardRidePhaseStrategy` is the smallest one to copy. Each opens an
@@ -336,8 +340,8 @@ Then copy `Games/Vanguard/Input/` (or `Games/YuGiOh/Input/`) for the strategies:
    - Always `using var scope`: disposing it is what switches its drags, highlights and buttons off. A gesture in
 	 several steps opens one scope per step, the first disposed before the next.
    - Unknown phases, purposes and gestures throw, naming themselves; a text menu is never the fallback.
-5. **A new input screen** derives from `InputScreen` and goes under the `PromptLayer`, found by its `%Name`. Its scene
-   inherits `Games/Shared/HUD/Prompts/PromptScreenBase.tscn` (the details and hint on top, the bottom panel) and puts its
+5. **A new input view** derives from `InputView` and goes under the `PromptLayer`, found by its `%Name`. Its scene
+   inherits `Games/Shared/HUD/Prompts/PromptViewBase.tscn` (the details and hint on top, the bottom panel) and puts its
    own cards and buttons in `Layout/Bottom/Margin/Content`.
 6. **Check it in Godot:** only cards with an offered request lift, only the right zones light up, letting go elsewhere
    does nothing, and nothing stays draggable, highlighted or numbered after the answer.
@@ -353,8 +357,8 @@ Then copy `Games/Vanguard/Input/` (or `Games/YuGiOh/Input/`) for the strategies:
 
 ## 8. Session scene
 
-The session script derives from `GameSessionView<TSession, TServices, TPlayArea, TBoardView, TInputProvider, TCard>`
-(`Games/Shared/Board/GameSessionView.cs`). Its scene holds %InputProviderComponent, and %HUD with %GameOverDialog
+The session script derives from `GameSessionScreen<TSession, TServices, TPlayArea, TBoardView, TInputProvider, TCard>`
+(`Games/Shared/Board/GameSessionScreen.cs`). Its scene holds %InputProviderComponent, and %HUD with %GameOverDialog
 (`Games/Shared/HUD/GameOverDialog.tscn`) in it. The base builds the game with the human as player 1, follows its
 events, starts it, shows it (the provider activates itself on the play areas then), plays it to the end and shows the
 result. The game says only who plays and how to play again:
@@ -400,11 +404,6 @@ which decks it lists, a random opponent, and how to play (`YuGiOhTab` is the sho
 Known gaps, left for later. Take an item out once it's done.
 
 ### Components
-
-What doesn't follow the component rules yet, in the order to do it.
-
-1. **Names that say another kind of component:** `StatView` isn't a View, while `InputScreen` and `CardSelectScreen` are
-   Views, not Screens.
 
 Not reviewed yet: tool component logic, component strategies, input strategies, animations and sound effects.
 

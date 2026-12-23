@@ -10,7 +10,7 @@ using ArC.CardGames.Setup;
 /// Cards that are all on the field, each alone in its zone: picked by their zones on the enlarged field.
 /// <paramref name="zoneOf"/>: the zone on the field holding a card, null when it's anywhere else.
 /// </summary>
-public sealed class CardByZoneQuestionStrategy(FieldSelectScreen screen, Func<CardBase, ICardSpace?> zoneOf) : QuestionStrategy<CardBase>
+public sealed class CardByZoneQuestionStrategy(FieldSelectView screen, Func<CardBase, ICardSpace?> zoneOf) : QuestionStrategy<CardBase>
 {
     public override bool Handles(Choosing<CardBase> question) => question.Offered.All(card => zoneOf(card) is not null);
 

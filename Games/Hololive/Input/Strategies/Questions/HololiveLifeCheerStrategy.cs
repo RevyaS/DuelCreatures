@@ -18,6 +18,6 @@ public sealed class HololiveLifeCheerStrategy(HololiveInput input) : QuestionStr
         var life = input.PlayArea.Life;
         // The life card to attach is the top one, revealed as it's attached
         IReadOnlyList<CardBase>? row = life.Peek() is { } top ? [ top ] : null;
-        return await input.Screens.FieldSelect.PickCardsOnField(question, row);
+        return await input.Views.FieldSelect.PickCardsOnField(question, row);
     }
 }

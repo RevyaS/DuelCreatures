@@ -9,7 +9,7 @@ using ArC.CardGames.Vanguard;
 /// Counter Blast (a <see cref="CounterBlastCost"/>'s pick): the face-up damage. Unpicked cards show nothing; a pick
 /// shows the face-down indicator, a preview of the flip.
 /// </summary>
-public sealed class CounterBlastStrategy(VanguardInput input) : CardScreenQuestionStrategy(input.Screens.CardSelect, input.TagOf)
+public sealed class CounterBlastStrategy(VanguardInput input) : CardSelectQuestionStrategy(input.Views.CardSelect, input.TagOf)
 {
     public static class Text
     {

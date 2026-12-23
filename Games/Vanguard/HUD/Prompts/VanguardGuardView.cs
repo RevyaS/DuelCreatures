@@ -12,10 +12,10 @@ using Godot;
 /// to the guardian circle (Hand tag, their shield shown) and the front rear-guards that can intercept (Intercept tag).
 /// A tap picks one (numbered) and shows its details, again drops it; the defender's overall power previews the picked
 /// shields on every pick. %Buttons: OK (Guard) answers the picks, Cancel (No Guard) answers none. Nothing moves until
-/// then. Laid out in VanguardGuardScreen.tscn.
+/// then. Laid out in VanguardGuardView.tscn.
 /// </summary>
 [Tool]
-public partial class VanguardGuardScreen : InputScreen
+public partial class VanguardGuardView : InputView
 {
     VanguardBattleSummary summary = null!;
     PromptHeader Prompt = null!;

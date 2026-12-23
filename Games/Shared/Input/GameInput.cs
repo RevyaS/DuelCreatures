@@ -27,8 +27,8 @@ public abstract class GameInput<TProvider, TSession, TPlayArea, TBoardView>(TPro
     public Node DialogParent => Player;
     /// <summary>The list of a listing zone's cards.</summary>
     public CardList CardList => Player.CardListComponent;
-    /// <summary>The shared input screens: the field selection screen, the card selection screen, the swipe-up picker.</summary>
-    public InputScreens Screens => Player.Screens;
+    /// <summary>The shared input views: the field selection screen, the card selection screen, the swipe-up picker.</summary>
+    public InputViews Views => Player.Views;
     /// <summary>The player's skills being used (e.g. the card a skill's options are shown on).</summary>
     public ResolvingSkills ResolvingSkills => Player.ResolvingSkills;
 

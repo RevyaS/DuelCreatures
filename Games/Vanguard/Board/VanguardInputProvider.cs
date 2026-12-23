@@ -20,8 +20,8 @@ using Godot;
 /// </summary>
 public partial class VanguardInputProvider : InputProvider<VanguardGameSession, VanguardPlayArea, VanguardBoardView>
 {
-    VanguardTriggerSelectScreen TriggerSelect = null!;
-    VanguardGuardScreen GuardScreen = null!;
+    VanguardTriggerSelectView TriggerSelect = null!;
+    VanguardGuardView GuardView = null!;
 
     /// <summary>The location tags on cards offered to pick (VanguardCardTags.tres).</summary>
     [Export] public VanguardCardTags CardTags { get; set; } = null!;
@@ -33,10 +33,10 @@ public partial class VanguardInputProvider : InputProvider<VanguardGameSession, 
     public override void _Ready()
     {
         base._Ready();
-        TriggerSelect = GetNode<VanguardTriggerSelectScreen>($"%{nameof(TriggerSelect)}");
+        TriggerSelect = GetNode<VanguardTriggerSelectView>($"%{nameof(TriggerSelect)}");
         TriggerSelect.CardPressed += card => CardDetails.Show(new CardDetail(card));
-        GuardScreen = GetNode<VanguardGuardScreen>($"%{nameof(GuardScreen)}");
-        GuardScreen.CardPressed += card => CardDetails.Show(new CardDetail(card));
+        GuardView = GetNode<VanguardGuardView>($"%{nameof(GuardView)}");
+        GuardView.CardPressed += card => CardDetails.Show(new CardDetail(card));
         if(CardTags is null) throw new InvalidOperationException($"{GetPath()}: set {nameof(CardTags)} (VanguardCardTags.tres)");
         CardTags.EnsureComplete();
     }
@@ -46,7 +46,7 @@ public partial class VanguardInputProvider : InputProvider<VanguardGameSession, 
 
     protected override void OnShown(ArcDriver driver, VanguardGameSession session)
     {
-        Input = new(this, TriggerSelect, GuardScreen, CardTags);
+        Input = new(this, TriggerSelect, GuardView, CardTags);
         guard = new(Input);
         TriggerSelect.Attach(InputBoard, driver, Board);
         driver.LongPressed += OnLongPressed;
@@ -56,11 +56,11 @@ public partial class VanguardInputProvider : InputProvider<VanguardGameSession, 
     [
         new VanguardMulliganStrategy(Input),
         new VanguardTriggerStrategy(TriggerSelect),
-        new CardByZoneQuestionStrategy(Screens.FieldSelect, Input.CircleOf),
+        new CardByZoneQuestionStrategy(Views.FieldSelect, Input.CircleOf),
         new CounterBlastStrategy(Input),
         new CounterChargeStrategy(Input),
         new HealStrategy(Input),
-        new CardScreenQuestionStrategy(Screens.CardSelect, Input.TagOf),
+        new CardSelectQuestionStrategy(Views.CardSelect, Input.TagOf),
     ];
 
     protected override async Task<Request> Act(ActionChoice offered, object where) => where switch

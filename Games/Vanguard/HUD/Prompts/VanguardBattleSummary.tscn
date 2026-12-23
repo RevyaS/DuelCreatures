@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bu3nhvgikhita" path="res://Games/Vanguard/HUD/Prompts/VanguardBattleSummary.cs" id="1_summary"]
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/SelectableCard.tscn" id="2_card"]
-[ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/StatView.tscn" id="3_stat"]
+[ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/StatDisplay.tscn" id="3_stat"]
 
 [node name="VanguardBattleSummary" type="HBoxContainer"]
 anchors_preset = 10

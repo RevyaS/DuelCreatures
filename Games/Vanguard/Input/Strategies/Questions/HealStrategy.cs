@@ -8,7 +8,7 @@ using ArC.CardGames.Vanguard;
 /// A heal trigger (<see cref="TriggerQuestion.Heal"/>): one card of the player's damage zone. The face-down cards show the
 /// face-down indicator so the player sees which are flipped; picking one changes nothing, the card leaves as it is.
 /// </summary>
-public sealed class HealStrategy(VanguardInput input) : CardScreenQuestionStrategy(input.Screens.CardSelect, input.TagOf)
+public sealed class HealStrategy(VanguardInput input) : CardSelectQuestionStrategy(input.Views.CardSelect, input.TagOf)
 {
     public static class Text
     {

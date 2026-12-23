@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using ArC.CardGames.Components;
 
 /// <summary>
-/// One way to answer a question on the <see cref="FieldSelectScreen"/>: what it offers on the enlarged field, and what a
+/// One way to answer a question on the <see cref="FieldSelectView"/>: what it offers on the enlarged field, and what a
 /// gesture does to the answer. The screen opens, shows the count, the row and the buttons as the strategy says, asks for
 /// one gesture at a time, and answers with <see cref="Answer"/> on OK, or with nothing on Cancel.
 /// </summary>

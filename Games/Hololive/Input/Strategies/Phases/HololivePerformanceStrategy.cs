@@ -68,7 +68,7 @@ public sealed class HololivePerformanceStrategy(HololiveInput input, ActionChoic
         var targets = performances.SelectMany(performance => performance.UnitTargets)
             .Select(target => target.Card).Distinct(ReferenceEqualityComparer.Instance).Cast<CardBase>().ToList();
         if(performances.Count == 1 && targets.Count <= 1) return performances[0];
-        var picked = await input.Screens.FieldSelect.PickCardsOnField(
+        var picked = await input.Views.FieldSelect.PickCardsOnField(
             new Choosing<CardBase>(targets, Quantity.Exactly(1), Text.TargetWhich, performances[0], CanCancel: true));
         if(picked.Count == 0) return null;
         return performances.First(performance => performance.UnitTargets.Any(target => target.Card.IsSame(picked[0])));

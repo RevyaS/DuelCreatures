@@ -13,7 +13,7 @@ using Godot;
 /// who plays (<see cref="Build"/>: the decks, the opponent, the logger) and how to play again
 /// (<see cref="PlayNextGame"/>, <see cref="DeckChoices"/>).
 /// </summary>
-public abstract partial class GameSessionView<TSession, TServices, TPlayArea, TBoardView, TInputProvider, TCard> : Control
+public abstract partial class GameSessionScreen<TSession, TServices, TPlayArea, TBoardView, TInputProvider, TCard> : Control
     where TSession : GameSession
     where TPlayArea : PlayAreaBase
     where TBoardView : BoardView<TSession, TPlayArea>

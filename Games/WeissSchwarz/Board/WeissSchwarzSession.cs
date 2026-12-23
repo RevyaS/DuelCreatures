@@ -5,8 +5,8 @@ using ArC.CardGames.Setup;
 using ArC.CardGames.WeissSchwarz;
 using ArC.CardGames.WeissSchwarz.Bots;
 
-/// <summary>A Weiss Schwarz game: the NIKKE trial deck against the NIKKE trial deck bot (see GameSessionView).</summary>
-public partial class WeissSchwarzSession : GameSessionView<WeissSchwarzGameSession, WeissSchwarzServices, WeissSchwarzPlayArea, WeissSchwarzBoardView, WeissSchwarzInputProvider, WeissSchwarzCard>
+/// <summary>A Weiss Schwarz game: the NIKKE trial deck against the NIKKE trial deck bot (see GameSessionScreen).</summary>
+public partial class WeissSchwarzSession : GameSessionScreen<WeissSchwarzGameSession, WeissSchwarzServices, WeissSchwarzPlayArea, WeissSchwarzBoardView, WeissSchwarzInputProvider, WeissSchwarzCard>
 {
     protected override SessionSetup<WeissSchwarzGameSession, WeissSchwarzServices> Build(Func<WeissSchwarzServices, IPlayerInput> player)
         => new WeissSchwarzSessionBuilder()

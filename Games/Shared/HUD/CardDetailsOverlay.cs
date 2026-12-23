@@ -4,7 +4,7 @@ using Godot;
 
 /// <summary>
 /// A full-screen layer showing the first CardDetailsView under it over the board, closed by a press outside the details.
-/// While an input screen is up, the details go into its DetailsSpace, presses go through to the screen, and they close
+/// While an input view is up, the details go into its DetailsSpace, presses go through to the screen, and they close
 /// with it; collapsing the screen or bringing it back closes them too. With <see cref="ClosesOnPressOutside"/> off (a
 /// board that leaves the details their own space, e.g. YuGiOh's), they stay until hidden or replaced.
 /// </summary>
@@ -31,29 +31,29 @@ public partial class CardDetailsOverlay : Control
 
     public override void _EnterTree()
     {
-        InputScreen.CurrentChanged += OnScreenChanged;
+        InputView.CurrentChanged += OnViewChanged;
         PromptLayer.AnyCollapsedChanged += Hide;
     }
 
     public override void _ExitTree()
     {
-        InputScreen.CurrentChanged -= OnScreenChanged;
+        InputView.CurrentChanged -= OnViewChanged;
         PromptLayer.AnyCollapsedChanged -= Hide;
     }
 
     // Details shown on a screen go with it
-    private void OnScreenChanged()
+    private void OnViewChanged()
     {
-        if(onScreen && InputScreen.Current is null) Hide();
+        if(inView && InputView.Current is null) Hide();
     }
 
-    bool onScreen;
+    bool inView;
 
     // On a screen, a press outside the details closes them and still reaches the screen (a tap on another card then
     // shows that one's details)
     public override void _Input(InputEvent e)
     {
-        if(!onScreen || !Visible || !ZoneInput.IsClick(e)) return;
+        if(!inView || !Visible || !ZoneInput.IsClick(e)) return;
         var position = e is InputEventScreenTouch touch ? touch.Position : GetGlobalMousePosition();
         if(!Holds(position)) Hide();
     }
@@ -71,13 +71,13 @@ public partial class CardDetailsOverlay : Control
         MoveToFront();
     }
 
-    // Into the input screen's details space, or where the scene puts them with no screen up
+    // Into the input view's details space, or where the scene puts them with no screen up
     private void Place(DetailsSpace? space)
     {
         placing++;
-        onScreen = space is not null;
+        inView = space is not null;
         // Over the board, a press anywhere else closes them; on a screen, presses reach the screen
-        MouseFilter = onScreen || !ClosesOnPressOutside ? MouseFilterEnum.Ignore : MouseFilterEnum.Stop;
+        MouseFilter = inView || !ClosesOnPressOutside ? MouseFilterEnum.Ignore : MouseFilterEnum.Stop;
         details.Scale = Vector2.One;
         if(space is null)
         {
@@ -110,7 +110,7 @@ public partial class CardDetailsOverlay : Control
     {
         var placed = ++placing;
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-        if(placed != placing || !onScreen || !IsInstanceValid(details)) return;
+        if(placed != placing || !inView || !IsInstanceValid(details)) return;
         var room = bottomRight.Y - topLeft.Y;
         var height = Mathf.Min(TextHeight(details), room);
         var top = space.Alignment switch

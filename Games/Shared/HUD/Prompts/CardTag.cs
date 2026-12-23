@@ -2,7 +2,7 @@ using Godot;
 
 /// <summary>
 /// Where a card offered to pick is ("Soul", "Drop", "Hand") or what it's for ("Intercept"): an icon, a text, or both,
-/// shown at the card's top right (CardTagView). A tag with neither is an error once it's shown.
+/// shown at the card's top right (CardTagDisplay). A tag with neither is an error once it's shown.
 /// </summary>
 [GlobalClass]
 [Tool]

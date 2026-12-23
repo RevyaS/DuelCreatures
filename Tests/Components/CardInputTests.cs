@@ -139,7 +139,7 @@ public sealed class CardInputTests : ComponentTestBase
         SameCards([ cards[1] ], tapped.Select(node => node.CurrentCard), "tapped");
     }
 
-    // A card on an input screen: a tap always reads it, and picks it only while it may be picked
+    // A card on an input view: a tap always reads it, and picks it only while it may be picked
     [TestCase]
     public async Task SelectableCardTakesTaps()
     {
@@ -160,7 +160,7 @@ public sealed class CardInputTests : ComponentTestBase
         Check(pressed == 3 && picked == 1, $"the most are picked: {pressed} pressed, {picked} picked");
     }
 
-    // An input screen's card drags onto what takes it, only while it's draggable
+    // An input view's card drags onto what takes it, only while it's draggable
     [TestCase]
     public async Task SelectableCardDrags()
     {

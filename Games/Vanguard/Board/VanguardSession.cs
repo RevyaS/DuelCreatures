@@ -15,8 +15,8 @@ public enum OpponentType
     AI
 }
 
-/// <summary>A Vanguard game against a trial deck bot or the AI (see GameSessionView).</summary>
-public partial class VanguardSession : GameSessionView<VanguardGameSession, VanguardServices, VanguardPlayArea, VanguardBoardView, VanguardInputProvider, VanguardCard>
+/// <summary>A Vanguard game against a trial deck bot or the AI (see GameSessionScreen).</summary>
+public partial class VanguardSession : GameSessionScreen<VanguardGameSession, VanguardServices, VanguardPlayArea, VanguardBoardView, VanguardInputProvider, VanguardCard>
 {
     OpponentType Opponent;
     VanguardDeckBuilder PlayerDeck = null!;

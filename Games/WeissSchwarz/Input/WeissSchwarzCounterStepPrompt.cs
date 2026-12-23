@@ -25,7 +25,7 @@ public sealed class WeissSchwarzCounterStepPrompt(WeissSchwarzInput input, Actio
         ];
         if(options.Count == 0) return offered.GetSingle<PassRequest>();
 
-        var (picked, request) = await input.Screens.SwipeUp.PickOne(Text.Counter, options, canCancel: true, shown => input.ShowDetails(DetailOf(shown)));
+        var (picked, request) = await input.Views.SwipeUp.PickOne(Text.Counter, options, canCancel: true, shown => input.ShowDetails(DetailOf(shown)));
         return picked ? request : offered.GetSingle<PassRequest>();
     }
 

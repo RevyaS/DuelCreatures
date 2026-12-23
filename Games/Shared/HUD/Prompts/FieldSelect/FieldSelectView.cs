@@ -12,7 +12,7 @@ using Godot;
 /// <see cref="FieldSelectStrategy{TAnswer}"/>, asked one gesture at a time. Give it the board with <see cref="Attach"/>.
 /// </summary>
 [Tool]
-public partial class FieldSelectScreen : InputScreen, IFieldFit
+public partial class FieldSelectView : InputView, IFieldFit
 {
     /// <summary>The region shown on a space while a row card is dragged over it.</summary>
     [Export] public string PlaceText { get; set; } = "Place";

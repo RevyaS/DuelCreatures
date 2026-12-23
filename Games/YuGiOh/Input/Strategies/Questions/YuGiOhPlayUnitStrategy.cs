@@ -12,7 +12,7 @@ using ArC.CardGames.Actions;
 /// </summary>
 public sealed class YuGiOhPlayUnitStrategy(YuGiOhInput input) : QuestionStrategy<PlayUnitRequest>
 {
-    readonly CardScreenQuestionStrategy cards = new(input.Screens.CardSelect, input.TagOf);
+    readonly CardSelectQuestionStrategy cards = new(input.Views.CardSelect, input.TagOf);
 
     public override async Task<IReadOnlyList<PlayUnitRequest>> Answer(Choosing<PlayUnitRequest> question)
     {

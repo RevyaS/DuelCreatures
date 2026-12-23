@@ -29,8 +29,8 @@ public partial class WeissSchwarzInputProvider : InputProvider<WeissSchwarzGameS
     protected override IEnumerable<IQuestionStrategy> QuestionStrategies() =>
     [
         new WeissSchwarzMulliganStrategy(Input),
-        new FieldCardQuestionStrategy(Screens.FieldSelect, Input.OnStage),
-        new CardScreenQuestionStrategy(Screens.CardSelect, Input.TagOf),
+        new FieldCardQuestionStrategy(Views.FieldSelect, Input.OnStage),
+        new CardSelectQuestionStrategy(Views.CardSelect, Input.TagOf),
     ];
 
     protected override async Task<Request> Act(ActionChoice offered, object where) => where switch

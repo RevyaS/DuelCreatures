@@ -1,6 +1,6 @@
-[gd_scene load_steps=7 format=3 uid="uid://bhyf0lw35htkx"]
+[gd_scene load_steps=7 format=3]
 
-[ext_resource type="Script" uid="uid://cfh4bsj57h65r" path="res://Games/Shared/HUD/Prompts/CardTagView.cs" id="1_tag"]
+[ext_resource type="Script" path="res://Games/Shared/HUD/Prompts/CardTagDisplay.cs" id="1_tag"]
 [ext_resource type="Texture2D" uid="uid://w0dykqumdm82" path="res://Assets/Vanguard/Textures/CardTexture/LocationIndicator/fight@abilitymenu_zone_damage.png" id="2_qj7jx"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_qj7jx"]
@@ -26,7 +26,7 @@ corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
 
-[node name="CardTagView" type="Control"]
+[node name="CardTagDisplay" type="Control"]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 300.0

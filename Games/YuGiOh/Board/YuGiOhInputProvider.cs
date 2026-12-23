@@ -41,8 +41,8 @@ public partial class YuGiOhInputProvider : InputProvider<YuGiOhGameSession, YuGi
     {
         base._Ready();
         BoardLayout = GetNode<Control>($"%{nameof(BoardLayout)}");
-        SwipeUp = Screens.SwipeUp as YuGiOhSwipeUpPicker
-            ?? throw new InvalidOperationException($"{GetPath()}: %{nameof(InputScreens.SwipeUp)} is a {nameof(YuGiOhSwipeUpPicker)} (YuGiOhSwipeUpPicker.tscn), to show the chain");
+        SwipeUp = Views.SwipeUp as YuGiOhSwipeUpPicker
+            ?? throw new InvalidOperationException($"{GetPath()}: %{nameof(InputViews.SwipeUp)} is a {nameof(YuGiOhSwipeUpPicker)} (YuGiOhSwipeUpPicker.tscn), to show the chain");
         if(CardTags is null) throw new InvalidOperationException($"{GetPath()}: set {nameof(CardTags)} (YuGiOhCardTags.tres)");
         CardTags.EnsureComplete();
     }
@@ -69,8 +69,8 @@ public partial class YuGiOhInputProvider : InputProvider<YuGiOhGameSession, YuGi
         new YuGiOhCardNameStrategy(Input),
         new YuGiOhBattlePositionStrategy(Input),
         new YuGiOhPlayUnitStrategy(Input),
-        new CardByZoneQuestionStrategy(Screens.FieldSelect, Input.ZoneOnField),
-        new CardScreenQuestionStrategy(Screens.CardSelect, Input.TagOf),
+        new CardByZoneQuestionStrategy(Views.FieldSelect, Input.ZoneOnField),
+        new CardSelectQuestionStrategy(Views.CardSelect, Input.TagOf),
     ];
 
     // The chain so far

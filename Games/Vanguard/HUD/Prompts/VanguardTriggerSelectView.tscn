@@ -1,6 +1,6 @@
 [gd_scene load_steps=8 format=3]
 
-[ext_resource type="Script" path="res://Games/Vanguard/HUD/Prompts/VanguardTriggerSelectScreen.cs" id="1_screen"]
+[ext_resource type="Script" path="res://Games/Vanguard/HUD/Prompts/VanguardTriggerSelectView.cs" id="1_screen"]
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/DetailsSpace.tscn" id="4_space"]
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/PromptHeader.tscn" id="5_header"]
 [ext_resource type="Script" path="res://Games/Shared/HUD/Prompts/FieldSelect/FieldFocus.cs" id="6_focus"]
@@ -10,7 +10,7 @@
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_prompt"]
 bg_color = Color(0.07, 0.08, 0.11, 0.92)
 
-[node name="VanguardTriggerSelectScreen" type="Control"]
+[node name="VanguardTriggerSelectView" type="Control"]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0

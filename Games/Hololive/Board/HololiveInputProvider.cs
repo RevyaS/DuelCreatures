@@ -41,8 +41,8 @@ public partial class HololiveInputProvider : InputProvider<HololiveGameSession, 
         new HololiveCheerStrategy(Input),
         new HololiveLifeCheerStrategy(Input),
         new HololiveNewCenterStrategy(Input),
-        new FieldCardQuestionStrategy(Screens.FieldSelect, Input.OnStage),
-        new CardScreenQuestionStrategy(Screens.CardSelect, Input.TagOf),
+        new FieldCardQuestionStrategy(Views.FieldSelect, Input.OnStage),
+        new CardSelectQuestionStrategy(Views.CardSelect, Input.TagOf),
     ];
 
     protected override IEnumerable<IConfirmationStrategy> ConfirmationStrategies() => [ new HololiveRedrawStrategy(Input, RedrawText, KeepText) ];

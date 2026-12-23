@@ -9,12 +9,12 @@ using ArC.CardGames.Components;
 /// shows a card's details; its select button picks or drops it. A filterable request (e.g. "declare a card name") shows
 /// the %Filter.
 /// <para>
-/// Layouts: CardSelectScreen.tscn (the board hidden above), CardSelectSheet.tscn (only the bottom, the board above as it
+/// Layouts: CardSelectView.tscn (the board hidden above), CardSelectSheet.tscn (only the bottom, the board above as it
 /// is) and CardSelectOverBoard.tscn (a %FieldFocus above enlarges the whole board to fit there).
 /// </para>
 /// </summary>
 [Tool]
-public partial class CardSelectScreen : InputScreen
+public partial class CardSelectView : InputView
 {
     PromptHeader header = null!;
     SelectionGrid grid = null!;

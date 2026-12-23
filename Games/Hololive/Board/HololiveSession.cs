@@ -4,8 +4,8 @@ using System.Linq;
 using ArC.CardGames.Hololive;
 using ArC.CardGames.Setup;
 
-/// <summary>A Hololive game against a deck bot (HololiveOpponents; see GameSessionView).</summary>
-public partial class HololiveSession : GameSessionView<HololiveGameSession, HololiveServices, HololivePlayArea, HololiveBoardView, HololiveInputProvider, HololiveCard>
+/// <summary>A Hololive game against a deck bot (HololiveOpponents; see GameSessionScreen).</summary>
+public partial class HololiveSession : GameSessionScreen<HololiveGameSession, HololiveServices, HololivePlayArea, HololiveBoardView, HololiveInputProvider, HololiveCard>
 {
     // Set by the main screen before the scene enters the tree; the defaults are for running the scene alone (F6)
     HololiveDeckChoice playerDeck = HololiveDeckChoice.All[0];

@@ -3,8 +3,8 @@ using ArC.CardGames.Setup;
 using ArC.CardGames.YuGiOh;
 using ArC.CardGames.YuGiOh.Bots;
 
-/// <summary>Debug only: two Exosister bots play a whole YuGiOh game (see BotSessionView). Run it with F6.</summary>
-public partial class YuGiOhBotSession : BotSessionView<YuGiOhGameSession, YuGiOhServices, YuGiOhPlayArea, YuGiOhBoardView, YuGiOhInputProvider, YuGiOhCard>
+/// <summary>Debug only: two Exosister bots play a whole YuGiOh game (see BotSessionScreen). Run it with F6.</summary>
+public partial class YuGiOhBotSession : BotSessionScreen<YuGiOhGameSession, YuGiOhServices, YuGiOhPlayArea, YuGiOhBoardView, YuGiOhInputProvider, YuGiOhCard>
 {
     protected override SessionSetup<YuGiOhGameSession, YuGiOhServices> Build() => new YuGiOhSessionBuilder()
         .Player1(new(YuGiOhDeckFactory.ExosisterTacticalTryDeck), services =>

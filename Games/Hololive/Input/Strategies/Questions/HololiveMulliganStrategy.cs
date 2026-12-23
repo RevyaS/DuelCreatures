@@ -15,7 +15,7 @@ using ArC.CardGames.Setup;
 public sealed class HololiveMulliganStrategy(HololiveInput input) : QuestionStrategy<CardBase>
 {
     HololivePlayArea PlayArea => input.PlayArea;
-    FieldSelectScreen FieldSelect => input.Screens.FieldSelect;
+    FieldSelectView FieldSelect => input.Views.FieldSelect;
 
     public override bool Handles(Choosing<CardBase> question) => question.Purpose is HololiveMulliganQuestion.Center or HololiveMulliganQuestion.BackStage;
 

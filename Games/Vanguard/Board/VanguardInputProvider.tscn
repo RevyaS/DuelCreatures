@@ -5,12 +5,12 @@
 [ext_resource type="PackedScene" uid="uid://d1t7f2y5vfi7i" path="res://Games/Vanguard/Board/VanguardBoardView.tscn" id="2_board"]
 [ext_resource type="Script" uid="uid://ohr6i87k310i" path="res://Games/Shared/HUD/ResolvingSkillDetails.cs" id="31_resolving"]
 [ext_resource type="PackedScene" path="res://Games/Vanguard/HUD/CardDetailParts/VanguardCardDetails.tscn" id="32_details"]
-[ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/CardSelectScreen.tscn" id="34_cards"]
+[ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/CardSelectView.tscn" id="34_cards"]
 [ext_resource type="Resource" uid="uid://pli7hgh6v8r2" path="res://Games/Vanguard/HUD/Prompts/VanguardCardTags.tres" id="35_tags"]
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/SwipeUpPicker.tscn" id="36_swipe"]
-[ext_resource type="PackedScene" path="res://Games/Vanguard/HUD/Prompts/VanguardTriggerSelectScreen.tscn" id="37_trigger"]
-[ext_resource type="PackedScene" uid="uid://c7irlkmv0ly6c" path="res://Games/Vanguard/HUD/Prompts/VanguardGuardScreen.tscn" id="38_guard"]
-[ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/CardPromptScreen.tscn" id="39_prompt"]
+[ext_resource type="PackedScene" path="res://Games/Vanguard/HUD/Prompts/VanguardTriggerSelectView.tscn" id="37_trigger"]
+[ext_resource type="PackedScene" path="res://Games/Vanguard/HUD/Prompts/VanguardGuardView.tscn" id="38_guard"]
+[ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/CardPromptView.tscn" id="39_prompt"]
 
 [node name="InputProviderComponent" instance=ExtResource("0_base")]
 script = ExtResource("1_mnfo1")
@@ -67,7 +67,7 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 1
 
-[node name="GuardScreen" parent="HUD/Prompts" index="6" instance=ExtResource("38_guard")]
+[node name="GuardView" parent="HUD/Prompts" index="6" instance=ExtResource("38_guard")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1

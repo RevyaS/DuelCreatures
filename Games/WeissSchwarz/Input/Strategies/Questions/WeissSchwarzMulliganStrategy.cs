@@ -5,7 +5,7 @@ using ArC.CardGames.Predefined.Common;
 using ArC.CardGames.Setup;
 
 /// <summary>The mulligan: the hand on the card selection screen, saying whether the player goes first or second.</summary>
-public sealed class WeissSchwarzMulliganStrategy(WeissSchwarzInput input) : CardScreenQuestionStrategy(input.Screens.CardSelect, input.TagOf)
+public sealed class WeissSchwarzMulliganStrategy(WeissSchwarzInput input) : CardSelectQuestionStrategy(input.Views.CardSelect, input.TagOf)
 {
     public static class Text
     {
