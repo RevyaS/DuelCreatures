@@ -1,0 +1,5 @@
+{
+    "dotnet.defaultSolution": "Duel Creatures.sln",
+    // The component tests' settings, for the Testing view (C# Dev Kit)
+    "dotnet.unitTests.runSettingsPath": "Tests/.runsettings"
+}
