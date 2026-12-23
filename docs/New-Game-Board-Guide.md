@@ -7,7 +7,7 @@ What you write per game, and what is shared:
 
 | Layer | You write (per game) | Shared (already there) |
 |-------|----------------------|------------------------|
-| ArC | the game: zones as properties, moves through `Move`/`PublishMoved`, in-place changes through `Turn`, move reasons, rules (`Can…`/`Validate…`), a `…SessionBuilder` | `CardsMoved`, `CardTurned`, `PlayAreaBase.ZonesByName`, `EventBus.Settled`, `PhaseStarted` |
+| ArC | the game: zones as properties, moves through `Move`/`PublishMoved`, in-place changes through `Turn`, move reasons, rules (`Can…`/`Validate…`), a `…SessionBuilder` | `CardsMovedEvent`, `CardTurnedEvent`, `PlayAreaBase.ZonesByName`, `EventBus.Settled`, `PhaseStarted` |
 | Look | a style resource (card scene, art folder, sleeves), face parts, move timings and sounds, which move reason animates how | `CardGameStyle`, `CardStyles`, `Card` + `CardFaceText`/`CardFacePanel`, `PresentationConfig`, `Presenter`, `CardFlightLayer`, `SfxBus`/`SfxPlayer` |
 | Board | a play area scene, a board scene, a small board script | zone scenes, `ArcDriver` (moves, clicks, desync check; `BoardBinder` binds, `ShownZones` looks up, `MoveRules` picks animations), `DropChoicesOverlay` |
 | Extras | game-specific extensions (stats, shields, battle lines, life points) | `PhaseLabel`, `TurnLabel`, `ZoneLinesLayer`, `IBindable`/`DependOn` |
@@ -54,9 +54,9 @@ container, art under the card, their own target marks.
 
 ## 0. ArC: what the game must give the view
 
-The zone views only ever see `CardsMoved`, `CardTurned` and `DeckShuffledEvent`. Everything below depends on these being
+The zone views only ever see `CardsMovedEvent`, `CardTurnedEvent` and `DeckShuffledEvent`. Everything below depends on these being
 complete. The rest of the client also needs typed `EventBus.Subscribe<T>` and `Settled`, and who goes first
-(`TurnOrderCoinFlipped`, `GoFirstQuestion`, `StartingPlayer`).
+(`TurnOrderCoinFlippedEvent`, `GoFirstQuestion`, `StartingPlayer`).
 
 - **Zones are public properties.** Each player's zones are properties of the play area (`ZonesByName` finds them by
   reflection). Zones both players share are properties of the board (`YuGiOhBoardView.ExtraMonsterZone1`,

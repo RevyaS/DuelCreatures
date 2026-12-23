@@ -32,7 +32,7 @@ public partial class HololiveBattleLines : ZoneLinesLayer, IBindable<HololiveGam
             => areas.Select(area => (ICardSpace?)area.FieldSpaceOf<IFieldSpace>(member)).FirstOrDefault(space => space is not null)
                 ?? throw new InvalidOperationException($"{member.Card.Name} is on neither stage");
 
-        subscriptions.Add(session.EventBus.Subscribe<PerformArtDeclaration>(declared =>
+        subscriptions.Add(session.EventBus.Subscribe<PerformArtDeclarationEvent>(declared =>
         {
             var (from, to) = (driver.ViewOf(SpaceOf(declared.From)), driver.ViewOf(SpaceOf(declared.To)));
             presentation.Present(async () =>
@@ -43,7 +43,7 @@ public partial class HololiveBattleLines : ZoneLinesLayer, IBindable<HololiveGam
                 await ToSignal(GetTree().CreateTimer(AttackHold), SceneTreeTimer.SignalName.Timeout);
             });
         }));
-        subscriptions.Add(session.EventBus.Subscribe<ArtPerformed>(_ => presentation.Present(Clear)));
+        subscriptions.Add(session.EventBus.Subscribe<ArtPerformedEvent>(_ => presentation.Present(Clear)));
     }
 
     private void Unbind()

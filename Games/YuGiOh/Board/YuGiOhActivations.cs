@@ -19,7 +19,7 @@ using Godot;
 /// rises there and goes down onto it; it isn't activated again in place.</item>
 /// <item>An Xyz Summon (<see cref="YuGiOhMoves.XyzSummon"/>): the materials stay shown where they were while the monster rises
 /// above its zone, then they rise to it and go under it, and it lands with them on its zone.</item>
-/// <item>A negated activation or effect (<see cref="ActivationNegated"/>, <see cref="SkillNegatedEvent"/>): the card greys out
+/// <item>A negated activation or effect (<see cref="ActivationNegatedEvent"/>, <see cref="SkillNegatedEvent"/>): the card greys out
 /// a moment where it is, with the negation sound.</item>
 /// </list>
 /// </summary>
@@ -55,7 +55,7 @@ public sealed class YuGiOhActivations : IDisposable
             return Task.CompletedTask;
         }));
         // Activated from the hand: once its costs are paid the card is wherever they sent it; if it's still in the hand, it goes back
-        subscriptions.Add(events.Subscribe<ChainLinkAdded>(added =>
+        subscriptions.Add(events.Subscribe<ChainLinkAddedEvent>(added =>
         {
             LetGo(added.Link.Run);
             return Task.CompletedTask;
@@ -65,7 +65,7 @@ public sealed class YuGiOhActivations : IDisposable
             LetGo(ended.Run);
             return Task.CompletedTask;
         }));
-        subscriptions.Add(events.Subscribe<ActivationNegated>(negated =>
+        subscriptions.Add(events.Subscribe<ActivationNegatedEvent>(negated =>
         {
             OnNegated(negated.Link.Run);
             return Task.CompletedTask;
@@ -78,7 +78,7 @@ public sealed class YuGiOhActivations : IDisposable
         // Nothing shown above the board outlives a settled game: whatever wasn't gathered or let go is taken away (and named)
         events.Settled += OnSettled;
         subscriptions.Add(new Disposable(() => events.Settled -= OnSettled));
-        subscriptions.Add(events.Subscribe<CardsMoved>(moved =>
+        subscriptions.Add(events.Subscribe<CardsMovedEvent>(moved =>
         {
             OnMoved(moved);
             return Task.CompletedTask;
@@ -201,7 +201,7 @@ public sealed class YuGiOhActivations : IDisposable
     #endregion
 
     #region Xyz Summons
-    private void OnMoved(CardsMoved moved)
+    private void OnMoved(CardsMovedEvent moved)
     {
         // A material leaving its zone for the summon's transit: still shown there until the monster gathers it
         if(moved.To is Transit && driver.Shows(moved.From))

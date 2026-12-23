@@ -15,7 +15,7 @@ using ArC.CardGames.Predefined.Common;
 /// <code>
 /// sounds.Common()
 ///     .On&lt;PhaseStartedEvent&gt;(MySfx.PhaseChange, started => started.Phase is AttackPhase)
-///     .On&lt;CardsMoved&gt;(MySfx.Discard, moved => moved.To is DropZone, moved => moved.PlayArea);
+///     .On&lt;CardsMovedEvent&gt;(MySfx.Discard, moved => moved.To is DropZone, moved => moved.PlayArea);
 /// </code>
 /// </summary>
 public sealed class BoardSounds : IDisposable
@@ -53,7 +53,7 @@ public sealed class BoardSounds : IDisposable
 
     /// <summary>The sounds every game makes: a draw, a shuffle.</summary>
     public BoardSounds Common() => this
-        .On<CardsMoved>(CommonSfx.Draw, moved => IsDraw(moved) && moved.Reason is DrawRequest, moved => moved.PlayArea)
+        .On<CardsMovedEvent>(CommonSfx.Draw, moved => IsDraw(moved) && moved.Reason is DrawRequest, moved => moved.PlayArea)
         .On<DeckShuffledEvent>(CommonSfx.Shuffle, where: shuffled => AreaOf(shuffled.Deck));
 
     /// <summary>The play area <paramref name="zone"/> belongs to; null for a shared zone.</summary>
@@ -63,7 +63,7 @@ public sealed class BoardSounds : IDisposable
         : null;
 
     /// <summary>Cards from the deck into the hand (a draw, whatever its reason).</summary>
-    public static bool IsDraw(CardsMoved moved) => moved is { From: Deck, To: Hand };
+    public static bool IsDraw(CardsMovedEvent moved) => moved is { From: Deck, To: Hand };
 
     private void Play(SfxCue cue, PlayAreaBase? area)
     {

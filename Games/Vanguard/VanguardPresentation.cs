@@ -98,13 +98,13 @@ public sealed class VanguardPresentation : GamePresentation
     public override BoardSounds Sounds(BoardSounds sounds) => sounds
         .Common()
         // The mulligan's draws (the opening hand, the redraw) are its phase's
-        .On<CardsMoved>(CommonSfx.Draw, moved => BoardSounds.IsDraw(moved) && moved.Reason is PhaseProcedure { Phase: MulliganPhase }, moved => moved.PlayArea)
+        .On<CardsMovedEvent>(CommonSfx.Draw, moved => BoardSounds.IsDraw(moved) && moved.Reason is PhaseProcedure { Phase: MulliganPhase }, moved => moved.PlayArea)
         .On<PhaseStartedEvent>(VanguardSfx.PhaseChange, started => started.Phase is VanguardAttackPhase or EndPhase)
         .On<SkillUseStartedEvent>(VanguardSfx.SkillActivated, where: started => started.Run.PlayArea)
         // A power up, not a guard's shield or a boost (the battle shows those)
-        .On<StatChanged<int>>(VanguardSfx.PowerUp, changed => ReferenceEquals(changed.Which, VanguardStats.Power)
+        .On<StatChangedEvent<int>>(VanguardSfx.PowerUp, changed => ReferenceEquals(changed.Which, VanguardStats.Power)
             && changed.New > changed.Old && changed.Cause is not (GuardShieldRequest or BoostRequest))
-        .On<StatChanged<int>>(VanguardSfx.CriticalUp, changed => ReferenceEquals(changed.Which, VanguardStats.Critical) && changed.New > changed.Old);
+        .On<StatChangedEvent<int>>(VanguardSfx.CriticalUp, changed => ReferenceEquals(changed.Which, VanguardStats.Critical) && changed.New > changed.Old);
 
     // Drive checks into the hand, cards returned to the hand or deck: the shared hand and deck moves (MoveRules' defaults)
 

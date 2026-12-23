@@ -23,7 +23,7 @@ public sealed class MemberStates : IDisposable
     {
         this.session = session;
         this.driver = driver;
-        moves = session.EventBus.Subscribe<CardsMoved>(_ => Read());
+        moves = session.EventBus.Subscribe<CardsMovedEvent>(_ => Read());
         session.EventBus.Settled += OnSettled;
     }
 

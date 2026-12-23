@@ -86,8 +86,8 @@ public partial class ZoneCheck : Control
         Bind(BanishZone, area.BanishZone, report);
         report.ThrowIfAny();
 
-        services.EventBus.Subscribe<CardsMoved>(OnCardsMoved);
-        services.EventBus.Subscribe<CardTurned>(OnCardTurned);
+        services.EventBus.Subscribe<CardsMovedEvent>(OnCardsMoved);
+        services.EventBus.Subscribe<CardTurnedEvent>(OnCardTurned);
 
         await Step("Bound: the deck shows 10 face-down", () => Task.CompletedTask,
             () => Expect(Deck.CountValue == 10 && Deck.Displayed.Top is { IsFaceUp: false }, "deck count 10, top face-down"));
@@ -141,7 +141,7 @@ public partial class ZoneCheck : Control
     }
 
     // What ArcDriver will do: one ArC event, one change per shown zone, with each zone's content as of the event
-    private void OnCardsMoved(CardsMoved moved)
+    private void OnCardsMoved(CardsMovedEvent moved)
     {
         var from = views.GetValueOrDefault(moved.From);
         var to = views.GetValueOrDefault(moved.To);
@@ -149,7 +149,7 @@ public partial class ZoneCheck : Control
         to?.Apply(new ZoneCardsArrived(moved.Cards, from, CheckMove, ZoneSnapshot.Of(moved.To)), presentation);
     }
 
-    private void OnCardTurned(CardTurned turned)
+    private void OnCardTurned(CardTurnedEvent turned)
     {
         views.GetValueOrDefault(turned.Space)?.Apply(new ZoneCardTurned(turned.Card, ZoneSnapshot.Of(turned.Space)), presentation);
     }

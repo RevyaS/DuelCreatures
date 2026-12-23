@@ -4,7 +4,7 @@ using System.Linq;
 using ArC.CardGames.Components;
 
 // What a zone view is told, instead of listening to a game's event bus. A driver turns the game's events into these
-// (ArcDriver, from ArC's CardsMoved and CardTurned); a sandbox could make them from free moves. Only cards, no game
+// (ArcDriver, from ArC's CardsMovedEvent and CardTurnedEvent); a sandbox could make them from free moves. Only cards, no game
 // types, so every zone scene works for every game.
 
 /// <summary>A card as a zone shows it: its facing and, in a zone whose cards turn one by one (e.g. a back stage), whether it stands or lies sideways (rested).</summary>

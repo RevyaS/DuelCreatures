@@ -44,7 +44,7 @@ public partial class DiceRollPanel : Control
     public void Bind(GameSession session, PlayAreaBase playArea, PresentationContext presentation)
     {
         subscription?.Dispose();
-        subscription = session.EventBus.Subscribe<DieRolled>(rolled =>
+        subscription = session.EventBus.Subscribe<DieRolledEvent>(rolled =>
         {
             var mine = ReferenceEquals(session.PlayAreaOf(rolled.Roll.Player), playArea);
             presentation.Present(() => Roll(rolled.Roll.Sides, rolled.Result, mine));

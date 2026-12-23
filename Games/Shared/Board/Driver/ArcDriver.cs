@@ -173,8 +173,8 @@ public sealed class ArcDriver : IDisposable
         binder.ThrowIfAny();
         started = true;
 
-        subscriptions.Add(eventBus.Subscribe<CardsMoved>(OnCardsMoved));
-        subscriptions.Add(eventBus.Subscribe<CardTurned>(OnCardTurned));
+        subscriptions.Add(eventBus.Subscribe<CardsMovedEvent>(OnCardsMoved));
+        subscriptions.Add(eventBus.Subscribe<CardTurnedEvent>(OnCardTurned));
         subscriptions.Add(eventBus.Subscribe<DeckShuffledEvent>(shuffled => OnDeckShuffled(shuffled.Deck)));
         subscriptions.Add(eventBus.Subscribe<PhaseStartedEvent>(_ => CheckCapacities()));
         if(OS.IsDebugBuild())
@@ -185,7 +185,7 @@ public sealed class ArcDriver : IDisposable
     }
 
     // One ArC move: the zone it left and the zone it reached each get their change, with their content as of now
-    private void OnCardsMoved(CardsMoved moved)
+    private void OnCardsMoved(CardsMovedEvent moved)
     {
         foreach(var zone in new[] { moved.From, moved.To })
         {
@@ -208,7 +208,7 @@ public sealed class ArcDriver : IDisposable
         }
     }
 
-    private void OnCardTurned(CardTurned turned)
+    private void OnCardTurned(CardTurnedEvent turned)
     {
         if(shown.Find(turned.Space) is { } entry)
         {

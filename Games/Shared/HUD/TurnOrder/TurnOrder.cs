@@ -18,7 +18,7 @@ public sealed class TurnOrder(TurnOrderIntro intro)
     public IDisposable Follow(EventBus eventBus)
     {
         coinFlipWinner = new();
-        return eventBus.Subscribe<TurnOrderCoinFlipped>(flipped => coinFlipWinner.TrySetResult(flipped.Winner));
+        return eventBus.Subscribe<TurnOrderCoinFlippedEvent>(flipped => coinFlipWinner.TrySetResult(flipped.Winner));
     }
 
     /// <summary>
@@ -32,7 +32,7 @@ public sealed class TurnOrder(TurnOrderIntro intro)
         if(!coinFlipWinner.Task.IsCompleted)
         {
             await started;
-            throw new InvalidOperationException("The game started without a coin flip (TurnOrderCoinFlipped); was SetEventBus called before StartGame?");
+            throw new InvalidOperationException("The game started without a coin flip (TurnOrderCoinFlippedEvent); was SetEventBus called before StartGame?");
         }
         bool IsPlayers(PlayerProfile profile) => ReferenceEquals(session.PlayAreaOf(profile), playArea);
         await intro.Play(IsPlayers(coinFlipWinner.Task.Result), started, () => IsPlayers(session.StartingPlayer));

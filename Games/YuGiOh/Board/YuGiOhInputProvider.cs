@@ -88,17 +88,17 @@ public partial class YuGiOhInputProvider : InputProvider<YuGiOhGameSession, YuGi
             input?.Runs.Remove(ended.Run);
             return Task.CompletedTask;
         }),
-        eventBus.Subscribe<ChainLinkAdded>(added =>
+        eventBus.Subscribe<ChainLinkAddedEvent>(added =>
         {
             input?.Chain.Add(added.Link);
             return Task.CompletedTask;
         }),
-        eventBus.Subscribe<ChainLinkResolved>(resolved =>
+        eventBus.Subscribe<ChainLinkResolvedEvent>(resolved =>
         {
             input?.Chain.Remove(resolved.Link);
             return Task.CompletedTask;
         }),
-        eventBus.Subscribe<ChainResolved>(_ =>
+        eventBus.Subscribe<ChainResolvedEvent>(_ =>
         {
             input?.Chain.Clear();
             return Task.CompletedTask;

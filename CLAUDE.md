@@ -42,7 +42,7 @@ dotnet test ../ArC/ArC.CardGames.Tests -nologo
 ## How the client is put together
 
 ```
-ArC session ── CardsMoved / CardTurned / DeckShuffled ──▶ ArcDriver ──▶ zone views ──▶ Presenter (animations, in order)
+ArC session ── CardsMovedEvent / CardTurnedEvent / DeckShuffled ──▶ ArcDriver ──▶ zone views ──▶ Presenter (animations, in order)
             ── typed game events ──▶ session components (labels, battle lines, pinned skill)
             ◀── answers ── <Game>InputProvider (IPlayerInput) ◀── strategies ◀── InputBoard ◀── gestures on views
 ```
