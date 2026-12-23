@@ -14,8 +14,29 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 project="Duel Creatures.csproj"
 report="component-tests-report.txt"
 filter="${1:-}"
+if [[ "$filter" == -* ]]; then
+    echo "Unknown option $filter: give a test class, or nothing to run every test." >&2
+    exit 2
+fi
 output=$(mktemp)
 trap 'rm -f "$output"' EXIT
+
+# Uses a .NET with an SDK that builds the project (10 or newer) and the runtime the tests run on (9). A machine can have
+# several, and the first one in PATH (e.g. in the terminal of VS Code) may lack one of them.
+choose_dotnet() {
+    local dotnet
+    for dotnet in "$(command -v dotnet)" "$HOME/.dotnet/dotnet" /usr/lib/dotnet/dotnet /usr/share/dotnet/dotnet; do
+        [ -x "$dotnet" ] || continue
+        "$dotnet" --list-runtimes 2>/dev/null | grep -q '^Microsoft\.NETCore\.App 9\.' || continue
+        "$dotnet" --list-sdks 2>/dev/null | grep -qE '^[1-9][0-9]\.' || continue
+        dotnet=$(readlink -f "$dotnet")
+        # Also for what dotnet and Godot start themselves
+        export DOTNET_ROOT="${dotnet%/*}" PATH="${dotnet%/*}:$PATH"
+        unset DOTNET_ROOT_X64 DOTNET_HOST_PATH
+        return 0
+    done
+    return 1
+}
 
 # Each failed test with its message and where in the tests it failed, then the totals. Leaves out what Godot and gdUnit4 print.
 results() {
@@ -34,6 +55,11 @@ results() {
 run_tests() {
     local result=0
     echo "Component tests${filter:+ ($filter)}, $(git log -1 --format='%h %s')"
+
+    if ! choose_dotnet; then
+        printf '\nNO TEST WAS RUN: no .NET here has both an SDK 10 or newer and the .NET 9 runtime.\n'
+        return 1
+    fi
 
     if ! dotnet build "$project" -c Debug -nologo -v quiet -consoleLoggerParameters:ErrorsOnly >"$output" 2>&1 </dev/null; then
         printf '\nTHE BUILD FAILED: no test was run.\n\n'
