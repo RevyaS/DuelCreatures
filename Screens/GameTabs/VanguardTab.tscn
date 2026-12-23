@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Screens/GameTabs/GameTab.tscn" id="1_base"]
+[ext_resource type="Script" path="res://Screens/GameTabs/VanguardTab.cs" id="2_tab"]
+
+[node name="VanguardTab" instance=ExtResource("1_base")]
+script = ExtResource("2_tab")
+
+[node name="RULE_BOT_ROYAL_PALADIN_TRIAL_DECK" type="Button" parent="VBoxContainer/Opponent" index="2"]
+layout_mode = 2
+toggle_mode = true
+text = "Royal Paladin Trial Deck Bot"
+
+[node name="RULE_BOT_KAGERO_TRIAL_DECK" type="Button" parent="VBoxContainer/Opponent" index="3"]
+layout_mode = 2
+toggle_mode = true
+text = "Kagero Trial Deck Bot"
+
+[node name="RULE_BOT_OTT_TRIAL_DECK" type="Button" parent="VBoxContainer/Opponent" index="4"]
+layout_mode = 2
+toggle_mode = true
+text = "OTT Trial Deck Bot"
+
+[node name="RULE_BOT_NOVA_GRAPPLER_TRIAL_DECK" type="Button" parent="VBoxContainer/Opponent" index="5"]
+layout_mode = 2
+toggle_mode = true
+text = "Nova Grappler Trial Deck Bot"

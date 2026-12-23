@@ -44,7 +44,7 @@ public static class HololiveOpponents
 }
 
 /// <summary>A deck the player can pick for a Hololive game: its name, and a fresh copy each game.</summary>
-public sealed record HololiveDeckChoice(string Label, Func<HololiveDeckBuilder> Build)
+public sealed record HololiveDeckChoice(string Label, Func<HololiveDeckBuilder> Build) : IDeckChoice
 {
     /// <summary>The decks the main screen lists.</summary>
     public static IReadOnlyList<HololiveDeckChoice> All { get; } =

@@ -243,4 +243,4 @@ public partial class DataManager : Node
 }
 
 /// <summary>A deck that can be picked to play, only built when the game starts.</summary>
-public sealed record DeckChoice(string Label, Func<VanguardDeckBuilder> Build, bool Playable);
+public sealed record DeckChoice(string Label, Func<VanguardDeckBuilder> Build, bool Playable) : IDeckChoice;

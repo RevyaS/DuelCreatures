@@ -301,6 +301,12 @@ protected override IEnumerable<ChoiceDialog.Choice> DeckChoices() => …;   // e
 
 Optional: `DamageDealt` (the tickets of a lost game), `OnGameStarted` (a test position). Add a `PlayMyGame` to
 `GUIManager` that opens the session scene and calls its `Initialize`.
+
+**Its tab in the main screen** (`Screens/GameTabs/`): a scene inheriting `GameTab.tscn`, with a button per opponent under
+`%Opponent` named like its opponent enum value, and a script deriving from `PickingGameTab<TDeck, TOpponent>` that says
+which decks it lists, a random opponent, and how to play (`YuGiOhTab` is the shortest). Add it under `%TabContainer` in
+`MainScreen.tscn`; the node's name is the tab's title.
+
 ## What fails loudly
 
 - **At build time:**
