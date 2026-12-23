@@ -240,6 +240,22 @@ bot on each side (`Build`).
   view with the game at each settle.
 - `LayoutWatch` warns when anything in a play area changes size.
 
+### Component tests
+
+`Tests/Components/` tests each component on real nodes, without a game (gdUnit4, a Debug-only package). Set the
+environment variable `GODOT_BIN` to the Godot .NET executable, then run them from the IDE's test explorer (choose
+`Tests/.runsettings` as its settings) or with:
+
+```bash
+dotnet test "Duel Creatures.csproj" --settings Tests/.runsettings
+```
+
+Godot opens a window while they run: keep the mouse off it, since the tests tap and drag.
+
+A new or changed component gets its tests there: a `[TestSuite]` with `[RequireGodotRuntime]`, deriving from
+`ComponentTestBase`. A test that waits is `async Task`; one that doesn't is `void` (gdUnit4 refuses a `Task` without
+`async`).
+
 ## 6. Card details
 
 Copy `Games/YuGiOh/HUD/CardDetails/` or `Games/Vanguard/HUD/CardDetailParts/`.

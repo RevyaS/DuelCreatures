@@ -1,0 +1,131 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using ArC.CardGames.Components;
+using ArC.CardGames.YuGiOh;
+using GdUnit4;
+using Godot;
+using static GdUnit4.Assertions;
+
+/// <summary>
+/// What the component tests share: an empty <see cref="Stage"/> for each test to put its component on, the mouse, and
+/// checks. The tests run in a Godot started by gdUnit4 (docs/New-Game-Board-Guide.md says how); keep the mouse off its
+/// window, since they press and drag.
+/// </summary>
+public abstract class ComponentTestBase
+{
+    /// <summary>A standing card's scale in the tests, so 135 x 189.</summary>
+    protected const float CardScale = 0.225f;
+    protected static readonly Vector2 CardSize = SizeConstants.CardDefaultSize * CardScale;
+
+    /// <summary>Where the test's component goes.</summary>
+    protected Control Stage { get; private set; } = null!;
+
+    [BeforeTest]
+    public void SetStage()
+    {
+        Stage = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
+        ((SceneTree)Engine.GetMainLoop()).Root.AddChild(Stage);
+    }
+
+    [AfterTest]
+    public void ClearStage() => Stage.Free();
+
+    #region Setting up
+    /// <summary>Puts <paramref name="path"/>'s scene on the stage, <paramref name="width"/> wide (or as wide as it needs), once <paramref name="setUp"/> has set it up.</summary>
+    protected async Task<T> Put<T>(string path, float width, Action<T> setUp) where T : Control
+    {
+        var component = GD.Load<PackedScene>(path).Instantiate<T>();
+        setUp(component);
+        Stage.AddChild(component);
+        component.Position = new(40, 40);
+        component.Size = new(width, 0);
+        await LaidOut();
+        return component;
+    }
+
+    /// <summary>Waits until containers have placed what's in them.</summary>
+    protected async Task LaidOut()
+    {
+        for(int i = 0; i < 3; i++) await Stage.ToSignal(Stage.GetTree(), SceneTree.SignalName.ProcessFrame);
+    }
+
+    protected async Task Seconds(float seconds) => await Stage.ToSignal(Stage.GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
+
+    /// <summary>Different cards without skills.</summary>
+    protected static List<CardBase> NewCards(int count) => Enumerable.Range(1, count)
+        .Select(i => (CardBase)new YuGiOhNormalMonsterCard(4, $"Component Test {i}", YuGiOhAttribute.DARK, [], 1000, 1000, [ MonsterType.EFFECT ]))
+        .ToList();
+    #endregion
+
+    #region Mouse
+    /// <summary>Presses and lets go at <paramref name="at"/>, held for <paramref name="heldFor"/> seconds.</summary>
+    protected async Task Tap(Vector2 at, float heldFor = 0)
+    {
+        Button(at, pressed: true);
+        if(heldFor > 0) await Seconds(heldFor);
+        Button(at, pressed: false);
+        await LaidOut();
+    }
+
+    protected async Task Drag(Vector2 from, Vector2 to)
+    {
+        Button(from, pressed: true);
+        // Two moves: the first starts the drag, the second is a move of it
+        foreach(var at in new[] { from.Lerp(to, 0.5f), to })
+        {
+            Send(new InputEventMouseMotion { Position = at, GlobalPosition = at, Relative = (to - from) / 2, ButtonMask = MouseButtonMask.Left });
+        }
+        Button(to, pressed: false);
+        await LaidOut();
+    }
+
+    private void Button(Vector2 at, bool pressed) => Send(new InputEventMouseButton
+    {
+        ButtonIndex = MouseButton.Left, Pressed = pressed, Position = at, GlobalPosition = at,
+        ButtonMask = pressed ? MouseButtonMask.Left : 0,
+    });
+
+    private void Send(InputEvent input) => Stage.GetViewport().PushInput(input, inLocalCoords: true);
+    #endregion
+
+    #region Checking
+    /// <summary>The room <paramref name="node"/>'s card takes in its line.</summary>
+    protected static Rect2 PlaceOf(Card node) => ((Control)node.GetParent()).GetGlobalRect();
+
+    public static void Check(bool holds, string what)
+    {
+        AssertBool(holds).OverrideFailureMessage(what).IsTrue();
+    }
+
+    public static void Same<T>(T expected, T actual, string what)
+        => Check(EqualityComparer<T>.Default.Equals(expected, actual), $"{what}: expected {expected}, got {actual}");
+
+    public static void Near(float expected, float actual, string what, float within = 1.5f)
+        => Check(Mathf.Abs(expected - actual) <= within, $"{what}: expected about {expected}, got {actual}");
+
+    /// <summary>The same cards in the same order, by reference: cards are records, so equal ones may be different cards.</summary>
+    public static void SameCards(IEnumerable<CardBase> expected, IEnumerable<CardBase> actual, string what)
+    {
+        var (wanted, found) = (expected.ToList(), actual.ToList());
+        Check(wanted.Count == found.Count && wanted.Zip(found).All(pair => ReferenceEquals(pair.First, pair.Second)),
+            $"{what}: expected [{Names(wanted)}], got [{Names(found)}]");
+    }
+
+    public static void Fails<TException>(Action act, string what) where TException : Exception
+    {
+        try
+        {
+            act();
+        }
+        catch(TException)
+        {
+            return;
+        }
+        Check(false, $"{what}: expected a {typeof(TException).Name}");
+    }
+
+    private static string Names(IEnumerable<CardBase> cards) => string.Join(", ", cards.Select(card => card.Name.ToString()));
+    #endregion
+}

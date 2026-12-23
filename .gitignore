@@ -2,3 +2,5 @@
 .godot/
 /android/
 /Assets/
+# Written by gdUnit4 when it runs the tests in Godot
+/gdunit4_testadapter_v5/

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- For the component tests. Godot's path comes from the GODOT_BIN environment variable of whoever runs them -->
+<RunSettings>
+  <RunConfiguration>
+    <MaxCpuCount>1</MaxCpuCount>
+    <ResultsDirectory>../.godot/TestResults</ResultsDirectory>
+    <TestSessionTimeout>600000</TestSessionTimeout>
+  </RunConfiguration>
+  <GdUnit4>
+    <DisplayName>FullyQualifiedName</DisplayName>
+    <CaptureStdOut>true</CaptureStdOut>
+    <!-- Milliseconds Godot may take to build the project first -->
+    <CompileProcessTimeout>180000</CompileProcessTimeout>
+  </GdUnit4>
+</RunSettings>

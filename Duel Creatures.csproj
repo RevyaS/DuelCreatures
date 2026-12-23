@@ -23,4 +23,14 @@
     <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.30.0" />
     <PackageReference Include="YamlDotNet" Version="16.3.0" />
   </ItemGroup>
+  <!-- The component tests (Tests/), only in the editor's Debug build: exports (ExportDebug, ExportRelease) have neither the
+       tests nor their packages. These versions are the ones for Godot 4.5 and .NET 9: later ones need Godot 4.7 -->
+  <ItemGroup Condition=" '$(Configuration)' == 'Debug' ">
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.0" />
+    <PackageReference Include="gdUnit4.api" Version="5.1.0-rc5" />
+    <PackageReference Include="gdUnit4.test.adapter" Version="3.1.1" />
+  </ItemGroup>
+  <ItemGroup Condition=" '$(Configuration)' != 'Debug' ">
+    <Compile Remove="Tests/**" />
+  </ItemGroup>
 </Project>

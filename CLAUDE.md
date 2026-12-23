@@ -34,6 +34,8 @@ dotnet test ../ArC/ArC.CardGames.Tests -nologo
 - No Godot executable here: the user runs scenes in the editor. Say what you built and didn't run, and which scene to
   look at. Debug scenes (F6): `DebugBoardRunner/*BotSession.tscn` (bot vs bot on the real board), `ZoneCheck.tscn`.
   Real games: F5, pick a deck and an opponent, Play.
+- Component tests (`Tests/`, gdUnit4) need Godot too, so the user runs them; here, only build and `--list-tests`. How:
+  "Component tests" in `docs/New-Game-Board-Guide.md`.
 - Some ArC tests fail already (YuGiOh seed-dependent ones, `TheOpponentsAshBlossom_NegatesMartha`): compare with a
   run before your change.
 

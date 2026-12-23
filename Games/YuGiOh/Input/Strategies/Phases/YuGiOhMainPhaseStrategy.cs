@@ -69,7 +69,7 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, Offered offered)
         {
             if(offered.Any<SkipToEndPhaseRequest>(_ => true)) scope.Button(BoardButton.EndPhase);
             foreach(var zone in PlayArea.MonsterZones) scope.Drop(zone, card => AsPlay(MonsterChoices(card, zone)));
-            foreach(var zone in PlayArea.SpellAndTrapZones.Append<SpellAndTrapSpace>(PlayArea.FieldZone)) scope.Drop(zone, card => AsSpellPlay(SpellTrapChoices(card, zone)));
+            foreach(var zone in PlayArea.SpellAndTrapZones.Append<ISingleSpace>(PlayArea.FieldZone)) scope.Drop(zone, card => AsSpellPlay(SpellTrapChoices(card, zone)));
             foreach(var zone in PlayArea.ControlledMonsterZones) scope.Swipe(zone, direction => SwipeAction(zone, direction) is not null);
             MarkUsable(scope);
             gesture = await scope.Next();
@@ -86,7 +86,7 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, Offered offered)
                 return await PickPlay(monster, MonsterChoices(monster, zone), Text.SummonOrSet) is { } monsterPlay
                     ? Summon(monster, zone, setting: ReferenceEquals(monsterPlay, Choices.Set))
                     : await Answer();
-            case CardDropped { Card: var card, To: SpellAndTrapSpace zone }:
+            case CardDropped { Card: var card, To: ISingleSpace zone }:
                 var spellPlay = await PickPlay(card, SpellTrapChoices(card, zone), Text.ActivateOrSet);
                 if(spellPlay is null) return await Answer();
                 return ReferenceEquals(spellPlay, Choices.Activate)
@@ -228,7 +228,7 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, Offered offered)
     }
 
     // A spell can be activated or Set, a trap only Set: as the offered requests say for this card and zone
-    private IReadOnlyList<DropChoice> SpellTrapChoices(CardBase card, SpellAndTrapSpace zone)
+    private IReadOnlyList<DropChoice> SpellTrapChoices(CardBase card, ISingleSpace zone)
     {
         List<DropChoice> choices = [];
         if(offered.Any<PlayAbilityRequest>(play => ReferenceEquals(play.Card, card) && ReferenceEquals(play.To, zone))) choices.Add(Choices.Activate);
