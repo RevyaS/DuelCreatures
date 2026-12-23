@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using ArC.CardGames;
+using ArC.CardGames.Setup;
 using ArC.CardGames.Actions;
 using ArC.CardGames.WeissSchwarz;
 
@@ -9,7 +11,7 @@ using ArC.CardGames.WeissSchwarz;
 /// across from it. With a character there, the position splits into Side (above) and Front (below); empty, the whole
 /// position is Direct. Only the attacks ArC offers show. Let go anywhere else, nothing happens. Next Phase ends it.
 /// </summary>
-public sealed class WeissSchwarzAttackPhaseStrategy(WeissSchwarzInput input, Offered offered)
+public sealed class WeissSchwarzAttackPhaseStrategy(WeissSchwarzInput input, ActionChoice offered)
 {
     public static class Text
     {
@@ -23,7 +25,7 @@ public sealed class WeissSchwarzAttackPhaseStrategy(WeissSchwarzInput input, Off
     {
         using var scope = input.Board.Scope().Button(BoardButton.NextPhase).Hint(Text.Attack);
         var attackers = input.PlayArea.CenterPositions
-            .Where(center => offered.Of<AttackRequest>().Any(attack => Holds(center, attack)))
+            .Where(center => offered.OfType<AttackRequest>().Any(attack => Holds(center, attack)))
             .ToList();
         // The characters that can still attack float; one that attacked is set down
         scope.Lift(attackers);
@@ -32,25 +34,25 @@ public sealed class WeissSchwarzAttackPhaseStrategy(WeissSchwarzInput input, Off
         return await scope.Next() switch
         {
             Aimed { From: CenterStage attacker, Choice: { } choice } => Attack(attacker, choice)!,
-            _ => offered.EndPhase,
+            _ => offered.GetSingle<EndPhaseRequest>(),
         };
     }
 
     // Side above Front, as the box shows them; Direct alone
     private IReadOnlyList<DropChoice> ChoicesOn(CenterStage attacker, AimTarget target)
     {
-        if(target is not ZoneTarget { Zone: var zone } || !ReferenceEquals(zone, input.PlayArea.Opposite(attacker, input.OpponentPlayArea))) return [];
+        if(target is not ZoneTarget { Zone: var zone } || !zone.IsSame(input.PlayArea.Opposite(attacker, input.OpponentPlayArea))) return [];
         return new[] { Text.Side, Text.Front, Text.Direct }.Where(choice => Attack(attacker, choice) is not null).ToList();
     }
 
     private AttackRequest? Attack(CenterStage attacker, DropChoice choice)
     {
-        var attacks = offered.Of<AttackRequest>().Where(attack => Holds(attacker, attack));
-        return ReferenceEquals(choice, Text.Front) ? attacks.OfType<FrontAttackRequest>().FirstOrDefault()
-            : ReferenceEquals(choice, Text.Side) ? attacks.OfType<SideAttackRequest>().FirstOrDefault()
-            : ReferenceEquals(choice, Text.Direct) ? attacks.OfType<DirectAttackRequest>().FirstOrDefault()
+        var attacks = offered.WhereOf<AttackRequest>(attack => Holds(attacker, attack));
+        return choice.IsSame(Text.Front) ? attacks.OfType<FrontAttackRequest>().FirstOrDefault()
+            : choice.IsSame(Text.Side) ? attacks.OfType<SideAttackRequest>().FirstOrDefault()
+            : choice.IsSame(Text.Direct) ? attacks.OfType<DirectAttackRequest>().FirstOrDefault()
             : null;
     }
 
-    private static bool Holds(CenterStage center, AttackRequest attack) => ReferenceEquals(center.InPlay, attack.Attacker);
+    private static bool Holds(CenterStage center, AttackRequest attack) => center.InPlay.IsSame(attack.Attacker);
 }

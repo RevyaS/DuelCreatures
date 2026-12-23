@@ -1,5 +1,6 @@
 using System;
 using System.Threading.Tasks;
+using ArC.CardGames;
 using ArC.CardGames.Components;
 
 // What every zone view does the same way when presenting a change
@@ -25,7 +26,7 @@ public static class ZonePresentation
     {
         foreach(var shown in snapshot.Cards)
         {
-            if(ReferenceEquals(shown.Card, card)) return shown;
+            if(shown.Card.IsSame(card)) return shown;
         }
         throw new InvalidOperationException($"{card.Name} is not in the zone's snapshot: the change and its snapshot disagree");
     }

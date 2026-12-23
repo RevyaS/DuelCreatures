@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using ArC.CardGames;
 using ArC.CardGames.Actions;
 using ArC.CardGames.Components;
 using ArC.CardGames.Rules;
@@ -40,19 +41,19 @@ public sealed class YuGiOhResponsesPrompt(YuGiOhInput input)
         public static string Zone = "Tap the zone to activate it in";
     }
 
-    public async Task<Request> Answer(Offered offered, OpenWindow open)
+    public async Task<Request> Answer(ActionChoice offered, OpenWindow open)
     {
         var title = Title(open);
 
         // One card per activation; a spell from the hand once, whichever zones it could go to
         var options = new List<(CardBase Card, Request Request, ISkill? Skill)>();
-        foreach(var activation in offered.Of<ActivateSkillRequest>()) options.Add((activation.Card, activation, activation.Skill));
-        foreach(var set in offered.Of<ActivateSetRequest>()) if(set.Zone.Card is { } card) options.Add((card, set, null));
-        foreach(var playable in offered.Of<PlayAbilityRequest>())
+        foreach(var activation in offered.OfType<ActivateSkillRequest>()) options.Add((activation.Card, activation, activation.Skill));
+        foreach(var set in offered.OfType<ActivateSetRequest>()) if(set.Zone.Card is { } card) options.Add((card, set, null));
+        foreach(var playable in offered.OfType<PlayAbilityRequest>())
         {
-            if(!options.Any(option => ReferenceEquals(option.Card, playable.Card) && option.Request is PlayAbilityRequest)) options.Add((playable.Card, playable, null));
+            if(!options.Any(option => option.Card.IsSame(playable.Card) && option.Request is PlayAbilityRequest)) options.Add((playable.Card, playable, null));
         }
-        if(options.Count == 0) return offered.Pass;
+        if(options.Count == 0) return offered.GetSingle<PassRequest>();
 
         (bool Picked, (CardBase Card, Request Request, ISkill? Skill) Chosen) answer;
         using(input.SwipeUp.ShowField(FieldToRead()))
@@ -63,27 +64,27 @@ public sealed class YuGiOhResponsesPrompt(YuGiOhInput input)
                 option => input.ShowDetails(new CardDetail(option.Card) { Focus = option.Skill }));
         }
         var (picked, chosen) = answer;
-        if(!picked) return offered.Pass;
+        if(!picked) return offered.GetSingle<PassRequest>();
         if(chosen.Request is not PlayAbilityRequest play) return chosen.Request;
 
         // A spell from the hand: the zone, when it could go to several
-        var plays = offered.Of<PlayAbilityRequest>().Where(candidate => ReferenceEquals(candidate.Card, play.Card)).ToList();
+        var plays = offered.WhereOf<PlayAbilityRequest>(candidate => candidate.Card.IsSame(play.Card)).ToList();
         if(plays.Count == 1) return plays[0];
         using var scope = input.Board.Scope().Zones(plays.Select(candidate => (ICardSpace)candidate.To).ToList()).Hint(Text.Zone);
         var zone = ((ZoneClicked)await scope.Next()).Zone;
-        return plays.First(candidate => ReferenceEquals(candidate.To, zone));
+        return plays.First(candidate => candidate.To.IsSame(zone));
     }
 
     // What is about to happen, as the window says
     private string Title(OpenWindow open)
     {
-        if(ReferenceEquals(open.Window, YuGiOhWindows.Responses))
+        if(open.Window.IsSame(YuGiOhWindows.Responses))
         {
             return input.Chain.LastOrDefault() is { } link
                 ? string.Format(Text.Respond, Whose(link.Player), link.Activation.Card.Name, link.Number)
                 : Text.Priority;
         }
-        if(ReferenceEquals(open.Window, YuGiOhWindows.Summon))
+        if(open.Window.IsSame(YuGiOhWindows.Summon))
         {
             return open.About is Request summon && summon.Cards.OfType<CardBase>().FirstOrDefault() is { } monster
                 ? string.Format(Text.Summon, Whose(summon.Player), monster.Name)

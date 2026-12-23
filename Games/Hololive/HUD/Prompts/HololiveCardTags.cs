@@ -1,3 +1,4 @@
+using ArC.CardGames;
 using ArC.CardGames.Components;
 using ArC.CardGames.Hololive;
 using Godot;
@@ -34,16 +35,16 @@ public partial class HololiveCardTags : CardIndicators
     private CardTag? For(ICardSpace zone, HololivePlayArea area) => zone switch
     {
         AttachedCards => Attached,
-        _ when ReferenceEquals(zone, area.Hand) => Hand,
-        _ when ReferenceEquals(zone, area.Deck) => Deck,
-        _ when ReferenceEquals(zone, area.CheerDeck) => CheerDeck,
-        _ when ReferenceEquals(zone, area.Archive) => Archive,
-        _ when ReferenceEquals(zone, area.HoloPower) => HoloPower,
-        _ when ReferenceEquals(zone, area.Life) => Life,
-        _ when ReferenceEquals(zone, area.Oshi) => Oshi,
-        _ when ReferenceEquals(zone, area.Center) => Center,
-        _ when ReferenceEquals(zone, area.Collab) => Collab,
-        _ when ReferenceEquals(zone, area.Back) => Back,
+        _ when zone.IsSame(area.Hand) => Hand,
+        _ when zone.IsSame(area.Deck) => Deck,
+        _ when zone.IsSame(area.CheerDeck) => CheerDeck,
+        _ when zone.IsSame(area.Archive) => Archive,
+        _ when zone.IsSame(area.HoloPower) => HoloPower,
+        _ when zone.IsSame(area.Life) => Life,
+        _ when zone.IsSame(area.Oshi) => Oshi,
+        _ when zone.IsSame(area.Center) => Center,
+        _ when zone.IsSame(area.Collab) => Collab,
+        _ when zone.IsSame(area.Back) => Back,
         _ => throw new System.NotSupportedException($"{nameof(HololiveCardTags)} {ResourcePath} has no tag for a {zone.GetType().Name}"),
     };
 }

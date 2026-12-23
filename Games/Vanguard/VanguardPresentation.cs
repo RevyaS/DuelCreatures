@@ -100,9 +100,9 @@ public sealed class VanguardPresentation : GamePresentation
         .On<PhaseStartedEvent>(VanguardSfx.PhaseChange, started => started.Phase is VanguardAttackPhase or EndPhase)
         .On<SkillUseStartedEvent>(VanguardSfx.SkillActivated, where: started => started.Run.PlayArea)
         // A power up, not a guard's shield or a boost (the battle shows those)
-        .On<StatChangedEvent<int>>(VanguardSfx.PowerUp, changed => ReferenceEquals(changed.Which, VanguardStats.Power)
+        .On<StatChangedEvent<int>>(VanguardSfx.PowerUp, changed => changed.Which.IsSame(VanguardStats.Power)
             && changed.New > changed.Old && changed.Cause is not (GuardShieldRequest or BoostRequest))
-        .On<StatChangedEvent<int>>(VanguardSfx.CriticalUp, changed => ReferenceEquals(changed.Which, VanguardStats.Critical) && changed.New > changed.Old);
+        .On<StatChangedEvent<int>>(VanguardSfx.CriticalUp, changed => changed.Which.IsSame(VanguardStats.Critical) && changed.New > changed.Old);
 
     // Drive checks into the hand, cards returned to the hand or deck: the shared hand and deck moves (MoveRules' defaults)
 

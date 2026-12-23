@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using ArC.CardGames;
 using ArC.CardGames.Components;
 using GdUnit4;
 using Godot;
@@ -46,7 +47,7 @@ public sealed class CardSlotTests : ComponentTestBase
         var zone = Zone(card);
         zone.Orientation = Orientation.HORIZONTAL;
         var view = await View(zone, Box);
-        Check(ReferenceEquals(zone, view.Space), "Space isn't the zone");
+        Check(zone.IsSame(view.Space), "Space isn't the zone");
         Shows(view, card);
         Check(ZoneDesync.Describe(view) is null, ZoneDesync.Describe(view) ?? "");
     }
@@ -118,7 +119,7 @@ public sealed class CardSlotTests : ComponentTestBase
         view.Preview(c[1]);
         Shows(view, c[1]);
         Check(view.FindCardNode(c[1])!.IsFront, "the placed card is face down");
-        Check(ReferenceEquals(c[0], zone.Card), "the zone changed");
+        Check(c[0].IsSame(zone.Card), "the zone changed");
         view.Resync();
         Shows(view, c[0]);
     }
@@ -134,7 +135,7 @@ public sealed class CardSlotTests : ComponentTestBase
         await Tap(view.GetGlobalRect().GetCenter());
         view.Apply(new ZoneCardsLeft([ card ], null, Of(null)), null);
         await Tap(view.GetGlobalRect().GetCenter());
-        Check(clicked.Count == 2 && ReferenceEquals(card, clicked[0]) && clicked[1] is null, $"{clicked.Count} click(s) reported");
+        Check(clicked.Count == 2 && card.IsSame(clicked[0]) && clicked[1] is null, $"{clicked.Count} click(s) reported");
     }
 
     // A long press reports the card
@@ -146,7 +147,7 @@ public sealed class CardSlotTests : ComponentTestBase
         List<CardBase?> held = [];
         view.LongPressed += (_, pressed) => held.Add(pressed);
         await Tap(view.GetGlobalRect().GetCenter(), heldFor: 0.8f);
-        Check(held.Count == 1 && ReferenceEquals(card, held[0]), $"{held.Count} long press(es)");
+        Check(held.Count == 1 && card.IsSame(held[0]), $"{held.Count} long press(es)");
     }
 
     // A drag aims only while aims are asked for
@@ -178,7 +179,7 @@ public sealed class CardSlotTests : ComponentTestBase
         to.OfferDrop(new((_, _) => [ new DropChoice("Place") ]));
         from.SetDraggable(_ => true);
         await Drag(from.GetGlobalRect().GetCenter(), to.GetGlobalRect().GetCenter());
-        Check(dropped.Count == 1 && ReferenceEquals(card, dropped[0]), $"{dropped.Count} drop(s)");
+        Check(dropped.Count == 1 && card.IsSame(dropped[0]), $"{dropped.Count} drop(s)");
     }
 
     // The highlight outlines the card only when it's allowed, and goes away

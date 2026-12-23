@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using ArC.CardGames;
 using ArC.CardGames.Components;
 using ArC.CardGames.Vanguard;
 using Godot;
@@ -59,15 +60,15 @@ public partial class VanguardGuardScreen : InputScreen
             var items = grid.LoadCards(selection, card => card);
             foreach(var item in items)
             {
-                item.Tag = Refs.Has(interceptingUnits, item.Card) ? tags.Intercept : tags.Hand;
+                item.Tag = interceptingUnits.ContainsSame(item.Card) ? tags.Intercept : tags.Hand;
                 if(item.CardNode is VanguardCardComponent card) card.GuardMode = true;
             }
             selection.Changed += PreviewShield;
 
             if(await buttons.NextPress() == PromptButton.Cancel) return ([], []);
             var picked = selection.Picks;
-            return (picked.Where(card => !Refs.Has(interceptingUnits, card)).Cast<VanguardCard>().ToList(),
-                interceptors.Where(circle => Refs.Has(picked, circle.Card!)).ToList());
+            return (picked.Where(card => !interceptingUnits.ContainsSame(card)).Cast<VanguardCard>().ToList(),
+                interceptors.Where(circle => picked.ContainsSame(circle.Card!)).ToList());
         }
         finally
         {

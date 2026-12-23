@@ -1,4 +1,5 @@
 using System.Linq;
+using ArC.CardGames;
 using ArC.CardGames.Components;
 using ArC.CardGames.Hololive;
 using Godot;
@@ -14,7 +15,7 @@ public sealed class HololiveInput : GameInput<HololiveInputProvider, HololiveGam
     /// <summary>The tag of the place holding <paramref name="card"/>, either player's; null when none does.</summary>
     public CardTag? TagOf(CardBase card) => CardTags.For(card, PlayArea) ?? CardTags.For(card, OpponentPlayArea);
 
-    public bool OnStage(CardBase card) => Refs.Has(PlayArea.MembersOnStage, card) || Refs.Has(OpponentPlayArea.MembersOnStage, card);
+    public bool OnStage(CardBase card) => PlayArea.MembersOnStage.ContainsSame(card) || OpponentPlayArea.MembersOnStage.ContainsSame(card);
 
     public HololiveInput(HololiveInputProvider player, HololiveCardTags cardTags) : base(player)
     {

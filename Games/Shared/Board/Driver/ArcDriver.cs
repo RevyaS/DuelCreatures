@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using ArC.CardGames;
 using ArC.CardGames.Components;
 using ArC.CardGames.Flow;
 using ArC.CardGames.Predefined.Common;
@@ -146,7 +147,7 @@ public sealed class ArcDriver : IDisposable
     // A face-up card, or the player's own card outside a hidden pile or hand (e.g. their Set cards)
     private static bool MaySee(IZoneView view, CardBase card, BoardSide side)
     {
-        bool faceUp = view.Displayed.Cards.Any(shown => ReferenceEquals(shown.Card, card) && shown.IsFaceUp);
+        bool faceUp = view.Displayed.Cards.Any(shown => shown.Card.IsSame(card) && shown.IsFaceUp);
         return faceUp || (side == BoardSide.Player && !view.HideCards);
     }
     #endregion

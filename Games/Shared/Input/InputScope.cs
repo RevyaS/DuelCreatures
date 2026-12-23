@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using ArC.CardGames;
 using ArC.CardGames.Components;
 using ArC.CardGames.Rules;
 
@@ -301,15 +302,15 @@ public sealed class InputScope : InteractionScope
     // The gesture as this scope takes it, or null when it doesn't allow it
     private IGesture? Interpret(IGesture gesture) => gesture switch
     {
-        CardLongPressed press when longPresses.Any(rule => ReferenceEquals(rule.Zone, press.Zone) && rule.Allowed(press.Card)) => press,
-        CardClicked click when cards.Any(rule => ReferenceEquals(rule.Zone, click.Zone) && rule.Allowed(click.Card)) => click,
+        CardLongPressed press when longPresses.Any(rule => rule.Zone.IsSame(press.Zone) && rule.Allowed(press.Card)) => press,
+        CardClicked click when cards.Any(rule => rule.Zone.IsSame(click.Zone) && rule.Allowed(click.Card)) => click,
         CardClicked click when zones.Contains(click.Zone) => new ZoneClicked(click.Zone),
         ZoneClicked click when zones.Contains(click.Zone) => click,
         ButtonPressed press when buttons.Contains(press.Button) => press,
         CardDropped drop when drops.TryGetValue(drop.To, out var choicesFor) && choicesFor(drop.Card, drop.Onto).Contains(drop.Choice) => drop,
         CardDroppedToActivate drop when toActivate?.Invoke(drop.Card) == true => drop,
         ZoneSwiped swipe when swipes.TryGetValue(swipe.Zone, out var allowed) && allowed(swipe.Direction) => swipe,
-        Aimed aim when CanAim(aim.From, aim.Target) && ReferenceEquals(aim.Via, ViaOf(aim.From)) && ChoiceFits(aim) => aim,
+        Aimed aim when CanAim(aim.From, aim.Target) && aim.Via.IsSame(ViaOf(aim.From)) && ChoiceFits(aim) => aim,
         SkillActivated activation when activatable?.Invoke(activation.Card, activation.From, activation.Skill) == true => activation,
         CommandPressed command when commands?.Invoke(command.Card, command.From).Contains(command.Command) == true => command,
         _ => null,
@@ -319,16 +320,16 @@ public sealed class InputScope : InteractionScope
     {
         var view = board.ViewOf(zone);
         if(highlighted.Add(view)) OnDispose(() => view.SetHighlight(false, null));
-        bool whole = zones.Any(offered => ReferenceEquals(board.ViewOf(offered), view))
-            || usable.Any(mark => mark.Cards is null && ReferenceEquals(board.ViewOf(mark.Zone), view));
+        bool whole = zones.Any(offered => board.ViewOf(offered).IsSame(view))
+            || usable.Any(mark => mark.Cards is null && board.ViewOf(mark.Zone).IsSame(view));
         view.SetHighlight(whole, CardsAllowedIn(view));
     }
 
     // The cards a tap may pick or that are marked usable in the view; null when none are
     private Func<CardBase, bool>? CardsAllowedIn(IZoneView view)
     {
-        var rules = cards.Where(rule => ReferenceEquals(board.ViewOf(rule.Zone), view)).Select(rule => rule.Allowed)
-            .Concat(usable.Where(mark => mark.Cards is not null && ReferenceEquals(board.ViewOf(mark.Zone), view)).Select(mark => mark.Cards!))
+        var rules = cards.Where(rule => board.ViewOf(rule.Zone).IsSame(view)).Select(rule => rule.Allowed)
+            .Concat(usable.Where(mark => mark.Cards is not null && board.ViewOf(mark.Zone).IsSame(view)).Select(mark => mark.Cards!))
             .ToList();
         return rules.Count == 0 ? null : card => rules.Any(allowed => allowed(card));
     }

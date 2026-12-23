@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using ArC.CardGames;
 using ArC.CardGames.Components;
 using ArC.CardGames.Skills;
 using Godot;
@@ -106,7 +107,7 @@ public partial class YuGiOhSwipeUpPicker : SwipeUpPicker, IFieldFit
         var items = chain.Show(links.Select(link => link.Activation.Card));
         void OnPressed(SelectableCard pressed)
         {
-            var index = items.Select((item, i) => (item, i)).First(entry => ReferenceEquals(entry.item, pressed)).i;
+            var index = items.Select((item, i) => (item, i)).First(entry => entry.item.IsSame(pressed)).i;
             showLink(links[index]);
         }
         chain.CardPressed += OnPressed;

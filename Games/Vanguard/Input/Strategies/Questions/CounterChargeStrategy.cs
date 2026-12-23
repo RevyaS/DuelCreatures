@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using ArC.CardGames;
 using ArC.CardGames.Components;
 using ArC.CardGames.Setup;
 using ArC.CardGames.Skills;
@@ -20,7 +21,7 @@ public sealed class CounterChargeStrategy(VanguardInput input) : CardScreenQuest
         => question.Purpose is Pick<CardBase>
            && question.Quantity.FewerWillDo
            && question.Offered.Count > 0
-           && question.Offered.All(card => Refs.Has(input.PlayArea.DamageZone.Cards, card))
+           && question.Offered.All(card => input.PlayArea.DamageZone.Cards.ContainsSame(card))
            && question.Offered.All(card => !card.IsFaceUp);
 
     public override Task<IReadOnlyList<CardBase>> Answer(Choosing<CardBase> question)

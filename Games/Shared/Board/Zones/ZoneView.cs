@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using ArC.CardGames;
 using ArC.CardGames.Components;
 using DuelCreatures.Data;
 using Godot;
@@ -95,7 +96,7 @@ public partial class ZoneView : CardHolder, IZoneView, IBindable<GroupSpace>, IC
                 {
                     var card = ZonePresentation.Find(change.After, arriving);
                     // At its place in the zone (a bloomed member takes the place of the one it bloomed from), not always last
-                    var index = change.After.Cards.TakeWhile(other => !ReferenceEquals(other.Card, arriving)).Count();
+                    var index = change.After.Cards.TakeWhile(other => !other.Card.IsSame(arriving)).Count();
                     presentation.PresentArrival(arriving, arrived.Move, this, arrived.From, () => Place(card, index), !HideCards && card.IsFaceUp);
                 }
                 break;

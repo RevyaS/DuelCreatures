@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using ArC.CardGames;
 using ArC.CardGames.Components;
 using Godot;
 
@@ -64,7 +65,7 @@ public partial class CardArrangeScreen : InputScreen
         gestures.DragMoved += pointer =>
         {
             var nearest = items.MinBy(other => other.GetGlobalRect().GetCenter().DistanceSquaredTo(pointer));
-            if(nearest is not null && !ReferenceEquals(nearest, item)) item.GetParent().MoveChild(item, nearest.GetIndex());
+            if(nearest is not null && !nearest.IsSame(item)) item.GetParent().MoveChild(item, nearest.GetIndex());
         };
         gestures.DragEnded += _ => item.Modulate = Colors.White;
         gestures.DragCancelled += () => item.Modulate = Colors.White;

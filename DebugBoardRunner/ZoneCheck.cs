@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using ArC.CardGames;
 using ArC.CardGames.Bots;
 using ArC.CardGames.Components;
 using ArC.CardGames.Rules;
@@ -168,7 +169,7 @@ public partial class ZoneCheck : Control
 
     private static string? Expect(bool holds, string what) => holds ? null : $"expected {what}";
 
-    private static bool Shows(IZoneView view, CardBase card) => view.Displayed.Cards.Any(shown => ReferenceEquals(shown.Card, card));
+    private static bool Shows(IZoneView view, CardBase card) => view.Displayed.Cards.Any(shown => shown.Card.IsSame(card));
 
     private void Pass(string what) => Report($"PASS  {what}");
 

@@ -1,4 +1,5 @@
 using System;
+using ArC.CardGames;
 using ArC.CardGames.Components;
 using DuelCreatures.Data;
 using Godot;
@@ -181,7 +182,7 @@ public partial class TappableCard : Control
     {
         var text = string.IsNullOrEmpty(BadgeText) ? null : BadgeText;
         // Only its own: % also finds the scene's this one is in, e.g. SelectableCard's pick number
-        if(GetNodeOrNull<SelectionBadge>("%Badge") is { } badge && ReferenceEquals(badge.Owner, this)) badge.Text = text;
+        if(GetNodeOrNull<SelectionBadge>("%Badge") is { } badge && badge.Owner.IsSame(this)) badge.Text = text;
         else if(text is not null && !Engine.IsEditorHint())
             throw new InvalidOperationException($"{Name} has no %Badge to show \"{text}\" on: use the BadgedCard scene");
     }

@@ -1,12 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using ArC.CardGames;
 using ArC.CardGames.Setup;
 
 /// <summary>
 /// The picks of one "pick between <see cref="Minimum"/> and <see cref="Maximum"/>, numbered, then OK" question, in the
 /// order they were made: the board's circles (ChooseZones) and a SelectionGrid count and number them the same way.
-/// Items are compared by reference (ArC's cards and zones are records). Picking more than the maximum, or picking
+/// Items are compared by reference. Picking more than the maximum, or picking
 /// something not offered, is an error.
 /// </summary>
 public sealed class CardSelection<T> where T : class
@@ -43,27 +44,29 @@ public sealed class CardSelection<T> where T : class
     /// <summary>Picks or drops changed.</summary>
     public event Action? Changed;
 
-    public bool IsPicked(T item) => Refs.Has(picks, item);
+    public bool IsPicked(T item) => picks.ContainsSame(item);
 
     /// <summary>Which pick <paramref name="item"/> was (1, 2, …), or null if it isn't picked.</summary>
     public int? NumberOf(T item)
     {
-        var index = picks.FindIndex(pick => ReferenceEquals(pick, item));
+        var index = picks.FindIndex(pick => pick.IsSame(item));
         return index < 0 ? null : index + 1;
     }
 
     /// <summary>Whether <paramref name="item"/> could be pressed now: picked ones can be dropped, others picked while there's room.</summary>
-    public bool CanToggle(T item) => IsPicked(item) || (CanPickMore && Refs.Has(Offered, item));
+    public bool CanToggle(T item) => IsPicked(item) || (CanPickMore && Offered.ContainsSame(item));
 
     /// <summary>Drops <paramref name="item"/> if it's picked (later picks move up a number), else picks it. Returns whether it's picked now.</summary>
     public bool Toggle(T item)
     {
-        if(Refs.Remove(picks, item))
+        var index = picks.FindIndex(pick => pick.IsSame(item));
+        if(index >= 0)
         {
+            picks.RemoveAt(index);
             Changed?.Invoke();
             return false;
         }
-        if(!Refs.Has(Offered, item)) throw new InvalidOperationException($"{item} isn't one of the {Offered.Count} offered to pick");
+        if(!Offered.ContainsSame(item)) throw new InvalidOperationException($"{item} isn't one of the {Offered.Count} offered to pick");
         if(!CanPickMore) throw new InvalidOperationException($"{item} can't be picked: {Maximum} already are (the most this asks for)");
         picks.Add(item);
         Changed?.Invoke();

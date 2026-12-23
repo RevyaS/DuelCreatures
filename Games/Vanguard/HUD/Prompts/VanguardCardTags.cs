@@ -1,4 +1,5 @@
 using System;
+using ArC.CardGames;
 using ArC.CardGames.Components;
 using Godot;
 using DeckSpace = ArC.CardGames.Predefined.Common.Deck;
@@ -50,11 +51,11 @@ public partial class VanguardCardTags : CardIndicators
     // The tag of the circle the rear-guard is, of its play area
     private CardTag RearGuardTag(VanguardZones.RearGuard circle, VanguardZones.VanguardPlayArea area)
     {
-        if(ReferenceEquals(circle, area.FrontLeft)) return FrontLeft;
-        if(ReferenceEquals(circle, area.FrontRight)) return FrontRight;
-        if(ReferenceEquals(circle, area.BackLeft)) return BackLeft;
-        if(ReferenceEquals(circle, area.BackCenter)) return BackCenter;
-        if(ReferenceEquals(circle, area.BackRight)) return BackRight;
+        if(circle.IsSame(area.FrontLeft)) return FrontLeft;
+        if(circle.IsSame(area.FrontRight)) return FrontRight;
+        if(circle.IsSame(area.BackLeft)) return BackLeft;
+        if(circle.IsSame(area.BackCenter)) return BackCenter;
+        if(circle.IsSame(area.BackRight)) return BackRight;
         throw new InvalidOperationException($"{circle} isn't a rear-guard circle of the play area it was found in");
     }
 }

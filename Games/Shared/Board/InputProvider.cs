@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using ArC.CardGames;
 using ArC.CardGames.Actions;
 using ArC.CardGames.Components;
 using ArC.CardGames.Flow;
@@ -136,7 +137,7 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
     protected virtual IEnumerable<IDisposable> Subscribe(EventBus eventBus) => [];
 
     // Nobody's skill is the player's until the game is shown
-    private bool IsOwn(SkillRun run) => shown is not null && ReferenceEquals(run.PlayArea, shown.PlayArea);
+    private bool IsOwn(SkillRun run) => shown is not null && run.PlayArea.IsSame(shown.PlayArea);
     #endregion
 
     #region Shown
@@ -220,7 +221,7 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
     }
 
     public Task<Request> ChooseAction(ActionChoice choice)
-        => Ask(null, () => Act(new Offered(choice), choice.Where), choice.Expect);
+        => Ask(null, () => Act(choice, choice.Where), choice.Expect);
 
     public Task<IReadOnlyList<T>> Choose<T>(Choosing<T> question) => Ask(question.AskedBy, () => router.Answer(question), question.Expect);
 
@@ -253,7 +254,7 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
     }
 
     /// <summary>The game's strategy for <paramref name="where"/> (the phase or window asking) picks one of <paramref name="offered"/>.</summary>
-    protected virtual Task<Request> Act(Offered offered, object where)
-        => throw new NotSupportedException($"{GetType().Name} has no gesture for a choice in {where}. Offered: {offered.Describe()}");
+    protected virtual Task<Request> Act(ActionChoice offered, object where)
+        => throw new NotSupportedException($"{GetType().Name} has no gesture for a choice in {where}. Offered: {offered}");
     #endregion
 }

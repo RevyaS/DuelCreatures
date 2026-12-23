@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using ArC.CardGames;
+using ArC.CardGames.Setup;
 using ArC.CardGames.Actions;
 using ArC.CardGames.Components;
 using ArC.CardGames.YuGiOh;
@@ -22,7 +24,7 @@ using ArC.CardGames.Rules;
 /// </list>
 /// Only what an offered request uses can be dragged, dropped, swiped or pressed.
 /// </summary>
-public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, Offered offered)
+public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, ActionChoice offered)
 {
     public static class Text
     {
@@ -67,7 +69,7 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, Offered offered)
             .Button(BoardButton.NextPhase)
             .Hint(Text.Play))
         {
-            if(offered.Any<SkipToEndPhaseRequest>(_ => true)) scope.Button(BoardButton.EndPhase);
+            if(offered.Contains<SkipToEndPhaseRequest>()) scope.Button(BoardButton.EndPhase);
             foreach(var zone in PlayArea.MonsterZones) scope.Drop(zone, card => AsPlay(MonsterChoices(card, zone)));
             foreach(var zone in PlayArea.SpellAndTrapZones.Append<ISingleSpace>(PlayArea.FieldZone)) scope.Drop(zone, card => AsSpellPlay(SpellTrapChoices(card, zone)));
             foreach(var zone in PlayArea.ControlledMonsterZones) scope.Swipe(zone, direction => SwipeAction(zone, direction) is not null);
@@ -78,39 +80,39 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, Offered offered)
         switch(gesture)
         {
             case ButtonPressed { Button: BoardButton.NextPhase }:
-                return offered.EndPhase;
+                return offered.GetSingle<EndPhaseRequest>();
             case ButtonPressed { Button: BoardButton.EndPhase }:
-                return offered.Of<SkipToEndPhaseRequest>().Single();
+                return offered.OfType<SkipToEndPhaseRequest>().Single();
 
             case CardDropped { Card: var monster, To: MonsterZone zone }:
                 return await PickPlay(monster, MonsterChoices(monster, zone), Text.SummonOrSet) is { } monsterPlay
-                    ? Summon(monster, zone, setting: ReferenceEquals(monsterPlay, Choices.Set))
+                    ? Summon(monster, zone, setting: monsterPlay.IsSame(Choices.Set))
                     : await Answer();
             case CardDropped { Card: var card, To: ISingleSpace zone }:
                 var spellPlay = await PickPlay(card, SpellTrapChoices(card, zone), Text.ActivateOrSet);
                 if(spellPlay is null) return await Answer();
-                return ReferenceEquals(spellPlay, Choices.Activate)
-                    ? offered.One<PlayAbilityRequest>(play => ReferenceEquals(play.Card, card) && ReferenceEquals(play.To, zone), $"Activating {card.Name}")
-                    : offered.One<SetCardRequest>(set => ReferenceEquals(set.Card, card) && ReferenceEquals(set.To, zone), $"Setting {card.Name}");
+                return spellPlay.IsSame(Choices.Activate)
+                    ? offered.GetSingle<PlayAbilityRequest>(play => play.Card.IsSame(card) && play.To.IsSame(zone))
+                    : offered.GetSingle<SetCardRequest>(set => set.Card.IsSame(card) && set.To.IsSame(zone));
 
             case ZoneSwiped { Zone: MonsterZone zone } swipe:
                 return SwipeAction(zone, swipe.Direction)!;
 
-            case CommandPressed { Command: var command, Card: var xyz } when ReferenceEquals(command, Commands.XyzSummon):
+            case CommandPressed { Command: var command, Card: var xyz } when command.IsSame(Commands.XyzSummon):
                 input.CardList.Hide();
                 return XyzSummonOf(xyz);
-            case CommandPressed { Command: var command, Card: var link } when ReferenceEquals(command, Commands.LinkSummon):
+            case CommandPressed { Command: var command, Card: var link } when command.IsSame(Commands.LinkSummon):
                 input.CardList.Hide();
                 return LinkPlays(link).First();
-            case CommandPressed { Command: var command, From: SpellAndTrapZone zone } when ReferenceEquals(command, Commands.ActivateSet):
-                return offered.One<ActivateSetRequest>(activation => ReferenceEquals(activation.Zone, zone), "Activating a Set card");
+            case CommandPressed { Command: var command, From: SpellAndTrapZone zone } when command.IsSame(Commands.ActivateSet):
+                return offered.GetSingle<ActivateSetRequest>(activation => activation.Zone.IsSame(zone));
 
             case SkillActivated { Skill: AlternativeSummonSkill alternative, Card: var summoned }:
                 input.CardList.Hide();
                 return AlternativeSummonOf(summoned, alternative.Summon);
             case SkillActivated activation:
                 input.CardList.Hide();
-                return offered.Activation(activation.Card, activation.From, activation.Skill);
+                return offered.GetActivation(activation.Card, activation.From, activation.Skill);
 
             case var other:
                 throw new InvalidOperationException($"{nameof(YuGiOhMainPhaseStrategy)} allowed {other} but doesn't handle it");
@@ -120,7 +122,7 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, Offered offered)
     #region Summons
     // The offered Normal Summon or Set of the monster (ArC offers one per monster, its zone left open)
     private PlayUnitRequest? NormalPlay(CardBase card, bool setting)
-        => offered.Of<PlayUnitRequest>().FirstOrDefault(play => ReferenceEquals(play.Card, card)
+        => offered.OfType<PlayUnitRequest>().FirstOrDefault(play => play.Card.IsSame(card)
             && (setting ? play.Mechanic is NormalSet : play.Mechanic is NormalSummon));
 
     // What a monster from the hand can be dropped on this zone as: an empty zone takes any offered summon or set; an
@@ -128,7 +130,7 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, Offered offered)
     private IReadOnlyList<DropChoice> MonsterChoices(CardBase card, MonsterZone zone)
     {
         bool Takes(PlayUnitRequest? play) => play is not null
-            && (zone.Card is null || card is YuGiOhNormalMonsterCard monster && YuGiOhGameRules.TributesNeeded(monster) > 0 && Refs.Has(PlayArea.ControlledMonsterZones, zone));
+            && (zone.Card is null || card is YuGiOhNormalMonsterCard monster && YuGiOhGameRules.TributesNeeded(monster) > 0 && PlayArea.ControlledMonsterZones.ContainsSame(zone));
         List<DropChoice> choices = [];
         if(Takes(NormalPlay(card, setting: false))) choices.Add(Choices.Summon);
         if(Takes(NormalPlay(card, setting: true))) choices.Add(Choices.Set);
@@ -139,20 +141,20 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, Offered offered)
     private Request Summon(CardBase monster, MonsterZone zone, bool setting)
     {
         var play = NormalPlay(monster, setting)
-            ?? throw new InvalidOperationException($"No offered {(setting ? "Set" : "Normal Summon")} of {monster.Name}. Offered: {offered.Describe()}");
+            ?? throw new InvalidOperationException($"No offered {(setting ? "Set" : "Normal Summon")} of {monster.Name}. Offered: {offered}");
         return play with { To = zone };
     }
 
-    private bool XyzPlaysOffered => offered.Any<PlayUnitRequest>(play => play.Mechanic is XyzSummonMechanic);
+    private bool XyzPlaysOffered => offered.Contains<PlayUnitRequest>(play => play.Mechanic is XyzSummonMechanic);
 
     private IEnumerable<PlayUnitRequest> XyzPlays(CardBase xyz)
-        => offered.Of<PlayUnitRequest>().Where(play => ReferenceEquals(play.Card, xyz) && play.Mechanic is XyzSummonMechanic);
+        => offered.WhereOf<PlayUnitRequest>(play => play.Card.IsSame(xyz) && play.Mechanic is XyzSummonMechanic);
 
-    private bool LinkPlaysOffered => offered.Any<PlayUnitRequest>(play => play.Mechanic is ArC.CardGames.YuGiOh.LinkSummon);
+    private bool LinkPlaysOffered => offered.Contains<PlayUnitRequest>(play => play.Mechanic is ArC.CardGames.YuGiOh.LinkSummon);
 
     // ArC asks for its materials, then its zone
     private IEnumerable<PlayUnitRequest> LinkPlays(CardBase link)
-        => offered.Of<PlayUnitRequest>().Where(play => ReferenceEquals(play.Card, link) && play.Mechanic is ArC.CardGames.YuGiOh.LinkSummon);
+        => offered.WhereOf<PlayUnitRequest>(play => play.Card.IsSame(link) && play.Mechanic is ArC.CardGames.YuGiOh.LinkSummon);
 
     // The offered Xyz Summon of the monster (its own materials before an alternative's); ArC asks for its materials, then its zone
     private Request XyzSummonOf(CardBase xyz)
@@ -170,19 +172,19 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, Offered offered)
     };
 
     private bool HasAlternativeSummon(CardBase monster)
-        => offered.Any<PlayUnitRequest>(play => ReferenceEquals(play.Card, monster) && AlternativeOf(play) is not null);
+        => offered.Contains<PlayUnitRequest>(play => play.Card.IsSame(monster) && AlternativeOf(play) is not null);
 
     // A skill offered now, or a monster's own Special Summon (its details' row) when ArC offers it from where the card is
     private bool CanActivate(CardBase card, ICardSpace? from, ISkill skill) => skill is AlternativeSummonSkill alternative
-        ? (ReferenceEquals(from, PlayArea.Hand) || ReferenceEquals(from, PlayArea.ExtraMonsterDeck))
-            && offered.Any<PlayUnitRequest>(play => IsAlternativeSummon(play, card, alternative.Summon))
+        ? (from.IsSame(PlayArea.Hand) || from.IsSame(PlayArea.ExtraMonsterDeck))
+            && offered.Contains<PlayUnitRequest>(play => IsAlternativeSummon(play, card, alternative.Summon))
         : offered.CanActivate(card, from, skill);
 
     private static bool IsAlternativeSummon(PlayUnitRequest play, CardBase monster, AlternativeSummon summon)
-        => ReferenceEquals(play.Card, monster) && ReferenceEquals(AlternativeOf(play), summon);
+        => play.Card.IsSame(monster) && AlternativeOf(play).IsSame(summon);
 
     private Request AlternativeSummonOf(CardBase monster, AlternativeSummon summon)
-        => offered.One<PlayUnitRequest>(play => IsAlternativeSummon(play, monster, summon), $"Special Summoning {monster.Name} its own way");
+        => offered.GetSingle<PlayUnitRequest>(play => IsAlternativeSummon(play, monster, summon));
     #endregion
 
     #region Usable marks
@@ -192,22 +194,22 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, Offered offered)
     {
         // Only a card with an effect usable from the hand; spells, and cards that can only be summoned or Set, aren't marked
         scope.Usable(PlayArea.Hand, card => HasActivation(card, PlayArea.Hand) || HasAlternativeSummon(card));
-        var places = offered.Of<ActivateSkillRequest>().Select(activation => activation.From)
-            .Concat(offered.Of<ActivateSetRequest>().Select(activation => (ICardSpace)activation.Zone))
-            .Concat(XyzPlaysOffered || LinkPlaysOffered || offered.Any<PlayUnitRequest>(play => play.Mechanic is ContactFusionMechanic) ? [ PlayArea.ExtraMonsterDeck ] : [])
-            .Where(place => !ReferenceEquals(place, PlayArea.Hand))
+        var places = offered.OfType<ActivateSkillRequest>().Select(activation => activation.From)
+            .Concat(offered.OfType<ActivateSetRequest>().Select(activation => (ICardSpace)activation.Zone))
+            .Concat(XyzPlaysOffered || LinkPlaysOffered || offered.Contains<PlayUnitRequest>(play => play.Mechanic is ContactFusionMechanic) ? [ PlayArea.ExtraMonsterDeck ] : [])
+            .Where(place => !place.IsSame(PlayArea.Hand))
             .Distinct(ReferenceEqualityComparer.Instance).Cast<ICardSpace>();
         ICardSpace[] field = [ ..PlayArea.ControlledMonsterZones, ..PlayArea.SpellAndTrapZones, PlayArea.FieldZone ];
         foreach(var place in places)
         {
             // A field card is marked itself; a pile whose cards don't show (Extra Deck, Graveyard, ...) as a whole
-            if(Refs.Has(field, place)) scope.Usable(place, card => HasActivation(card, place) || CommandsFor(card, place).Any());
+            if(field.ContainsSame(place)) scope.Usable(place, card => HasActivation(card, place) || CommandsFor(card, place).Any());
             else scope.Usable(place);
         }
     }
 
     private bool HasActivation(CardBase card, ICardSpace from)
-        => offered.Any<ActivateSkillRequest>(activation => ReferenceEquals(activation.Card, card) && ReferenceEquals(activation.From, from));
+        => offered.Contains<ActivateSkillRequest>(activation => activation.Card.IsSame(card) && activation.From.IsSame(from));
     #endregion
 
     // One region for any way the card can go there; none when it can't
@@ -221,8 +223,8 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, Offered offered)
     {
         if(ways.Count == 1) return ways[0];
         var choices = ways.Select(way => new CardChoice<DropChoice>(way, way.ToString(),
-            FaceUp: !ReferenceEquals(way, Choices.Set),
-            Sideways: ReferenceEquals(way, Choices.Set) && card is YuGiOhMonsterCard)).ToList();
+            FaceUp: !way.IsSame(Choices.Set),
+            Sideways: way.IsSame(Choices.Set) && card is YuGiOhMonsterCard)).ToList();
         var sleeve = input.ViewOf(PlayArea.Deck).Sleeve;
         return (await input.CardChoice.Choose(card, question, choices, cancellable: true, sleeve))?.Value;
     }
@@ -231,23 +233,23 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, Offered offered)
     private IReadOnlyList<DropChoice> SpellTrapChoices(CardBase card, ISingleSpace zone)
     {
         List<DropChoice> choices = [];
-        if(offered.Any<PlayAbilityRequest>(play => ReferenceEquals(play.Card, card) && ReferenceEquals(play.To, zone))) choices.Add(Choices.Activate);
-        if(offered.Any<SetCardRequest>(set => ReferenceEquals(set.Card, card) && ReferenceEquals(set.To, zone))) choices.Add(Choices.Set);
+        if(offered.Contains<PlayAbilityRequest>(play => play.Card.IsSame(card) && play.To.IsSame(zone))) choices.Add(Choices.Activate);
+        if(offered.Contains<SetCardRequest>(set => set.Card.IsSame(card) && set.To.IsSame(zone))) choices.Add(Choices.Set);
         return choices;
     }
 
     private bool CanPlayFromHand(CardBase card)
         => NormalPlay(card, setting: false) is not null || NormalPlay(card, setting: true) is not null
-        || offered.Any<PlayAbilityRequest>(play => ReferenceEquals(play.Card, card))
-        || offered.Any<SetCardRequest>(set => ReferenceEquals(set.Card, card));
+        || offered.Contains<PlayAbilityRequest>(play => play.Card.IsSame(card))
+        || offered.Contains<SetCardRequest>(set => set.Card.IsSame(card));
 
     // Left: to Defense Position. Right: to Attack Position, or a Flip Summon of a face-down monster. The direction is read
     // from the board; whether it's allowed, from the offered requests
     private Request? SwipeAction(MonsterZone zone, GestureDetector.SwipeDirection direction)
     {
         if(zone.Card is null) return null;
-        var change = offered.Of<ChangePositionRequest>().FirstOrDefault(request => ReferenceEquals(request.Zone, zone));
-        var flip = offered.Of<FlipSummonRequest>().FirstOrDefault(request => ReferenceEquals(request.Zone, zone));
+        var change = offered.OfType<ChangePositionRequest>().FirstOrDefault(request => request.Zone.IsSame(zone));
+        var flip = offered.OfType<FlipSummonRequest>().FirstOrDefault(request => request.Zone.IsSame(zone));
         return direction switch
         {
             GestureDetector.SwipeDirection.Left when zone.IsInAttackPosition => change,
@@ -260,15 +262,15 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, Offered offered)
     // An Xyz or Link monster in the player's Extra Deck that an offered Xyz or Link Summon brings out; a Set card an offered activation turns face up
     private IEnumerable<CardCommand> CommandsFor(CardBase card, ICardSpace? from)
     {
-        if(ReferenceEquals(from, PlayArea.ExtraMonsterDeck) && XyzPlays(card).Any())
+        if(from.IsSame(PlayArea.ExtraMonsterDeck) && XyzPlays(card).Any())
         {
             yield return Commands.XyzSummon;
         }
-        if(ReferenceEquals(from, PlayArea.ExtraMonsterDeck) && LinkPlays(card).Any())
+        if(from.IsSame(PlayArea.ExtraMonsterDeck) && LinkPlays(card).Any())
         {
             yield return Commands.LinkSummon;
         }
-        if(from is SpellAndTrapZone zone && !card.IsFaceUp && offered.Any<ActivateSetRequest>(activation => ReferenceEquals(activation.Zone, zone)))
+        if(from is SpellAndTrapZone zone && !card.IsFaceUp && offered.Contains<ActivateSetRequest>(activation => activation.Zone.IsSame(zone)))
         {
             yield return Commands.ActivateSet;
         }

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using ArC.CardGames;
 using ArC.CardGames.Components;
 using Godot;
 
@@ -127,7 +128,7 @@ public partial class DropChoicesOverlay : Control, ICardDropTarget
         for(int i = 0; i < regions.Count; i++)
         {
             var (region, style, label, choice) = regions[i];
-            bool isHovered = ReferenceEquals(choice, hovered);
+            bool isHovered = choice.IsSame(hovered);
             style.BgColor = isHovered ? HoveredRegionColor : RegionColor;
             label.AddThemeColorOverride("font_color", isHovered ? HoveredFontColor : FontColor);
             PlaceLabel(label, region, i);
@@ -172,7 +173,7 @@ public partial class DropChoicesOverlay : Control, ICardDropTarget
 
     private void ShowRegions(IReadOnlyList<DropChoice> choices)
     {
-        if(ReferenceEquals(choices, shownChoices) || choices.SequenceEqual(shownChoices)) return;
+        if(choices.IsSame(shownChoices) || choices.SequenceEqual(shownChoices)) return;
         shownChoices = choices;
         row.FreeChildren();
         foreach(var (_, _, label, _) in regions) label.QueueFree();

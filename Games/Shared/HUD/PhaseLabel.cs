@@ -1,4 +1,5 @@
 using System;
+using ArC.CardGames;
 using ArC.CardGames.Rules;
 using ArC.CardGames.Setup;
 using Godot;
@@ -30,7 +31,7 @@ public partial class PhaseLabel : Label, IBindable<GameSession>
         subscription = session.EventBus.Subscribe<PhaseStartedEvent>(started =>
         {
             var text = PhaseNames.Of(started.Phase, session);
-            var shown = owner is null || ReferenceEquals(started.TurnPlayer, owner);
+            var shown = owner is null || started.TurnPlayer.IsSame(owner);
             presentation.Present(() =>
             {
                 Text = text;

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using ArC.CardGames;
 using ArC.CardGames.Components;
 using DuelCreatures.Data;
 using Godot;
@@ -21,7 +22,7 @@ public static class CardStyles
         var style = ResourceLoader.Load<CardGameStyle>(path)
             ?? throw new InvalidOperationException($"No {nameof(CardGameStyle)} at {path} (for {typeof(TCard).Name})");
         if(string.IsNullOrWhiteSpace(style.Id)) throw new InvalidOperationException($"{path} has no {nameof(CardGameStyle.Id)}");
-        if(byCardType.Values.FirstOrDefault(other => other.Id == style.Id && !ReferenceEquals(other, style)) is { } clash)
+        if(byCardType.Values.FirstOrDefault(other => other.Id == style.Id && !other.IsSame(style)) is { } clash)
         {
             throw new InvalidOperationException($"{path} and {clash.ResourcePath} share the id \"{style.Id}\"");
         }

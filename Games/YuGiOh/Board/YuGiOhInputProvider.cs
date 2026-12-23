@@ -93,7 +93,7 @@ public partial class YuGiOhInputProvider : InputProvider<YuGiOhGameSession, YuGi
         }),
     ];
 
-    protected override async Task<Request> Act(Offered offered, object where) => where switch
+    protected override async Task<Request> Act(ActionChoice offered, object where) => where switch
     {
         YuGiOhMainPhase => await new YuGiOhMainPhaseStrategy(Input, offered).Answer(),
         YuGiOhBattlePhase => await new YuGiOhBattlePhaseStrategy(Input, offered).Answer(),
@@ -103,5 +103,5 @@ public partial class YuGiOhInputProvider : InputProvider<YuGiOhGameSession, YuGi
     };
 
     private static bool IsResponseWindow(OpenWindow open)
-        => ReferenceEquals(open.Window, YuGiOhWindows.Responses) || ReferenceEquals(open.Window, YuGiOhWindows.Priority) || ReferenceEquals(open.Window, YuGiOhWindows.Summon);
+        => open.Window.IsSame(YuGiOhWindows.Responses) || open.Window.IsSame(YuGiOhWindows.Priority) || open.Window.IsSame(YuGiOhWindows.Summon);
 }

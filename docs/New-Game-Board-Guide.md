@@ -328,7 +328,7 @@ Then copy `Games/Vanguard/Input/` (or `Games/YuGiOh/Input/`) for the strategies:
    - `Activatable`/`Commands` for the card details;
    - `Hint`.
 4. **Rules for a strategy:**
-   - Return a request ArC offered (`Offered.Of<T>()`), not one you built: `Expect` throws. Each question offers new
+   - Return a request ArC offered (`offered.OfType<T>()`, `WhereOf`, `GetSingle`), not one you built: `Expect` throws. Each question offers new
 	 objects, so never keep one for later. The one exception is a play offered with its zone open (`play with { To = zone }`):
 	 `Expect` takes it.
    - Legality is only "is there an offered request for this?". Read the board for direction and placement, never
@@ -410,14 +410,13 @@ Not reviewed yet: tool component logic, component strategies, input strategies, 
 
 ### Reference or value checks
 
-ArC's cards, zones, players, requests and skills now compare by reference, also with `==` and `Contains`. What the client
-still does about it by itself, and what ArC could take over (ArC's side is in its `Remaining work.md`, "Checks the clients do
-themselves"):
+ArC's cards, zones, players, requests and skills now compare by reference, also with `==` and `Contains`. Compare them
+with `IsSame` and `ContainsSame`, which only compile for types that can be the same.
 
-1. **Matching a gesture to an offered request** is most of the checks: each strategy compares `request.Card`, `To` and
-   `Zone` itself. ArC could answer it (the offered plays of this card, onto this zone), leaving `Offered` to ask.
-2. **`Refs` repeats ArC's `ContainsSame`**, and `ReferenceEquals` compiles for two things that can never be the same: use
-   `IsSame` and `ContainsSame`, then delete `Refs`.
+A strategy knows which request its gesture means and picks it from what ArC offers (`ActionChoice`): `WhereOf`, `Contains`
+and `GetSingle` take a request type and a lambda on its card and zone, e.g.
+`offered.GetSingle<PlayUnitRequest>(play => play.Card.IsSame(card) && play.To.IsSame(to))`. Where a card is: `FindZoneOf`, of a
+play area or the whole board. Whose play area it is: `session.IsPlayAreaOf`.
 
 Keep `ReferenceEqualityComparer.Instance` on a `Dictionary`, `HashSet` or `Distinct` of zones, play areas or procedures: their
 hash code still follows their state. Views, nodes and drop choices are the client's own, so ArC has no part in those.

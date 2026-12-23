@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using ArC.CardGames;
 using ArC.CardGames.Rules;
 using Godot;
 
@@ -69,7 +70,7 @@ public partial class ActivationListPart : VBoxContainer, ICardDetailPart
 
     private void UseGate(IActivationGate? next)
     {
-        if(ReferenceEquals(gate, next)) return;
+        if(gate.IsSame(next)) return;
         if(gate is not null) gate.Changed -= Refresh;
         gate = next;
         if(gate is not null) gate.Changed += Refresh;

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using ArC.CardGames;
 using ArC.CardGames.Components;
 using GdUnit4;
 using Godot;
@@ -271,7 +272,7 @@ public sealed class CardLineTests : ComponentTestBase
     {
         var line = await Line(600);
         var cards = await Fill(line, 2);
-        line.CanDragCard = node => ReferenceEquals(node.CurrentCard, cards[0]);
+        line.CanDragCard = node => node.CurrentCard.IsSame(cards[0]);
         bool Drags(Card node) => node.GetParent<CardContainer>().Draggable;
         Check(line.GetNonEmptyCards().All(node => !Drags(node)), "a card is draggable though the line isn't");
         line.Draggable = true;

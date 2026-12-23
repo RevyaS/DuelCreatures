@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ArC.CardGames;
 using ArC.CardGames.Hololive;
 using Godot;
 
@@ -141,7 +142,7 @@ public partial class HololiveArtsPart : VBoxContainer, ICardDetailPart
 
     private void UseGate(IActivationGate? next)
     {
-        if(ReferenceEquals(gate, next)) return;
+        if(gate.IsSame(next)) return;
         if(gate is not null) gate.Changed -= Refresh;
         gate = next;
         if(gate is not null) gate.Changed += Refresh;

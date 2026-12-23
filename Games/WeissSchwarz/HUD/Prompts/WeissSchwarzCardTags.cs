@@ -1,3 +1,4 @@
+using ArC.CardGames;
 using ArC.CardGames.Components;
 using ArC.CardGames.WeissSchwarz;
 using Godot;
@@ -33,15 +34,15 @@ public partial class WeissSchwarzCardTags : CardIndicators
     private CardTag For(ICardSpace zone, WeissSchwarzPlayArea area) => zone switch
     {
         StagePosition => Stage,
-        _ when ReferenceEquals(zone, area.Hand) => Hand,
-        _ when ReferenceEquals(zone, area.Deck) => Deck,
-        _ when ReferenceEquals(zone, area.WaitingRoom) => WaitingRoom,
-        _ when ReferenceEquals(zone, area.Memory) => Memory,
-        _ when ReferenceEquals(zone, area.Level) => Level,
-        _ when ReferenceEquals(zone, area.Stock) => Stock,
-        _ when ReferenceEquals(zone, area.Clock) => Clock,
-        _ when ReferenceEquals(zone, area.Climax) => Climax,
-        _ when ReferenceEquals(zone, area.DamageResolution) || ReferenceEquals(zone, area.CheckZone) => Resolution,
+        _ when zone.IsSame(area.Hand) => Hand,
+        _ when zone.IsSame(area.Deck) => Deck,
+        _ when zone.IsSame(area.WaitingRoom) => WaitingRoom,
+        _ when zone.IsSame(area.Memory) => Memory,
+        _ when zone.IsSame(area.Level) => Level,
+        _ when zone.IsSame(area.Stock) => Stock,
+        _ when zone.IsSame(area.Clock) => Clock,
+        _ when zone.IsSame(area.Climax) => Climax,
+        _ when zone.IsSame(area.DamageResolution) || zone.IsSame(area.CheckZone) => Resolution,
         _ => throw new System.NotSupportedException($"{nameof(WeissSchwarzCardTags)} {ResourcePath} has no tag for a {zone.GetType().Name}"),
     };
 }

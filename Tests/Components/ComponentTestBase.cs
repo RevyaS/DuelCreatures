@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using ArC.CardGames;
 using ArC.CardGames.Components;
 using ArC.CardGames.YuGiOh;
 using GdUnit4;
@@ -110,7 +111,7 @@ public abstract class ComponentTestBase
     public static void SameCards(IEnumerable<CardBase> expected, IEnumerable<CardBase> actual, string what)
     {
         var (wanted, found) = (expected.ToList(), actual.ToList());
-        Check(wanted.Count == found.Count && wanted.Zip(found).All(pair => ReferenceEquals(pair.First, pair.Second)),
+        Check(wanted.Count == found.Count && wanted.Zip(found).All(pair => pair.First.IsSame(pair.Second)),
             $"{what}: expected [{Names(wanted)}], got [{Names(found)}]");
     }
 

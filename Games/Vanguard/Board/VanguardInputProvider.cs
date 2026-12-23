@@ -63,12 +63,12 @@ public partial class VanguardInputProvider : InputProvider<VanguardGameSession, 
         new CardScreenQuestionStrategy(Screens.CardSelect, Input.TagOf),
     ];
 
-    protected override async Task<Request> Act(Offered offered, object where) => where switch
+    protected override async Task<Request> Act(ActionChoice offered, object where) => where switch
     {
         RidePhase => await new VanguardRidePhaseStrategy(Input, offered).Answer(),
         VanguardMainPhase => await new VanguardMainPhaseStrategy(Input, offered).Answer(),
         VanguardAttackPhase => await new VanguardAttackPhaseStrategy(Input, offered).Answer(),
-        OpenWindow open when ReferenceEquals(open.Window, VanguardAttackPhase.GuardStep) => await guard.Answer(offered, open),
+        OpenWindow open when open.Window.IsSame(VanguardAttackPhase.GuardStep) => await guard.Answer(offered, open),
         _ => await base.Act(offered, where),
     };
 
@@ -77,7 +77,7 @@ public partial class VanguardInputProvider : InputProvider<VanguardGameSession, 
     {
         if(view.Space is not Vanguard vanguard) return;
         if(card is not null && InputBoard.Takes(new CardLongPressed(card, vanguard))) return;
-        var own = ReferenceEquals(vanguard, PlayArea.Vanguard);
+        var own = vanguard.IsSame(PlayArea.Vanguard);
         var area = own ? PlayArea : OpponentPlayArea;
         Inspector.List(own ? "Soul" : "Opponent's Soul", area.Soul);
     }

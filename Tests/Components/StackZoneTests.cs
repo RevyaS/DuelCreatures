@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using ArC.CardGames;
 using ArC.CardGames.Components;
 using DuelCreatures.Data;
 using GdUnit4;
@@ -104,7 +105,7 @@ public sealed class StackZoneTests : ComponentTestBase
         await Tap(view.GetGlobalRect().GetCenter());
         view.Apply(new ZoneCardsLeft(c, null, Of()), null);
         await Tap(view.GetGlobalRect().GetCenter());
-        Check(clicked.Count == 2 && ReferenceEquals(c[1], clicked[0]) && clicked[1] is null, $"{clicked.Count} click(s) reported");
+        Check(clicked.Count == 2 && c[1].IsSame(clicked[0]) && clicked[1] is null, $"{clicked.Count} click(s) reported");
     }
 
     // Its sleeve goes on the top card, also a later one
@@ -116,7 +117,7 @@ public sealed class StackZoneTests : ComponentTestBase
         var sleeve = new ColorSleeveInfo { Color = Colors.Red };
         view.UseSleeve(sleeve);
         view.Apply(new ZoneCardsArrived([ c[1] ], null, Move, Of([.. c])), null);
-        Check(ReferenceEquals(sleeve, view.FindCardNode(c[1])!.SleeveInfo), "the new top card has another sleeve");
+        Check(sleeve.IsSame(view.FindCardNode(c[1])!.SleeveInfo), "the new top card has another sleeve");
     }
 
     // Swipes, aims and dragging out are refused

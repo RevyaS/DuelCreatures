@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using ArC.CardGames.Setup;
 using ArC.CardGames.Actions;
 using ArC.CardGames.Skills;
 
@@ -8,7 +9,7 @@ using ArC.CardGames.Skills;
 /// The counter step, for the defending player: the backups ([COUNTER] skills, ActivateSkillRequest) and counter events
 /// (PlayAbilityRequest) ArC offers, on the swipe-up picker. Swipe one up to use it, tap it for its details; Cancel passes.
 /// </summary>
-public sealed class WeissSchwarzCounterStepPrompt(WeissSchwarzInput input, Offered offered)
+public sealed class WeissSchwarzCounterStepPrompt(WeissSchwarzInput input, ActionChoice offered)
 {
     public static class Text
     {
@@ -19,13 +20,13 @@ public sealed class WeissSchwarzCounterStepPrompt(WeissSchwarzInput input, Offer
     {
         List<SwipeUpOption<Request>> options =
         [
-            .. offered.Of<ActivateSkillRequest>().Select(use => new SwipeUpOption<Request>(use.Card, use)),
-            .. offered.Of<PlayAbilityRequest>().Select(play => new SwipeUpOption<Request>(play.Card, play)),
+            .. offered.OfType<ActivateSkillRequest>().Select(use => new SwipeUpOption<Request>(use.Card, use)),
+            .. offered.OfType<PlayAbilityRequest>().Select(play => new SwipeUpOption<Request>(play.Card, play)),
         ];
-        if(options.Count == 0) return offered.Pass;
+        if(options.Count == 0) return offered.GetSingle<PassRequest>();
 
         var (picked, request) = await input.Screens.SwipeUp.PickOne(Text.Counter, options, canCancel: true, shown => input.ShowDetails(DetailOf(shown)));
-        return picked ? request : offered.Pass;
+        return picked ? request : offered.GetSingle<PassRequest>();
     }
 
     private static CardDetail DetailOf(Request request) => request switch

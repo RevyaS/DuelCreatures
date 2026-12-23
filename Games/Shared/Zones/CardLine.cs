@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using ArC.CardGames;
 using ArC.CardGames.Components;
 using DuelCreatures.Data;
 using Godot;
@@ -119,7 +120,7 @@ public partial class CardLine : PanelContainer, ICardLocation
     /// <summary>Removes <paramref name="card"/> and frees its node; the cards after it close the gap.</summary>
     public void RemoveCard(CardBase card)
     {
-        RemoveSlot(Slots.FirstOrDefault(slot => slot.HasCard && ReferenceEquals(slot.CurrentCard!.CurrentCard, card))
+        RemoveSlot(Slots.FirstOrDefault(slot => slot.HasCard && slot.CurrentCard!.CurrentCard.IsSame(card))
             ?? throw new InvalidOperationException($"{GetPath()} doesn't hold {card.Name}"));
         Render();
     }
@@ -137,7 +138,7 @@ public partial class CardLine : PanelContainer, ICardLocation
     public void Turn(Card card, Orientation orientation) => SlotOf(card).ChangeOrientation(orientation);
 
     private CardContainer SlotOf(Card card)
-        => Slots.FirstOrDefault(slot => ReferenceEquals(slot.CurrentCard, card))
+        => Slots.FirstOrDefault(slot => slot.CurrentCard.IsSame(card))
             ?? throw new InvalidOperationException($"{GetPath()} doesn't hold {card.Name}");
 
     private void RemoveSlot(CardContainer slot)
@@ -273,7 +274,7 @@ public partial class CardLine : PanelContainer, ICardLocation
 
     public Card? FindCardNode(CardBase card)
     {
-        return GetNonEmptyCards().FirstOrDefault(node => ReferenceEquals(node.CurrentCard, card));
+        return GetNonEmptyCards().FirstOrDefault(node => node.CurrentCard.IsSame(card));
     }
 
     public Transform2D GetCardTransform(CardBase? card)

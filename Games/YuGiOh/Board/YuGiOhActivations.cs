@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using ArC.CardGames;
 using ArC.CardGames.Components;
 using ArC.CardGames.Predefined.Common;
 using ArC.CardGames.Skills;
@@ -215,7 +216,7 @@ public sealed class YuGiOhActivations : IDisposable
             }
         }
         // The monster itself arriving (every move of the summon has its reason, the materials' too)
-        if(moved.Reason is ArC.CardGames.Actions.PlayUnitRequest { Mechanic: XyzSummonMechanic } summon && moved.Cards.Any(card => ReferenceEquals(card, summon.Card)))
+        if(moved.Reason is ArC.CardGames.Actions.PlayUnitRequest { Mechanic: XyzSummonMechanic } summon && moved.Cards.Any(card => card.IsSame(summon.Card)))
         {
             summonMaterials.Enqueue(gathering.ToList());
             gathering.Clear();

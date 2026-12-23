@@ -1,3 +1,4 @@
+using ArC.CardGames;
 using ArC.CardGames.Components;
 using DuelCreatures.Data;
 using Godot;
@@ -83,7 +84,7 @@ public abstract partial class CardVerticalStack : PanelContainer, ICardLocation
     public Card? FindCardNode(CardBase card)
     {
         var shown = cardContainer.CurrentCard;
-        return shown is not null && ReferenceEquals(shown.CurrentCard, card) ? shown : null;
+        return shown is not null && shown.CurrentCard.IsSame(card) ? shown : null;
     }
 
     public Transform2D GetCardTransform(CardBase? card)

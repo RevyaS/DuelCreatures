@@ -1,3 +1,4 @@
+using ArC.CardGames;
 using ArC.CardGames.Components;
 using Godot;
 
@@ -35,7 +36,7 @@ public abstract partial class CardArea : PanelContainer, ICardLocation
     public Card? FindCardNode(CardBase card)
     {
         var shown = Container.CurrentCard;
-        return shown is not null && ReferenceEquals(shown.CurrentCard, card) ? shown : null;
+        return shown is not null && shown.CurrentCard.IsSame(card) ? shown : null;
     }
 
     public Transform2D GetCardTransform(CardBase? card)

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using ArC.CardGames;
 using ArC.CardGames.Rules;
 using ArC.CardGames.Skills;
 using Godot;
@@ -146,7 +147,7 @@ public partial class SkillListPart : VBoxContainer, ICardDetailPart
     private void OnRowInput(Row row, InputEvent input)
     {
         if(input is not InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: false } || row.OverKeyword || !CanUse(row)) return;
-        picked = ReferenceEquals(picked, row) ? null : row;
+        picked = picked.IsSame(row) ? null : row;
         Refresh();
     }
 
@@ -168,7 +169,7 @@ public partial class SkillListPart : VBoxContainer, ICardDetailPart
         {
             bool usable = CanUse(row);
             row.Panel.MouseFilter = usable ? MouseFilterEnum.Stop : MouseFilterEnum.Pass;
-            row.Style.BgColor = !usable ? TextRowColor : ReferenceEquals(row, picked) ? PickedColor : PickableColor;
+            row.Style.BgColor = !usable ? TextRowColor : row.IsSame(picked) ? PickedColor : PickableColor;
         }
         activate.Visible = picked is not null;
         activate.Text = picked?.ButtonLabel ?? activateText;
@@ -177,7 +178,7 @@ public partial class SkillListPart : VBoxContainer, ICardDetailPart
 
     private void UseGate(IActivationGate? next)
     {
-        if(ReferenceEquals(gate, next)) return;
+        if(gate.IsSame(next)) return;
         if(gate is not null) gate.Changed -= Refresh;
         gate = next;
         if(gate is not null) gate.Changed += Refresh;

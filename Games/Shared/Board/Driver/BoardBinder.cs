@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using ArC.CardGames;
 using ArC.CardGames.Components;
 using ArC.CardGames.Predefined.Common;
 using Godot;
@@ -92,7 +93,7 @@ public sealed class BoardBinder(ShownZones shown, Action<IZoneView, BoardSide> c
 
         foreach(var (areaName, area) in PropertiesOf<TPlayArea>(board))
         {
-            var side = ReferenceEquals(area, board.Player1Area) ? BoardSide.Player : BoardSide.Opponent;
+            var side = area.IsSame(board.Player1Area) ? BoardSide.Player : BoardSide.Opponent;
             shown.PlaceArea(area, side);
             if(!boardNodes.TryGetValue(areaName, out var areaNode))
             {

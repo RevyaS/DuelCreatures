@@ -1,6 +1,8 @@
 using System;
 using System.Linq;
 using System.Threading.Tasks;
+using ArC.CardGames;
+using ArC.CardGames.Setup;
 using ArC.CardGames.Actions;
 using ArC.CardGames.Vanguard;
 
@@ -14,7 +16,7 @@ using ArC.CardGames.Vanguard;
 /// </list>
 /// Only attackers, boosts and targets of an offered AttackRequest are allowed.
 /// </summary>
-public sealed class VanguardAttackPhaseStrategy(VanguardInput input, Offered offered)
+public sealed class VanguardAttackPhaseStrategy(VanguardInput input, ActionChoice offered)
 {
     public static class Text
     {
@@ -30,11 +32,11 @@ public sealed class VanguardAttackPhaseStrategy(VanguardInput input, Offered off
             .Hint(Text.Attack);
         foreach(var attacker in PlayArea.FrontRowUnits)
         {
-            if(offered.Any<AttackRequest>(attack => Is(attack, attacker, boosted: false)))
+            if(offered.Contains<AttackRequest>(attack => Is(attack, attacker, boosted: false)))
             {
                 scope.Aim(attacker, target => Find(attacker, target, boosted: false) is not null);
             }
-            if(offered.Any<AttackRequest>(attack => Is(attack, attacker, boosted: true)))
+            if(offered.Contains<AttackRequest>(attack => Is(attack, attacker, boosted: true)))
             {
                 scope.Aim(PlayArea.GetBackUnit(attacker), attacker, target => Find(attacker, target, boosted: true) is not null);
             }
@@ -44,7 +46,7 @@ public sealed class VanguardAttackPhaseStrategy(VanguardInput input, Offered off
         {
             case ButtonPressed:
                 input.Presentation.PlaySfx(VanguardSfx.PhaseChangeButton);
-                return offered.EndPhase;
+                return offered.GetSingle<EndPhaseRequest>();
 
             case Aimed { Via: UnitCircle boosted } aimed:
                 return Find(boosted, aimed.Target, boosted: true) ?? throw Unoffered(aimed);
@@ -58,18 +60,18 @@ public sealed class VanguardAttackPhaseStrategy(VanguardInput input, Offered off
     }
 
     private static bool Is(AttackRequest attack, UnitCircle attacker, bool boosted)
-        => attacker.InPlay is { } unit && ReferenceEquals(attack.Attacker, unit) && attack is BoostRequest == boosted;
+        => attacker.InPlay is { } unit && attack.Attacker.IsSame(unit) && attack is BoostRequest == boosted;
 
     // The offered attack by this attacker on the circle aimed at, boosted or not
     private AttackRequest? Find(UnitCircle attacker, AimTarget target, bool boosted)
     {
         if(target is not ZoneTarget { Zone: UnitCircle circle }) return null;
-        foreach(var attack in offered.Of<AttackRequest>())
+        foreach(var attack in offered.OfType<AttackRequest>())
         {
-            if(Is(attack, attacker, boosted) && attack.UnitTargets.Any(unit => ReferenceEquals(unit, circle.InPlay))) return attack;
+            if(Is(attack, attacker, boosted) && attack.UnitTargets.Any(unit => unit.IsSame(circle.InPlay))) return attack;
         }
         return null;
     }
 
-    private InvalidOperationException Unoffered(Aimed aimed) => new($"{aimed} matches no offered attack. Offered: {offered.Describe()}");
+    private InvalidOperationException Unoffered(Aimed aimed) => new($"{aimed} matches no offered attack. Offered: {offered}");
 }

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using ArC.CardGames;
 using ArC.CardGames.Components;
 using Godot;
 
@@ -165,7 +166,7 @@ public sealed class InputBoard
 
     private void Target(IZoneView? view)
     {
-        if(ReferenceEquals(view, targeted)) return;
+        if(view.IsSame(targeted)) return;
         targeted?.SetTargeted(false);
         targeted = view;
         targeted?.SetTargeted(true);
@@ -175,7 +176,7 @@ public sealed class InputBoard
     private AimTarget? TargetAt(ICardSpace from, Vector2 pointer, ICardSpace? via)
     {
         var zone = Driver.Views
-            .Where(view => view.Space is not null && !ReferenceEquals(view.Space, from) && !ReferenceEquals(view.Space, via) && UnderPointer.Contains((Control)view, pointer))
+            .Where(view => view.Space is not null && !view.Space.IsSame(from) && !view.Space.IsSame(via) && UnderPointer.Contains((Control)view, pointer))
             .Select(view => view.Space!)
             .FirstOrDefault();
         if(zone is not null) return new ZoneTarget(zone);

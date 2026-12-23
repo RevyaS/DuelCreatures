@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using ArC.CardGames;
 using ArC.CardGames.Components;
 using ArC.CardGames.Setup;
 using Godot;
@@ -29,14 +30,14 @@ public sealed class FieldCardPickingStrategy<TCard>(Choosing<TCard> question, IR
     {
         foreach(var zone in Spaces)
         {
-            scope.Cards(zone, card => card is TCard target && Refs.Has(Question.Offered, target) && (HasRoom || Picked.IsPicked(target)));
+            scope.Cards(zone, card => card is TCard target && Question.Offered.ContainsSame(target) && (HasRoom || Picked.IsPicked(target)));
         }
         scope.Numbered(Picked.Picks.Select(target => zoneOf[target]).OfType<ISingleSpace>());
     }
 
     public override IReadOnlyList<CardOnCardDrop> OfferDrops()
         => row is null || !HasRoom ? [] : Question.Offered.Where(target => !Picked.IsPicked(target))
-            .Select(target => new CardOnCardDrop(NodeShowing(target), target, dragged => Refs.Has(row, dragged), dropTint)).ToList();
+            .Select(target => new CardOnCardDrop(NodeShowing(target), target, dragged => row.ContainsSame(dragged), dropTint)).ToList();
 
     public override void Take(IGesture gesture) => Picked.Take(gesture switch
     {
@@ -46,13 +47,13 @@ public sealed class FieldCardPickingStrategy<TCard>(Choosing<TCard> question, IR
     });
 
     private static ICardSpace ZoneShowing(ArcDriver driver, CardBase card)
-        => driver.Views.FirstOrDefault(view => view.Displayed.Cards.Any(shown => ReferenceEquals(shown.Card, card)))?.Space
+        => driver.Views.FirstOrDefault(view => view.Displayed.Cards.Any(shown => shown.Card.IsSame(card)))?.Space
             ?? throw new InvalidOperationException($"{card} isn't shown on the board, so it can't be picked on the field");
 
     private Card NodeShowing(TCard card)
     {
         var view = (Node)driver.ViewOf(zoneOf[card]);
-        return view.Descendants<Card>().FirstOrDefault(node => ReferenceEquals(node.CurrentCard, card))
+        return view.Descendants<Card>().FirstOrDefault(node => node.CurrentCard.IsSame(card))
             ?? throw new InvalidOperationException($"{card} has no card node in {view.Name}");
     }
 }

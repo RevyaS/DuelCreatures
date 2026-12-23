@@ -1,5 +1,7 @@
 using System.Linq;
 using System.Threading.Tasks;
+using ArC.CardGames;
+using ArC.CardGames.Setup;
 using ArC.CardGames.Actions;
 using ArC.CardGames.WeissSchwarz;
 
@@ -7,7 +9,7 @@ using ArC.CardGames.WeissSchwarz;
 /// The climax phase by touch, for the turn player: drag a climax from the hand onto the climax zone to play it
 /// (**Play**). Only the climaxes ArC offers (PlayAbilityRequest) can be dragged. Next Phase plays none.
 /// </summary>
-public sealed class WeissSchwarzClimaxPhaseStrategy(WeissSchwarzInput input, Offered offered)
+public sealed class WeissSchwarzClimaxPhaseStrategy(WeissSchwarzInput input, ActionChoice offered)
 {
     public static class Text
     {
@@ -27,10 +29,10 @@ public sealed class WeissSchwarzClimaxPhaseStrategy(WeissSchwarzInput input, Off
         return await scope.Next() switch
         {
             CardDropped { Card: var card } => Plays(card).First(),
-            _ => offered.EndPhase,
+            _ => offered.GetSingle<EndPhaseRequest>(),
         };
     }
 
     private System.Collections.Generic.IEnumerable<PlayAbilityRequest> Plays(ArC.CardGames.Components.CardBase card)
-        => offered.Of<PlayAbilityRequest>().Where(play => ReferenceEquals(play.Card, card));
+        => offered.WhereOf<PlayAbilityRequest>(play => play.Card.IsSame(card));
 }

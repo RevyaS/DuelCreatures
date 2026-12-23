@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using ArC.CardGames;
 using ArC.CardGames.Actions;
 using ArC.CardGames.Components;
 using ArC.CardGames.Rules;
@@ -67,7 +68,7 @@ public sealed class BoardSounds : IDisposable
 
     private void Play(SfxCue cue, PlayAreaBase? area)
     {
-        var side = area is null ? BoardSide.Both : ReferenceEquals(area, playerArea) ? BoardSide.Player : BoardSide.Opponent;
+        var side = area is null ? BoardSide.Both : area.IsSame(playerArea) ? BoardSide.Player : BoardSide.Opponent;
         presenter.Enqueue(side, () => sfx.Play(cue, side));
     }
 

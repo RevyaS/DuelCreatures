@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using ArC.CardGames;
 using ArC.CardGames.Components;
 using ArC.CardGames.Setup;
 
@@ -29,7 +30,7 @@ public sealed class QuestionRouter(IReadOnlyList<IQuestionStrategy> questions, I
     private async Task<IReadOnlyList<T>> AnswerAs<T, TShown>(Choosing<T> question, Func<T, TShown> show) where TShown : class
     {
         var picked = await AskFirst(question.ShownAs(show));
-        return picked.Select(shown => question.Offered.First(one => ReferenceEquals(show(one), shown))).ToList();
+        return picked.Select(shown => question.Offered.First(one => show(one).IsSame(shown))).ToList();
     }
 
     private Task<IReadOnlyList<T>> AskFirst<T>(Choosing<T> question)

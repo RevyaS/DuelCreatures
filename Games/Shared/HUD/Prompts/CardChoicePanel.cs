@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using ArC.CardGames;
 using ArC.CardGames.Components;
 using DuelCreatures.Data;
 using Godot;
@@ -44,7 +45,7 @@ public partial class CardChoicePanel : Control
     private void Preview()
     {
         // Only in its own scene: over a board it would be in the way
-        if(!Engine.IsEditorHint() || !IsNodeReady() || !ReferenceEquals(GetTree().EditedSceneRoot, this)) return;
+        if(!Engine.IsEditorHint() || !IsNodeReady() || !GetTree().EditedSceneRoot.IsSame(this)) return;
         var holder = GetNode<Container>("%Options");
         foreach(var option in holder.GetChildren())
         {

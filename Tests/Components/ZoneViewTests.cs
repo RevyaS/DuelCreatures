@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using ArC.CardGames;
 using ArC.CardGames.Components;
 using DuelCreatures.Data;
 using GdUnit4;
@@ -49,7 +50,7 @@ public sealed class ZoneViewTests : ComponentTestBase
         cards[1].FaceDown();
         var zone = Zone(cards);
         var view = await View(zone);
-        Check(ReferenceEquals(zone, view.Space), "Space isn't the zone");
+        Check(zone.IsSame(view.Space), "Space isn't the zone");
         Check(ZoneDesync.Describe(view) is null, ZoneDesync.Describe(view) ?? "");
         Same(Facing.DOWN, view.Displayed.Cards[1].Facing, "the face-down card");
     }
@@ -150,7 +151,7 @@ public sealed class ZoneViewTests : ComponentTestBase
         var after = Of(c[0], c[1]);
         view.Apply(new ZoneCardsArrived([ c[1] ], null, Move, after), null);
         Same(1, presented.Count, "times raised");
-        Check(ReferenceEquals(after, presented[0]), "it says something else than the change");
+        Check(after.IsSame(presented[0]), "it says something else than the change");
     }
 
     // A preview shows after the zone's cards and leaves the zone alone
@@ -202,7 +203,7 @@ public sealed class ZoneViewTests : ComponentTestBase
         var sleeve = new ColorSleeveInfo { Color = Colors.Red };
         view.UseSleeve(sleeve);
         view.Apply(new ZoneCardsArrived([ c[1] ], null, Move, Of(c[0], c[1])), null);
-        foreach(var card in c) Check(ReferenceEquals(sleeve, view.FindCardNode(card)!.SleeveInfo), $"{card.Name} has another sleeve");
+        foreach(var card in c) Check(sleeve.IsSame(view.FindCardNode(card)!.SleeveInfo), $"{card.Name} has another sleeve");
     }
 
     // The highlight outlines only the cards allowed, and goes away
@@ -211,7 +212,7 @@ public sealed class ZoneViewTests : ComponentTestBase
     {
         var c = NewCards(2);
         var view = await View(Zone(c));
-        view.SetHighlight(true, card => ReferenceEquals(card, c[0]));
+        view.SetHighlight(true, card => card.IsSame(c[0]));
         Check(view.GetNode<ReferenceRect>("Highlight").Visible, "the zone isn't highlighted");
         Check(view.FindCardNode(c[0])!.Outline is not null, "the allowed card isn't outlined");
         Check(view.FindCardNode(c[1])!.Outline is null, "the other card is outlined");
@@ -246,7 +247,7 @@ public sealed class ZoneViewTests : ComponentTestBase
     {
         var c = NewCards(2);
         var view = await View(Zone(c));
-        foreach(var card in c) Check(ReferenceEquals(card, view.CardAt(CenterOf(view, card))), $"another card is found on {card.Name}");
+        foreach(var card in c) Check(card.IsSame(view.CardAt(CenterOf(view, card))), $"another card is found on {card.Name}");
         Check(view.CardAt(view.GetGlobalRect().End - new Vector2(5, 20)) is null, "a card is found on empty space");
     }
 
@@ -259,7 +260,7 @@ public sealed class ZoneViewTests : ComponentTestBase
         // On the second card's left part, which covers the first card's right part
         var point = view.CardRect(c[1])!.Value.Position + new Vector2(CardSize.X * 0.25f, CardSize.Y / 2);
         Check(view.CardRect(c[0])!.Value.HasPoint(point), "the cards don't overlap there");
-        Check(ReferenceEquals(c[1], view.CardAt(point)), "the covered card is found, not the one on top");
+        Check(c[1].IsSame(view.CardAt(point)), "the covered card is found, not the one on top");
     }
 
     // A tap reports the card
@@ -271,7 +272,7 @@ public sealed class ZoneViewTests : ComponentTestBase
         List<CardBase?> clicked = [];
         view.Clicked += (_, card) => clicked.Add(card);
         await Tap(CenterOf(view, c[1]));
-        Check(clicked.Count == 1 && ReferenceEquals(c[1], clicked[0]), $"{clicked.Count} click(s), on {clicked.FirstOrDefault()?.Name ?? "no card"}");
+        Check(clicked.Count == 1 && c[1].IsSame(clicked[0]), $"{clicked.Count} click(s), on {clicked.FirstOrDefault()?.Name ?? "no card"}");
     }
 
     // A long press reports the card
@@ -283,7 +284,7 @@ public sealed class ZoneViewTests : ComponentTestBase
         List<CardBase?> held = [];
         view.LongPressed += (_, card) => held.Add(card);
         await Tap(CenterOf(view, c[0]), heldFor: 0.8f);
-        Check(held.Count == 1 && ReferenceEquals(c[0], held[0]), $"{held.Count} long press(es)");
+        Check(held.Count == 1 && c[0].IsSame(held[0]), $"{held.Count} long press(es)");
     }
 
     // A tap beside its cards reports the zone itself, once; a tap on a card only the card
@@ -296,7 +297,7 @@ public sealed class ZoneViewTests : ComponentTestBase
         view.Clicked += (_, card) => clicked.Add(card);
         await Tap(view.GetGlobalRect().End - new Vector2(5, 20));
         await Tap(CenterOf(view, c[0]));
-        Check(clicked.Count == 2 && clicked[0] is null && ReferenceEquals(c[0], clicked[1]), $"{clicked.Count} click(s) reported");
+        Check(clicked.Count == 2 && clicked[0] is null && c[0].IsSame(clicked[1]), $"{clicked.Count} click(s) reported");
     }
 
     // A tap on an empty zone reports the zone itself: it places the leftmost card on an empty back stage (docs/games/Shared.md)
@@ -331,7 +332,7 @@ public sealed class ZoneViewTests : ComponentTestBase
         to.CardDropped += (_, taken, chosen, _) => dropped.Add((taken, chosen));
         to.OfferDrop(new((_, _) => [ choice ]));
         await Drag(CenterOf(from, card), to.GetGlobalRect().GetCenter());
-        Check(dropped.Count == 1 && ReferenceEquals(card, dropped[0].Card) && ReferenceEquals(choice, dropped[0].Choice), $"{dropped.Count} drop(s)");
+        Check(dropped.Count == 1 && card.IsSame(dropped[0].Card) && choice.IsSame(dropped[0].Choice), $"{dropped.Count} drop(s)");
     }
 
     // A zone that no longer takes cards gets no drop

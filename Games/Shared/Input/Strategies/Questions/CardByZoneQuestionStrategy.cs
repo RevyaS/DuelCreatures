@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using ArC.CardGames;
 using ArC.CardGames.Components;
 using ArC.CardGames.Setup;
 
@@ -16,6 +17,6 @@ public sealed class CardByZoneQuestionStrategy(FieldSelectScreen screen, Func<Ca
     public override async Task<IReadOnlyList<CardBase>> Answer(Choosing<CardBase> question)
     {
         var zones = await screen.ChooseZones(question.ShownAs(card => zoneOf(card)!));
-        return zones.Select(zone => question.Offered.First(card => ReferenceEquals(zoneOf(card), zone))).ToList();
+        return zones.Select(zone => question.Offered.First(card => zoneOf(card).IsSame(zone))).ToList();
     }
 }

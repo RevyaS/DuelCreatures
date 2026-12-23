@@ -1,4 +1,5 @@
 using System;
+using ArC.CardGames;
 using ArC.CardGames.Components;
 using Godot;
 
@@ -71,7 +72,7 @@ public partial class SelectableCard : Control
     public Card? CardNode => Tappable.CardNode;
 
     /// <summary>Whether <paramref name="node"/> is this card's node (e.g. the one a drag carried).</summary>
-    public bool Shows(Card node) => ReferenceEquals(CardNode, node);
+    public bool Shows(Card node) => CardNode.IsSame(node);
 
     /// <summary>Shows <paramref name="shown"/>, face up (the player is offered it, so they may read it), in its game's card scene.</summary>
     public void Show(CardBase shown) => Tappable.Show(shown);

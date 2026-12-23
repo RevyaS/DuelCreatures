@@ -1,4 +1,5 @@
 using System;
+using ArC.CardGames;
 using ArC.CardGames.Components;
 using ArC.CardGames.YuGiOh;
 using Godot;
@@ -33,8 +34,8 @@ public partial class YuGiOhCardTags : CardIndicators
     {
         AttachedCards => Material,
         HandSpace => Hand,
-        _ when ReferenceEquals(zone, area.ExtraMonsterDeck) => ExtraDeck,
-        _ when ReferenceEquals(zone, area.Deck) => Deck,
+        _ when zone.IsSame(area.ExtraMonsterDeck) => ExtraDeck,
+        _ when zone.IsSame(area.Deck) => Deck,
         ArC.CardGames.YuGiOh.Graveyard => Graveyard,
         BanishZone => Banished,
         ArC.CardGames.YuGiOh.MonsterZone => MonsterZone,

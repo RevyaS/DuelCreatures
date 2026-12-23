@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using ArC.CardGames;
 using ArC.CardGames.Components;
 using ArC.CardGames.Setup;
 using Godot;
@@ -26,7 +27,7 @@ public sealed class GroupPlacingStrategy<TCard>(Choosing<TCard> question, ICardS
         {
             var unplaced = Unplaced;
             scope.Zones([ space ]);
-            scope.Drop(space, card => card is TCard dragged && Refs.Has(unplaced, dragged) ? [ place ] : []);
+            scope.Drop(space, card => card is TCard dragged && unplaced.ContainsSame(dragged) ? [ place ] : []);
         }
         scope.Cards(space, card => card is TCard shown && Picked.IsPicked(shown));
     }

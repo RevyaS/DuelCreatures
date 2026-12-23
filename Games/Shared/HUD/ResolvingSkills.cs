@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using ArC.CardGames;
 using ArC.CardGames.Components;
 using ArC.CardGames.Rules;
 using ArC.CardGames.Setup;
@@ -58,7 +59,7 @@ public sealed class ResolvingSkills
     /// <summary><paramref name="skill"/> is done: the skill around it (if any) is current again.</summary>
     public void Finished(ISkill skill)
     {
-        var index = resolving.FindLastIndex(entry => ReferenceEquals(entry.Skill, skill));
+        var index = resolving.FindLastIndex(entry => entry.Skill.IsSame(skill));
         if(index < 0) return;
         resolving.RemoveAt(index);
         Changed?.Invoke();

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using ArC.CardGames;
 using ArC.CardGames.Components;
 using ArC.CardGames.Hololive;
 using ArC.CardGames.Setup;
@@ -26,7 +27,7 @@ public sealed class HololiveNewCenterStrategy(HololiveInput input) : QuestionStr
     public override async Task<IReadOnlyList<CardBase>> Answer(Choosing<CardBase> question)
     {
         var area = input.PlayArea;
-        bool Offered(CardBase card) => Refs.Has(question.Offered, card);
+        bool Offered(CardBase card) => question.Offered.ContainsSame(card);
         using var scope = input.Board.Scope()
             .Cards(area.Back, Offered)
             .Drag(area.Back, Offered)

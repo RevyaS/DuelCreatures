@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using ArC.CardGames;
 using ArC.CardGames.Actions;
 using ArC.CardGames.Components;
 using ArC.CardGames.Hololive;
@@ -14,7 +15,7 @@ using ArC.CardGames.Setup;
 /// uses can be pressed. An art that can reach one member is performed on it; one that can reach several asks which on
 /// the field selection screen (cancelling comes back here). Next Phase ends it.
 /// </summary>
-public sealed class HololivePerformanceStrategy(HololiveInput input, Offered offered)
+public sealed class HololivePerformanceStrategy(HololiveInput input, ActionChoice offered)
 {
     public static class Text
     {
@@ -39,7 +40,7 @@ public sealed class HololivePerformanceStrategy(HololiveInput input, Offered off
             .Button(BoardButton.NextPhase)
             .Hint(Text.Perform)
             // The members that can still perform float; one that performed is set down
-            .Lift(offered.Of<AttackRequest<HololiveArt>>()
+            .Lift(offered.OfType<AttackRequest<HololiveArt>>()
                 .Select(performance => input.PlayArea.FieldSpaceOf<PerformerPosition>(performance.Attacker))
                 .OfType<PerformerPosition>()
                 .Distinct(ReferenceEqualityComparer.Instance).Cast<ICardSpace>()))
@@ -50,7 +51,7 @@ public sealed class HololivePerformanceStrategy(HololiveInput input, Offered off
         switch(gesture)
         {
             case ButtonPressed:
-                return offered.EndPhase;
+                return offered.GetSingle<EndPhaseRequest>();
             case SkillActivated { Card: var card, Skill: HololiveArt art }:
                 return await OnTarget(Performances(card, art).ToList());
             case var other:
@@ -59,7 +60,7 @@ public sealed class HololivePerformanceStrategy(HololiveInput input, Offered off
     }
 
     private IEnumerable<AttackRequest<HololiveArt>> Performances(CardBase card, HololiveArt art)
-        => offered.Of<AttackRequest<HololiveArt>>().Where(performance => ReferenceEquals(performance.Way, art) && ReferenceEquals(performance.Attacker.Card, card));
+        => offered.WhereOf<AttackRequest<HololiveArt>>(performance => performance.Way.IsSame(art) && performance.Attacker.Card.IsSame(card));
 
     // The performance on the one member it can reach; for several, the member tapped on the field selection screen
     private async Task<Request?> OnTarget(IReadOnlyList<AttackRequest<HololiveArt>> performances)
@@ -70,6 +71,6 @@ public sealed class HololivePerformanceStrategy(HololiveInput input, Offered off
         var picked = await input.Screens.FieldSelect.PickCardsOnField(
             new Choosing<CardBase>(targets, Quantity.Exactly(1), Text.TargetWhich, performances[0], CanCancel: true));
         if(picked.Count == 0) return null;
-        return performances.First(performance => performance.UnitTargets.Any(target => ReferenceEquals(target.Card, picked[0])));
+        return performances.First(performance => performance.UnitTargets.Any(target => target.Card.IsSame(picked[0])));
     }
 }

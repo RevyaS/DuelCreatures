@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using ArC.CardGames;
 using ArC.CardGames.Components;
 using ArC.CardGames.Hololive;
 using ArC.CardGames.Stats;
@@ -125,7 +126,7 @@ public partial class HololiveInspectedCard : Control, ICardDetailPart
     // A member on the stage, with its state there; null for any other card (an oshi has no HP, damage or attachments)
     private static CardInPlay? InPlay(CardDetail detail)
         => detail.Card is HololiveMemberCard && detail.From is IFieldSpace field
-            ? field.CardsInPlay.FirstOrDefault(inPlay => ReferenceEquals(inPlay.Card, detail.Card))
+            ? field.CardsInPlay.FirstOrDefault(inPlay => inPlay.Card.IsSame(detail.Card))
             : null;
 
     private void Render()

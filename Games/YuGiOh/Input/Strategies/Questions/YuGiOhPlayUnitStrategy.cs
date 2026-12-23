@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using ArC.CardGames;
 using ArC.CardGames.Components;
 using ArC.CardGames.Setup;
 using ArC.CardGames.Actions;
@@ -17,6 +18,6 @@ public sealed class YuGiOhPlayUnitStrategy(YuGiOhInput input) : QuestionStrategy
     {
         var firsts = question.Offered.DistinctBy(play => (object)play.Card, ReferenceEqualityComparer.Instance).ToList();
         var picked = await cards.Answer((question with { Offered = firsts }).ShownAs<CardBase>(play => play.Card));
-        return picked.Select(card => firsts.First(play => ReferenceEquals(play.Card, card))).ToList();
+        return picked.Select(card => firsts.First(play => play.Card.IsSame(card))).ToList();
     }
 }

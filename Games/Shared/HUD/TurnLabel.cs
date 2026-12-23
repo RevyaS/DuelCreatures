@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using ArC.CardGames;
 using ArC.CardGames.Rules;
 using Godot;
 
@@ -22,7 +23,7 @@ public partial class TurnLabel : Label, IBindable<GameSession>
         subscription?.Dispose();
         subscription = session.EventBus.Subscribe<PhaseStartedEvent>(started =>
         {
-            var text = ReferenceEquals(started.TurnPlayer, player1) ? PlayerTurnText : OpponentTurnText;
+            var text = started.TurnPlayer.IsSame(player1) ? PlayerTurnText : OpponentTurnText;
             presentation.Present(() => Text = text);
         });
     }

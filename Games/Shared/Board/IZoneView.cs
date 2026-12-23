@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using ArC.CardGames;
 using ArC.CardGames.Components;
 
 /// <summary>
@@ -129,7 +130,7 @@ public static class ZoneDesync
         if(shown.Count != expected.Count) return $"shows {shown.Count} card(s), the zone holds {expected.Count}";
         for(int i = 0; i < expected.Count; i++)
         {
-            if(!ReferenceEquals(shown.Cards[i].Card, expected.Cards[i].Card)) return $"card {i + 1} is {shown.Cards[i].Card.Name}, the zone has {expected.Cards[i].Card.Name}";
+            if(!shown.Cards[i].Card.IsSame(expected.Cards[i].Card)) return $"card {i + 1} is {shown.Cards[i].Card.Name}, the zone has {expected.Cards[i].Card.Name}";
             if(shown.Cards[i].Facing != expected.Cards[i].Facing) return $"{expected.Cards[i].Card.Name} is shown face-{Lower(shown.Cards[i].Facing)}, it is face-{Lower(expected.Cards[i].Facing)}";
             if(shown.Cards[i].Orientation != expected.Cards[i].Orientation) return $"{expected.Cards[i].Card.Name} is shown {Lower(shown.Cards[i].Orientation)}, it is {Lower(expected.Cards[i].Orientation)}";
         }

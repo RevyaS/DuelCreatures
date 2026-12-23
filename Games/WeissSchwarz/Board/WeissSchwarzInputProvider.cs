@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using ArC.CardGames;
+using ArC.CardGames.Setup;
 using ArC.CardGames.Actions;
 using ArC.CardGames.WeissSchwarz;
 
@@ -31,12 +33,12 @@ public partial class WeissSchwarzInputProvider : InputProvider<WeissSchwarzGameS
         new CardScreenQuestionStrategy(Screens.CardSelect, Input.TagOf),
     ];
 
-    protected override async Task<Request> Act(Offered offered, object where) => where switch
+    protected override async Task<Request> Act(ActionChoice offered, object where) => where switch
     {
         WeissSchwarzMainPhase => await new WeissSchwarzMainPhaseStrategy(Input, offered).Answer(),
         WeissSchwarzClimaxPhase => await new WeissSchwarzClimaxPhaseStrategy(Input, offered).Answer(),
         WeissSchwarzAttackPhase => await new WeissSchwarzAttackPhaseStrategy(Input, offered).Answer(),
-        OpenWindow { Window: var window } when ReferenceEquals(window, WeissSchwarzAttackPhase.Counter)
+        OpenWindow { Window: var window } when window.IsSame(WeissSchwarzAttackPhase.Counter)
             => await new WeissSchwarzCounterStepPrompt(Input, offered).Answer(),
         _ => await base.Act(offered, where),
     };

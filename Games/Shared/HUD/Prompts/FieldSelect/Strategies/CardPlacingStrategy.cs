@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using ArC.CardGames;
 using ArC.CardGames.Components;
 using ArC.CardGames.Setup;
 using Godot;
@@ -28,10 +29,10 @@ public sealed class CardPlacingStrategy<TCard, TSpace>(Assigning<TCard, TSpace> 
     public override bool CanDragRow => HasRoom;
 
     bool HasRoom => placements.Count < question.Maximum;
-    IReadOnlyList<TCard> Unplaced => question.Cards.Where(card => !placements.Any(placed => ReferenceEquals(placed.Card, card))).ToList();
+    IReadOnlyList<TCard> Unplaced => question.Cards.Where(card => !placements.Any(placed => placed.Card.IsSame(card))).ToList();
     // The card a tap on a space places: the leftmost in the row
     TCard? Next => HasRoom ? Unplaced.FirstOrDefault() : null;
-    private bool IsFree(TSpace space) => !placements.Any(placed => ReferenceEquals(placed.Space, space));
+    private bool IsFree(TSpace space) => !placements.Any(placed => placed.Space.IsSame(space));
 
     public override void Offer(InputScope scope)
     {
@@ -42,7 +43,7 @@ public sealed class CardPlacingStrategy<TCard, TSpace>(Assigning<TCard, TSpace> 
         var unplaced = Unplaced;
         foreach(var space in question.Spaces.Where(IsFree))
         {
-            scope.Drop(space, card => card is TCard dragged && Refs.Has(unplaced, dragged) && question.CanPlace(dragged, space) ? [ place ] : []);
+            scope.Drop(space, card => card is TCard dragged && unplaced.ContainsSame(dragged) && question.CanPlace(dragged, space) ? [ place ] : []);
         }
     }
 
@@ -57,7 +58,7 @@ public sealed class CardPlacingStrategy<TCard, TSpace>(Assigning<TCard, TSpace> 
                 Place(card, space);
                 break;
             case CardClicked { Zone: var zone }:
-                placements.RemoveAll(placed => ReferenceEquals(placed.Space, zone));
+                placements.RemoveAll(placed => placed.Space.IsSame(zone));
                 driver.ViewOf(zone).Resync();
                 break;
             default:

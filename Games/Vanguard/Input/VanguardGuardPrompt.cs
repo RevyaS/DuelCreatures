@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using ArC.CardGames;
+using ArC.CardGames.Setup;
 using ArC.CardGames.Actions;
 using ArC.CardGames.Components;
 using ArC.CardGames.Predefined.Common;
@@ -27,13 +29,13 @@ public sealed class VanguardGuardPrompt(VanguardInput input)
 
     // The guard step being answered, and what's left of what the player staged in it
     OpenWindow? window;
-    readonly Queue<Func<Offered, Request>> staged = new();
+    readonly Queue<Func<ActionChoice, Request>> staged = new();
 
     VanguardPlayArea PlayArea => input.PlayArea;
 
-    public async Task<Request> Answer(Offered offered, OpenWindow open)
+    public async Task<Request> Answer(ActionChoice offered, OpenWindow open)
     {
-        if(!ReferenceEquals(window, open))
+        if(!window.IsSame(open))
         {
             window = open;
             staged.Clear();
@@ -41,19 +43,19 @@ public sealed class VanguardGuardPrompt(VanguardInput input)
             await Stage(offered, battle);
         }
 
-        return staged.TryDequeue(out var guard) ? guard(offered) : offered.Pass;
+        return staged.TryDequeue(out var guard) ? guard(offered) : offered.GetSingle<PassRequest>();
     }
 
-    private async Task Stage(Offered offered, VanguardBattle battle)
+    private async Task Stage(ActionChoice offered, VanguardBattle battle)
     {
         var attacked = battle.TargetSpaces.Where(circle => !circle.IsEmpty).ToList();
         var used = new HashSet<object>(ReferenceEqualityComparer.Instance);
         for(int i = 0; i < attacked.Count; i++)
         {
             var circle = attacked[i];
-            var guardians = offered.Of<CallGuardianRequest>().Where(call => ReferenceEquals(call.Protects, circle) && !used.Contains(call.Guardian))
+            var guardians = offered.WhereOf<CallGuardianRequest>(call => call.Protects.IsSame(circle) && !used.Contains(call.Guardian))
                 .Select(call => call.Guardian).ToList();
-            var interceptors = offered.Of<InterceptRequest>().Where(intercept => ReferenceEquals(intercept.Protects, circle) && !used.Contains(intercept.RearGuard))
+            var interceptors = offered.WhereOf<InterceptRequest>(intercept => intercept.Protects.IsSame(circle) && !used.Contains(intercept.RearGuard))
                 .Select(intercept => intercept.RearGuard).ToList();
             if(guardians.Count == 0 && interceptors.Count == 0) continue;
             var hint = attacked.Count == 1 ? Text.Guard : string.Format(Text.GuardOneOf, circle.Card!.Name, i + 1, attacked.Count);
@@ -62,14 +64,14 @@ public sealed class VanguardGuardPrompt(VanguardInput input)
             foreach(var rearGuard in intercepts)
             {
                 used.Add(rearGuard);
-                staged.Enqueue(now => now.One<InterceptRequest>(
-                    intercept => ReferenceEquals(intercept.RearGuard, rearGuard) && ReferenceEquals(intercept.Protects, circle), $"Intercepting with {rearGuard}"));
+                staged.Enqueue(now => now.GetSingle<InterceptRequest>(
+                    intercept => intercept.RearGuard.IsSame(rearGuard) && intercept.Protects.IsSame(circle)));
             }
             foreach(var card in picked)
             {
                 used.Add(card);
-                staged.Enqueue(now => now.One<CallGuardianRequest>(
-                    call => ReferenceEquals(call.Guardian, card) && ReferenceEquals(call.Protects, circle), $"Guarding with {card.Name}"));
+                staged.Enqueue(now => now.GetSingle<CallGuardianRequest>(
+                    call => call.Guardian.IsSame(card) && call.Protects.IsSame(circle)));
             }
         }
     }

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using ArC.CardGames;
 using ArC.CardGames.Components;
 using Godot;
 
@@ -89,7 +90,7 @@ public partial class CardList : Control, ICardDropTarget, ICollapsiblePrompt
     // else counts; over the panel, the panel's own drop area takes it back (OnCardReturned)
     public Control DropRegion => this;
 
-    public bool AcceptsCard(Card card) => BaseDroppable && IsVisibleInTree() && ReferenceEquals(draggedCard, card);
+    public bool AcceptsCard(Card card) => BaseDroppable && IsVisibleInTree() && draggedCard.IsSame(card);
 
     public void DropCard(Card card)
     {
