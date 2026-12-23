@@ -9,24 +9,8 @@ using Godot;
 public partial class CardLine : PanelContainer, ICardLocation
 {
     protected HBoxNodeContainer Container = null!;
-    protected IChildManagerComponent ContainerNodeManager => Container;    
-    // A plain Control: in the editor it can still be a script placeholder, so only the game casts it
-    protected Control DropArea = null!;
+    protected IChildManagerComponent ContainerNodeManager => Container;
     ColorRect BG = null!;
-
-    public int CardCount => Container.GetChildCount<CardContainer>();
-
-    private ComponentInputState inputState = ComponentInputState.None;
-    [Export]
-    public bool Droppable
-    {
-        get => inputState == ComponentInputState.Droppable;
-        set
-        {
-            SetState(ComponentInputState.Droppable, value);
-            Render();
-        }
-    }
 
     // Size of every card in the line; the line's height (and width, unless it overlaps) follows
     [Export(PropertyHint.Range, "0.05, 2.0, 0.01, or_greater")]
@@ -38,9 +22,6 @@ public partial class CardLine : PanelContainer, ICardLocation
     public float Spacing { get; set { field = value; Render(); } } = 0;
 
     [Export]
-    public bool Shrinks { get; set { field = value; Render(); } } = false;
-
-    [Export]
     public bool Draggable { get; set { field = value; Render(); } } = false;
 
     [Export]
@@ -48,6 +29,14 @@ public partial class CardLine : PanelContainer, ICardLocation
 
     [Export]
     public bool ShowBackground { get; set { field = value; Render(); } } = true;
+
+    /// <summary>Every card shows its back, whatever its facing in the game (e.g. a stock, an opponent's hand).</summary>
+    [Export]
+    public bool HideCards { get; set { field = value; Render(); } } = false;
+
+    // The height it keeps when empty: a card at CardScale, plus this (the margins around the card row)
+    [Export]
+    public float EmptyHeightPadding { get; set { field = value; Render(); } } = 4;
 
     // Rotates every card 180 degrees
     [Export]
@@ -78,26 +67,14 @@ public partial class CardLine : PanelContainer, ICardLocation
         Container.ChildExitingTree += OnContainerChildExiting;
         ContainerNodeManager.ApplyToChildren<CardContainer>(SubscribeContainer);
 
-        DropArea = GetNode<Control>($"%{nameof(DropArea)}");
-        if(!Engine.IsEditorHint()) ((DropArea)DropArea).CardDropped += OnCardDropped;
         BG = GetNode<ColorRect>($"%{nameof(BG)}");
 
         OnComponentsSet();
         Render();
     }
 
-    private void OnCardDropped(Card card)
-    {
-        CardDropped?.Invoke(card);
-    }
-
-    private void OnCardDragging(CardBaseComponent component)
-    {
-        CardDragging?.Invoke(component);
-    }
-
     // The line only talks to its containers; the containers (re)wire whichever
-    // card they currently hold, so cards can move between slots freely
+    // card they currently hold, so the line never tracks single cards
     private void OnContainerChildEntered(Node node)
     {
         if(node is CardContainer container)
@@ -112,8 +89,6 @@ public partial class CardLine : PanelContainer, ICardLocation
         if(node is CardContainer container)
         {
             container.CardAdded -= ApplyCardState;
-            container.CardDragging -= OnCardDragging;
-            container.CardDragCancelled -= OnCardDragCancelled;
             container.CardPressed -= OnCardPressed;
             container.CardLongPressed -= OnCardLongPressed;
         }
@@ -122,8 +97,6 @@ public partial class CardLine : PanelContainer, ICardLocation
     private void SubscribeContainer(CardContainer container)
     {
         container.CardAdded += ApplyCardState;
-        container.CardDragging += OnCardDragging;
-        container.CardDragCancelled += OnCardDragCancelled;
         container.CardPressed += OnCardPressed;
         container.CardLongPressed += OnCardLongPressed;
     }
@@ -154,6 +127,7 @@ public partial class CardLine : PanelContainer, ICardLocation
     // and on every render; don't put one-off "on add" rules here
     protected virtual void ConfigureCard(Card card)
     {
+        if(HideCards) card.IsFront = false;
     }
 
     protected virtual void OnComponentsSet()
@@ -169,7 +143,6 @@ public partial class CardLine : PanelContainer, ICardLocation
     protected virtual void RenderCore()
     {
         Container.Alignment = Alignment;
-        DropArea.Visible = Droppable;
         BG.Visible = ShowBackground;
 
         ContainerNodeManager.ApplyToChildren<CardContainer>(container =>
@@ -184,11 +157,7 @@ public partial class CardLine : PanelContainer, ICardLocation
         // After the containers are updated, since separation can depend on their sizes
         Container.RemoveThemeConstantOverride("separation");
         Container.AddThemeConstantOverride("separation", CalculateSeparation());
-
-        if(Shrinks)
-        {
-            ResetSize();
-        }
+        ZoneLayout.KeepCardHeight(this, CardScale, EmptyHeightPadding);
     }
 
     protected virtual int CalculateSeparation()
@@ -196,25 +165,9 @@ public partial class CardLine : PanelContainer, ICardLocation
         return Mathf.RoundToInt(Spacing * SizeConstants.CardDefaultSize.X * CardScale);
     }
 
-    private void SetState(ComponentInputState newState, bool value)
-    {
-        if(!value)
-        {
-            inputState = ComponentInputState.None;
-        } else
-        {
-            inputState = newState;
-        }
-    }
-
     private void OnCardLongPressed(Card card)
     {
         CardLongPressed?.Invoke(card);
-    }
-
-    private void OnCardDragCancelled(CardBaseComponent component)
-    {
-        CardDragCancelled?.Invoke(component);
     }
 
     private void OnCardPressed(Card card)
@@ -240,17 +193,6 @@ public partial class CardLine : PanelContainer, ICardLocation
         return last?.GetCardGlobalTransform() ?? CardPlacement.Centered(Container, CardScale);
     }
 
-    public Card? FindCard(Func<Card, bool> predicate)
-    {
-        return GetCards().FirstOrDefault(predicate);
-    }
-
-    public IEnumerable<Card> GetCards()
-    {
-        return Container.GetChildren<CardContainer>()
-            .Select(cont => cont.CurrentCard!);
-    }
-
     public IEnumerable<Card> GetNonEmptyCards()
     {
         return Container.GetChildren<CardContainer>()
@@ -258,14 +200,6 @@ public partial class CardLine : PanelContainer, ICardLocation
             .Select(cont => cont.CurrentCard!);
     }
 
-    public IEnumerable<Card> GetFaceUpCards()
-    {
-        return GetNonEmptyCards().Where(x => x.IsFront);
-    }
-
-    public event Action<CardBaseComponent>? CardDragging;
-    public event Action<CardBaseComponent>? CardDragCancelled;
-    public event Action<Card>? CardDropped;
     public event Action<Card>? CardPressed;
     public event Action<Card>? CardLongPressed;
 }

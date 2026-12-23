@@ -20,7 +20,6 @@ using Godot;
 /// </summary>
 public partial class VanguardInputProvider : InputProvider<VanguardGameSession, VanguardPlayArea, VanguardBoardView>
 {
-    SelectFromCardList SelectFromCardListComponent = null!;
     VanguardTriggerSelectScreen TriggerSelect = null!;
     VanguardGuardScreen GuardScreen = null!;
 
@@ -34,15 +33,12 @@ public partial class VanguardInputProvider : InputProvider<VanguardGameSession, 
     public override void _Ready()
     {
         base._Ready();
-        SelectFromCardListComponent = GetNode<SelectFromCardList>($"%{nameof(SelectFromCardListComponent)}");
         TriggerSelect = GetNode<VanguardTriggerSelectScreen>($"%{nameof(TriggerSelect)}");
         TriggerSelect.CardPressed += card => CardDetails.Show(new CardDetail(card));
         GuardScreen = GetNode<VanguardGuardScreen>($"%{nameof(GuardScreen)}");
         GuardScreen.CardPressed += card => CardDetails.Show(new CardDetail(card));
         if(CardTags is null) throw new InvalidOperationException($"{GetPath()}: set {nameof(CardTags)} (VanguardCardTags.tres)");
         CardTags.EnsureComplete();
-        // A card offered to pick (a heal, a soul blast, the mulligan): its details, to read before picking
-        SelectFromCardListComponent.CardPressed += node => CardDetails.Show(new CardDetail(node.CurrentCard));
     }
 
     // The hint is the player's play area's (each play area scene has one under its phase label)
@@ -50,7 +46,7 @@ public partial class VanguardInputProvider : InputProvider<VanguardGameSession, 
 
     protected override void OnShown(ArcDriver driver, VanguardGameSession session)
     {
-        Input = new(this, SelectFromCardListComponent, TriggerSelect, GuardScreen, CardTags);
+        Input = new(this, TriggerSelect, GuardScreen, CardTags);
         guard = new(Input);
         TriggerSelect.Attach(InputBoard, driver, Board);
         driver.LongPressed += OnLongPressed;

@@ -129,17 +129,7 @@ public partial class CardLineDynamicBound : CardLineDynamic, IZoneView, IBindabl
     /// <summary>How a card arriving from <paramref name="source"/> moves here: as the game's presentation says (<paramref name="move"/>) unless the zone says.</summary>
     protected virtual CardMove MoveFrom(ICardLocation? source, CardMove move) => move;
 
-    // The height it keeps when empty: a card at CardScale, plus this (the margins around the card row)
-    [Export]
-    public float EmptyHeightPadding { get; set { field = value; Render(); } } = 4;
-
-    protected override void RenderCore()
-    {
-        base.RenderCore();
-        ZoneLayout.KeepCardHeight(this, CardScale, EmptyHeightPadding);
-    }
-
-    // Runs whenever the line renders: keeps each card's facing (the base shows every card face up unless HideCards)
+    // Runs whenever the line renders: keeps each card's facing (HideCards hides them all)
     protected override void ConfigureCard(Card card)
     {
         card.IsFront = !HideCards && (card.CurrentCard is null || !facings.TryGetValue(card.CurrentCard, out var facing) || facing == Facing.UP);

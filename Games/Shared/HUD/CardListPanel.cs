@@ -68,14 +68,6 @@ public partial class CardListPanel : PanelContainer, ICollapsiblePrompt
         container.CardScale = CardScale;
     }
 
-    public void RemoveCard(Card card)
-    {
-        var targetContainer = CardContainerList.FirstChild<CardContainer>(x => ReferenceEquals(x.CurrentCard, card));
-        targetContainer.RemoveCard();
-        CardContainerList.RemoveChild(targetContainer);
-        targetContainer.QueueFree();
-    }
-
     public void Setup(string title, IEnumerable<CardBase> cardsToShow)
     {
         var cards = cardsToShow.ToList();
@@ -89,7 +81,7 @@ public partial class CardListPanel : PanelContainer, ICollapsiblePrompt
         }
     }
 
-    public void AddCard(Card card)
+    private void AddCard(Card card)
     {
         CardContainer container = new();
         ConfigureContainer(container);

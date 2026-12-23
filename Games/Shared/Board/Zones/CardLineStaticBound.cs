@@ -18,10 +18,6 @@ public partial class CardLineStaticBound : CardLineStatic, IZoneView, IBindable<
     /// <summary>Pressing a card lists the whole zone (ArcDriver.ZoneInspected).</summary>
     [Export] public bool Inspectable { get; set; }
 
-    /// <summary>Every card shows its back, whatever its facing in the game (e.g. a stock).</summary>
-    [Export]
-    public bool HideCards { get; set { field = value; Render(); } }
-
     /// <summary>The %CardCount label shows how many cards it holds.</summary>
     [Export]
     public bool ShowCount { get; set { field = value; Render(); } }
@@ -115,7 +111,6 @@ public partial class CardLineStaticBound : CardLineStatic, IZoneView, IBindable<
                         presentation.Leaving(leaving, this);
                         RemoveCard(leaving);
                     }
-                    Refresh();
                 });
                 break;
 
@@ -135,26 +130,15 @@ public partial class CardLineStaticBound : CardLineStatic, IZoneView, IBindable<
         presentation.Present(() => Presented?.Invoke(change.After));
     }
 
-    // The height it keeps when empty: a card at CardScale, plus this (the margins around the card row)
-    [Export]
-    public float EmptyHeightPadding { get; set { field = value; Render(); } } = 4;
-
     protected override void RenderCore()
     {
         base.RenderCore();
-        ZoneLayout.KeepCardHeight(this, CardScale, EmptyHeightPadding);
         count ??= GetNodeOrNull<Label>("%CardCount");
         if(count is not null)
         {
             count.Visible = ShowCount;
             count.Text = GetNonEmptyCards().Count().ToString();
         }
-    }
-
-    // Runs whenever the line renders: HideCards turns every card's back up (each card keeps its facing otherwise)
-    protected override void ConfigureCard(Card card)
-    {
-        if(HideCards) card.IsFront = false;
     }
 
     private static int IndexIn(ZoneSnapshot snapshot, CardBase card)
@@ -169,9 +153,7 @@ public partial class CardLineStaticBound : CardLineStatic, IZoneView, IBindable<
     private void Add(CardSnapshot card, int? index = null)
     {
         var node = ZonePresentation.CreateNode(card);
-        if(index is { } at) AddCard(node, at);
-        else AddCard(node);
-        // AddCard shows new cards face up; this zone shows the card's own facing
+        AddCard(node, index);
         node.IsFront = !HideCards && card.IsFaceUp;
         Turn(node, card.Orientation);
         Refresh();

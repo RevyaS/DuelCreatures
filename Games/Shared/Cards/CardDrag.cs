@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using Godot;
 
@@ -26,9 +25,6 @@ public static class CardDrag
     static ICardDropTarget? hovered;
 
     public static bool IsDragging => dragged is not null;
-
-    /// <summary>A drag finished: the card, and whether a target took it.</summary>
-    public static event Action<Card, bool>? Ended;
 
     public static void Register(ICardDropTarget target)
     {
@@ -78,7 +74,6 @@ public static class CardDrag
             card.CurrentlyDragged = false;
             card.NotifyDragCancelled();
         }
-        Ended?.Invoke(card, target is not null);
     }
 
     public static void Cancel()
@@ -92,7 +87,6 @@ public static class CardDrag
             card.CurrentlyDragged = false;
             card.NotifyDragCancelled();
         }
-        Ended?.Invoke(card, false);
     }
 
     // The topmost (latest in the tree) visible target under the pointer that takes the card

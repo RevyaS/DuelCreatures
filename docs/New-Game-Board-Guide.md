@@ -279,7 +279,6 @@ Then copy `Games/Vanguard/Input/` (or `Games/YuGiOh/Input/`) for the strategies:
    - **For the strategies:** a `BoardButtonView` per `BoardButton` they offer (set
 	 `HideWhenUnavailable` to share a spot), and an `InputHintLabel` (Vanguard's is in the player's play area,
 	 under its phase label).
-   - **Prompts:** `SelectFromCardList`, plus `SelectCards` for hand-drag picks.
    - **Details:** the details scene (step 6).
 
 ## 8. Session scene
@@ -340,11 +339,9 @@ These were found by building Vanguard after YuGiOh. They're ordered by how much 
 
 ### Worth deciding
 
-10. **Two hand-pick UIs (decided: keep both):** `SelectCardsComponent` (drag hand cards into a panel, Vanguard's
-	mulligan) and `SelectFromCardList` (tap cards in a list, then Confirm).
-11. **`TurnLabel` vs `PhaseLabel.OnlyOnItsAreasTurn`** say the same thing in two ways; YuGiOh still uses
+10. **`TurnLabel` vs `PhaseLabel.OnlyOnItsAreasTurn`** say the same thing in two ways; YuGiOh still uses
 	`TurnLabel`.
-12. **Card details placement** differs (in the HUD for YuGiOh, an overlay for Vanguard). It's a layout choice, but
+11. **Card details placement** differs (in the HUD for YuGiOh, an overlay for Vanguard). It's a layout choice, but
 	`CardDetailsOverlay` could be the default so a game needs no decision.
 
 ### Done since

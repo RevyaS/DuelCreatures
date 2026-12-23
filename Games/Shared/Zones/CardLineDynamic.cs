@@ -6,9 +6,6 @@ using Godot;
 [Tool]
 public partial class CardLineDynamic : CardLine
 {
-    [Export]
-    public bool HideCards { get; set { field = value; Render(); } } = false;
-
     public override void _Notification(int what)
     {
         if(what == NotificationResized)
@@ -52,11 +49,6 @@ public partial class CardLineDynamic : CardLine
         return Size.X - padding;
     }
 
-    protected override void ConfigureCard(Card card)
-    {
-        card.IsFront = !HideCards;
-    }
-
     public void AddCard(Card card)
     {
         CardContainer cardContainer = new();
@@ -65,61 +57,29 @@ public partial class CardLineDynamic : CardLine
         Render();
     }
 
-
-    public void RemoveCard(Card card)
-    {
-        ContainerNodeManager.ApplyToChildren<CardContainer>((child) =>
-        {
-            if(ReferenceEquals(child.CurrentCard, card))
-            {
-                RemoveCardContainer(child);
-            }
-        });
-
-        Render();
-    }
-
+    /// <summary>Removes <paramref name="card"/> with its slot, and frees both.</summary>
     public void RemoveCard(CardBase card)
     {
         ContainerNodeManager.ApplyToChildren<CardContainer>((child) =>
         {
             if(ReferenceEquals(child.CurrentCard?.CurrentCard, card))
             {
-                RemoveCardContainer(child);
+                RemoveSlot(child);
             }
         });
 
         Render();
     }
 
-    // Detaches the card (still alive, so it can be moved elsewhere) and frees its slot
-    private void RemoveCardContainer(CardContainer container)
+    private void RemoveSlot(CardContainer slot)
     {
-        container.RemoveCard();
-        Container.RemoveChild(container);
-        container.QueueFree();
+        Container.RemoveChild(slot);
+        slot.QueueFree();
     }
 
     public void ClearCards()
     {
-        ContainerNodeManager.ApplyToChildren<CardContainer>((child) =>
-        {
-            Container.RemoveChild(child);
-            child.QueueFree();
-        });
-        
+        ContainerNodeManager.ApplyToChildren<CardContainer>(RemoveSlot);
         Render();
-    }
-
-    public bool HasCardContainer(Func<Card?, bool> predicate)
-    {
-        return Container.GetChildren<CardContainer>()
-            .Select(cont => cont.CurrentCard)
-            .Any(predicate);
-    }
-
-    public bool HasCard(Func<CardContainer, bool> predicate)
-    {
-        return ContainerNodeManager.HasChild(predicate);
     }
 }
