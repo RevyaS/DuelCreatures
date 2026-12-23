@@ -243,6 +243,8 @@ These are scripts placed in the scenes. Binding finds them; nothing wires them b
   the opponent's (a bot's too), from the `AttackRequest` until its battle (`VanguardBattle`, `YuGiOhBattle`) is published, once over. A YuGiOh direct attack points at the
   defender's hand.
 - `PhaseLabel.OnlyOnItsAreasTurn` inside a play area shows the phase only on the side whose turn it is.
+- A phase reads as its type's name in words, without the game's name (`PhaseNames`). The game's name comes from its session:
+  `MyGameSession`'s `MyMainPhase` is "Main Phase".
 
 ## 5. Watch it before playing it
 
@@ -401,10 +403,7 @@ Known gaps, left for later. Take an item out once it's done.
 
 What doesn't follow the component rules yet, in the order to do it.
 
-1. **`GameOverDialog` has logic:** it works out the tickets won and saves them. It should only show a result it's given.
-2. **`PhaseLabel` knows the games:** it takes their names off the phase's by a fixed list without Weiss Schwarz, which
-   therefore shows "Weiss Schwarz Main Phase". The game should give its phases' names.
-3. **Names that say another kind of component:** `StatView` isn't a View, while `InputScreen` and `CardSelectScreen` are
+1. **Names that say another kind of component:** `StatView` isn't a View, while `InputScreen` and `CardSelectScreen` are
    Views, not Screens.
 
 Not reviewed yet: tool component logic, component strategies, input strategies, animations and sound effects.

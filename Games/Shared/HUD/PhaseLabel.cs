@@ -1,6 +1,4 @@
 using System;
-using System.Text.RegularExpressions;
-using ArC.CardGames;
 using ArC.CardGames.Rules;
 using ArC.CardGames.Setup;
 using Godot;
@@ -31,7 +29,7 @@ public partial class PhaseLabel : Label, IBindable<GameSession>
         subscription?.Dispose();
         subscription = session.EventBus.Subscribe<PhaseStartedEvent>(started =>
         {
-            var text = Describe(started.Phase);
+            var text = PhaseNames.Of(started.Phase, session);
             var shown = owner is null || ReferenceEquals(started.TurnPlayer, owner);
             presentation.Present(() =>
             {
@@ -55,12 +53,5 @@ public partial class PhaseLabel : Label, IBindable<GameSession>
     {
         subscription?.Dispose();
         subscription = null;
-    }
-
-    // "YuGiOhMainPhase1" -> "Main Phase 1": the type's name in words, without the game's prefix
-    public static string Describe(IPhase phase)
-    {
-        var words = Regex.Replace(phase.GetType().Name, "(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Za-z])(?=[0-9])", " ");
-        return Regex.Replace(words, "^(Yu Gi Oh|Vanguard|Hololive) ", "");
     }
 }

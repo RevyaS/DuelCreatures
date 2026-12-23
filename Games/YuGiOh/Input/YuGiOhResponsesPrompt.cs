@@ -97,7 +97,7 @@ public sealed class YuGiOhResponsesPrompt(YuGiOhInput input)
             return string.Format(Text.AttackDeclared, Whose(attack.Player), attack.Attacker.Card.Name, target);
         }
         var session = input.Session;
-        return string.Format(Text.PhaseEnding, Whose(session.CurrentPlayer), PhaseLabel.Describe(session.CurrentPhase));
+        return string.Format(Text.PhaseEnding, Whose(session.CurrentPlayer), PhaseNames.Of(session.CurrentPhase, session));
     }
 
     private bool IsMine(PlayerProfile player) => ReferenceEquals(input.Session.PlayAreaOf(player), input.PlayArea);

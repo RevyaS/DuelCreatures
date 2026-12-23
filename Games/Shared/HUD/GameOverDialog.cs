@@ -3,27 +3,26 @@ using System.Collections.Generic;
 using Godot;
 
 /// <summary>
-/// Shown when a game ends: who won, the tickets gained (saved to the profile, if one is open), and what to do next:
-/// play again, pick another deck, or go back to the main menu. The game's session says how to play again and which decks
+/// Shown when a game ends: who won, the tickets gained, and what to do next: play again, pick another deck, or go back to the main menu. The game's session says how to play again and which decks
 /// it offers (<see cref="Initialize"/>).
 /// </summary>
 public partial class GameOverDialog : PanelContainer
 {
     Button PlayNextGame = null!, ChangeDeck = null!, MainMenu = null!;
     GUIManager GUIManager = null!;
-    DataManager DataManager = null!;
     Label Result = null!, TicketGained = null!;
     Action playNextGame = () => {};
     Func<IEnumerable<ChoiceDialog.Choice>> deckChoices = () => [];
 
     [Export] public string WinText { get; set; } = "You Win!";
     [Export] public string LoseText { get; set; } = "You Lose :(";
+    /// <summary>{0}: how many tickets were gained.</summary>
+    [Export] public string TicketsText { get; set; } = "Tickets: {0}";
     [Export] public string SelectDeckTitle { get; set; } = "Select Deck";
 
     public override void _Ready()
     {
         GUIManager = GUIManager.Get(this);
-        DataManager = DataManager.Get(this);
 
         Result = GetNode<Label>($"%{nameof(Result)}");
         TicketGained = GetNode<Label>($"%{nameof(TicketGained)}");
@@ -44,21 +43,11 @@ public partial class GameOverDialog : PanelContainer
         this.deckChoices = deckChoices;
     }
 
-    /// <summary>Shows the result; <paramref name="damageDealt"/> counts towards the tickets of a lost game.</summary>
-    public void Set(bool playerWins, int damageDealt)
+    /// <summary>Shows the result; without <paramref name="ticketsGained"/> (no profile to give them to) no tickets are mentioned.</summary>
+    public void Set(bool playerWins, int? ticketsGained)
     {
         Result.Text = playerWins ? WinText : LoseText;
-
-        if(DataManager.Profiles.Current is not null)
-        {
-            var reward = playerWins ? Rewards.WIN_GAME_TICKETS : Rewards.LOSE_TICKETS_PER_DAMAGE * damageDealt;
-            TicketGained.Text = $"Tickets: {reward}";
-            TicketGained.Show();
-            DataManager.Profiles.AddTickets(reward);
-        }
-        else
-        {
-            TicketGained.Hide();
-        }
+        TicketGained.Visible = ticketsGained is not null;
+        TicketGained.Text = string.Format(TicketsText, ticketsGained);
     }
 }

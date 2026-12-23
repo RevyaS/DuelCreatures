@@ -8,7 +8,8 @@ using Godot;
 
 /// <summary>
 /// The root of a game's session scene: builds the game with the human player (%InputProviderComponent) as player 1,
-/// starts it, shows it, plays it to the end, then shows the result in %GameOverDialog (inside %HUD). A game says only
+/// starts it, shows it, plays it to the end, gives the profile in use its tickets, then shows the result in
+/// %GameOverDialog (inside %HUD). A game says only
 /// who plays (<see cref="Build"/>: the decks, the opponent, the logger) and how to play again
 /// (<see cref="PlayNextGame"/>, <see cref="DeckChoices"/>).
 /// </summary>
@@ -69,7 +70,16 @@ public abstract partial class GameSessionView<TSession, TServices, TPlayArea, TB
         var winner = session.Winner();
         var playerWins = winner is not null && ReferenceEquals(session.PlayAreaOf(winner), InputProviderComponent.PlayArea);
         GD.Print(playerWins ? "You won" : "You lose", ". Result ", session.Actions.End.Result);
-        GameOverDialog.Set(playerWins, DamageDealt(session, services));
+        GameOverDialog.Set(playerWins, GiveTickets(Rewards.TicketsFor(playerWins, DamageDealt(session, services))));
         HUD.Show();
+    }
+
+    // Saved to the profile in use; null when none is
+    private int? GiveTickets(int tickets)
+    {
+        var profiles = DataManager.Get(this).Profiles;
+        if(profiles.Current is null) return null;
+        profiles.AddTickets(tickets);
+        return tickets;
     }
 }
