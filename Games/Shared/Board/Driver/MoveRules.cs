@@ -77,6 +77,8 @@ public sealed class MoveRules
 
     public CardMove MoveFor(IMoveReason reason, ICardSpace from, ICardSpace to)
     {
+        // A card going from the deck to a hand is drawn, whatever the reason it moved
+        if(from is Deck && to is Hand) return CardMoves.DeckToHand;
         foreach(var (reasonType, fromType, toType, between) in animationsBetween)
         {
             if(reasonType.IsInstanceOfType(reason) && fromType.IsInstanceOfType(from) && toType.IsInstanceOfType(to)) return between;

@@ -17,8 +17,8 @@ public abstract partial class BoardView<TSession, TPlayArea> : Control, IProvide
     // Everything that wants a sound raises it here (see PresentationConfig for which sides play)
     public SfxBus Sfx { get; } = new();
 
-    HandZone PlayerHand = null!;
-    HandZone OppHand = null!;
+    ZoneView PlayerHand = null!;
+    ZoneView OppHand = null!;
 
     TSession? session;
     PresentationContext? presentation;
@@ -34,8 +34,8 @@ public abstract partial class BoardView<TSession, TPlayArea> : Control, IProvide
 
     public override void _Ready()
     {
-        PlayerHand = GetNode<HandZone>($"%{nameof(PlayerHand)}");
-        OppHand = GetNode<HandZone>($"%{nameof(OppHand)}");
+        PlayerHand = GetNode<ZoneView>($"%{nameof(PlayerHand)}");
+        OppHand = GetNode<ZoneView>($"%{nameof(OppHand)}");
         // The shared sounds' streams; a game registers its own after this (BoardView._Ready first)
         CommonSfx.Register();
         // The game's own timings and sounds, after the common ones (it may replace them)

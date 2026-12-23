@@ -99,12 +99,15 @@ Copy `Games/YuGiOh/Board/YuGiOhPlayAreaComponent.tscn` or `Games/Vanguard/Board/
 |------|-------|-------|
 | One card, never sideways (trigger zone, spell & trap zone) | `CardSlot` | Sideways is a loud error, on purpose |
 | One card that can lie sideways (unit circle, monster zone) | `CardBox` | Square, so resting doesn't change the layout |
-| A row of a fixed number of slots (damage zone, guardian circle, banish row) | `CardLineStaticBound` | `MaxCards` slots, cards may rest; `Inspectable` lists it on press |
-| A row of any number of cards (a life pile) | `CardLineDynamicBound` | Overlaps when full, cards never rest; `HideCards` |
-| A hand | `HandZone` | A `CardLineDynamicBound` that draws from the deck; `HideCards` for the opponent's; usually on the board, not in the area |
+| A row of cards (hand, damage zone, back stage, life, stock) | `ZoneView` | Cards may rest; `Inspectable` lists it on press. A hand usually goes on the board, not in the area |
 | A pile (deck, drop zone, graveyard) | `StackZone` | `HideCards` for a deck, `ShowCount`, `Inspectable` |
 
-- **`Bound` at the end of a name** means the ArC version of a layout-only component (`CardLineStatic`, `CardLineDynamic`).
+- **A `ZoneView`'s layout is on its `Cards` child** (turn on *Editable Children*): `CardScale`, `Spacing`, `Alignment`,
+  `HideCards`, `ShowCount`, `MaxCards`. `MaxCards` 0 takes any number, overlapping them to fit the zone's width, so give
+  the zone a width. A number always keeps the room of that many; a zone still holding more when a phase starts is
+  reported as an error, so set it only when the game's rules have that limit.
+- **Only ArC changes a `ZoneView`'s cards.** A prompt shows cards that aren't there yet with `Preview`, until `Resync`.
+  For cards that aren't in an ArC zone use `CardDisplay` (`Games/Shared/Zones/`): the same row, showing what `Show` is given.
 - **A zone that needs its own look** subclasses one of these (`UnitCircleZone : CardBox`, circle art under the card).
 - **The scene's root has `PlayAreaView`** (`Games/Shared/Board/PlayAreaView.cs`; any Control root, e.g. a
   MarginContainer). Vanguard's subclass, `VanguardPlayAreaView`, also flips its circles' icons.

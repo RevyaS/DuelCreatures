@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using ArC.CardGames.Components;
 using ArC.CardGames.Flow;
 using ArC.CardGames.Predefined.Common;
+using ArC.CardGames.Rules;
 using Godot;
 
 /// <summary>
@@ -175,6 +176,7 @@ public sealed class ArcDriver : IDisposable
         subscriptions.Add(eventBus.Subscribe<CardsMoved>(OnCardsMoved));
         subscriptions.Add(eventBus.Subscribe<CardTurned>(OnCardTurned));
         subscriptions.Add(eventBus.Subscribe<DeckShuffledEvent>(shuffled => OnDeckShuffled(shuffled.Deck)));
+        subscriptions.Add(eventBus.Subscribe<PhaseStartedEvent>(_ => CheckCapacities()));
         if(OS.IsDebugBuild())
         {
             eventBus.Settled += OnSettled;
@@ -219,6 +221,17 @@ public sealed class ArcDriver : IDisposable
         if(shown.Find(deck) is { } entry)
         {
             Apply(entry, new ZoneShuffled(ZoneSnapshot.Of(deck)));
+        }
+    }
+
+    // Checked as a phase starts, not on every move: a zone may hold more for a moment (a member bloomed onto, a clock
+    // about to level up). Reported, not thrown, so the game goes on
+    private void CheckCapacities()
+    {
+        foreach(var (zone, entry) in shown.ByZone)
+        {
+            var count = ZoneSnapshot.Of(zone).Count;
+            if(count > entry.View.Capacity) GD.PushError($"{nameof(ArcDriver)}: {ZoneDesync.NameOf(entry.View)} has room for {entry.View.Capacity} cards, its zone holds {count}: raise its MaxCards, or 0 for no limit");
         }
     }
 

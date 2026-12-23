@@ -9,7 +9,7 @@ using Godot;
 /// <summary>A view matched to a zone by name that isn't a zone view (IZoneView), so nothing would show the zone.</summary>
 public sealed record NotAZoneView(string Path, string Name, Type ViewType) : BindingProblem(Path, Name)
 {
-    public override string Describe() => $"the {ViewType.Name} matches a zone but isn't a zone view; use a zone scene (CardSlot, CardBox, CardLineStaticBound, CardLineDynamicBound, HandZone, StackZone)";
+    public override string Describe() => $"the {ViewType.Name} matches a zone but isn't a zone view; use a zone scene (CardSlot, CardBox, ZoneView, StackZone)";
 }
 
 /// <summary>A zone bound to two views.</summary>

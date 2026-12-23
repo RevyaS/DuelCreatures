@@ -4,20 +4,47 @@ using System.Linq;
 using ArC.CardGames.Components;
 using DuelCreatures.Data;
 using Godot;
+using Orientation = ArC.CardGames.Components.Orientation;
 
+/// <summary>
+/// A row of cards, layout only: whoever holds it (a <see cref="CardHolder"/>) says which cards. With <see cref="MaxCards"/>
+/// it always takes the room of that many cards, and <see cref="Alignment"/> places the cards within it; without, it takes
+/// any number, overlapping them when they don't fit its width.
+/// </summary>
 [Tool]
 public partial class CardLine : PanelContainer, ICardLocation
 {
-    protected HBoxNodeContainer Container = null!;
-    protected IChildManagerComponent ContainerNodeManager => Container;
-    ColorRect BG = null!;
+    // Found again when missing: a C# rebuild in the editor resets the fields of a node that is already ready
+    HBoxNodeContainer? container;
+    ColorRect? bg;
+    Label? cardCount;
+    HBoxNodeContainer Container => container ??= GetNode<HBoxNodeContainer>("%Container");
+    ColorRect BG => bg ??= GetNode<ColorRect>("%BG");
+    Label CardCount => cardCount ??= GetNode<Label>("%CardCount");
+
+    List<CardContainer> Slots => Container.GetChildren<CardContainer>().ToList();
+
+    /// <summary>
+    /// How many cards it has room for; 0 is no limit. One more shows for a moment without harm (a bloomed member arrives
+    /// before the one it bloomed from leaves), widening the line until a card leaves.
+    /// </summary>
+    [Export(PropertyHint.Range, "0, 20, 1, or_greater")]
+    public int MaxCards { get; set { field = value; Render(); } } = 0;
+
+    /// <summary>With MaxCards: the room is that of MaxCards sideways (rested) cards, so turning cards never widens the line.</summary>
+    [Export]
+    public bool RoomForRested { get; set { field = value; Render(); } }
+
+    /// <summary>Shows how many cards it holds, over them.</summary>
+    [Export]
+    public bool ShowCount { get; set { field = value; Render(); } }
 
     // Size of every card in the line; the line's height (and width, unless it overlaps) follows
     [Export(PropertyHint.Range, "0.05, 2.0, 0.01, or_greater")]
     public float CardScale { get; set { field = value; Render(); } } = SizeConstants.DefaultCardScale;
 
     // Gap between cards as a fraction of a card's width, so it follows CardScale
-    // (e.g. -0.37 overlaps each card by 37%). Lines that overlap to fit start from this.
+    // (e.g. -0.37 overlaps each card by 37%). A line without MaxCards starts from this and overlaps more when it must.
     [Export(PropertyHint.Range, "-0.95, 1.0, 0.01, or_greater")]
     public float Spacing { get; set { field = value; Render(); } } = 0;
 
@@ -62,15 +89,60 @@ public partial class CardLine : PanelContainer, ICardLocation
 
     public override void _Ready()
     {
-        Container = GetNode<HBoxNodeContainer>($"%{nameof(Container)}");
+        // The scene's sample cards are only for the editor
+        if(!Engine.IsEditorHint()) foreach(var sample in Slots) RemoveSlot(sample);
+
         Container.ChildEnteredTree += OnContainerChildEntered;
         Container.ChildExitingTree += OnContainerChildExiting;
-        ContainerNodeManager.ApplyToChildren<CardContainer>(SubscribeContainer);
-
-        BG = GetNode<ColorRect>($"%{nameof(BG)}");
-
-        OnComponentsSet();
+        foreach(var slot in Slots) SubscribeContainer(slot);
         Render();
+    }
+
+    // The overlap depends on the width
+    public override void _Notification(int what)
+    {
+        if(what == NotificationResized && MaxCards == 0) Render();
+    }
+
+    /// <summary>Adds <paramref name="card"/> at <paramref name="index"/>, the cards from there on moving one place right; after the others without an index.</summary>
+    public void AddCard(Card card, int? index = null)
+    {
+        var count = Container.GetChildCount();
+        var slot = new CardContainer();
+        Container.AddChild(slot);
+        slot.AddCard(card);
+        Container.MoveChild(slot, Math.Clamp(index ?? count, 0, count));
+        Render();
+    }
+
+    /// <summary>Removes <paramref name="card"/> and frees its node; the cards after it close the gap.</summary>
+    public void RemoveCard(CardBase card)
+    {
+        RemoveSlot(Slots.FirstOrDefault(slot => slot.HasCard && ReferenceEquals(slot.CurrentCard!.CurrentCard, card))
+            ?? throw new InvalidOperationException($"{GetPath()} doesn't hold {card.Name}"));
+        Render();
+    }
+
+    public void ClearCards()
+    {
+        foreach(var slot in Slots) RemoveSlot(slot);
+        Render();
+    }
+
+    /// <summary>How <paramref name="card"/> is turned: standing or sideways (e.g. a rested member).</summary>
+    public Orientation OrientationOf(Card card) => SlotOf(card).CardOrientation;
+
+    /// <summary>Stands <paramref name="card"/> up or lays it sideways; its slot widens to fit it.</summary>
+    public void Turn(Card card, Orientation orientation) => SlotOf(card).ChangeOrientation(orientation);
+
+    private CardContainer SlotOf(Card card)
+        => Slots.FirstOrDefault(slot => ReferenceEquals(slot.CurrentCard, card))
+            ?? throw new InvalidOperationException($"{GetPath()} doesn't hold {card.Name}");
+
+    private void RemoveSlot(CardContainer slot)
+    {
+        Container.RemoveChild(slot);
+        slot.QueueFree();
     }
 
     // The line only talks to its containers; the containers (re)wire whichever
@@ -114,7 +186,7 @@ public partial class CardLine : PanelContainer, ICardLocation
     // and on every render
     private void ApplyCardState(Card card)
     {
-        ConfigureCard(card);
+        if(HideCards) card.IsFront = false;
         if(CanDragCard is not null && !CanDragCard(card))
         {
             card.Draggable = false;
@@ -123,46 +195,72 @@ public partial class CardLine : PanelContainer, ICardLocation
         DecorateCard?.Invoke(card);
     }
 
-    // Line-wide card state that isn't a slot property. Runs when a card arrives
-    // and on every render; don't put one-off "on add" rules here
-    protected virtual void ConfigureCard(Card card)
-    {
-        if(HideCards) card.IsFront = false;
-    }
-
-    protected virtual void OnComponentsSet()
-    {
-    }
-
-    protected void Render()
+    private void Render()
     {
         if(!IsInsideTree() || !IsNodeReady()) return;
-        RenderCore();
-    }
 
-    protected virtual void RenderCore()
-    {
         Container.Alignment = Alignment;
         BG.Visible = ShowBackground;
 
-        ContainerNodeManager.ApplyToChildren<CardContainer>(container =>
+        var slots = Slots;
+        for(int i = 0; i < slots.Count; i++)
         {
-            ConfigureContainer(container);
-            if(container.CurrentCard is not null)
-            {
-                ApplyCardState(container.CurrentCard);
-            }
-        });
+            ConfigureContainer(slots[i]);
+            if(slots[i].CurrentCard is { } card) ApplyCardState(card);
+            // The editor's sample cards show the room there is
+            if(Engine.IsEditorHint()) slots[i].Visible = MaxCards == 0 || i < MaxCards;
+        }
+
+        CardCount.Visible = ShowCount;
+        CardCount.Text = slots.Count(slot => slot.HasCard).ToString();
 
         // After the containers are updated, since separation can depend on their sizes
         Container.RemoveThemeConstantOverride("separation");
-        Container.AddThemeConstantOverride("separation", CalculateSeparation());
+        Container.AddThemeConstantOverride("separation", CalculateSeparation(slots));
+        ReserveRoom();
         ZoneLayout.KeepCardHeight(this, CardScale, EmptyHeightPadding);
     }
 
-    protected virtual int CalculateSeparation()
+    // The space between cards that fit, as Spacing says
+    int NominalSeparation => Mathf.RoundToInt(Spacing * SizeConstants.CardDefaultSize.X * CardScale);
+
+    // Without MaxCards, cards that don't fit overlap, so the first sits at the line's left edge and the last at its right edge
+    private int CalculateSeparation(List<CardContainer> slots)
     {
-        return Mathf.RoundToInt(Spacing * SizeConstants.CardDefaultSize.X * CardScale);
+        if(MaxCards > 0 || slots.Count < 2) return NominalSeparation;
+
+        // Panel and margin padding around the card row. GetMinimumSize, not GetCombinedMinimumSize: the combined one
+        // includes custom_minimum_size, which would count the free space as padding, so the cards would never overlap
+        // and the line would grow with every card instead
+        var padding = GetMinimumSize().X - Container.GetCombinedMinimumSize().X;
+        var availableWidth = Size.X - padding;
+        if(availableWidth <= 0) return NominalSeparation;
+
+        var cardWidths = slots.Select(slot => slot.GetCombinedMinimumSize().X).ToList();
+        var totalCardWidth = cardWidths.Sum();
+        var gaps = slots.Count - 1;
+        if(totalCardWidth + NominalSeparation * gaps <= availableWidth) return NominalSeparation;
+
+        // Keep at least a sliver of each card visible
+        var minSeparation = 1 - Mathf.FloorToInt(cardWidths.Min());
+        return Mathf.Max(Mathf.FloorToInt((availableWidth - totalCardWidth) / gaps), minSeparation);
+    }
+
+    // A standing card's place in the row, in whole pixels like CardContainer's
+    Vector2 SlotSize => (SizeConstants.CardDefaultSize * CardScale).Round();
+
+    // With MaxCards the row is always as wide as that many cards, so the line's size doesn't change as it fills
+    private void ReserveRoom()
+    {
+        if(MaxCards == 0)
+        {
+            Container.CustomMinimumSize = Vector2.Zero;
+            return;
+        }
+        // A sideways card is as wide as a card is tall; the row stays a standing card tall
+        var each = RoomForRested ? Mathf.Max(SlotSize.X, SlotSize.Y) : SlotSize.X;
+        var width = MaxCards * each + (MaxCards - 1) * NominalSeparation;
+        Container.CustomMinimumSize = new Vector2(Mathf.Max(width, SlotSize.X), SlotSize.Y);
     }
 
     private void OnCardLongPressed(Card card)
@@ -187,15 +285,30 @@ public partial class CardLine : PanelContainer, ICardLocation
     }
 
     // Where the next card added to this line would sit
-    protected virtual Transform2D GetNextSlotTransform()
+    private Transform2D GetNextSlotTransform()
     {
-        var last = Container.GetChildren<CardContainer>().LastOrDefault();
-        return last?.GetCardGlobalTransform() ?? CardPlacement.Centered(Container, CardScale);
+        var slots = Slots;
+        if(MaxCards == 0 || slots.Count >= MaxCards)
+        {
+            return slots.LastOrDefault()?.GetCardGlobalTransform() ?? CardPlacement.Centered(Container, CardScale);
+        }
+
+        // The cards there are plus the next one, placed by Alignment
+        var free = Container.Size.X - ((slots.Count + 1) * SlotSize.X + slots.Count * NominalSeparation);
+        var start = Alignment switch
+        {
+            BoxContainer.AlignmentMode.Center => free / 2,
+            BoxContainer.AlignmentMode.End => free,
+            _ => 0
+        };
+        var x = start + slots.Count * (SlotSize.X + NominalSeparation);
+        return CardPlacement.Centered(Container.GetGlobalTransform() * new Transform2D(0, new Vector2(x, 0)),
+            new Vector2(SlotSize.X, Container.Size.Y), CardScale, FlippedAppearance ? Mathf.Pi : 0);
     }
 
     public IEnumerable<Card> GetNonEmptyCards()
     {
-        return Container.GetChildren<CardContainer>()
+        return Slots
             .Where(cont => cont.HasCard)
             .Select(cont => cont.CurrentCard!);
     }

@@ -13,26 +13,12 @@ public static class CardMotion
     public static void PresentArrival(this PresentationContext? context, CardBase card, CardMove move,
         ICardLocation destination, ICardLocation? fallbackSource, Action place, bool? faceUp = null)
     {
-        context.PresentArrival(card, _ => move, destination, fallbackSource, place, faceUp);
-    }
-
-    // Same, picking the move (and so its timing) from where the card comes from
-    public static void PresentArrival(this PresentationContext? context, CardBase card, Func<ICardLocation?, CardMove> pickMove,
-        ICardLocation destination, ICardLocation? fallbackSource, Action place, bool? faceUp = null)
-    {
         if(context is null)
         {
             place();
             return;
         }
-        context.Present(() => ArriveAsync(context, card, pickMove, destination, fallbackSource, place, faceUp));
-    }
-
-    // For use inside a step that's already playing (no extra queueing)
-    public static Task ArriveAsync(this PresentationContext context, CardBase card, CardMove move,
-        ICardLocation destination, ICardLocation? fallbackSource, Action place, bool? faceUp = null)
-    {
-        return ArriveAsync(context, card, _ => move, destination, fallbackSource, place, faceUp);
+        context.Present(() => ArriveAsync(context, card, move, destination, fallbackSource, place, faceUp));
     }
 
     // Call inside a removal step, right before a location removes its node for `card`
@@ -41,7 +27,7 @@ public static class CardMotion
         context?.Presenter.Sightings.Leaving(card, location);
     }
 
-    private static async Task ArriveAsync(PresentationContext context, CardBase card, Func<ICardLocation?, CardMove> pickMove,
+    private static async Task ArriveAsync(PresentationContext context, CardBase card, CardMove move,
         ICardLocation destination, ICardLocation? fallbackSource, Action place, bool? faceUp)
     {
         var presenter = context.Presenter;
@@ -72,7 +58,6 @@ public static class CardMotion
         SetHidden(node, true);
         SetHidden(sourceNode, true);
 
-        var move = pickMove(source);
         var transition = PresentationConfig.TimingOf(move);
         // A pile shows only its top card, so a card arriving under it (or leaving from under it) has no node: the
         // zones' own sleeve, so a face-down flight shows the side's sleeve, not the default one

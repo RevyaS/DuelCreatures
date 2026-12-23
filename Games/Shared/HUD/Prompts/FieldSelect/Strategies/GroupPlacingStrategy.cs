@@ -46,16 +46,10 @@ public sealed class GroupPlacingStrategy<TCard>(Choosing<TCard> question, ICardS
     // The zone as it is with the placed cards after its own, until the board is resynced
     private void Preview()
     {
-        var zoneView = driver.ViewOf(space);
-        var view = zoneView as CardLineStatic
-            ?? throw new NotSupportedException($"{((Node)zoneView).Name} can't preview placed cards: show its zone with a {nameof(CardLineStaticBound)}");
-        zoneView.Resync();
-        foreach(var card in Picked.Picks)
-        {
-            var node = CardScenes.Create(card);
-            node.IsFront = true;
-            view.AddCard(node);
-        }
+        var shown = driver.ViewOf(space);
+        var view = shown as ZoneView
+            ?? throw new NotSupportedException($"{((Node)shown).Name} can't preview placed cards: show its zone with a {nameof(ZoneView)}");
+        view.Preview(Picked.Picks);
     }
 
     // The board shows the game again: the cards arrive as moves once answered

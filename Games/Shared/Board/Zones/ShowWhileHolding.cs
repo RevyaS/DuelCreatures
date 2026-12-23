@@ -3,7 +3,7 @@ using System.Linq;
 using Godot;
 
 /// <summary>
-/// Put under a zone view (CardSlot, CardLineStaticBound, ...): the zone shows only while it holds cards, e.g. a check zone or a
+/// Put under a zone view (CardSlot, ZoneView, ...): the zone shows only while it holds cards, e.g. a check zone or a
 /// damage zone that is needed only during its step. While empty it is see-through and lets clicks through, but keeps its
 /// size and place, so cards still fly to the right spot.
 /// </summary>

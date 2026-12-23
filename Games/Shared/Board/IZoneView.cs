@@ -6,7 +6,7 @@ using ArC.CardGames.Components;
 /// <summary>
 /// A node showing one zone of a game. Binding (IBindable of the zone kinds it can show) gives it its zone and shows its
 /// content; afterwards it only changes through <see cref="Apply"/>. The zone scenes: CardSlot and CardBox (one card),
-/// CardLineStaticBound, CardLineDynamicBound (HandZone is one) and StackZone (several).
+/// ZoneView (several, in a line) and StackZone (a pile).
 /// </summary>
 public interface IZoneView : ICardLocation
 {
@@ -18,6 +18,9 @@ public interface IZoneView : ICardLocation
 
     /// <summary>Pressing it lists its cards, instead of showing the pressed card's details.</summary>
     bool Inspectable => false;
+
+    /// <summary>How many cards it has room for; null without a limit. ArcDriver reports a zone holding more.</summary>
+    int? Capacity => null;
 
     /// <summary>Shows <paramref name="change"/>: animated through <paramref name="presentation"/>, or at once without one.</summary>
     void Apply(ZoneChange change, PresentationContext? presentation);

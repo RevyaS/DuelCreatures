@@ -1,15 +1,18 @@
-[gd_scene load_steps=5 format=3 uid="uid://bqhy1u56ohnlg"]
+[gd_scene load_steps=6 format=3 uid="uid://bqhy1u56ohnlg"]
 
 [ext_resource type="Script" uid="uid://tymprrxn341" path="res://addons/rev_godot_core/Components/HBoxNodeContainer.cs" id="1_d5578"]
 [ext_resource type="Script" uid="uid://cwwbsfwll5kn6" path="res://Games/Shared/Zones/CardLine.cs" id="1_rfqe6"]
 [ext_resource type="Script" uid="uid://bqw5phtur46nx" path="res://Games/Shared/Components/CardContainer.cs" id="2_rfqe6"]
 [ext_resource type="PackedScene" uid="uid://b3rw6rjka7eon" path="res://Games/Shared/Cards/Card.tscn" id="3_kue8l"]
 
-[node name="CardLineDynamic" type="PanelContainer"]
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_line"]
+
+[node name="CardLine" type="PanelContainer"]
 offset_right = 489.0
 offset_bottom = 193.0
 size_flags_horizontal = 6
 size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxEmpty_line")
 script = ExtResource("1_rfqe6")
 
 [node name="BG" type="ColorRect" parent="."]
@@ -144,3 +147,14 @@ offset_top = 0.0
 offset_right = 0.0
 offset_bottom = 0.0
 scale = Vector2(0.225, 0.225)
+
+[node name="CardCount" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/outline_size = 20
+theme_override_font_sizes/font_size = 60
+text = "0"
+horizontal_alignment = 1
+vertical_alignment = 1

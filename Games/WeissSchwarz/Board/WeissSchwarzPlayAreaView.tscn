@@ -4,7 +4,7 @@
 [ext_resource type="Script" uid="uid://bxkfbgldole4n" path="res://Games/Shared/Components/QuarterTurnContainer.cs" id="1_sbt3a"]
 [ext_resource type="PackedScene" path="res://Games/Shared/Board/Zones/CardBox.tscn" id="3_g5bpt"]
 [ext_resource type="PackedScene" path="res://Games/Shared/Board/Zones/CardSlot.tscn" id="4_txngy"]
-[ext_resource type="PackedScene" path="res://Games/Shared/Board/Zones/CardLineStaticBound.tscn" id="6_mindt"]
+[ext_resource type="PackedScene" path="res://Games/Shared/Board/Zones/ZoneView.tscn" id="6_mindt"]
 [ext_resource type="PackedScene" path="res://Games/Shared/Board/Zones/StackZone.tscn" id="7_mindt"]
 [ext_resource type="Script" uid="uid://b3srrk0amiv8t" path="res://Games/Shared/HUD/PhaseLabel.cs" id="8_68wod"]
 [ext_resource type="Script" uid="uid://dgwuj8vte4otf" path="res://Games/Shared/Board/Zones/ShowWhileHolding.cs" id="9_show"]
@@ -54,18 +54,17 @@ metadata/_custom_type_script = "uid://bxkfbgldole4n"
 
 [node name="Stock" parent="HBoxContainer/VBoxContainer/HBoxContainer/QuarterTurnContainer" instance=ExtResource("6_mindt")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 139)
+custom_minimum_size = Vector2(406, 0)
 layout_mode = 2
 size_flags_vertical = 8
 Inspectable = false
-HideCards = true
-ShowCount = true
 HighlightColor = Color(1, 0.85, 0.2, 1)
 HighlightWidth = 4.0
 CardHighlightColor = Color(1, 0.85, 0.2, 1)
-EmptyHeightPadding = 4.0
-MaxCards = 10
-RoomForRested = false
+
+[node name="Cards" parent="HBoxContainer/VBoxContainer/HBoxContainer/QuarterTurnContainer/Stock" index="0"]
+HideCards = true
+ShowCount = true
 CardScale = 0.16
 Spacing = -0.65
 Alignment = 2
@@ -104,17 +103,14 @@ metadata/_custom_type_script = "uid://bxkfbgldole4n"
 
 [node name="Level" parent="HBoxContainer/VBoxContainer/HBoxContainer/VBoxContainer/QuarterTurnContainer2" instance=ExtResource("6_mindt")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 156)
 layout_mode = 2
 Inspectable = false
-HideCards = false
-ShowCount = false
 HighlightColor = Color(1, 0.85, 0.2, 1)
 HighlightWidth = 4.0
 CardHighlightColor = Color(1, 0.85, 0.2, 1)
-EmptyHeightPadding = 4.0
+
+[node name="Cards" parent="HBoxContainer/VBoxContainer/HBoxContainer/VBoxContainer/QuarterTurnContainer2/Level" index="0"]
 MaxCards = 4
-RoomForRested = false
 CardScale = 0.18
 Spacing = -0.63
 
@@ -169,18 +165,15 @@ CardScale = 0.2
 
 [node name="Clock" parent="HBoxContainer/HBoxContainer/VBoxContainer" instance=ExtResource("6_mindt")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 198)
 layout_mode = 2
 size_flags_vertical = 6
 Inspectable = false
-HideCards = false
-ShowCount = false
 HighlightColor = Color(1, 0.85, 0.2, 1)
 HighlightWidth = 4.0
 CardHighlightColor = Color(1, 0.85, 0.2, 1)
-EmptyHeightPadding = 4.0
+
+[node name="Cards" parent="HBoxContainer/HBoxContainer/VBoxContainer/Clock" index="0"]
 MaxCards = 7
-RoomForRested = false
 CardScale = 0.23
 Spacing = -0.65
 
@@ -261,7 +254,6 @@ script = ExtResource("9_show")
 
 [node name="DamageResolution" parent="Control" instance=ExtResource("6_mindt")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 214)
 layout_mode = 0
 offset_left = 276.0
 offset_top = 233.0
@@ -269,14 +261,12 @@ offset_right = 794.0
 offset_bottom = 447.0
 size_flags_horizontal = 4
 Inspectable = false
-HideCards = false
-ShowCount = false
 HighlightColor = Color(1, 0.85, 0.2, 1)
 HighlightWidth = 4.0
 CardHighlightColor = Color(1, 0.85, 0.2, 1)
-EmptyHeightPadding = 4.0
+
+[node name="Cards" parent="Control/DamageResolution" index="0"]
 MaxCards = 8
-RoomForRested = false
 CardScale = 0.25
 Spacing = -0.65
 Alignment = 1
@@ -284,3 +274,8 @@ ShowBackground = false
 
 [node name="ShowWhileHolding" type="Node" parent="Control/DamageResolution"]
 script = ExtResource("9_show")
+
+[editable path="HBoxContainer/VBoxContainer/HBoxContainer/QuarterTurnContainer/Stock"]
+[editable path="HBoxContainer/VBoxContainer/HBoxContainer/VBoxContainer/QuarterTurnContainer2/Level"]
+[editable path="HBoxContainer/HBoxContainer/VBoxContainer/Clock"]
+[editable path="Control/DamageResolution"]

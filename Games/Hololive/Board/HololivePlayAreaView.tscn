@@ -1,12 +1,11 @@
-[gd_scene load_steps=9 format=3 uid="uid://bjund6h2sjoob"]
+[gd_scene load_steps=8 format=3 uid="uid://bjund6h2sjoob"]
 
 [ext_resource type="PackedScene" path="res://Games/Shared/Board/Zones/StackZone.tscn" id="1_0e0ce"]
 [ext_resource type="Script" uid="uid://bxkfbgldole4n" path="res://Games/Shared/Components/QuarterTurnContainer.cs" id="1_4rwq2"]
 [ext_resource type="Script" uid="uid://bdj4s2m3r78n0" path="res://Games/Shared/Board/PlayAreaView.cs" id="1_cf1ek"]
-[ext_resource type="PackedScene" path="res://Games/Shared/Board/Zones/CardLineStaticBound.tscn" id="2_y8gbb"]
+[ext_resource type="PackedScene" path="res://Games/Shared/Board/Zones/ZoneView.tscn" id="2_y8gbb"]
 [ext_resource type="PackedScene" path="res://Games/Shared/Board/Zones/CardSlot.tscn" id="3_bu7pr"]
 [ext_resource type="Script" uid="uid://b3srrk0amiv8t" path="res://Games/Shared/HUD/PhaseLabel.cs" id="4_o7mfd"]
-[ext_resource type="PackedScene" path="res://Games/Shared/Board/Zones/CardLineDynamicBound.tscn" id="4_vg02k"]
 [ext_resource type="PackedScene" path="res://Games/Shared/Board/Zones/CardBox.tscn" id="6_nhwiw"]
 
 [node name="HololivePlayAreaView" type="MarginContainer"]
@@ -33,15 +32,16 @@ script = ExtResource("1_4rwq2")
 Turns = 1
 metadata/_custom_type_script = "uid://bxkfbgldole4n"
 
-[node name="Life" parent="VBoxContainer/TopArea/QuarterTurnContainer" instance=ExtResource("4_vg02k")]
+[node name="Life" parent="VBoxContainer/TopArea/QuarterTurnContainer" instance=ExtResource("2_y8gbb")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(274, 193)
+custom_minimum_size = Vector2(274, 0)
 layout_mode = 2
 HighlightColor = Color(1, 0.85, 0.2, 1)
 HighlightWidth = 4.0
 CardHighlightColor = Color(1, 0.85, 0.2, 1)
 TargetColor = Color(1, 0.85, 0.2, 0.35)
-EmptyHeightPadding = 4.0
+
+[node name="Cards" parent="VBoxContainer/TopArea/QuarterTurnContainer/Life" index="0"]
 HideCards = true
 Spacing = -0.8
 
@@ -139,14 +139,14 @@ CardScale = 0.15
 
 [node name="Back" parent="VBoxContainer/BackArea" instance=ExtResource("2_y8gbb")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 188)
 layout_mode = 2
 size_flags_vertical = 8
 Inspectable = false
 HighlightColor = Color(1, 0.85, 0.2, 1)
 HighlightWidth = 4.0
 CardHighlightColor = Color(1, 0.85, 0.2, 1)
-EmptyHeightPadding = 4.0
+
+[node name="Cards" parent="VBoxContainer/BackArea/Back" index="0"]
 MaxCards = 5
 RoomForRested = true
 CardScale = 0.218
@@ -177,3 +177,6 @@ HighlightWidth = 4.0
 CardHighlightColor = Color(1, 0.85, 0.2, 1)
 CardScale = 0.18
 ShowCount = true
+
+[editable path="VBoxContainer/TopArea/QuarterTurnContainer/Life"]
+[editable path="VBoxContainer/BackArea/Back"]
