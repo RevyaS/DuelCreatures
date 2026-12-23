@@ -22,7 +22,6 @@ public static class HololiveOpponents
 {
     static readonly HololiveOpponentType[] all = Enum.GetValues<HololiveOpponentType>();
 
-    /// <summary>Any one of the opponents (the Random choice).</summary>
     public static HololiveOpponentType Random() => RNGUtils.SelectRandom(all);
 
     /// <summary>The profile <paramref name="opponent"/> plays with: a fresh deck each call.</summary>
@@ -46,7 +45,6 @@ public static class HololiveOpponents
 /// <summary>A deck the player can pick for a Hololive game: its name, and a fresh copy each game.</summary>
 public sealed record HololiveDeckChoice(string Label, Func<HololiveDeckBuilder> Build) : IDeckChoice
 {
-    /// <summary>The decks the main screen lists.</summary>
     public static IReadOnlyList<HololiveDeckChoice> All { get; } =
     [
         new("Todoroki Hajime (hSD05)", () => HololiveDeckFactory.TodorokiHajime_SD05),

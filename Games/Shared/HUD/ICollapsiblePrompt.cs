@@ -9,6 +9,5 @@ public interface ICollapsiblePrompt
     /// <summary>Where a swipe down collapses the layer (e.g. the panel around a list, not the whole screen behind it).</summary>
     Control SwipeArea { get; }
 
-    /// <summary>Whether it's showing something now.</summary>
     bool IsShowing { get; }
 }

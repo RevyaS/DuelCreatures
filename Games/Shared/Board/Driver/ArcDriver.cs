@@ -8,9 +8,9 @@ using ArC.CardGames.Predefined.Common;
 using Godot;
 
 /// <summary>
-/// Shows an ArC game on a board scene. Binds the board's zone views to the game's zones by node name (plus the few
-/// bound in code), then turns the game's CardsMoved, CardTurned and deck shuffles into zone changes, presented in
-/// order. A board script only does:
+/// Shows an ArC game on a board scene: passes the game's moves to the zone views, in order, and the views' clicks to the
+/// input. BoardBinder matches views to zones, ShownZones knows which view shows what, MoveRules picks each move's
+/// animation and sound.
 /// <code>
 /// var driver = new ArcDriver(session.EventBus, presenter, sfx);
 /// driver.Bind(PlayerHand, board.Player1Area.Hand, BoardSide.Player);   // views outside the naming convention
@@ -18,13 +18,9 @@ using Godot;
 /// driver.Moves.Animate&lt;Called&gt;(MyMoves.ToCircle).Sound&lt;Called&gt;(MySfx.Call);  // how moves look and sound, by reason
 /// driver.Start();                                                      // fails listing every binding problem
 /// </code>
-/// The work is split: BoardBinder matches views to zones, ShownZones knows which view shows what, MoveRules picks each
-/// move's animation and sound; this class passes the game's moves to the views and the views' clicks to the input.
-/// Naming: the board scene's unique nodes Player1Area and Player2Area are the play areas (their scene instances hold
-/// one unique zone node per zone property, e.g. %MonsterZone1); zones both play areas share are unique nodes of the
-/// board scene itself. Nodes under a zone view that bind its zone (IBindable) are bound to it too (its extensions).
-/// In debug builds, each time the game settles, every view is checked against its zone once the changes so far are
-/// presented, and a mismatch is reported as an error.
+/// Naming: the board scene's unique nodes Player1Area and Player2Area hold one unique node per zone property (e.g.
+/// %MonsterZone1); zones both share are unique nodes of the board scene. Nodes under a zone view that bind its zone
+/// (IBindable) are bound to it too. In debug builds, a view that doesn't match its zone once the game settles is reported.
 /// </summary>
 public sealed class ArcDriver : IDisposable
 {
@@ -55,11 +51,8 @@ public sealed class ArcDriver : IDisposable
     public event Action<IZoneView, CardBase?>? Clicked;
     /// <summary>Any zone or card on the board was long pressed (the card, or null for the zone itself), e.g. to list what a zone hides under it.</summary>
     public event Action<IZoneView, CardBase?>? LongPressed;
-    /// <summary>A card was dropped on a zone (IZoneView.OfferDrop), for input scopes.</summary>
     public event Action<IZoneView, CardBase, DropChoice, CardBase?>? CardDropped;
-    /// <summary>A zone was swiped (IZoneView.SetGestures), for input scopes.</summary>
     public event Action<IZoneView, GestureDetector.SwipeDirection>? Swiped;
-    /// <summary>A drag from a zone moved (IZoneView.SetGestures), for input scopes.</summary>
     public event Action<IZoneView, AimStep, Vector2>? Aiming;
 
     /// <summary>How the game's moves look and sound (see <see cref="MoveRules"/>); set them before <see cref="Start"/>.</summary>
@@ -75,7 +68,6 @@ public sealed class ArcDriver : IDisposable
     /// <summary>The play area whose view holds <paramref name="node"/>, if any (e.g. a label inside a play area scene).</summary>
     public PlayAreaBase? AreaHolding(Node node) => shown.AreaHolding(node);
 
-    /// <summary>The views shown, by zone.</summary>
     public IEnumerable<IZoneView> Views => shown.Views;
 
     /// <summary>Whether a view shows <paramref name="zone"/> (a play area may have zones its board doesn't show).</summary>

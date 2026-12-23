@@ -11,7 +11,6 @@ public partial class GachaCardSlot : Control
     public RarityAura Aura { get; private set; } = null!;
     public bool Revealed { get; set; }
 
-    /// <summary>Where the card rests in the arc.</summary>
     public Vector2 RestPosition { get; set; }
     public float RestRotation { get; set; }
 

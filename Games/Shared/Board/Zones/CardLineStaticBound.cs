@@ -4,11 +4,9 @@ using ArC.CardGames.Components;
 using Godot;
 
 /// <summary>
-/// A CardLineStatic bound to an ArC zone: cards side by side in a fixed number of slots (MaxCards), e.g. a damage
-/// zone, a banish row, a back stage. Cards keep their own facing and orientation, so one can be flipped face-down or rested (laid sideways) in place,
-/// or arrive rested. A card arriving on a full line takes an extra slot until one leaves (a bloom: the new member
-/// arrives before the old one goes under it). With HideCards (e.g. a stock) every card shows its back; with ShowCount
-/// the %CardCount label says how many it holds.
+/// A CardLineStatic bound to an ArC zone (e.g. a damage zone, a back stage). Each card keeps its own facing and
+/// orientation. A card arriving on a full line takes an extra slot until one leaves (a bloom: the new member arrives
+/// before the old one goes under it).
 /// </summary>
 [Tool]
 public partial class CardLineStaticBound : CardLineStatic, IZoneView, IBindable<GroupSpace>, ICardsUnderPointer, IShowsPartOfZone

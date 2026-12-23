@@ -22,7 +22,6 @@ public partial class VanguardBoardView : BoardView<VanguardGameSession, Vanguard
         Player1Area = GetNode<VanguardPlayAreaView>($"%{nameof(Player1Area)}");
     }
 
-    // Vanguard's moves, sounds, volumes and holds
     protected override GamePresentation Presentation { get; } = new VanguardPresentation();
 
     protected override TwoPlayerBoard<VanguardPlayArea> BoardOf(VanguardGameSession session) => session.Game.Board;

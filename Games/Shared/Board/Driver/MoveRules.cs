@@ -40,10 +40,8 @@ public sealed class MoveRules
     }
 
     /// <summary>
-    /// Holds the board for <paramref name="seconds"/> once cards moved for <typeparamref name="TReason"/> have arrived,
-    /// so they can be read before the game goes on (e.g. a drive check), when the side that moved them is one of
-    /// <paramref name="sides"/> (e.g. only the opponent's guards: the player placed their own). Not an animation: it
-    /// holds even when animations are off.
+    /// Holds the board once cards moved for <typeparamref name="TReason"/> by one of <paramref name="sides"/> have arrived, so
+    /// they can be read (e.g. a drive check). Not an animation: it holds even when animations are off.
     /// </summary>
     public MoveRules Hold<TReason>(float seconds, BoardSide sides = BoardSide.Both) where TReason : IMoveReason
     {
@@ -67,10 +65,9 @@ public sealed class MoveRules
     }
 
     /// <summary>
-    /// Animates moves for <typeparamref name="TReason"/> from a <typeparamref name="TFrom"/> zone into a
-    /// <typeparamref name="TTo"/> zone as <paramref name="move"/> (<see cref="ICardSpace"/> for either end means any zone):
-    /// for a reason that moves cards to or from several places (a battle's guardians and hit units, a trigger check's card
-    /// to the hand or the damage zone). Checked before <see cref="Animate{TReason}"/>, in the order registered.
+    /// The animation of moves for <typeparamref name="TReason"/> between these zones (<see cref="ICardSpace"/> means any): for
+    /// a reason that moves cards to or from several places. Checked before <see cref="Animate{TReason}"/>, in the order
+    /// registered.
     /// </summary>
     public MoveRules Animate<TReason, TFrom, TTo>(CardMove move) where TReason : IMoveReason where TFrom : ICardSpace where TTo : ICardSpace
     {
@@ -78,7 +75,6 @@ public sealed class MoveRules
         return this;
     }
 
-    /// <summary>What a move for <paramref name="reason"/> between these zones is animated as.</summary>
     public CardMove MoveFor(IMoveReason reason, ICardSpace from, ICardSpace to)
     {
         foreach(var (reasonType, fromType, toType, between) in animationsBetween)
@@ -95,9 +91,8 @@ public sealed class MoveRules
     }
 
     /// <summary>
-    /// Plays <paramref name="cue"/> when cards moved for <typeparamref name="TReason"/> from a <typeparamref name="TFrom"/>
-    /// zone into a <typeparamref name="TTo"/> zone have arrived: for a reason that moves several cards in several moves
-    /// (a ride: the new vanguard onto its circle, sounded; the old one into the soul, not). Checked before
+    /// The sound of cards moved for <typeparamref name="TReason"/> between these zones, once arrived: for a reason that makes
+    /// several moves (a ride: the new vanguard sounds, the old one into the soul doesn't). Checked before
     /// <see cref="Sound{TReason}"/>, in the order registered.
     /// </summary>
     public MoveRules Sound<TReason, TFrom, TTo>(SfxCue cue) where TReason : IMoveReason where TFrom : ICardSpace where TTo : ICardSpace

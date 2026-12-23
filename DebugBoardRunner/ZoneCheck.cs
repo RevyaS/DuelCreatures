@@ -12,10 +12,9 @@ using Godot;
 using Orientation = ArC.CardGames.Components.Orientation;
 
 /// <summary>
-/// Plays a scripted YuGiOh sequence (real ArC moves and turns) through the generic zone scenes, then checks after every
-/// step that each zone shows what its ArC zone holds (ZoneDesync), plus what the step is about. Run it with F6; the
-/// results are printed and shown on screen. A stand-in for ArcDriver (plan step 5): it turns ArC's CardsMoved and
-/// CardTurned into zone changes the same way.
+/// Plays a scripted YuGiOh sequence (real ArC moves and turns) through the generic zone scenes, checking after every step
+/// that each zone shows what its ArC zone holds (ZoneDesync). Run it with F6; the results are printed and shown on
+/// screen. It stands in for ArcDriver, turning ArC's events into zone changes the same way.
 /// </summary>
 public partial class ZoneCheck : Control
 {

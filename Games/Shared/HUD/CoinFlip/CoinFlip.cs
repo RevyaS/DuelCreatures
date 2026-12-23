@@ -2,10 +2,8 @@ using System.Threading.Tasks;
 using Godot;
 
 /// <summary>
-/// A coin tossed up, spinning, landing on the side it's told (<see cref="Flip"/>): the result comes from ArC, the coin
-/// only shows it. %Coin is what spins and flies (its width shrinks and grows as it turns); %Heads and %Tails are its two
-/// faces, one shown at a time. Knows nothing of what the flip decides, so any coin flip (who goes first, a card's
-/// effect) can use it. Laid out in CoinFlip.tscn.
+/// A coin tossed up, landing on the side it's told (<see cref="Flip"/>): the result comes from ArC. %Coin spins and flies;
+/// %Heads and %Tails are its faces. It doesn't know what the flip decides, so any coin flip can use it.
 /// </summary>
 public partial class CoinFlip : Control
 {

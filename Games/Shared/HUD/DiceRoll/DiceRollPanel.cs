@@ -6,10 +6,8 @@ using ArC.CardGames.Rules;
 using Godot;
 
 /// <summary>
-/// Shows every die roll (ArC's DieRolled), the player's and the opponent's, in step with the board: the panel pops up,
-/// the %Face flickers through random faces for <see cref="RollTime"/>, lands on the result with a bounce, stays
-/// <see cref="HoldTime"/>, then hides; the board waits meanwhile. %Roller says who rolled. Laid out in
-/// DiceRollPanel.tscn; the input provider binds it (<see cref="Bind"/>) when the game is shown.
+/// Shows every die roll, both players', in step with the board, which waits meanwhile: the %Face flickers for
+/// <see cref="RollTime"/>, lands on the result and stays <see cref="HoldTime"/>. %Roller says who rolled.
 /// </summary>
 public partial class DiceRollPanel : Control
 {

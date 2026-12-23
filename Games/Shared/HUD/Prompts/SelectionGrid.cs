@@ -5,13 +5,9 @@ using ArC.CardGames.Components;
 using Godot;
 
 /// <summary>
-/// The cards an input screen offers, in rows that wrap (%Items) and scroll beyond the grid's height: one
-/// <see cref="ItemScene"/> (a SelectableCard scene) per card. Given a <see cref="CardSelection{T}"/>, a tap on a card
-/// picks or drops it through it, and every card shows its pick number and whether it can still be picked. Every tap on a
-/// card is also <see cref="CardPressed"/> (its details). Sized by ratios, like every card holder: its cards are
-/// <see cref="CardScale"/> of the card component's own size, and it is as tall as its rows of cards, up to
-/// <see cref="VisibleRows"/> of them (one row of cards: one row tall, so a layout can keep it at the bottom).
-/// Laid out in SelectionGrid.tscn. In the editor, <see cref="PreviewCards"/> shows card-sized placeholders to judge the size.
+/// The cards an input screen offers, one <see cref="ItemScene"/> each, in rows that wrap (%Items) and scroll. Given a
+/// <see cref="CardSelection{T}"/>, a tap picks or drops a card through it. It's as tall as its rows, up to
+/// <see cref="VisibleRows"/>, so a layout can keep it at the bottom.
 /// </summary>
 [Tool]
 public partial class SelectionGrid : ScrollContainer
@@ -36,10 +32,8 @@ public partial class SelectionGrid : ScrollContainer
     // Stops following the current selection
     Action? unbind;
 
-    /// <summary>A tap on a card: show its details.</summary>
     public event Action<SelectableCard>? CardPressed;
 
-    /// <summary>The cards shown, in order.</summary>
     public IReadOnlyList<SelectableCard> Items => shown;
 
     /// <summary>Shows <paramref name="cards"/> only to read: taps don't pick them.</summary>

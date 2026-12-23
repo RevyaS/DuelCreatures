@@ -10,11 +10,9 @@ using ArC.CardGames.Skills;
 using ArC.CardGames.YuGiOh;
 
 /// <summary>
-/// YuGiOh's windows (chain responses, priority, a summon), on the swipe-up picker: one card per offered activation
-/// (tapped, it shows that effect); swipe the one to activate up out of the row, Cancel to pass. While a chain is
-/// building, its links are shown above, each card showing the effect it activated, to read without answering. A spell
-/// played from the hand that could go to several zones then asks for the zone (tap it on the board). Above the prompt,
-/// the opponent's field is enlarged to read what's being responded to; in the damage step, both fields.
+/// YuGiOh's windows (chain responses, priority, a summon), on the swipe-up picker: one card per offered activation,
+/// Cancel to pass. The chain's links are shown above, to read. A spell from the hand that could go to several zones then
+/// asks for the zone. The opponent's field is enlarged to read what's being responded to; in the damage step, both fields.
 /// </summary>
 public sealed class YuGiOhResponsesPrompt(YuGiOhInput input)
 {

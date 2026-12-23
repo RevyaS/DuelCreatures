@@ -27,15 +27,12 @@ public sealed class Offered(ActionChoice choice)
             $"{gesture} matches {matching.Count} offered {typeof(TRequest).Name}s, not one. Offered: {Describe()}");
     }
 
-    /// <summary>Leaving the phase (Next Phase).</summary>
     public EndPhaseRequest EndPhase => Of<EndPhaseRequest>().Single();
-    /// <summary>Leaving the window.</summary>
     public PassRequest Pass => Of<PassRequest>().Single();
 
     /// <summary>Whether an offered skill activation has this card, place and skill (what the card details may activate).</summary>
     public bool CanActivate(CardBase card, ICardSpace? from, ISkill skill) => Of<ActivateSkillRequest>().Any(activation => IsActivation(activation, card, from, skill));
 
-    /// <summary>The offered activation of <paramref name="skill"/> of <paramref name="card"/> from <paramref name="from"/>.</summary>
     public ActivateSkillRequest Activation(CardBase card, ICardSpace? from, ISkill skill)
         => One<ActivateSkillRequest>(activation => IsActivation(activation, card, from, skill), $"Activating {skill} of {card.Name}");
 

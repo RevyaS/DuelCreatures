@@ -3,11 +3,9 @@ using ArC.CardGames.Hololive;
 using Godot;
 
 /// <summary>
-/// A member's arts, one row each: its cheer cost (one icon per cheer, colourless last), the art's name, its damage on
-/// the right. A cost colour without an icon set shows as a dot of its colour. The other skills stay with the
-/// SkillTextPart (set its IncludeAttacks off). In a game (an IActivationGate is provided) each row is a button, enabled
-/// while the gate allows performing that art (the performance step); pressing it activates the art, which declares the
-/// attack. Hidden for cards without arts and while one skill is in focus.
+/// A member's arts, one row each: cheer cost, name, damage. The other skills stay with the SkillTextPart (set its
+/// IncludeAttacks off). With an IActivationGate provided (in a game), a row is a button, enabled while the art can be
+/// performed; pressing it declares the attack. Hidden while one skill is in focus.
 /// </summary>
 [Tool]
 public partial class HololiveArtsPart : VBoxContainer, ICardDetailPart

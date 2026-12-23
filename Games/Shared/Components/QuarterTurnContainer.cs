@@ -1,12 +1,10 @@
 using System.Collections.Generic;
 using Godot;
 
-// Rotates its children in 90 degree steps (and scales them uniformly) while
-// reporting the rotated/scaled size as its minimum size, so HBox/VBox parents
-// lay it out correctly. Regular containers reset child rotation and scale when
-// fitting them, this one applies them after fitting. With FacesOwner, inside a
-// play area scene (PlayAreaView), it also turns half around on the far side of
-// the board, so what it holds reads upright for the player across the table.
+// Rotates its children in 90 degree steps (and scales them), reporting the rotated size as its minimum size so HBox/VBox
+// parents lay it out correctly. Regular containers reset child rotation and scale when fitting them; this one applies
+// them after. With FacesOwner, inside a PlayAreaView, it also turns half around on the far side of the board, so what it
+// holds reads upright for the player across the table.
 [Tool]
 [GlobalClass]
 [Icon("res://Assets/Icons/Control.svg")]

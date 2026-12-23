@@ -8,13 +8,11 @@ using ArC.CardGames.Predefined.Common;
 using ArC.CardGames.Vanguard;
 
 /// <summary>
-/// Guarding one of the player's units (the VanguardAttackPhase.GuardStep window), on the guard screen
-/// (VanguardGuardScreen): the battle on top, the hand cards that can guard and the rear-guards that can intercept in one
-/// grid; tap to pick, Guard to answer, No Guard to pass. The defender's overall power previews the picked shields.
+/// Guarding one of the player's units (VanguardAttackPhase.GuardStep), on the guard screen: tap the hand cards and
+/// interceptors to pick, Guard to answer, No Guard to pass.
 /// <para>
-/// Nothing moves in the game until Guard. ArC asks again
-/// after every guardian until the player passes, so the staged guards are answered one per question, each matched
-/// (by card and circle) against what that question offers, then the window is passed.
+/// Nothing moves in the game until Guard. ArC asks again after every guardian until the player passes, so the staged
+/// guards are answered one per question, each matched (by card and circle) against what it offers, then the window is passed.
 /// </para>
 /// </summary>
 public sealed class VanguardGuardPrompt(VanguardInput input)

@@ -4,14 +4,11 @@ using System.Linq;
 using Godot;
 
 /// <summary>
-/// Marks where card details go on an input screen: while the screen shows it, CardDetailsOverlay fits its details into
-/// this rect instead of its own place. Only one screen is up at a time, so two showing at once is an error. Put it in a
-/// screen's layout (DetailsSpace.tscn); it shows nothing itself and lets presses through. A screen collapsed to look at
-/// the board has no details space: details then show where they do over the board.
+/// Where card details go on an input screen: CardDetailsOverlay fits them into this rect instead of its own place. Two
+/// showing at once is an error, as only one screen is up at a time. A collapsed screen has none.
 /// <para>
 /// Details without a size of their own (CardDetailsView.OwnBounds) take the space's width and, with
-/// <see cref="FitsText"/>, only the height their text needs (up to the space's), at <see cref="Alignment"/>: the rest
-/// of the space stays clear (e.g. the board under a chain prompt).
+/// <see cref="FitsText"/>, only the height their text needs, at <see cref="Alignment"/>, so the rest stays clear.
 /// </para>
 /// </summary>
 public partial class DetailsSpace : Control

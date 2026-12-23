@@ -3,10 +3,9 @@ using ArC.CardGames.Components;
 using Godot;
 
 /// <summary>
-/// A part of the board where a card dragged out of the hand is let go to use it (e.g. a Hololive support played), so
-/// no zone has to stand for "use this". It takes only the cards the open input scope offers (InputScope.DropToActivate)
-/// and, while one hovers over it, is tinted (<see cref="HoveredColor"/>, <see cref="BorderColor"/>) and shows
-/// <see cref="Text"/>. Its place and size are the scene's; found by position (CardDrag), it never takes the mouse.
+/// A part of the board where a card from the hand is let go to use it (e.g. a Hololive support), so no zone has to stand
+/// for "use this". It takes only the cards the open scope offers (InputScope.DropToActivate). Found by position
+/// (CardDrag), it never takes the mouse.
 /// </summary>
 [GlobalClass]
 [Tool]

@@ -55,7 +55,6 @@ public sealed class YuGiOhPresentation : GamePresentation
     public Transition NegatedGreyOut { get; init; } = new(0.12f, Easing.EaseOut);
     public Transition NegatedFade { get; init; } = new(0.25f, Easing.EaseIn);
 
-    // transition: ...
     public override IReadOnlyDictionary<CardMove, Transition> Moves { get; } = new Dictionary<CardMove, Transition>
     {
         // To its place over the zone, turning face up (then it rises: Rise)
@@ -64,7 +63,6 @@ public sealed class YuGiOhPresentation : GamePresentation
         [YuGiOhMoves.XyzSummon] = new(0.55f, Easing.EaseOut),
     };
 
-    // Sfx cue -> stream
     public override IReadOnlyDictionary<SfxCue, string> SfxStreams { get; } = new Dictionary<SfxCue, string>
     {
     };
@@ -72,7 +70,6 @@ public sealed class YuGiOhPresentation : GamePresentation
     public override MoveRules ShowMoves(MoveRules moves) => moves
         // A spell played from the hand: shown activated on the way to its zone
         .Animate<PlayAbilityRequest, Hand, ICardSpace>(YuGiOhMoves.PlayFromHand)
-        // An Xyz Summon: from the Extra Deck to its zone
         .Animate<PlayUnitRequest, ExtraDeck, MonsterZone>(YuGiOhMoves.XyzSummon);
 }
 

@@ -4,10 +4,8 @@ using ArC.CardGames.Components;
 using Godot;
 
 /// <summary>
-/// The input screens every game's input provider has in its PromptLayer, by unique name: %FieldSelect (circles, zones,
-/// units on the enlarged field), %CardSelect (cards from anywhere else) and %SwipeUp (one skill or option). A card tapped
-/// on any of them shows its details (<see cref="Find"/>'s showDetails). %CardArrange (putting cards in order) is optional:
-/// a game whose cards are never ordered leaves it out.
+/// The input screens in every game's PromptLayer, by unique name: %FieldSelect (on the enlarged field), %CardSelect
+/// (cards from anywhere else), %SwipeUp (one skill or option), and %CardArrange (putting cards in order), optional.
 /// </summary>
 public sealed record InputScreens(FieldSelectScreen FieldSelect, CardSelectScreen CardSelect, SwipeUpPicker SwipeUp, CardArrangeScreen? CardArrange)
 {

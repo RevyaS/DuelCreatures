@@ -1,10 +1,8 @@
 using Godot;
 
 /// <summary>
-/// The facing indicator: over a card offered to pick, %FaceDown or %FaceUp shows (see <see cref="FacingMark"/>), or
-/// nothing. The scene's root covers the card at the card component's own size (300x420, scaled with the card); each
-/// state is a node of its own to design freely (a shade and a label to start with: swap in a graphic). Laid out in
-/// FacingIndicator.tscn; the code only picks which state shows.
+/// How a card offered to pick will face: %FaceDown, %FaceUp or neither shows over it (<see cref="FacingMark"/>). The root
+/// covers the card at its full size (300x420, scaled with it); each state is a node to design freely.
 /// </summary>
 public partial class FacingIndicator : Control
 {

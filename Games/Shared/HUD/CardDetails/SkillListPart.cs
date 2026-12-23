@@ -5,13 +5,10 @@ using ArC.CardGames.Skills;
 using Godot;
 
 /// <summary>
-/// The card's skills, one row each (%Rows), with their keywords linked: tapping a keyword opens %KeywordPopup with
-/// its meaning. In a game (an IActivationGate provided), a skill activated from the details where the card is now
-/// (ISkillButtons) and that the gate allows now is picked by tapping its row (rows that can't be used now only read) (shown darker, tap again to drop it) and used with the details'
-/// %Activate button (a Button in the details scene, outside the scroll, so it stays in place), shown only while a skill
-/// is picked and enabled only while the gate allows it. Read-only (no gate, e.g. the deck builder) there's
-/// nothing to pick and no button. Skills granted by effects are the GrantedSkillsPart's, unless they're activated
-/// from here. Replaces a SkillTextPart with an ActivationListPart. Styled in SkillListPart.tscn.
+/// The card's skills, one row each (%Rows); tapping a keyword opens %KeywordPopup. With an IActivationGate provided (in a
+/// game), tapping a row that can be used now picks it (again drops it), and %Activate uses it: a button of the details
+/// scene, outside the scroll so it stays in place. Without a gate (the deck builder) the rows only read. Skills granted
+/// by effects are the GrantedSkillsPart's, unless they're activated from here.
 /// </summary>
 [Tool]
 public partial class SkillListPart : VBoxContainer, ICardDetailPart

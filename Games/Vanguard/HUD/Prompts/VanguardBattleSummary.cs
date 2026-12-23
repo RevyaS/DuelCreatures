@@ -16,7 +16,6 @@ public partial class VanguardBattleSummary : Control
     SelectableCard TargetCard = null!;
     StatView attackerPower = null!, attackerCritical = null!, defensePower = null!;
 
-    /// <summary>The attacker's card was tapped: show its details.</summary>
     public event Action<CardBase>? CardPressed;
 
     public override void _Ready()

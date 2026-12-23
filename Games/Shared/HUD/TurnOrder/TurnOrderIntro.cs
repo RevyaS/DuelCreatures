@@ -3,12 +3,9 @@ using System.Threading.Tasks;
 using Godot;
 
 /// <summary>
-/// Who goes first, shown before the first turn, over the board: the %CoinFlip lands on the winner's side (%Outcome says
-/// who won). Where the winner chooses, the player who won picks %GoFirst or %GoSecond (<see cref="AskGoFirst"/>); the
-/// player who lost waits (%Waiting) until the opponent has chosen. Then the %Backdrop and the coin go, %TurnOrder says
-/// "Going First"/"Going Second" at the bottom for <see cref="HoldTime"/> and everything fades out. The input provider
-/// runs it (<see cref="Play"/>) once the game is shown; ArC decides everything, this only shows it.
-/// Laid out in TurnOrderIntro.tscn.
+/// Who goes first, shown over the board before the first turn: the %CoinFlip, then %GoFirst or %GoSecond if the player
+/// won and may choose (<see cref="AskGoFirst"/>), or %Waiting if they lost, then %TurnOrder for <see cref="HoldTime"/>.
+/// The input provider runs it (<see cref="Play"/>); ArC decides everything, this only shows it.
 /// </summary>
 public partial class TurnOrderIntro : Control
 {

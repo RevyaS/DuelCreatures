@@ -21,7 +21,6 @@ public static class YuGiOhOpponents
 {
     static readonly YuGiOhOpponentType[] all = Enum.GetValues<YuGiOhOpponentType>();
 
-    /// <summary>Any one of the opponents (the Random choice).</summary>
     public static YuGiOhOpponentType Random() => RNGUtils.SelectRandom(all);
 
     /// <summary>The deck <paramref name="opponent"/> plays: a fresh one each call.</summary>
@@ -43,7 +42,6 @@ public static class YuGiOhOpponents
 /// <summary>A deck the player can pick for a YuGiOh game: its name, and a fresh copy each game.</summary>
 public sealed record YuGiOhDeckChoice(string Label, Func<YuGiOhDeckBuilder> Build) : IDeckChoice
 {
-    /// <summary>The decks the main screen lists.</summary>
     public static IReadOnlyList<YuGiOhDeckChoice> All { get; } =
     [
         new("Exosister Tactical Try Deck", () => YuGiOhDeckFactory.ExosisterTacticalTryDeck),

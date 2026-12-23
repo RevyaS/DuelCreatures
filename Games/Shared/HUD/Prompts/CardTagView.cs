@@ -2,10 +2,8 @@ using System;
 using Godot;
 
 /// <summary>
-/// The location indicator: shows a <see cref="CardTag"/> (where a card offered to pick is, or what it's for) over the
-/// card. The scene's root covers the card at the card component's own size (300x420, scaled with the card), and %Panel
-/// is the indicator itself, placed by its anchors; it holds %Icon and %Text, each shown only when the tag has one.
-/// Hidden with no tag. Restyle it, or give it a graphic, in CardTagView.tscn; the code only fills in the tag.
+/// Shows a <see cref="CardTag"/> (where a card offered to pick is, or what it's for) over the card. The root covers the
+/// card at its full size (300x420, scaled with it); %Panel is the indicator, placed by its anchors.
 /// </summary>
 public partial class CardTagView : Control
 {

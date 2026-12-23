@@ -13,11 +13,9 @@ public abstract class GameInput<TProvider, TSession, TPlayArea, TBoardView>(TPro
     where TPlayArea : PlayAreaBase
     where TBoardView : BoardView<TSession, TPlayArea>
 {
-    /// <summary>The player being asked.</summary>
     public TProvider Player { get; } = player;
     public TPlayArea PlayArea => Player.PlayArea;
     public TPlayArea OpponentPlayArea => Player.OpponentPlayArea;
-    /// <summary>The game being played.</summary>
     public TSession Session => Player.Session;
 
     /// <summary>Whether the player takes the first turn (decided as the game starts, before the mulligan).</summary>
@@ -34,9 +32,7 @@ public abstract class GameInput<TProvider, TSession, TPlayArea, TBoardView>(TPro
     /// <summary>The player's skills being used (e.g. the card a skill's options are shown on).</summary>
     public ResolvingSkills ResolvingSkills => Player.ResolvingSkills;
 
-    /// <summary>Shows a card's details.</summary>
     public void ShowDetails(CardDetail detail) => Player.CardDetails.Show(detail);
 
-    /// <summary>The view showing <paramref name="zone"/>.</summary>
     public IZoneView ViewOf(ICardSpace zone) => Board.ViewOf(zone);
 }

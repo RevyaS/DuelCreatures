@@ -34,7 +34,6 @@ public partial class CardGameStyle : Resource
     /// <summary>The other sleeves a player may pick for this game.</summary>
     [Export] public Godot.Collections.Array<SleeveInfo> Sleeves { get; set; } = [];
 
-    /// <summary>Every sleeve a player may pick: the default first, then the others.</summary>
     public IReadOnlyList<SleeveInfo> SleeveChoices => new[] { DefaultSleeve }.Concat(Sleeves)
         .OfType<SleeveInfo>()
         .DistinctBy(sleeve => sleeve.ResourcePath)

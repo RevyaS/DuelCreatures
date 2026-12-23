@@ -6,10 +6,8 @@ using ArC.CardGames.Components;
 using ArC.CardGames.Rules;
 
 /// <summary>
-/// What the player may do for one question, in game terms (ArC cards and zones): which cards and zones they can tap,
-/// which cards they can drag where (and with which choices), which zones they can swipe or aim from, which HUD buttons
-/// they can press, and what the card details may do. What is allowed is highlighted and switched on while the scope
-/// lasts; <see cref="Next"/> waits for an allowed gesture. Disposing it switches it all off.
+/// What the player may do for one question, in ArC cards and zones. What is allowed is highlighted and switched on until
+/// the scope is disposed; <see cref="Next"/> waits for an allowed gesture.
 /// <code>
 /// using var scope = Board.Scope()
 ///     .Drag(PlayArea.Hand, card => card is YuGiOhSpellCard)

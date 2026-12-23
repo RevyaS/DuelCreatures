@@ -3,17 +3,13 @@ using System.Collections.Generic;
 using Godot;
 
 /// <summary>
-/// The box over the target of an aim that offers choices (InputScope.Aim with choices, e.g. Weiss Schwarz's "Side" |
-/// "Front"): the target splits into regions stacked top to bottom, the region under the pointer is tinted, and letting
-/// go there picks its choice. The first choice's label sits above the box, the last's below it; one choice fills the
-/// whole box, its label above:
+/// The box over the target of an aim that offers choices (InputScope.Aim), split into regions stacked top to bottom:
 /// <code>
 ///    Side
 /// [ target ]
 ///    Front
 /// </code>
-/// A scene (AimChoicesOverlay.tscn) set on the AimIndicatorLayer, so its colors, labels (%Above, %Below: font, size,
-/// outline) and gaps are styled in the editor. It never takes the mouse.
+/// One choice fills the whole box, its label above. Set on the AimIndicatorLayer; it never takes the mouse.
 /// </summary>
 [GlobalClass]
 public partial class AimChoicesOverlay : Control

@@ -6,11 +6,9 @@ using System.Collections.Generic;
 // (e.g. VanguardPresentationConfig).
 public static class PresentationConfig
 {
-    // Who gets what
     public static BoardSide Animations = BoardSide.Both;
     public static BoardSide Sfx = BoardSide.Both;
 
-    // transition: ...
     public static readonly Dictionary<CardMove, Transition> Moves = new()
     {
         [CardMoves.DeckToHand] = new(0.35f, Easing.EaseOut, Stagger: 0.08f),
@@ -29,7 +27,6 @@ public static class PresentationConfig
         new(0.5f, ScaleX: 0f),
         new(1.0f));
 
-    // @keyframes shuffle
     public static readonly Keyframes Shuffle = new(new(0.5f, Easing.EaseInOut, Stagger: 0.06f),
         new(0.0f),
         new(0.33f, Offset: new(-30, -20), RotationDeg: -8),

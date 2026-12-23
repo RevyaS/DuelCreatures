@@ -6,11 +6,9 @@ using ArC.CardGames.Rules;
 using Godot;
 
 /// <summary>
-/// The root of a game's board scene. <see cref="Show"/> binds a started session to it, the same way for every game:
-/// %PlayerHand and %OppHand to the players' hands, every other zone by name (<see cref="ArcDriver.BindBoard"/>), the
-/// sleeves, then starts the driver. A game says only what differs in <see cref="Configure"/> (zones nothing shows, its
-/// move animations, components to bind). Its components find the board's presentation and the driver through it; a game
-/// whose components need the session provides it from <see cref="Session"/> (C# can't provide a type parameter here).
+/// The root of a game's board scene: <see cref="Show"/> binds a started session to it (%PlayerHand and %OppHand to the
+/// hands, every other zone by name). A game says only what differs, in <see cref="Configure"/>. A game whose components
+/// need the session provides it from <see cref="Session"/> (C# can't provide a type parameter here).
 /// </summary>
 public abstract partial class BoardView<TSession, TPlayArea> : Control, IProvide<PresentationContext>, IProvide<ArcDriver>
     where TSession : GameSession
@@ -30,7 +28,6 @@ public abstract partial class BoardView<TSession, TPlayArea> : Control, IProvide
     PresentationContext IProvide<PresentationContext>.Value() => presentation ?? throw NotShown<PresentationContext>();
     ArcDriver IProvide<ArcDriver>.Value() => driver ?? throw NotShown<ArcDriver>();
 
-    /// <summary>The session shown (<see cref="Show"/>).</summary>
     protected TSession Session => session ?? throw NotShown<TSession>();
 
     private InvalidOperationException NotShown<T>() => new($"{Name} provides a {typeof(T).Name} once it shows a game ({nameof(Show)})");
@@ -55,7 +52,6 @@ public abstract partial class BoardView<TSession, TPlayArea> : Control, IProvide
         return (board.Player1Area, board.Player2Area);
     }
 
-    /// <summary>The board of <paramref name="session"/>'s game.</summary>
     protected abstract TwoPlayerBoard<TPlayArea> BoardOf(TSession session);
 
     /// <summary>

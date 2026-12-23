@@ -21,7 +21,6 @@ public partial class VanguardGuardScreen : InputScreen
     SelectionGrid grid = null!;
     PromptButtons buttons = null!;
 
-    /// <summary>A card was tapped: show its details.</summary>
     public event Action<CardBase>? CardPressed;
 
     public override void _Ready()

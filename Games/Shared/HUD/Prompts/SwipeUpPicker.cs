@@ -5,11 +5,9 @@ using System.Threading.Tasks;
 using Godot;
 
 /// <summary>
-/// Picking one: "use this skill?", which skill resolves first, which option of a skill. The choices are cards in the
-/// %Row (a SelectionGrid); swiping one up out of the row, onto the %PickArea above it (a DropArea), picks it; let go
-/// anywhere else, it goes back. %PickHint shows while a card is over the pick area. A tap on a card shows what it stands
-/// for in the %DetailsSpace. Only %Buttons' Cancel declines (shown when the question may be declined): a press elsewhere
-/// never does. Above, the asking skill (a ResolvingSkillDetails banner, if the layout has one) and the %Header.
+/// Picking one (use this skill, which skill first, which option): the choices are cards in the %Row, and swiping one up
+/// onto the %PickArea picks it; let go anywhere else, it goes back. A tap shows what a card stands for. Only Cancel
+/// declines: a press elsewhere never does.
 /// </summary>
 [Tool]
 public partial class SwipeUpPicker : InputScreen

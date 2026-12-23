@@ -27,7 +27,6 @@ public sealed class CardSelection<T> where T : class
         Maximum = maximum;
     }
 
-    /// <summary>What may be picked.</summary>
     public IReadOnlyList<T> Offered { get; }
     public int Minimum { get; }
     public int Maximum { get; }

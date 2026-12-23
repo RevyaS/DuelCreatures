@@ -3,18 +3,11 @@ using ArC.CardGames.Components;
 using Godot;
 
 /// <summary>
-/// One card offered on an input screen, enlarged: the game's card scene (CardScenes.Create) in %CardSlot at
-/// <see cref="CardScale"/> (a ratio of the card component's own size, SizeConstants.CardDefaultSize, as every card
-/// holder sizes its cards; the slot is that big and the layout around it follows). Over the card, %Overlays is a layer
-/// with a card's shape at its own size (set in the scene, 300x420), scaled to the card's width, so what's in it is
-/// designed once at that size:
-/// its pick number (%Badge, a SelectionBadge), where it is or what it's for (%Tag, a CardTagView) and how it will face
-/// (%Facing, a FacingIndicator).
+/// One card offered on an input screen, at <see cref="CardScale"/>. %Overlays holds what's shown over it (%Badge, %Tag,
+/// %Facing), designed once at a card's full size (300x420) and scaled with the card.
 /// <para>
-/// A tap is <see cref="Pressed"/> (show its details) and, while it may be picked (<see cref="Selectable"/> and
-/// <see cref="CanSelect"/>), <see cref="SelectPressed"/> too. The card shows what it's told: whoever owns the selection
-/// sets <see cref="PickNumber"/> (picked cards are outlined) and <see cref="CanSelect"/> (cards that can't be picked
-/// now are dimmed). A drag carries the card out (<see cref="Draggable"/>). Laid out in SelectableCard.tscn.
+/// A tap is <see cref="Pressed"/> and, while it may be picked, <see cref="SelectPressed"/> too. It only shows what it's
+/// told: whoever owns the selection sets <see cref="PickNumber"/> and <see cref="CanSelect"/>.
 /// </para>
 /// </summary>
 [Tool]
@@ -48,7 +41,6 @@ public partial class SelectableCard : Control
 
     /// <summary>A tap while the card may be picked: pick or drop it.</summary>
     public event Action<SelectableCard>? SelectPressed;
-    /// <summary>A tap on the card: show its details.</summary>
     public event Action<SelectableCard>? Pressed;
 
     public override void _Ready()
@@ -90,7 +82,6 @@ public partial class SelectableCard : Control
         }
     }
 
-    /// <summary>The card shown.</summary>
     public CardBase Card => card ?? throw new InvalidOperationException($"{GetPath()} shows no card yet (Show it one)");
 
     /// <summary>The game's card node shown (e.g. to switch a Vanguard card to show its shield), once shown.</summary>

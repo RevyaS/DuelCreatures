@@ -5,19 +5,14 @@ using ArC.CardGames.Components;
 using Godot;
 
 /// <summary>
-/// Lets a zone take dropped cards, split into side-by-side regions while a card it takes hovers over it (e.g. "Summon"
-/// | "Set"): the region under the pointer is tinted, and dropping there picks its choice. Each choice's label sits
-/// above the zone, at its region's outer corner (the first on the left, the last on the right), so the zone stays
-/// readable:
+/// Lets a zone take dropped cards, split into side-by-side regions, one per choice, while a card hovers over it:
 /// <code>
 /// Activate        Set
 /// [      zone       ]
 /// </code>
-/// In a zone that tells which of its cards is under the pointer (ICardsUnderPointer, e.g. a line of several), the
-/// choices are the ones for that card, the regions and labels cover that card only (so it's clear which one a drop is
-/// for, e.g. which member blooms), and the drop says it was let go on it.
-/// Any zone can have one: place a DropChoicesOverlay in the zone's scene to style it (colors, font, gaps), or the
-/// zone adds a default one when it first offers a drop. It never takes the mouse.
+/// In a zone that tells which of its cards is under the pointer (ICardsUnderPointer), the choices are that card's and
+/// cover only it, so it's clear which one a drop is for. Place one in the zone's scene to style it, or the zone adds a
+/// default one. It never takes the mouse.
 /// </summary>
 public partial class DropChoicesOverlay : Control, ICardDropTarget
 {

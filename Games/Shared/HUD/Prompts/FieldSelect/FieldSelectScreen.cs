@@ -7,12 +7,9 @@ using ArC.CardGames.Setup;
 using Godot;
 
 /// <summary>
-/// Field selection: the board's play area holding the offered spaces is enlarged into %FieldFocus (the real board,
-/// scaled; the far side's cards turned to face the player), and the spaces are picked on it. Above, the asking skill
-/// (a ResolvingSkillDetails banner, if the layout has one) and the %Header; below, the %CardRow (only for placing cards)
-/// and the %Buttons. Taps on cards that don't answer show their details in the %DetailsSpace.
-/// How each kind of question is answered is a <see cref="FieldSelectStrategy{TAnswer}"/> (in Strategies); the screen asks
-/// it one gesture at a time. Cancel shows when the question may be declined, and answers nothing. Give it the board with <see cref="Attach"/>.
+/// Field selection: the play areas holding the offered spaces are enlarged into %FieldFocus (the real board, scaled) and
+/// the spaces are picked there; %CardRow is only for placing cards. How each kind of question is answered is a
+/// <see cref="FieldSelectStrategy{TAnswer}"/>, asked one gesture at a time. Give it the board with <see cref="Attach"/>.
 /// </summary>
 [Tool]
 public partial class FieldSelectScreen : InputScreen, IFieldFit
@@ -92,7 +89,6 @@ public partial class FieldSelectScreen : InputScreen, IFieldFit
     ArcDriver? driver;
     Control? boardRoot;
 
-    /// <summary>A card in the row was tapped: show its details.</summary>
     public event Action<CardBase>? CardPressed;
 
     InputBoard Input => input ?? throw new InvalidOperationException($"{GetPath()} has no board yet ({nameof(Attach)})");

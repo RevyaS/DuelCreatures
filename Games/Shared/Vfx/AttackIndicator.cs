@@ -45,7 +45,6 @@ public partial class AttackIndicator : Path2D
 
         if(!Active)
         {
-            //Reset
             PathFollow2D.ProgressRatio = 0;
             return;
         }

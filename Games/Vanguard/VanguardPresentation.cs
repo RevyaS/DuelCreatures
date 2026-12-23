@@ -25,7 +25,6 @@ public sealed class VanguardPresentation : GamePresentation
     public BoardSide GuardReveal { get; init; } = BoardSide.Opponent;
     public float GuardRevealHold { get; init; } = 0.8f;
 
-    // transition: ...
     public override IReadOnlyDictionary<CardMove, Transition> Moves { get; } = new Dictionary<CardMove, Transition>
     {
         [VanguardMoves.DeckToTriggerZone] = new(0.30f, Easing.EaseOut),
@@ -38,7 +37,6 @@ public sealed class VanguardPresentation : GamePresentation
     };
 
     private const string SfxPath = "res://Assets/Vanguard/Sfx/";
-    // Sfx cue -> stream
     public override IReadOnlyDictionary<SfxCue, string> SfxStreams { get; } = new Dictionary<SfxCue, string>
     {
         [VanguardSfx.Ride] = SfxPath + "ride.ogg",
@@ -80,7 +78,6 @@ public sealed class VanguardPresentation : GamePresentation
         .Animate<ForerunnerRequest>(VanguardMoves.ToUnitCircle)
         .Animate<SwapCardsRequest<VanguardCard>>(VanguardMoves.ToUnitCircle)
         .Animate<RetireRequest>(VanguardMoves.ToDropZone)
-        // Guarding
         .Animate<CallGuardianRequest>(VanguardMoves.ToGuardZone)
         .Animate<InterceptRequest>(VanguardMoves.ToGuardZone)
         // The battle moves the guardians and a hit rear-guard; a check reveals a card, then its trigger check sends it on

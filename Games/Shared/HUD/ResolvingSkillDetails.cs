@@ -2,11 +2,10 @@ using System.Linq;
 using Godot;
 
 /// <summary>
-/// The skill of the player's that is being activated or resolved (<see cref="ResolvingSkills"/>), shown only while it
-/// asks them things (hidden while the board plays what an answer started) (its targets, its costs, its options): the game's card details scene under it, showing only that skill.
-/// It can't be closed; it goes when the skill is done. A skill used while another one resolves is shown on top, then
-/// the outer one again. Pinned over the board in a PromptLayer (swiping down on it collapses the layer), it steps aside
-/// while an input screen is up; inside an input screen it is that screen's skill banner.
+/// The player's skill being used (<see cref="ResolvingSkills"/>), in the game's card details scene, shown only while it
+/// asks them things. It can't be closed. A skill used while another resolves is shown on top, then the outer one again.
+/// Pinned over the board in a PromptLayer, it steps aside while an input screen is up; inside an input screen, it's that
+/// screen's skill banner.
 /// </summary>
 public partial class ResolvingSkillDetails : Control, ICollapsiblePrompt
 {
@@ -23,7 +22,6 @@ public partial class ResolvingSkillDetails : Control, ICollapsiblePrompt
     CardDetailsView Details => details ??= this.Descendants<CardDetailsView>().FirstOrDefault()
         ?? throw new System.InvalidOperationException($"{GetPath()}: a {nameof(ResolvingSkillDetails)} holds the game's card details scene");
 
-    /// <summary>Whether the game's card details scene is under it.</summary>
     public bool HasDetails => details is not null || this.Descendants<CardDetailsView>().Any();
 
     // The details fill the panel and take its presses: swiping on them collapses the layer

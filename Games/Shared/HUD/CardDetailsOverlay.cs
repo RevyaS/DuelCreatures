@@ -3,15 +3,10 @@ using System.Linq;
 using Godot;
 
 /// <summary>
-/// A game's CardDetailsView shown over the board (e.g. Vanguard, whose board fills the screen): a full-screen layer
-/// holding the details scene, shown with a card's details and hidden by a press anywhere outside them. Add it as a plain
-/// Control in the input provider scene and put the game's details scene (a CardDetailsView, the first one under it is
-/// used) under it, where details go over the board: no overlay scene per game. While an input screen is up, the
-/// details are fitted into its DetailsSpace instead, and presses go through to the screen (a tap on another card shows
-/// that one's details instead); they close with the screen. While the screen is collapsed to look at the board, details
-/// show where they do over the board; collapsing or bringing the screen back closes the details shown. With <see cref="ClosesOnPressOutside"/> off (a board that
-/// leaves the details a space of their own, e.g. YuGiOh's), the details stay over the board until hidden or replaced,
-/// and presses elsewhere reach the board.
+/// A full-screen layer showing the first CardDetailsView under it over the board, closed by a press outside the details.
+/// While an input screen is up, the details go into its DetailsSpace, presses go through to the screen, and they close
+/// with it; collapsing the screen or bringing it back closes them too. With <see cref="ClosesOnPressOutside"/> off (a
+/// board that leaves the details their own space, e.g. YuGiOh's), they stay until hidden or replaced.
 /// </summary>
 public partial class CardDetailsOverlay : Control
 {

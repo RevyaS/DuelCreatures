@@ -6,10 +6,8 @@ using ArC.CardGames.Components;
 using Godot;
 
 /// <summary>
-/// Putting cards in order (e.g. "Put them on the bottom of the deck in any order"): the cards in the %Grid (a
-/// SelectionGrid), first to last; dragging a card moves it to the place under the finger, the others making room. A tap
-/// shows the card's details. The question in the %Header; OK in %Buttons answers with the order shown. Above, the
-/// asking skill (a ResolvingSkillDetails banner, if the layout has one).
+/// Putting cards in order (e.g. "Put them on the bottom of the deck in any order"): dragging a card in the %Grid moves it
+/// to the place under the finger. OK answers with the order shown, first to last.
 /// </summary>
 [Tool]
 public partial class CardArrangeScreen : InputScreen
@@ -21,7 +19,6 @@ public partial class CardArrangeScreen : InputScreen
     SelectionGrid grid = null!;
     PromptButtons buttons = null!;
 
-    /// <summary>A card was tapped: show its details.</summary>
     public event Action<CardBase>? CardPressed;
 
     public override void _Ready()
@@ -48,7 +45,6 @@ public partial class CardArrangeScreen : InputScreen
             buttons.CanCancel = false;
             foreach(var item in items) MakeDraggable(item, items);
             while(await buttons.NextPress() != PromptButton.Ok) {}
-            // The order shown: the items' order in their container
             return items.OrderBy(item => item.GetIndex()).Select(item => item.Card).ToList();
         }
         finally

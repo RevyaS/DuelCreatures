@@ -28,7 +28,6 @@ public partial class PromptHeader : Control
         set => HintLabel.Text = value;
     }
 
-    /// <summary>Shows <paramref name="picked"/> of <paramref name="maximum"/>.</summary>
     public void ShowCount(int picked, int maximum)
     {
         CounterLabel.Text = string.Format(CounterFormat, picked, maximum);

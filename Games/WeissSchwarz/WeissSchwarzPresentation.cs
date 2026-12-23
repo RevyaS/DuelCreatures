@@ -17,7 +17,6 @@ public sealed class WeissSchwarzPresentation : GamePresentation
     public float TriggerRevealHold { get; init; } = 0.4f;
     public BoardSide TriggerReveal { get; init; } = BoardSide.Both;
 
-    // transition: ...
     public override IReadOnlyDictionary<CardMove, Transition> Moves { get; } = new Dictionary<CardMove, Transition>
     {
         [WeissSchwarzMoves.DeckToCheckZone]       = new(0.30f, Easing.EaseOut),

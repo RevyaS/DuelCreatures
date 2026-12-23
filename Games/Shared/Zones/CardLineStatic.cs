@@ -5,13 +5,10 @@ using ArC.CardGames.Components;
 using Godot;
 using Orientation = ArC.CardGames.Components.Orientation;
 
-// A line of MaxCards slots. It always takes the room of MaxCards cards, but only filled
-// slots show, so Alignment places the cards within that room (e.g. centered). Each card
-// stands or lies sideways on its own (Turn).
-// The filled slots always come first, in the order of their cards, the empty ones after them: a card
-// never changes slot, its slot moves (to its place when it arrives, to the end once it's gone).
-// With RoomForRested, the room is that of MaxCards cards lying sideways, so resting cards never
-// widen the line; standing cards still sit side by side, the room left over around them.
+// A line of MaxCards slots. It always takes the room of MaxCards cards, but only filled slots show, so Alignment places
+// the cards within that room. The filled slots come first, in the order of their cards, then the empty ones: a card never
+// changes slot, its slot moves. With RoomForRested, the room is that of MaxCards sideways cards, so resting cards never
+// widen the line.
 [Tool]
 public partial class CardLineStatic : CardLine
 {
@@ -87,7 +84,6 @@ public partial class CardLineStatic : CardLine
         => Slots.FirstOrDefault(slot => ReferenceEquals(slot.CurrentCard, card))
             ?? throw new InvalidOperationException($"{GetPath()} doesn't hold {card.Name}");
 
-    // Makes the line have MaxCards slots
     private void FitSlots()
     {
         if(!IsInsideTree() || !IsNodeReady()) return;

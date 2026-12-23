@@ -1,10 +1,8 @@
 using Godot;
 
 /// <summary>
-/// The damage on a member, as a badge on its card, hidden at none. When the damage goes up, a counter with the added
-/// damage (%Drop, its text in %DropValue) drops onto the badge (%Badge) from <see cref="DropHeight"/> above, then the
-/// badge pops and counts up to the new damage (%Value). Going down (healed) or a first showing just sets it.
-/// Its look and place are the card scene's; the timings and texts are exported.
+/// The damage on a member, as a badge on its card, hidden at none. When it goes up, a counter with the added damage (%Drop)
+/// falls onto the badge, which pops and counts up. Going down, or a first showing, just sets it.
 /// </summary>
 [GlobalClass]
 [Tool]

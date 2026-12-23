@@ -3,10 +3,9 @@ using System.Linq;
 using Godot;
 
 /// <summary>
-/// Holds the HUD's prompt panels (ICollapsiblePrompt: card lists, the pinned skill details), full screen, over the
-/// board. Swiping down on one of them slides the whole layer down, out of the way, to look at the board; a bar with
-/// chevrons stays at the bottom. Swiping it up (or tapping it) brings the prompts back. Nothing is closed or answered by
-/// collapsing: the prompts wait. Once nothing is showing, the layer is back up for the next prompt.
+/// Holds the HUD's prompt panels (ICollapsiblePrompt), full screen, over the board. Swiping down on one slides the whole
+/// layer away to look at the board, leaving a bar to swipe up or tap. Collapsing never closes or answers anything. Once
+/// nothing is showing, the layer is back up for the next prompt.
 /// </summary>
 public partial class PromptLayer : Control
 {

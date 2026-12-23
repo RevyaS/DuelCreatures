@@ -7,16 +7,11 @@ using ArC.CardGames.Stats;
 using Godot;
 
 /// <summary>
-/// The card whose details are shown, big, as on the board, with the cards attached to it (supports, the members it
-/// bloomed from, cheers) stacked behind it, their edges showing. Swiping left or right turns the stack: the next card
-/// comes to the front and the details show it (an attached card's skills only to read); turning back to the member
-/// shows its details again. A member on the stage shows its state there (its HP, damage, cheers).
+/// The inspected card, big, with the cards attached to it stacked behind. Swiping left or right brings the next one to
+/// the front, and the details show it (an attached card's skills only to read).
 /// <para>
-/// The part is the front card: it fills the part, and the part, with the details scene holding it, is sized as a card
-/// at <see cref="CardScale"/> of the card component's own size, so the rest of the details (a footer, the count) are
-/// placed with anchors on the card. The cards behind are offset by <see cref="BehindOffset"/> (a ratio of the card's
-/// size) each, outside the card, at most <see cref="MaxBehind"/> of them. In the editor the card and the cards behind
-/// are outlined (<see cref="EditorOutline"/>). %Count (a Label, optional) shows which card of how many is in front.
+/// The part is the front card, sized by <see cref="CardScale"/>, so the rest of the details anchor to it; the cards behind
+/// stick out of it. %Count (a Label) is optional.
 /// </para>
 /// </summary>
 [Tool]

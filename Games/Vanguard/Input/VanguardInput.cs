@@ -10,11 +10,8 @@ public sealed class VanguardInput(
     VanguardCardTags cardTags)
     : GameInput<VanguardInputProvider, VanguardGameSession, VanguardPlayArea, VanguardBoardView>(player)
 {
-    /// <summary>Where a trigger's unit is picked, with the battle on top.</summary>
     public VanguardTriggerSelectScreen TriggerSelect { get; } = triggerSelect;
-    /// <summary>Where guardians and interceptors are picked.</summary>
     public VanguardGuardScreen GuardScreen { get; } = guardScreen;
-    /// <summary>The location tags on cards offered to pick.</summary>
     public VanguardCardTags CardTags { get; } = cardTags;
 
     /// <summary>The tag of the zone holding <paramref name="card"/>, either player's; null when none does.</summary>

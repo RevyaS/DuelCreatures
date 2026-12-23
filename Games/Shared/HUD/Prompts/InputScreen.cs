@@ -3,17 +3,12 @@ using System.Linq;
 using Godot;
 
 /// <summary>
-/// A screen a question opens over the board (field selection, card selection, …), in the PromptLayer: swiping down on
-/// its %SwipeArea shows the board, swiping up or tapping the bar returns, and collapsing never answers. Only one screen
-/// is up at a time: opening one while another is up is a bug and fails, naming the question the other is answering.
-/// Its subclass opens it with <see cref="UpdatePrompt"/> when a question comes and closes it with <see cref="Close"/>.
-/// A %ViewBoard button (a Button, optional in the layout) collapses the layer too.
+/// A screen a question opens over the board, in the PromptLayer: swiping down on its %SwipeArea (or %ViewBoard,
+/// optional) shows the board, and collapsing never answers. Opening one while another is up is a bug and fails. Its
+/// subclass opens it with <see cref="UpdatePrompt"/> and closes it with <see cref="Close"/>.
 /// <para>
-/// Its skill banner (the ResolvingSkillDetails in its layout, if any) shows the game's <see cref="CardDetails"/> scene,
-/// instanced into it when the screen is ready; <see cref="ShowSkillBanner"/> previews it in the editor.
-/// </para>
-/// <para>
-/// <see cref="CardScale"/> sizes the cards of its list (the SelectionGrid named %Grid, %Row or %CardRow in its layout).
+/// Its skill banner (the ResolvingSkillDetails in its layout, if any) shows the game's <see cref="CardDetails"/> scene.
+/// <see cref="CardScale"/> sizes the cards of the SelectionGrid named %Grid, %Row or %CardRow.
 /// </para>
 /// </summary>
 [Tool]
@@ -76,7 +71,6 @@ public abstract partial class InputScreen : Control, ICollapsiblePrompt
 
     /// <summary>The screen up now, or null.</summary>
     public static InputScreen? Current => current;
-    /// <summary>A screen opened or closed.</summary>
     public static event Action? CurrentChanged;
 
     PromptLayer? layer;

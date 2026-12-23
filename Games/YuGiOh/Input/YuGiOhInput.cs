@@ -13,7 +13,6 @@ public sealed class YuGiOhInput(
 {
     /// <summary>Where one effect or option is picked by swiping its card up, the chain shown above while responding.</summary>
     public YuGiOhSwipeUpPicker SwipeUp { get; } = swipeUp;
-    /// <summary>The location tags on cards offered to pick.</summary>
     public YuGiOhCardTags CardTags { get; } = cardTags;
     /// <summary>How a card goes, picked by its look (Summon or Set, Attack or Defense Position): the provider's %CardChoice.</summary>
     public CardChoicePanel CardChoice { get; } = player.GetNode<CardChoicePanel>("%CardChoice");

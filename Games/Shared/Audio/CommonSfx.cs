@@ -8,7 +8,6 @@ public static class CommonSfx
     public static readonly SfxCue Shuffle = new(nameof(Shuffle));
 
     private const string SfxPath = "res://Assets/Sfx/Shared/";
-    // Sfx cue -> stream
     public static readonly Dictionary<SfxCue, string> SfxStreams = new()
     {
         [Draw] = SfxPath + "card_draw.ogg",

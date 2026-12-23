@@ -35,7 +35,6 @@ public sealed class ShownZones
     #endregion
 
     public IEnumerable<ICardSpace> Zones => shown.Keys;
-    /// <summary>Every zone shown, by zone.</summary>
     public IReadOnlyDictionary<ICardSpace, ShownZone> ByZone => shown;
     public IEnumerable<IZoneView> Views => shown.Values.Select(entry => entry.View);
     public IReadOnlyDictionary<PlayAreaBase, Control> AreaViews => areaViews;

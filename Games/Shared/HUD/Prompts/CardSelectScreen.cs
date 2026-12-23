@@ -5,17 +5,12 @@ using Godot;
 using ArC.CardGames.Components;
 
 /// <summary>
-/// Card selection: the offered cards, enlarged, in the %Grid (a SelectionGrid), each with where it is (its location
-/// tag) and, for a counter blast or charge, how it will face. A tap on a card shows its details in the %DetailsSpace;
-/// its select button picks it (numbered in picking order), again drops it; select buttons on unpicked cards are off once
-/// the most are picked. OK answers once the picks fit; Cancel, shown when the question may be declined, answers
-/// nothing. Above, the asking skill (a ResolvingSkillDetails banner, if the layout has one) and the %Header. A
-/// filterable request (e.g. "declare a card name") shows the layout's %Filter: typing keeps only the cards whose name
-/// has the text.
+/// Card selection: the offered cards in the %Grid, each with its location tag and, if asked, how it will face. A tap
+/// shows a card's details; its select button picks or drops it. A filterable request (e.g. "declare a card name") shows
+/// the %Filter.
 /// <para>
-/// Layouts: CardSelectScreen.tscn (the board hidden above), CardSelectSheet.tscn (only the bottom; above it the board
-/// shows as it is and its cards can be tapped for their details) and CardSelectOverBoard.tscn (a %FieldFocus above
-/// enlarges the whole board to fit there while the screen is up; its cards can be tapped too).
+/// Layouts: CardSelectScreen.tscn (the board hidden above), CardSelectSheet.tscn (only the bottom, the board above as it
+/// is) and CardSelectOverBoard.tscn (a %FieldFocus above enlarges the whole board to fit there).
 /// </para>
 /// </summary>
 [Tool]
@@ -28,7 +23,6 @@ public partial class CardSelectScreen : InputScreen
     // Only a layout with a %FieldFocus has one
     EnlargedField? enlarged;
 
-    /// <summary>A card was tapped: show its details.</summary>
     public event Action<CardBase>? CardPressed;
 
     public override void _Ready()
@@ -111,7 +105,6 @@ public partial class CardSelectScreen : InputScreen
         void ShowFacing()
         {
             foreach(var item in items) {
-                // item.Facing = item.Card.IsFaceUp ? FacingMark.FaceUp : FacingMark.FaceDown;
                 item.Facing = request.FacingOf?.Invoke(item.Card, selection.IsPicked(item.Card)) ?? FacingMark.None;
             }
         }

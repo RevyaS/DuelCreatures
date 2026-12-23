@@ -22,7 +22,6 @@ public partial class CardPromptScreen : InputScreen
     /// </summary>
     [Export] public bool SeeThroughTop { get; set; }
 
-    /// <summary>A card was tapped: show its details.</summary>
     public event Action<CardBase>? CardPressed;
 
     public override void _Ready()

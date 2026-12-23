@@ -29,7 +29,6 @@ public partial class StatView : Control
         Render();
     }
 
-    /// <summary>The number shown.</summary>
     public int Value
     {
         get => shown;

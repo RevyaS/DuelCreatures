@@ -3,7 +3,6 @@ using ArC.CardGames.WeissSchwarz;
 
 public partial class WeissSchwarzBoardView : BoardView<WeissSchwarzGameSession, WeissSchwarzPlayArea>
 {
-    // Weiss Schwarz's moves, sounds, volumes and holds
     protected override GamePresentation Presentation { get; } = new WeissSchwarzPresentation();
 
     protected override TwoPlayerBoard<WeissSchwarzPlayArea> BoardOf(WeissSchwarzGameSession session) => session.Game.Board;

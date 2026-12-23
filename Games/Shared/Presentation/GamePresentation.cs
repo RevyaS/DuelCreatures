@@ -1,12 +1,9 @@
 using System.Collections.Generic;
 
 /// <summary>
-/// One game's presentation, in one place: how long its moves take (<see cref="Moves"/>), which sounds it has
-/// (<see cref="SfxStreams"/>), how loud each plays (<see cref="SfxBalance"/>), how close together a burst of one may play
-/// (<see cref="SfxSpacings"/>), which move reasons animate, sound and hold the board (<see cref="ShowMoves"/>) and which
-/// events sound (<see cref="Sounds"/>). A game derives one (e.g. VanguardPresentation, WeissSchwarzPresentation) and
-/// returns it from its BoardView's <c>Presentation</c>; the board registers it when it's ready and applies it when it
-/// shows a game. The shared settings (who gets animations and sounds, flips, shuffles) stay in PresentationConfig.
+/// One game's presentation: its moves' timing, its sounds, and which moves and events use them. A game derives one and
+/// returns it from its BoardView's <c>Presentation</c>. The shared settings (who gets animations and sounds, flips,
+/// shuffles) stay in PresentationConfig.
 /// </summary>
 public abstract class GamePresentation
 {

@@ -28,7 +28,6 @@ public partial class HololiveCardComponent : Card
         Damage = GetNode<DamageBadge>($"%{nameof(Damage)}");
     }
 
-    /// <summary>Shows <paramref name="state"/>, the member's state on the stage now.</summary>
     public void ShowInPlay(MemberState state)
     {
         // A rise on a member already shown on the stage drops a counter; a first showing just sets it

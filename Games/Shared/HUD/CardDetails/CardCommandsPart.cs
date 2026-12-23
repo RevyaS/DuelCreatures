@@ -4,12 +4,9 @@ using System.Linq;
 using Godot;
 
 /// <summary>
-/// The commands the IActivationGate an ancestor provides offers for the card where it is (e.g. "Xyz Summon" on an Xyz
-/// monster in the Extra Deck), on the Buttons placed under it in the details scene (styled there: font, size): the
-/// first command on the first button, and so on, each reading its command's label; unused buttons hide. More commands
-/// than buttons fails, naming the part: add a button. Refreshed whenever the gate changes, so only what can be done now
-/// is offered. Hidden when there is none, when read-only (no gate) and when one effect is in focus. An HBox or a VBox,
-/// as the scene lays the buttons out.
+/// The commands that can be used on the card now (e.g. "Xyz Summon"), from the IActivationGate an ancestor provides, on
+/// the Buttons placed under it in the scene, in order; unused buttons hide. More commands than buttons fails: add a
+/// button. Hidden when there is none, when read-only (no gate) and when one effect is in focus.
 /// </summary>
 [Tool]
 public partial class CardCommandsPart : BoxContainer, ICardDetailPart

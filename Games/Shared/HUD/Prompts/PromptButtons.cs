@@ -57,7 +57,6 @@ public partial class PromptButtons : Control
     /// <summary>Back to the screen's own texts (<see cref="OkText"/>, <see cref="CancelText"/>).</summary>
     public void ResetTexts() => UseTexts(OkText, CancelText);
 
-    /// <summary>OK can be pressed.</summary>
     public bool CanConfirm
     {
         get => !Ok.Disabled;

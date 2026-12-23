@@ -32,7 +32,6 @@ public partial class CardLineDynamic : CardLine
 
         if(totalCardWidth + baseSeparation * gaps <= availableWidth) return baseSeparation;
 
-        // Spread the overlap evenly across every gap
         var separation = Mathf.FloorToInt((availableWidth - totalCardWidth) / gaps);
 
         // Keep at least a sliver of each card visible
@@ -57,7 +56,6 @@ public partial class CardLineDynamic : CardLine
         Render();
     }
 
-    /// <summary>Removes <paramref name="card"/> with its slot, and frees both.</summary>
     public void RemoveCard(CardBase card)
     {
         ContainerNodeManager.ApplyToChildren<CardContainer>((child) =>

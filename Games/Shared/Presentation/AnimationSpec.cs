@@ -79,7 +79,6 @@ public static class EasingExtensions
 /// </summary>
 public record CardPose(float At = 0, Vector2 Lift = default, float RotationDeg = 0, float Scale = 1, float Width = 1, float Upright = 1)
 {
-    /// <summary>The card as it rests.</summary>
     public static readonly CardPose Rest = new();
 
     public static CardPose Lerp(CardPose from, CardPose to, float weight) => new(
@@ -94,6 +93,5 @@ public record CardPose(float At = 0, Vector2 Lift = default, float RotationDeg =
 /// <summary>Like <c>@keyframes</c> of <see cref="CardPose"/>s: the card goes through them in order, over the timing.</summary>
 public record PoseFrames(Transition Timing, params CardPose[] Poses)
 {
-    /// <summary>Its last pose: where it ends.</summary>
     public CardPose End => Poses.Length > 0 ? Poses[^1] : CardPose.Rest;
 }

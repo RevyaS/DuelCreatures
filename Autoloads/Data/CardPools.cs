@@ -11,13 +11,11 @@ public sealed class CardPools(RevDataManager files)
 
     CardCatalog? cards;
 
-    /// <summary>The pool played with.</summary>
     public CardPoolType Type { get; } = CardPoolType.ORIGINAL;
 
     /// <summary>Whether the pool is generated: without it there are no <see cref="Cards"/>.</summary>
     public bool Exists => cards is not null || files.Exists(PathOf(Type));
 
-    /// <summary>The pool's cards, loaded on first use.</summary>
     public CardCatalog Cards => cards ??= new CardCatalog(Type, files.Load<CardPool>(PathOf(Type)));
 
     public static string PathOf(CardPoolType type) => type switch

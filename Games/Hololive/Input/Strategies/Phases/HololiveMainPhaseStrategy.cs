@@ -84,7 +84,6 @@ public sealed class HololiveMainPhaseStrategy(HololiveInput input, Offered offer
         }
     }
 
-    // The stage's positions, where members are
     private IEnumerable<ICardSpace> Positions => [ PlayArea.Center, PlayArea.Collab, PlayArea.Back ];
 
     // The members in a position (the back stage holds several)

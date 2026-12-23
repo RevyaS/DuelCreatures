@@ -26,7 +26,6 @@ public sealed class PlayerGacha(PlayerProfiles profiles, CardPools pools)
         return box;
     }
 
-    /// <summary>Throws the set's box away for a new one.</summary>
     public void ResetBox(GachaSet set)
     {
         GachaService.ResetBox(profiles.Loaded, set, Random.Shared);

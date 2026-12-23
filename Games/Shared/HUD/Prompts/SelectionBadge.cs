@@ -2,15 +2,9 @@ using Godot;
 using static SceneHelper;
 
 /// <summary>
-/// A badge with a short text over whatever it marks: which pick it was ("1", "2", … on the board's circles and on a
-/// SelectableCard) or a count (a deck list's "x3"). Hidden while it has nothing to say.
-/// <para>
-/// The scene's root covers the thing it marks (it's put over a zone or a card, full size; the scene's 193x193 is a
-/// circle on the field, to design against), and %Pill is the badge itself, placed in it by its anchors. The %Pill shows
-/// %Background (a Panel: its style is the shape and colour), %Image (a TextureRect: give it a texture to draw an image
-/// instead, and hide %Background) and %Text, all filling it. Its size is its minimum size: a wider text widens it.
-/// Laid out in SelectionBadge.tscn; the code only sets the text.
-/// </para>
+/// A badge with a short text over what it marks: which pick it was, or a count ("x3"). Hidden while it has no text. The
+/// root covers the thing it marks; %Pill is the badge, placed in it by its anchors, and a wider text widens it. To draw an
+/// image instead, give %Image a texture and hide %Background.
 /// </summary>
 public partial class SelectionBadge : Control
 {

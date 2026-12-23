@@ -4,13 +4,10 @@ using System.Linq;
 using Godot;
 
 /// <summary>
-/// Marks the rect of an input screen the field is enlarged into. <see cref="Focus"/> scales and moves the real board
-/// view so the given play areas fill this rect (centered, keeping their shape), and <see cref="Release"/> puts it back.
-/// The board itself is transformed, not a copy and not a play area inside it: its zones, highlights, badges, drops and
-/// taps stay the ones the input layer already uses, and whatever works from global positions (aim lines, card flights,
-/// drops) follows. Containers lay their children out again at will, so the board's root is moved, which no container
-/// holds. Put it on a Control of the screen's layout that lets presses through; the screen covers the rest of the board.
-/// The rect the board is fitted into is this one less the margins its screen gives (IFieldFit), outlined in the editor.
+/// The rect of an input screen the field is enlarged into. <see cref="Focus"/> scales and moves the real board so the
+/// given play areas fill it; <see cref="Release"/> puts it back. The board itself is transformed, not a copy, so its
+/// zones, highlights and drops, and whatever uses global positions, keep working. It's the board's root that moves,
+/// as containers would lay out anything they hold again. The rect is this one less the margins its screen gives (IFieldFit).
 /// </summary>
 [Tool]
 public partial class FieldFocus : Control
@@ -100,7 +97,6 @@ public partial class FieldFocus : Control
         boardRoot.Position = target.GetCenter() - center * scale;
     }
 
-    /// <summary>Puts the board back as it was.</summary>
     public void Release()
     {
         if(board is null) return;

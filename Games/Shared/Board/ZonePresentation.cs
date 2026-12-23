@@ -30,7 +30,6 @@ public static class ZonePresentation
         throw new InvalidOperationException($"{card.Name} is not in the zone's snapshot: the change and its snapshot disagree");
     }
 
-    /// <summary>A new card node for <paramref name="card"/>, facing as given.</summary>
     public static Card CreateNode(CardSnapshot card)
     {
         var node = CardScenes.Create(card.Card);

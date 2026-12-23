@@ -61,7 +61,6 @@ public partial class CardListPanel : PanelContainer, ICollapsiblePrompt
         DropArea.Visible = Droppable;
     }
 
-    // Used for new and existing containers alike
     private void ConfigureContainer(CardContainer container)
     {
         container.Draggable = CardsDraggable;

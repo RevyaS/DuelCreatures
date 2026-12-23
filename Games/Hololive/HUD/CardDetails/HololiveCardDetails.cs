@@ -8,11 +8,9 @@ using Godot;
 using Effect = ArC.CardGames.Skills.Effect;
 
 /// <summary>
-/// Hololive's card details: fills the card's values into the scene's unique-named nodes in <see cref="ShowValues"/>
-/// (%HP, %Level, %BatonPass, %Colors, %Tags), each optional: a layout that shows the card itself may leave them out.
-/// A support played from the hand has its effect as a button there (pressing it plays the card, when the game offers it).
-/// A layout showing the card big (an %Inspected HololiveInspectedCard) takes its size from <see cref="CardScale"/>, so
-/// it's set where the layout is instanced.
+/// Hololive's card details. The nodes for the card's values (%HP, %Level, %BatonPass, %Colors, %Tags) are optional, as a
+/// layout may show the card itself (an %Inspected HololiveInspectedCard, sized by <see cref="CardScale"/>). A support in
+/// the hand has its effect as a button there: pressing it plays the card.
 /// </summary>
 public partial class HololiveCardDetails : CardDetailsView
 {

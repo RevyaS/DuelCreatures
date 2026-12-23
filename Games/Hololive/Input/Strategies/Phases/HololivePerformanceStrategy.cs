@@ -58,7 +58,6 @@ public sealed class HololivePerformanceStrategy(HololiveInput input, Offered off
         }
     }
 
-    // The offered performances of this art by this member
     private IEnumerable<AttackRequest<HololiveArt>> Performances(CardBase card, HololiveArt art)
         => offered.Of<AttackRequest<HololiveArt>>().Where(performance => ReferenceEquals(performance.Way, art) && ReferenceEquals(performance.Attacker.Card, card));
 

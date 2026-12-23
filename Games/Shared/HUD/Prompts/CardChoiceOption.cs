@@ -15,7 +15,6 @@ public partial class CardChoiceOption : Control
     Label label = null!;
     CardContainer? holder;
 
-    /// <summary>A tap on the option: it's the answer.</summary>
     public event Action? Pressed;
 
     public override void _Ready()

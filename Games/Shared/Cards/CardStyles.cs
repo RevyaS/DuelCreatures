@@ -29,10 +29,8 @@ public static class CardStyles
         byCardType[typeof(TCard)] = style;
     }
 
-    /// <summary>The style of <paramref name="card"/>'s game.</summary>
     public static CardGameStyle For(CardBase card) => For(card.GetType());
 
-    /// <summary>The style of the game whose cards are <typeparamref name="TCard"/>.</summary>
     public static CardGameStyle For<TCard>() where TCard : CardBase => For(typeof(TCard));
 
     private static CardGameStyle For(Type cardType)

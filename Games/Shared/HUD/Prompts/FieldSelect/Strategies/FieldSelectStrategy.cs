@@ -16,7 +16,6 @@ public abstract class FieldSelectStrategy<TAnswer>
     /// <summary>What is answered so far, in the order given.</summary>
     public abstract IReadOnlyList<TAnswer> Answer { get; }
     public abstract int Maximum { get; }
-    /// <summary>OK can be pressed.</summary>
     public abstract bool CanConfirm { get; }
     /// <summary>The first pick answers: no OK.</summary>
     public virtual bool AnswersOnPick => false;

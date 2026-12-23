@@ -38,7 +38,6 @@ public static class GachaSetValidator
         if(set.PacksPerBox < 1) problems.Add($"PacksPerBox {set.PacksPerBox} must be at least 1");
         if(set.CardsPerPack < 1) problems.Add($"CardsPerPack {set.CardsPerPack} must be at least 1");
 
-        // Images
         if(string.IsNullOrWhiteSpace(set.BoxImage)) problems.Add("No BoxImage");
         else if(!resourceExists(set.BoxImage)) problems.Add($"BoxImage {set.BoxImage} not found");
         if(set.PackImages.Length == 0) problems.Add("No PackImages");
@@ -47,14 +46,12 @@ public static class GachaSetValidator
             problems.Add($"Pack image {image} not found");
         }
 
-        // Cards
         foreach(var (cardId, rarityId) in set.Cards)
         {
             if(!cardExists(cardId)) problems.Add($"Card {cardId} is not in the card pool");
             if(GachaConfig.FindRarity(rarityId) is null) problems.Add($"Card {cardId} has unknown rarity {rarityId}");
         }
 
-        // Box rules
         int guaranteed = 0;
         foreach(var (rarityId, packs) in set.BoxHits)
         {

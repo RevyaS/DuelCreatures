@@ -59,7 +59,6 @@ public partial class YuGiOhInputProvider : InputProvider<YuGiOhGameSession, YuGi
         SwipeUp.Attach(driver, FieldRoot);
         input = new(this, SwipeUp, CardTags);
         responses = new(input);
-        // A card on the card prompt shows its details
         input.CardPrompt.CardPressed += card => CardDetails.Show(new CardDetail(card));
     }
 

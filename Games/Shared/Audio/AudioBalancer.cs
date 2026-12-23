@@ -27,7 +27,6 @@ public static class AudioBalancer
         }
     }
 
-    /// <summary>The volume ratio of <paramref name="cue"/>: its registered one, or 1.</summary>
     public static float RatioOf(SfxCue cue) => ratios.GetValueOrDefault(cue, 1f);
 
     /// <summary>Whether <paramref name="cue"/> is balanced to silence (ratio 0), so it needn't play at all.</summary>
