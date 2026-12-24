@@ -17,7 +17,7 @@ public sealed class HololivePresentation : GamePresentation
             .Select(cheers => new StatReading.Count(CheerIcon(cheers.Key), cheers.Count()))),
         FieldStat.Text(card => (card as HololiveMemberCard)?.Level.GetEnumName()).At(StatPlace.TopLeft),
         FieldStat.Of(HololiveStats.Hp).At(StatPlace.TopRight),
-        FieldStat.Badge(HololiveStats.Damage, DamageBadge).At(StatPlace.CenterRight, overflow: 0.5f),
+        FieldStat.Badge(HololiveStats.Damage, DamageBadge).At(StatPlace.CenterRight),
     ];
 
     /// <summary>The icon of a colour of cheer (res:// path).</summary>

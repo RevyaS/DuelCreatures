@@ -1,0 +1,184 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Games/Hololive/HUD/Status/HololiveStatusBar.cs" id="1_bar"]
+[ext_resource type="Script" path="res://Games/Shared/Components/CountingLabel.cs" id="2_count"]
+[ext_resource type="FontFile" path="res://Assets/Fonts/Commet.res" id="4_font"]
+[ext_resource type="StyleBox" path="res://Games/Shared/HUD/Status/PlayerBox.tres" id="box_player"]
+[ext_resource type="StyleBox" path="res://Games/Shared/HUD/Status/OpponentBox.tres" id="box_opponent"]
+[ext_resource type="StyleBox" path="res://Games/Shared/HUD/Status/PopupBox.tres" id="box_popup"]
+[ext_resource type="Texture2D" path="res://Assets/Hololive/Cheers/TCG-ColorArtIcon-White.png" id="WHITE"]
+[ext_resource type="Texture2D" path="res://Assets/Hololive/Cheers/TCG-ColorArtIcon-Green.png" id="GREEN"]
+[ext_resource type="Texture2D" path="res://Assets/Hololive/Cheers/TCG-ColorArtIcon-Red.png" id="RED"]
+[ext_resource type="Texture2D" path="res://Assets/Hololive/Cheers/TCG-ColorArtIcon-Blue.png" id="BLUE"]
+[ext_resource type="Texture2D" path="res://Assets/Hololive/Cheers/TCG-ColorArtIcon-Yellow.png" id="YELLOW"]
+[ext_resource type="Texture2D" path="res://Assets/Hololive/Cheers/TCG-ColorArtIcon-Purple.png" id="PURPLE"]
+
+[sub_resource type="Theme" id="theme"]
+default_font = ExtResource("4_font")
+default_font_size = 42
+
+[node name="HololiveStatusBar" type="Control"]
+custom_minimum_size = Vector2(1080, 76)
+layout_mode = 3
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 76.0
+grow_horizontal = 2
+mouse_filter = 2
+theme = SubResource("theme")
+script = ExtResource("1_bar")
+PlayerBox = ExtResource("box_player")
+OpponentBox = ExtResource("box_opponent")
+
+[node name="Parts" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = 6.0
+offset_right = -20.0
+offset_bottom = -6.0
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="DeckPart" type="PanelContainer" parent="Parts"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Deck" type="Label" parent="Parts/DeckPart"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("2_count")
+Format = "DECK {0}"
+
+[node name="CheerDeck" type="Button" parent="Parts"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "CHEER 0"
+
+[node name="Archive" type="Button" parent="Parts"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "ARCHIVE 0"
+
+[node name="HoloPowerPart" type="PanelContainer" parent="Parts"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="HoloPower" type="Label" parent="Parts/HoloPowerPart"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("2_count")
+Format = "POWER {0}"
+
+[node name="LifePart" type="PanelContainer" parent="Parts"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Life" type="Label" parent="Parts/LifePart"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("2_count")
+Format = "LIFE {0}"
+
+[node name="Seen" type="PopupPanel" parent="."]
+unique_name_in_owner = true
+transparent_bg = true
+theme_override_styles/panel = ExtResource("box_popup")
+
+[node name="Counts" type="HBoxContainer" parent="Seen"]
+theme_override_constants/separation = 24
+
+[node name="WhiteIcon" type="TextureRect" parent="Seen/Counts"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+texture = ExtResource("WHITE")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="WHITE" type="Label" parent="Seen/Counts"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 44
+script = ExtResource("2_count")
+
+[node name="GreenIcon" type="TextureRect" parent="Seen/Counts"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+texture = ExtResource("GREEN")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="GREEN" type="Label" parent="Seen/Counts"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 44
+script = ExtResource("2_count")
+
+[node name="RedIcon" type="TextureRect" parent="Seen/Counts"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+texture = ExtResource("RED")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="RED" type="Label" parent="Seen/Counts"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 44
+script = ExtResource("2_count")
+
+[node name="BlueIcon" type="TextureRect" parent="Seen/Counts"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+texture = ExtResource("BLUE")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BLUE" type="Label" parent="Seen/Counts"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 44
+script = ExtResource("2_count")
+
+[node name="YellowIcon" type="TextureRect" parent="Seen/Counts"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+texture = ExtResource("YELLOW")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="YELLOW" type="Label" parent="Seen/Counts"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 44
+script = ExtResource("2_count")
+
+[node name="PurpleIcon" type="TextureRect" parent="Seen/Counts"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+texture = ExtResource("PURPLE")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="PURPLE" type="Label" parent="Seen/Counts"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 44
+script = ExtResource("2_count")
+

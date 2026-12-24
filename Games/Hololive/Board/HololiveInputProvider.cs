@@ -27,6 +27,10 @@ public partial class HololiveInputProvider : InputProvider<HololiveGameSession, 
         Input = new(this, CardTags);
         // Every die roll, both players', shown in step with the board (the HUD's %DiceRoll)
         GetNode<DiceRollPanel>("%DiceRoll").Bind(session);
+        // Each player's status bar, at their edge of the screen
+        var (player, opponent) = Board.AreasOf(session);
+        GetNode<HololiveStatusBar>("%PlayerStatus").Follow(player, driver);
+        GetNode<HololiveStatusBar>("%OpponentStatus").Follow(opponent, driver);
     }
 
     protected override IEnumerable<IQuestionStrategy> QuestionStrategies() =>

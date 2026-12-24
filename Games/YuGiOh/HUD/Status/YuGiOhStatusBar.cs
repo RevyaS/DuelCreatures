@@ -1,4 +1,3 @@
-using ArC.CardGames.Components;
 using ArC.CardGames.YuGiOh;
 using Godot;
 
@@ -34,16 +33,13 @@ public partial class YuGiOhStatusBar : Control
     /// <summary>Shows <paramref name="area"/>, whose piles are on the board <paramref name="driver"/> shows.</summary>
     public void Follow(YuGiOhPlayArea area, ArcDriver driver)
     {
-        Opens("%ExtraDeck", area.ExtraMonsterDeck, driver);
-        Opens("%Graveyard", area.Graveyard, driver);
-        Opens("%Banished", area.BanishZone, driver);
+        GetNode<Button>("%ExtraDeck").Presses(area.ExtraMonsterDeck, driver);
+        GetNode<Button>("%Graveyard").Presses(area.Graveyard, driver);
+        GetNode<Button>("%Banished").Presses(area.BanishZone, driver);
         GetNode<LifePoints>("%LifeReader").Bind(area);
         Show(Status.Of(area));
         following.Follow(this, SettledReading.Of(area.EventBus, this.DependOn<PresentationContext>(), () => Status.Of(area), Show));
     }
-
-    private void Opens(string button, ICardSpace pile, ArcDriver driver)
-        => GetNode<Button>(button).Pressed += () => ((StackZone)driver.ViewOf(pile)).Press();
 
     private void Show(Status status)
     {
@@ -56,6 +52,6 @@ public partial class YuGiOhStatusBar : Control
     private void Render()
     {
         if(!IsNodeReady()) return;
-        if((Opponent ? OpponentBox : PlayerBox) is { } box) StatusBoxes.Dress(GetNode("%Parts"), box);
+        if((Opponent ? OpponentBox : PlayerBox) is { } box) StatusBarParts.Dress(GetNode("%Parts"), box);
     }
 }

@@ -442,8 +442,8 @@ Features and fixes to come, in no order yet. Take an item out once it's done; th
 
 ### Features
 
-- **P7. A status bar per player** in Hololive and Weiss Schwarz: Vanguard and YuGiOh have their own (`VanguardStatusBar`,
-  `YuGiOhStatusBar`), in the same boxes (`StatusBoxes`).
+- **P7. A status bar per player** in Weiss Schwarz: the other games have their own (e.g. `YuGiOhStatusBar`), with what they
+  share in `StatusBarParts`.
 - **P8. Hololive shows an art's damage with its bonus.** The card details show the printed damage, and a member in play none.
 - **P9. A table of the effects in play,** opened with a button in every game.
 - **P10. Play area themes.** A "playmat" behind the play area, an image or a plain colour; zones (the deck and damage zone too)

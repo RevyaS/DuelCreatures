@@ -31,7 +31,7 @@ public partial class VanguardStatusBar : Control, IBindable<VanguardPlayArea>
     {
         Render();
         if(Engine.IsEditorHint()) return;
-        GetNode<Button>("%SeenButton").Pressed += OpenSeen;
+        GetNode<Button>("%SeenButton").Pressed += () => GetNode<PopupPanel>("%Seen").OpenBeside(this, GetNode<Button>("%SeenButton"), below: Opponent);
     }
 
     public void Bind(VanguardPlayArea area)
@@ -53,20 +53,10 @@ public partial class VanguardStatusBar : Control, IBindable<VanguardPlayArea>
         GetNode<CountingLabel>("%Sentinel").Value = status.Seen.Sentinel;
     }
 
-    // Beside the bar, on the side of the board; a press anywhere else closes it
-    private void OpenSeen()
-    {
-        var popup = GetNode<PopupPanel>("%Seen");
-        var size = popup.GetContentsMinimumSize();
-        var bar = GetGlobalRect();
-        var left = Mathf.Clamp(GetNode<Button>("%SeenButton").GetGlobalRect().Position.X, 0, Mathf.Max(0, bar.End.X - size.X));
-        popup.Popup(new Rect2I((Vector2I)new Vector2(left, Opponent ? bar.End.Y : bar.Position.Y - size.Y), (Vector2I)size));
-    }
-
     private void Render()
     {
         if(!IsNodeReady()) return;
-        if((Opponent ? OpponentBox : PlayerBox) is { } box) StatusBoxes.Dress(GetNode("%Parts"), box);
+        if((Opponent ? OpponentBox : PlayerBox) is { } box) StatusBarParts.Dress(GetNode("%Parts"), box);
         var gauge = GetNode<DamageGauge>("%Damage");
         gauge.Mirrored = Opponent;
         if(Engine.IsEditorHint()) gauge.Damage = SampleDamage;

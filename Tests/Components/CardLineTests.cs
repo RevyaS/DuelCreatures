@@ -163,16 +163,24 @@ public sealed class CardLineTests : ComponentTestBase
     [TestCase]
     public async Task RestingKeepsTheWidth()
     {
-        var line = await Line(0, line => { line.MaxCards = 3; line.RoomForRested = true; });
-        await Fill(line, 3);
-        var standing = line.Size;
-        foreach(var node in line.GetNonEmptyCards().ToList())
+        // Room for all of them, and for fewer: then the cards overlap once more are rested
+        foreach(var room in new[] { 3, 2 })
         {
-            line.Turn(node, Orientation.HORIZONTAL);
-            Same(Orientation.HORIZONTAL, line.OrientationOf(node), "orientation");
+            var line = await Line(0, line => { line.MaxCards = 3; line.RoomForRested = room; });
+            await Fill(line, 3);
+            var standing = line.Size;
+            var rested = 0;
+            foreach(var node in line.GetNonEmptyCards().ToList())
+            {
+                line.Turn(node, Orientation.HORIZONTAL);
+                Same(Orientation.HORIZONTAL, line.OrientationOf(node), "orientation");
+                rested++;
+                await LaidOut();
+                Same(standing, line.Size, $"size with {rested} rested and room for {room}");
+                var places = Places(line);
+                Same(rested > room, places.Zip(places.Skip(1)).Any(pair => pair.First.End.X > pair.Second.Position.X + 1), $"overlap with {rested} rested and room for {room}");
+            }
         }
-        await LaidOut();
-        Same(standing, line.Size, "size with every card rested");
     }
 
     // Alignment places the cards in the room

@@ -18,5 +18,10 @@ Beside [Shared.md](Shared.md):
 - **Card details:** the card big, as in play, with what's attached stacked behind; swipe left or right to turn the stack,
   the details follow the front card. Below: arts (cost, name, damage, effect), skills as printed, tags and baton pass cost.
 - **On the stage:** a member shows its HP and its damage on a badge; new damage drops onto the badge, then it counts up. A
-  rested back member lies sideways without widening the line.
+  rested back member lies sideways without widening the line: there is room for two, and with more the cards overlap.
+- **Around the stage,** partly off the screen: life and the cheer deck at the left; the holo power, the deck and the archive
+  at the right. A tap on the archive's corner opens its list.
+- **The status bars,** the opponent's at the top of the screen and yours at the bottom: the counts of the deck, cheer deck,
+  archive, holo power and life. The archive's opens its list; the cheer deck's opens the cheers seen so far by colour: those
+  on the members and in the archive.
 - **Die rolls** (both players'): the die pops up, tumbles, shows the result, hides; the board waits.

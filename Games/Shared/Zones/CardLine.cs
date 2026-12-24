@@ -32,9 +32,12 @@ public partial class CardLine : PanelContainer, ICardLocation
     [Export(PropertyHint.Range, "0, 20, 1, or_greater")]
     public int MaxCards { get; set { field = value; Render(); } } = 0;
 
-    /// <summary>With MaxCards: the room is that of MaxCards sideways (rested) cards, so turning cards never widens the line.</summary>
-    [Export]
-    public bool RoomForRested { get; set { field = value; Render(); } }
+    /// <summary>
+    /// With MaxCards: how many of them have the room to lie sideways (rested), so turning cards never widens the line. When
+    /// more do, the cards overlap to stay within it. 0: no room is kept, a card turned sideways widens the line.
+    /// </summary>
+    [Export(PropertyHint.Range, "0, 20, 1, or_greater")]
+    public int RoomForRested { get; set { field = value; Render(); } }
 
     /// <summary>Shows how many cards it holds, over them.</summary>
     [Export]
@@ -138,7 +141,11 @@ public partial class CardLine : PanelContainer, ICardLocation
     public Orientation OrientationOf(Card card) => SlotOf(card).CardOrientation;
 
     /// <summary>Stands <paramref name="card"/> up or lays it sideways; its slot widens to fit it.</summary>
-    public void Turn(Card card, Orientation orientation) => SlotOf(card).ChangeOrientation(orientation);
+    public void Turn(Card card, Orientation orientation)
+    {
+        SlotOf(card).ChangeOrientation(orientation);
+        if(RoomForRested > 0) Render();
+    }
 
     private CardContainer SlotOf(Card card)
         => Slots.FirstOrDefault(slot => slot.CurrentCard.IsSame(card))
@@ -229,15 +236,25 @@ public partial class CardLine : PanelContainer, ICardLocation
     // Without MaxCards, cards that don't fit overlap, so the first sits at the line's left edge and the last at its right edge
     private int CalculateSeparation(List<CardContainer> slots)
     {
-        if(MaxCards > 0 || slots.Count < 2) return NominalSeparation;
+        if(slots.Count < 2) return NominalSeparation;
+        if(MaxCards > 0)
+        {
+            // One more than MaxCards is only passing, and may widen it
+            if(RoomForRested == 0 || slots.Count > MaxCards) return NominalSeparation;
+            return SeparationWithin(RoomWidth, slots);
+        }
 
         // Panel and margin padding around the card row. GetMinimumSize, not GetCombinedMinimumSize: the combined one
         // includes custom_minimum_size, which would count the free space as padding, so the cards would never overlap
         // and the line would grow with every card instead
         var padding = GetMinimumSize().X - Container.GetCombinedMinimumSize().X;
         var availableWidth = Size.X - padding;
-        if(availableWidth <= 0) return NominalSeparation;
+        return availableWidth <= 0 ? NominalSeparation : SeparationWithin(availableWidth, slots);
+    }
 
+    // As Spacing says, or less so the cards take no more than the width
+    private int SeparationWithin(float availableWidth, List<CardContainer> slots)
+    {
         var cardWidths = slots.Select(slot => slot.GetCombinedMinimumSize().X).ToList();
         var totalCardWidth = cardWidths.Sum();
         var gaps = slots.Count - 1;
@@ -259,10 +276,17 @@ public partial class CardLine : PanelContainer, ICardLocation
             Container.CustomMinimumSize = Vector2.Zero;
             return;
         }
-        // A sideways card is as wide as a card is tall; the row stays a standing card tall
-        var each = RoomForRested ? Mathf.Max(SlotSize.X, SlotSize.Y) : SlotSize.X;
-        var width = MaxCards * each + (MaxCards - 1) * NominalSeparation;
-        Container.CustomMinimumSize = new Vector2(Mathf.Max(width, SlotSize.X), SlotSize.Y);
+        Container.CustomMinimumSize = new Vector2(Mathf.Max(RoomWidth, SlotSize.X), SlotSize.Y);
+    }
+
+    // With MaxCards: that many cards, RoomForRested of them sideways, each as wide as a card is tall. The row stays a standing card tall
+    float RoomWidth
+    {
+        get
+        {
+            var sideways = Mathf.Min(RoomForRested, MaxCards);
+            return sideways * SlotSize.Y + (MaxCards - sideways) * SlotSize.X + (MaxCards - 1) * NominalSeparation;
+        }
     }
 
     private void OnCardLongPressed(Card card)

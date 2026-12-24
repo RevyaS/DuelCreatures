@@ -13,22 +13,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Vanguard/Textures/fightcutin@sentinel.png" id="t4"]
 [ext_resource type="StyleBox" path="res://Games/Shared/HUD/Status/PlayerBox.tres" id="box_player"]
 [ext_resource type="StyleBox" path="res://Games/Shared/HUD/Status/OpponentBox.tres" id="box_opponent"]
-
-[sub_resource type="StyleBoxFlat" id="popup"]
-content_margin_left = 20.0
-content_margin_top = 14.0
-content_margin_right = 20.0
-content_margin_bottom = 14.0
-bg_color = Color(0.03, 0.06, 0.16, 0.96)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 1, 1, 0.8)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
+[ext_resource type="StyleBox" path="res://Games/Shared/HUD/Status/PopupBox.tres" id="box_popup"]
 
 [sub_resource type="Theme" id="theme"]
 default_font = ExtResource("4_font")
@@ -139,7 +124,7 @@ CellSize = Vector2(74, 52)
 [node name="Seen" type="PopupPanel" parent="."]
 unique_name_in_owner = true
 transparent_bg = true
-theme_override_styles/panel = SubResource("popup")
+theme_override_styles/panel = ExtResource("box_popup")
 
 [node name="Counts" type="HBoxContainer" parent="Seen"]
 theme_override_constants/separation = 28
