@@ -5,7 +5,38 @@ using Godot;
 /// <summary>Pick a set, then a pack out of its box. Opening a pack hands it to <see cref="PackOpening"/>.</summary>
 public partial class GachaScreen : Control
 {
-    static readonly Vector2 PackButtonSize = new(200, 330);
+    /// <summary>The list of sets' title; a box shows its set's name.</summary>
+    [ExportGroup("Sets")]
+    [Export] public string SetsTitle { get; set; } = "Gacha";
+    /// <summary>{0} is how many tickets the player has.</summary>
+    [Export] public string TicketsText { get; set; } = "Tickets: {0}";
+    /// <summary>A set's button: {0} is its name, {1} what a pack costs.</summary>
+    [Export] public string SetText { get; set; } = "{0}  ({1} tickets per pack)";
+    [Export] public float SetButtonHeight { get; set; } = 100;
+    [Export] public int SetFontSize { get; set; } = 36;
+    /// <summary>There are no sets: {0} is the folder they go in.</summary>
+    [Export] public string NoSetsText { get; set; } = "No sets in {0}";
+
+    [ExportGroup("Box")]
+    [Export] public Vector2 PackButtonSize { get; set; } = new(200, 330);
+    /// <summary>{0} of {1} packs are left, {2} is what one costs.</summary>
+    [Export] public string BoxInfoText { get; set; } = "{0}/{1} packs left - {2} tickets per pack";
+    [Export] public string OpenedText { get; set; } = "Opened";
+    /// <summary>A pack without art: {0} is its number.</summary>
+    [Export] public string PackText { get; set; } = "Pack {0}";
+    [Export] public string BoxEmptyText { get; set; } = "The box is empty, here's a new one!";
+    /// <summary>Asked before a box is reset: {0} is the set's name, {1} how many packs are left.</summary>
+    [Export(PropertyHint.MultilineText)] public string ResetBoxText { get; set; } = "Start a new box of {0}? The {1} unopened packs of this box are discarded.";
+    [Export] public string BoxResetText { get; set; } = "Started a new box";
+
+    /// <summary>A guaranteed rarity: {0} is its name, {1} of {2} were pulled.</summary>
+    [ExportGroup("Guaranteed hits")]
+    [Export] public string GuaranteeText { get; set; } = "{0} {1}/{2}";
+    /// <summary>Between two guaranteed rarities.</summary>
+    [Export] public string GuaranteeSeparator { get; set; } = "   ";
+    [Export] public string NoGuaranteesText { get; set; } = "No guaranteed hits";
+    /// <summary>On its own line, once every guaranteed hit was pulled.</summary>
+    [Export] public string AllPulledText { get; set; } = "All guaranteed hits pulled";
 
     DataManager DataManager = null!;
     GachaSet? CurrentSet;
@@ -60,13 +91,13 @@ public partial class GachaScreen : Control
 
     private void RenderTickets()
     {
-        Tickets.Text = $"Tickets: {DataManager.Profiles.Current?.Resources.Tickets ?? 0}";
+        Tickets.Text = string.Format(TicketsText, DataManager.Profiles.Current?.Resources.Tickets ?? 0);
     }
 
     private void ShowSets()
     {
         CurrentSet = null;
-        Title.Text = "Gacha";
+        Title.Text = SetsTitle;
         StatusLabel.Text = string.Empty;
         SetsView.Show();
         BoxView.Hide();
@@ -80,12 +111,12 @@ public partial class GachaScreen : Control
             var fileProblems = problems.GetValueOrDefault(file.Path);
             var button = new Button
             {
-                Text = set is null ? file.Path.GetFile() : $"{set.Name}  ({set.TicketCost} tickets per pack)",
+                Text = set is null ? file.Path.GetFile() : string.Format(SetText, set.Name, set.TicketCost),
                 Disabled = set is null || fileProblems is not null,
                 TooltipText = fileProblems is null ? string.Empty : string.Join("\n", fileProblems),
-                CustomMinimumSize = new Vector2(0, 100)
+                CustomMinimumSize = new Vector2(0, SetButtonHeight)
             };
-            button.AddThemeFontSizeOverride("font_size", 36);
+            button.AddThemeFontSizeOverride("font_size", SetFontSize);
             if(set is not null) button.Pressed += () =>
             {
                 if(!SetsView.LastGestureWasDrag) ShowBox(set);
@@ -100,7 +131,7 @@ public partial class GachaScreen : Control
 
         if(DataManager.Gacha.SetFiles.Count == 0)
         {
-            StatusLabel.Text = $"No sets in {GachaConfig.SetsDirectory}";
+            StatusLabel.Text = string.Format(NoSetsText, GachaConfig.SetsDirectory);
         }
     }
 
@@ -113,12 +144,12 @@ public partial class GachaScreen : Control
 
         int packsLeftBefore = DataManager.Profiles.Loaded.GachaBoxes.GetValueOrDefault(set.Id)?.PacksLeft ?? -1;
         var box = DataManager.Gacha.BoxOf(set);
-        if(sameSet && packsLeftBefore == 0) StatusLabel.Text = "The box is empty, here's a new one!";
+        if(sameSet && packsLeftBefore == 0) StatusLabel.Text = BoxEmptyText;
         else if(!sameSet) StatusLabel.Text = string.Empty;
 
         Title.Text = set.Name;
         BoxImage.Texture = LoadTexture(set.BoxImage);
-        BoxInfo.Text = $"{box.PacksLeft}/{box.Packs.Count} packs left - {set.TicketCost} tickets per pack";
+        BoxInfo.Text = string.Format(BoxInfoText, box.PacksLeft, box.Packs.Count, set.TicketCost);
         RenderGuarantees(set, box);
 
         PackGrid.FreeChildren();
@@ -133,7 +164,7 @@ public partial class GachaScreen : Control
                 Icon = opened ? null : texture,
                 ExpandIcon = true,
                 IconAlignment = HorizontalAlignment.Center,
-                Text = opened ? "Opened" : texture is null ? $"Pack {i + 1}" : string.Empty,
+                Text = opened ? OpenedText : texture is null ? string.Format(PackText, i + 1) : string.Empty,
                 Disabled = opened
             };
             button.Pressed += () =>
@@ -150,11 +181,11 @@ public partial class GachaScreen : Control
         var progress = GachaService.GetHitProgress(set, box);
         if(progress.Count == 0)
         {
-            Guarantees.Text = "No guaranteed hits";
+            Guarantees.Text = NoGuaranteesText;
             return;
         }
-        Guarantees.Text = string.Join("   ", progress.Select(hit => $"{hit.Rarity.Name} {hit.Pulled}/{hit.Guaranteed}"))
-            + (progress.All(hit => hit.Done) ? "\nAll guaranteed hits pulled" : string.Empty);
+        Guarantees.Text = string.Join(GuaranteeSeparator, progress.Select(hit => string.Format(GuaranteeText, hit.Rarity.Name, hit.Pulled, hit.Guaranteed)))
+            + (progress.All(hit => hit.Done) ? "\n" + AllPulledText : string.Empty);
     }
 
     private void ConfirmResetBox()
@@ -162,7 +193,7 @@ public partial class GachaScreen : Control
         if(CurrentSet is not GachaSet set) return;
 
         var box = DataManager.Gacha.BoxOf(set);
-        ResetBoxDialog.DialogText = $"Start a new box of {set.Name}? The {box.PacksLeft} unopened packs of this box are discarded.";
+        ResetBoxDialog.DialogText = string.Format(ResetBoxText, set.Name, box.PacksLeft);
         ResetBoxDialog.PopupCentered();
     }
 
@@ -172,7 +203,7 @@ public partial class GachaScreen : Control
 
         DataManager.Gacha.ResetBox(set);
         ShowBox(set);
-        StatusLabel.Text = "Started a new box";
+        StatusLabel.Text = BoxResetText;
     }
 
     private void OpenPack(GachaSet set, GachaBox box, int packIndex)

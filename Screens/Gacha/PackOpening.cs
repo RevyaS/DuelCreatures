@@ -14,8 +14,64 @@ using Godot;
 /// </summary>
 public partial class PackOpening : Control
 {
-    static readonly Vector2 PackSize = new(420, 700);
-    static readonly Vector2 AnticipationAuraSize = new(1100, 1100);
+    /// <summary>The unopened pack in the middle.</summary>
+    [ExportGroup("Pack")]
+    [Export] public Vector2 PackSize { get; set; } = new(420, 700);
+    /// <summary>The pack's colour while its set has no art.</summary>
+    [Export] public Color PlainPackColor { get; set; } = new(0.3f, 0.3f, 0.4f);
+    /// <summary>How big the pack grows as it bursts.</summary>
+    [Export] public float BurstScale { get; set; } = 1.4f;
+    /// <summary>How many times the pack moves in each step of its shake.</summary>
+    [Export(PropertyHint.Range, "1, 30, 1")] public int ShakeMoves { get; set; } = 10;
+
+    /// <summary>The glow behind the pack.</summary>
+    [ExportGroup("Glow")]
+    [Export] public Vector2 AuraSize { get; set; } = new(1100, 1100);
+    /// <summary>How strong the glow would be at no tier; it climbs from there to 1 at the highest.</summary>
+    [Export(PropertyHint.Range, "0, 1, 0.01")] public float AuraBaseIntensity { get; set; } = 0.3f;
+    /// <summary>How much bigger the glow is at the highest tier.</summary>
+    [Export] public float AuraGrowth { get; set; } = 0.25f;
+    /// <summary>The glow behind each card, as a ratio of the card.</summary>
+    [Export] public float CardAuraScale { get; set; } = 1.6f;
+
+    /// <summary>How opaque a flash of the screen gets.</summary>
+    [ExportGroup("Flash")]
+    [Export(PropertyHint.Range, "0, 1, 0.01")] public float FlashAlpha { get; set; } = 0.8f;
+    /// <summary>The part of a flash's time it takes to light up; it fades in the rest.</summary>
+    [Export(PropertyHint.Range, "0, 1, 0.01")] public float FlashRise { get; set; } = 0.3f;
+    /// <summary>The flash as the pack bursts; a card's is its rarity's colour.</summary>
+    [Export] public Color BurstFlash { get; set; } = Colors.White;
+
+    /// <summary>How far a late hit turns to each side as it jolts, in degrees.</summary>
+    [ExportGroup("Late hit")]
+    [Export] public float JoltAngle { get; set; } = 6.9f;
+    /// <summary>How many times it turns.</summary>
+    [Export(PropertyHint.Range, "1, 20, 1")] public int JoltTurns { get; set; } = 6;
+    /// <summary>How big it grows as it lights up.</summary>
+    [Export] public float JoltScale { get; set; } = 1.15f;
+
+    /// <summary>How much longer the big flip takes than the card's way to the middle.</summary>
+    [ExportGroup("Big reveal")]
+    [Export] public float BigFlipSlowdown { get; set; } = 1.5f;
+
+    /// <summary>A card's row: {0} is its rarity, {1} its name.</summary>
+    [ExportGroup("Results")]
+    [Export] public string ResultText { get; set; } = "[{0}] {1}";
+    [Export] public int ResultFontSize { get; set; } = 32;
+    /// <summary>Between a row and its notes.</summary>
+    [Export] public string NotesGap { get; set; } = "  ";
+    /// <summary>Between two notes of a row.</summary>
+    [Export] public string NoteSeparator { get; set; } = ", ";
+    /// <summary>The note on a card the player had none of.</summary>
+    [Export] public string NewText { get; set; } = "NEW";
+    /// <summary>The note on a card that was upgraded.</summary>
+    [Export] public string LateHitText { get; set; } = "Late hit!";
+    /// <summary>The note on copies over the limit: {0} is the tickets they became.</summary>
+    [Export] public string DustedText { get; set; } = "+{0} tickets (dusted)";
+    /// <summary>What the pack cost: {0} is the tickets.</summary>
+    [Export] public string SpentText { get; set; } = "Spent {0} tickets";
+    /// <summary>Added when copies were dusted: {0} is the tickets.</summary>
+    [Export] public string DustBackText { get; set; } = ", got {0} back from dust";
 
     Control Stage = null!;
     ColorRect Flash = null!;
@@ -68,12 +124,18 @@ public partial class PackOpening : Control
 
         // No reveals until every card is dealt and every late hit has played
         busy = true;
-        await Anticipate(packResult.HintedRarity, packTexture);
-        await DealArc(packResult.Cards);
-        await PlayLateHits();
-        busy = false;
-
-        RevealAllButton.Show();
+        try
+        {
+            await Anticipate(packResult.HintedRarity, packTexture);
+            await DealArc(packResult.Cards);
+            await PlayLateHits();
+        }
+        finally
+        {
+            // Also after an error (reported by Godot): the button always leads to the results, and out
+            busy = false;
+            RevealAllButton.Show();
+        }
     }
 
     private void Reset()
@@ -92,7 +154,7 @@ public partial class PackOpening : Control
     private async Task Anticipate(Rarity hinted, Texture2D? packTexture)
     {
         var center = Stage.Size / 2;
-        var aura = new RarityAura { Size = AnticipationAuraSize, Position = center - AnticipationAuraSize / 2, PivotOffset = AnticipationAuraSize / 2, Intensity = 0 };
+        var aura = new RarityAura { Size = AuraSize, Position = center - AuraSize / 2, PivotOffset = AuraSize / 2, Intensity = 0 };
         Stage.AddChild(aura);
         var pack = CreatePack(packTexture);
         pack.Position = center - PackSize / 2;
@@ -107,14 +169,13 @@ public partial class PackOpening : Control
             float strength = (rarity.Tier + 1f) / (topTier + 1);
             var timing = GachaConfig.AnticipationStep;
             var tween = CreateTween().SetParallel();
-            tween.TweenMethod(Callable.From<float>(value => aura.Intensity = value), aura.Intensity, 0.3f + 0.7f * strength, timing.Duration)
+            tween.TweenMethod(Callable.From<float>(value => aura.Intensity = value), aura.Intensity, Mathf.Lerp(AuraBaseIntensity, 1, strength), timing.Duration)
                 .SetTrans(timing.Ease.ToTransitionType()).SetEase(timing.Ease.ToEaseType());
-            tween.TweenProperty(aura, "scale", Vector2.One * (1 + 0.25f * strength), timing.Duration)
+            tween.TweenProperty(aura, "scale", Vector2.One * (1 + AuraGrowth * strength), timing.Duration)
                 .SetTrans(timing.Ease.ToTransitionType()).SetEase(timing.Ease.ToEaseType());
             await Task.WhenAll(Await(tween), Shake(pack, GachaConfig.AnticipationShake * (rarity.Tier + 1), timing.Duration));
         }
 
-        TapHint.Text = "Tap to open";
         TapHint.Show();
         await WaitForTap();
         TapHint.Hide();
@@ -122,20 +183,20 @@ public partial class PackOpening : Control
         PlayCue(GachaCue.PackBurst, hinted);
         var burst = GachaConfig.PackBurst;
         var burstTween = CreateTween().SetParallel();
-        burstTween.TweenProperty(pack, "scale", Vector2.One * 1.4f, burst.Duration).SetTrans(burst.Ease.ToTransitionType()).SetEase(burst.Ease.ToEaseType());
+        burstTween.TweenProperty(pack, "scale", Vector2.One * BurstScale, burst.Duration).SetTrans(burst.Ease.ToTransitionType()).SetEase(burst.Ease.ToEaseType());
         burstTween.TweenProperty(pack, "modulate:a", 0f, burst.Duration);
         burstTween.TweenMethod(Callable.From<float>(value => aura.Intensity = value), aura.Intensity, 0f, burst.Duration);
-        await Task.WhenAll(Await(burstTween), FlashScreen(Colors.White, burst.Duration * 2));
+        await Task.WhenAll(Await(burstTween), FlashScreen(BurstFlash, burst.Duration * 2));
 
         pack.QueueFree();
         aura.QueueFree();
     }
 
     /// <summary>The pack's art, or a plain stand-in while the set has none.</summary>
-    private static Control CreatePack(Texture2D? texture)
+    private Control CreatePack(Texture2D? texture)
     {
         Control pack = texture is null
-            ? new ColorRect { Color = new Color(0.3f, 0.3f, 0.4f) }
+            ? new ColorRect { Color = PlainPackColor }
             : new TextureRect { Texture = texture, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered };
         pack.Size = PackSize;
         pack.PivotOffset = PackSize / 2;
@@ -163,7 +224,7 @@ public partial class PackOpening : Control
         for(int i = 0; i < count; i++)
         {
             var view = TappableCard.CreateBadged(catalog.Create(cards[i].CardId), scale);
-            var slot = GachaCardSlot.Create(cards[i], view, sleeve);
+            var slot = GachaCardSlot.Create(cards[i], view, sleeve, CardAuraScale);
             // A held press reveals too, not only a tap
             view.Pressed += () => OnSlotPressed(slot);
             view.LongPressed += () => OnSlotPressed(slot);
@@ -200,13 +261,16 @@ public partial class PackOpening : Control
 
             // The card jolts, then lights up in the rarity it really is
             var jolt = CreateTween();
-            for(int i = 0; i < 6; i++)
+            // Half of the time for the turns, however many
+            float turnTime = timing.Duration / 2 / JoltTurns;
+            float angle = Mathf.DegToRad(JoltAngle);
+            for(int i = 0; i < JoltTurns; i++)
             {
-                jolt.TweenProperty(slot, "rotation", slot.RestRotation + (i % 2 == 0 ? 0.12f : -0.12f), timing.Duration / 12);
+                jolt.TweenProperty(slot, "rotation", slot.RestRotation + (i % 2 == 0 ? angle : -angle), turnTime);
             }
-            jolt.TweenProperty(slot, "rotation", slot.RestRotation, timing.Duration / 12);
+            jolt.TweenProperty(slot, "rotation", slot.RestRotation, turnTime);
             jolt.TweenCallback(Callable.From(() => slot.ShowRarity(rarity)));
-            jolt.TweenProperty(slot, "scale", Vector2.One * 1.15f, timing.Duration / 6).SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
+            jolt.TweenProperty(slot, "scale", Vector2.One * JoltScale, timing.Duration / 6).SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
             jolt.TweenProperty(slot, "scale", Vector2.One, timing.Duration / 6);
             await Task.WhenAll(Await(jolt), FlashScreen(rarity.Color, timing.Duration / 2));
         }
@@ -218,9 +282,15 @@ public partial class PackOpening : Control
     {
         if(busy || slot.Revealed || result is null) return;
         busy = true;
-        await Reveal(slot);
-        busy = false;
-        ShowResultsWhenDone();
+        try
+        {
+            await Reveal(slot);
+        }
+        finally
+        {
+            busy = false;
+            ShowResultsWhenDone();
+        }
     }
 
     private async void RevealAll()
@@ -228,12 +298,19 @@ public partial class PackOpening : Control
         if(busy) return;
         busy = true;
         RevealAllButton.Hide();
-        foreach(var slot in slots.Where(slot => !slot.Revealed).ToList())
+        try
         {
-            await Reveal(slot);
+            foreach(var slot in slots.Where(slot => !slot.Revealed).ToList())
+            {
+                await Reveal(slot);
+            }
         }
-        busy = false;
-        ShowResultsWhenDone();
+        finally
+        {
+            // The cards an error left face down can still be pressed
+            busy = false;
+            ShowResultsWhenDone();
+        }
     }
 
     private Task Reveal(GachaCardSlot slot)
@@ -271,7 +348,7 @@ public partial class PackOpening : Control
         await Await(toCenter);
 
         PlayCue(GachaCue.BigReveal, rarity);
-        await Task.WhenAll(Flip(slot, timing with { Duration = timing.Duration * 1.5f }), FlashScreen(rarity.Color, timing.Duration));
+        await Task.WhenAll(Flip(slot, timing with { Duration = timing.Duration * BigFlipSlowdown }), FlashScreen(rarity.Color, timing.Duration));
         await ToSignal(GetTree().CreateTimer(GachaConfig.BigRevealHold), SceneTreeTimer.SignalName.Timeout);
 
         var back = CreateTween().SetParallel();
@@ -292,16 +369,20 @@ public partial class PackOpening : Control
         foreach(var card in result.Cards.OrderByDescending(card => card.Rarity.Tier))
         {
             var notes = new List<string>();
-            if(card.IsNew) notes.Add("NEW");
-            if(card.LateHitFrom is not null) notes.Add("Late hit!");
-            if(card.DustedCopies > 0) notes.Add($"+{card.DustTickets} tickets (dusted)");
+            if(card.IsNew) notes.Add(NewText);
+            if(card.LateHitFrom is not null) notes.Add(LateHitText);
+            if(card.DustedCopies > 0) notes.Add(string.Format(DustedText, card.DustTickets));
 
-            var row = new Label { Text = $"[{card.Rarity.Id}] {catalog.GetData(card.CardId).Name}{(notes.Count > 0 ? "  " + string.Join(", ", notes) : string.Empty)}" };
-            row.AddThemeFontSizeOverride("font_size", 32);
+            var row = new Label
+            {
+                Text = string.Format(ResultText, card.Rarity.Id, catalog.GetData(card.CardId).Name)
+                    + (notes.Count > 0 ? NotesGap + string.Join(NoteSeparator, notes) : string.Empty)
+            };
+            row.AddThemeFontSizeOverride("font_size", ResultFontSize);
             row.AddThemeColorOverride("font_color", card.Rarity.Color);
             ResultsList.AddChild(row);
         }
-        ResultsSummary.Text = $"Spent {result.TicketsSpent} tickets" + (result.DustTickets > 0 ? $", got {result.DustTickets} back from dust" : string.Empty);
+        ResultsSummary.Text = string.Format(SpentText, result.TicketsSpent) + (result.DustTickets > 0 ? string.Format(DustBackText, result.DustTickets) : string.Empty);
         Results.Show();
     }
 
@@ -347,13 +428,12 @@ public partial class PackOpening : Control
     {
         var rest = target.Position;
         var tween = CreateTween();
-        const int Steps = 10;
-        for(int i = 0; i < Steps; i++)
+        for(int i = 0; i < ShakeMoves; i++)
         {
             var offset = new Vector2((float)GD.RandRange(-amplitude, amplitude), (float)GD.RandRange(-amplitude, amplitude));
-            tween.TweenProperty(target, "position", rest + offset, duration / (Steps + 1));
+            tween.TweenProperty(target, "position", rest + offset, duration / (ShakeMoves + 1));
         }
-        tween.TweenProperty(target, "position", rest, duration / (Steps + 1));
+        tween.TweenProperty(target, "position", rest, duration / (ShakeMoves + 1));
         await Await(tween);
     }
 
@@ -361,8 +441,8 @@ public partial class PackOpening : Control
     {
         Flash.Color = color with { A = 0 };
         var tween = CreateTween();
-        tween.TweenProperty(Flash, "color:a", 0.8f, duration * 0.3f);
-        tween.TweenProperty(Flash, "color:a", 0f, duration * 0.7f);
+        tween.TweenProperty(Flash, "color:a", FlashAlpha, duration * FlashRise);
+        tween.TweenProperty(Flash, "color:a", 0f, duration * (1 - FlashRise));
         await Await(tween);
     }
 
