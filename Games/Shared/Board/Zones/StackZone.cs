@@ -61,11 +61,6 @@ public partial class StackZone : CardVerticalStack, IZoneView, IBindable<GroupSp
 
     public event Action<IZoneView, CardBase, DropChoice, CardBase?>? CardDropped;
 
-    public void SetDraggable(Func<CardBase, bool>? cards)
-    {
-        if(cards is not null) throw new NotSupportedException($"{GetPath()} ({GetType().Name}) can't have cards dragged out of it yet");
-    }
-
     public void OfferDrop(DropOffer? offer) => marks?.OfferDrop(offer);
 
     public void SetHighlight(bool zone, Func<CardBase, bool>? cards)

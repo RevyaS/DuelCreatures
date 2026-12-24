@@ -50,9 +50,6 @@ public interface IZoneView : ICardLocation
     /// </summary>
     void SetHighlight(bool zone, Func<CardBase, bool>? cards);
 
-    /// <summary>The cards <paramref name="cards"/> accepts can be dragged out of it (none when null).</summary>
-    void SetDraggable(Func<CardBase, bool>? cards);
-
     /// <summary>Takes dropped cards as <paramref name="offer"/> says, split into its choices while one hovers (none when null).</summary>
     void OfferDrop(DropOffer? offer);
 
@@ -91,6 +88,13 @@ public interface IZoneView : ICardLocation
     /// Zones whose cards never attack show nothing.
     /// </summary>
     void SetLifted(bool lifted) {}
+}
+
+/// <summary>A zone view whose cards can be dragged out of it: a CardSlot or a ZoneView, not a pile.</summary>
+public interface IDragsCards : IZoneView
+{
+    /// <summary>The cards <paramref name="cards"/> accepts can be dragged out of it (none when null).</summary>
+    void SetDraggable(Func<CardBase, bool>? cards);
 }
 
 /// <summary>A zone view that can be swiped and aimed from: only a zone of one card (CardSlot).</summary>

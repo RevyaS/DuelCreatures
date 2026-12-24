@@ -130,13 +130,4 @@ public sealed class StackZoneTests : ComponentTestBase
         view.Apply(new ZoneCardsArrived([ c[1] ], null, Move, Of([.. c])), null);
         Check(sleeve.IsSame(view.FindCardNode(c[1])!.SleeveInfo), "the new top card has another sleeve");
     }
-
-    // Dragging out is refused
-    [TestCase]
-    public async Task RefusesDraggingOut()
-    {
-        var view = await View([]);
-        view.SetDraggable(null);
-        Fails<NotSupportedException>(() => view.SetDraggable(_ => true), "dragging out");
-    }
 }

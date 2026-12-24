@@ -146,7 +146,9 @@ public sealed class InputScope : InteractionScope
     public InputScope Drag(ICardSpace zone, Func<CardBase, bool> allowed)
     {
         EnsureOpen();
-        var view = board.ViewOf(zone);
+        var shown = board.ViewOf(zone);
+        var view = shown as IDragsCards
+            ?? throw new InvalidOperationException($"{ZoneDesync.NameOf(shown)} ({shown.GetType().Name}) can't have cards dragged out of it: show its zone with a {nameof(CardSlot)} or a {nameof(ZoneView)}");
         view.SetDraggable(allowed);
         OnDispose(() => view.SetDraggable(null));
         return this;

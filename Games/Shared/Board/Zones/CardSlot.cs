@@ -14,7 +14,7 @@ using Orientation = ArC.CardGames.Components.Orientation;
 /// card's stats over it (%Stats, a <see cref="CardStatsOverlay"/>; any slot's scene may have one).
 /// </summary>
 [Tool]
-public partial class CardSlot : CardArea, IShowsSeveralZones, ITakesGestures, IBindable<ISingleSpace>
+public partial class CardSlot : CardArea, IShowsSeveralZones, IDragsCards, ITakesGestures, IBindable<ISingleSpace>
 {
     public ICardSpace? Space { get; private set; }
 

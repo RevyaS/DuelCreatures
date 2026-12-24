@@ -12,7 +12,7 @@ using Godot;
 /// aren't there yet with <see cref="Preview"/>. Each card keeps its own facing and orientation.
 /// </summary>
 [Tool]
-public partial class ZoneView : CardHolder, IZoneView, IBindable<GroupSpace>, ICardsUnderPointer, IShowsPartOfZone
+public partial class ZoneView : CardHolder, IDragsCards, IBindable<GroupSpace>, ICardsUnderPointer, IShowsPartOfZone
 {
     public ICardSpace? Space { get; private set; }
 
