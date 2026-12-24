@@ -13,6 +13,8 @@
 [ext_resource type="PackedScene" uid="uid://st3pn8iqwu71" path="res://Games/YuGiOh/HUD/Prompts/YuGiOhSwipeUpPicker.tscn" id="36_swipe"]
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/CardChoicePanel.tscn" id="40_choice"]
 
+[ext_resource type="PackedScene" path="res://Games/YuGiOh/HUD/Status/YuGiOhStatusBar.tscn" id="41_status"]
+
 [node name="YuGiOhInputProvider" instance=ExtResource("0_base")]
 script = ExtResource("1_qtv2h")
 CardTags = ExtResource("35_tags")
@@ -47,28 +49,15 @@ layout_mode = 2
 [node name="HBoxContainer" type="HBoxContainer" parent="BoardLayout/MarginContainer/VBoxContainer/MarginContainer"]
 layout_mode = 2
 
-[node name="NextPhase" type="Button" parent="BoardLayout/MarginContainer/VBoxContainer/MarginContainer/HBoxContainer"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 45
-text = "Next Phase"
-script = ExtResource("9_button")
-
 [node name="Confirm" type="Button" parent="BoardLayout/MarginContainer/VBoxContainer/MarginContainer/HBoxContainer"]
 visible = false
 layout_mode = 2
+size_flags_horizontal = 6
 theme_override_font_sizes/font_size = 45
 text = "Confirm"
 script = ExtResource("9_button")
 Kind = 2
 HideWhenUnavailable = true
-
-[node name="SkipToEndPhase" type="Button" parent="BoardLayout/MarginContainer/VBoxContainer/MarginContainer/HBoxContainer"]
-layout_mode = 2
-size_flags_horizontal = 10
-theme_override_font_sizes/font_size = 45
-text = "End Phase"
-script = ExtResource("9_button")
-Kind = 1
 
 [node name="MarginContainer2" type="MarginContainer" parent="BoardLayout/MarginContainer/VBoxContainer"]
 layout_mode = 2
@@ -79,6 +68,21 @@ theme_override_font_sizes/font_size = 32
 horizontal_alignment = 1
 autowrap_mode = 3
 script = ExtResource("10_hint")
+
+[node name="OpponentStatus" parent="." index="1" instance=ExtResource("41_status")]
+unique_name_in_owner = true
+layout_mode = 1
+Opponent = true
+
+[node name="PlayerStatus" parent="." index="2" instance=ExtResource("41_status")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -76.0
+offset_bottom = 0.0
+grow_vertical = 0
 
 [node name="FieldSelect" parent="HUD/Prompts" index="1"]
 CardDetails = ExtResource("32_details")
@@ -111,7 +115,7 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 1
 
-[node name="ResolvingSkill" type="Control" parent="." index="4"]
+[node name="ResolvingSkill" type="Control" parent="." index="6"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1

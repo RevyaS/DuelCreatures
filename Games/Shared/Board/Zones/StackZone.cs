@@ -170,6 +170,9 @@ public partial class StackZone : CardVerticalStack, IZoneView, IBindable<GroupSp
         presentation.Present(() => Presented?.Invoke(change.After));
     }
 
+    /// <summary>The same as a press on it, for a button elsewhere that stands for this pile.</summary>
+    public void Press() => OnPressed();
+
     // A press is a click on its top card (the pile itself when empty)
     protected override void OnPressed() => Clicked?.Invoke(this, VisiblePart(shownSnapshot).Top?.Card);
 

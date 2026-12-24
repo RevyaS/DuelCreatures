@@ -55,6 +55,10 @@ public partial class YuGiOhInputProvider : InputProvider<YuGiOhGameSession, YuGi
     {
         driver.BindAll<GameSession>(this, session);
         SwipeUp.Attach(driver, FieldRoot);
+        // Each player's status bar, at their edge of the screen
+        var (player, opponent) = Board.AreasOf(session);
+        GetNode<YuGiOhStatusBar>("%PlayerStatus").Follow(player, driver);
+        GetNode<YuGiOhStatusBar>("%OpponentStatus").Follow(opponent, driver);
         input = new(this, SwipeUp, CardTags);
         responses = new(input);
     }

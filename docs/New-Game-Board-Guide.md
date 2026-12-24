@@ -197,9 +197,10 @@ faces the other player. Anything you put in the scene appears on both sides, so 
 What not to do: don't bind such nodes by hand in the board script (they'd be bound twice), and don't rotate a label
 yourself (the far side's rotation is set for you).
 
-Example (YuGiOh): `VBoxContainer/FacingOwner` (a `QuarterTurnContainer`, Faces Owner ticked) holds a
-`MarginContainer` with `%LifePoints` (a `CountingLabel`, its `LifePoints` reader under it) and `PlayerPhaseLabel` (`PhaseLabel`, Only On Its Areas
-Turn). `YuGiOhBoardView.tscn` ticks Flipped Appearance on `Player2Area`.
+A pile with too little room can stand tilted, partly off the screen, in a `TiltedContainer`; a status bar then has its
+count, and a button that presses it (YuGiOh's piles and `YuGiOhStatusBar`).
+
+`YuGiOhBoardView.tscn` ticks Flipped Appearance on `Player2Area`.
 
 ## 3. Board scene and script
 
@@ -441,7 +442,8 @@ Features and fixes to come, in no order yet. Take an item out once it's done; th
 
 ### Features
 
-- **P7. A status bar per player** in the other games: Vanguard has its own (`VanguardStatusBar`).
+- **P7. A status bar per player** in Hololive and Weiss Schwarz: Vanguard and YuGiOh have their own (`VanguardStatusBar`,
+  `YuGiOhStatusBar`), in the same boxes (`StatusBoxes`).
 - **P8. Hololive shows an art's damage with its bonus.** The card details show the printed damage, and a member in play none.
 - **P9. A table of the effects in play,** opened with a button in every game.
 - **P10. Play area themes.** A "playmat" behind the play area, an image or a plain colour; zones (the deck and damage zone too)

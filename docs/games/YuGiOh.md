@@ -2,6 +2,17 @@
 
 Beside [Shared.md](Shared.md):
 
+## Board
+
+- **The middle row:** Next Phase, an Extra Monster Zone, the phase over the turn number, the other Extra Monster Zone, End
+  Phase. The phase is blue in your turn, red in the opponent's.
+- **The monster and spell & trap zones** take most of the width; the Field Zone, at their left, is smaller.
+- **The piles** are tilted and partly off the screen: the Extra Deck at the left; the banished cards, the Graveyard and the
+  Deck at the right. A tap on the corner that shows opens its list (not the Deck's).
+- **The status bars**, the opponent's at the top of the screen and yours at the bottom: the Deck's count, Extra Deck,
+  Graveyard, banished cards, and the life points. A tap on one of the three middle ones does what a tap on its pile does.
+- **Confirm** shows under your hand when there's something to confirm.
+
 ## Main Phase
 
 - What can be activated is marked: hand cards with an effect usable from the hand (not spells, traps, or cards that can

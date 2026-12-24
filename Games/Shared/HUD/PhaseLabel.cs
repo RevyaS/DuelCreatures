@@ -19,6 +19,10 @@ public partial class PhaseLabel : Label, IBindable<GameSession>
     /// </summary>
     [Export] public bool OnlyOnItsAreasTurn { get; set; }
 
+    /// <summary>The text's colour in each player's turn, to tell them apart where one label shows both.</summary>
+    [Export] public Color PlayerColor { get; set; } = Colors.White;
+    [Export] public Color OpponentColor { get; set; } = Colors.White;
+
     readonly WhileInTree following = new();
 
     public void Bind(GameSession session)
@@ -30,10 +34,12 @@ public partial class PhaseLabel : Label, IBindable<GameSession>
         following.Follow(this, session.EventBus.Subscribe<PhaseStartedEvent>(started =>
         {
             var text = PhaseNames.Of(started.Phase, session);
-            var shown = side is null || session.SideOf(started.TurnPlayer) == side;
+            var turnSide = session.SideOf(started.TurnPlayer);
+            var shown = side is null || turnSide == side;
             presentation.Present(() =>
             {
                 Text = text;
+                AddThemeColorOverride("font_color", turnSide == BoardSide.Opponent ? OpponentColor : PlayerColor);
                 Visible = shown;
             });
         }));
