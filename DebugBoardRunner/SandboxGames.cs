@@ -135,7 +135,8 @@ public static class SandboxGames
                 await stage.WithLines<VanguardBattleLines>(async lines =>
                 {
                     stage.Context.PlaySfx(VanguardSfx.Target);
-                    await lines.PlayAttack(new(stage.View(StageZone.Zone), [ stage.View(StageZone.Target) ]) { Supporters = [ stage.View(StageZone.Row) ] });
+                    lines.VolleyScene = Godot.GD.Load<Godot.PackedScene>("res://Games/Vanguard/HUD/Battle/AttackVolley.tscn");
+                    await lines.PlayAttack(new(stage.View(StageZone.Zone), [ stage.View(StageZone.Target) ]) { Supporters = [ stage.View(StageZone.Row) ], Flights = stage.Flights });
                     await stage.Hold();
                 });
             }),

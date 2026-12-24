@@ -20,7 +20,8 @@ public sealed record ShownAttack(IZoneView From, IReadOnlyList<IZoneView> Target
 /// Draws every attack of any game on the board, both players', until its battle ends; an attack given other targets is
 /// drawn anew. A direct attack points at the defender's hand. Bound to the session (ArcDriver.BindAll); finds the zones'
 /// views through the ArcDriver an ancestor provides, and draws in step with the board. A game derives it only for what its
-/// attacks have besides: who supports them (<see cref="SupportersOf"/>), how the attacker moves (<see cref="Strike"/>).
+/// attacks have besides: who supports them (<see cref="SupportersOf"/>), how they reach
+/// their targets (<see cref="Aim"/>), how the attacker moves (<see cref="Strike"/>).
 /// </summary>
 [GlobalClass]
 public partial class BattleLines : ZoneLinesLayer, IBindable<GameSession>
@@ -88,17 +89,21 @@ public partial class BattleLines : ZoneLinesLayer, IBindable<GameSession>
     public async Task PlayAttack(ShownAttack attack)
     {
         foreach(var supporter in attack.Supporters) Draw((Control)supporter, (Control)attack.From, SupportSpeed, SupportTextureScale);
-        foreach(var target in attack.Targets)
-        {
-            Draw((Control)attack.From, (Control)target, Speed, TextureScale);
-            Target(target);
-        }
+        foreach(var target in attack.Targets) Target(target);
+        await Aim(attack);
         await Strike(attack);
         if(AttackHold > 0) await ToSignal(GetTree().CreateTimer(AttackHold), SceneTreeTimer.SignalName.Timeout);
     }
 
     /// <summary>The zones supporting <paramref name="battle"/>'s attacker; none unless the game says.</summary>
     protected virtual IEnumerable<ICardSpace> SupportersOf(Battle battle) => [];
+
+    /// <summary>Shows the attack going from the attacker to its targets: a line to each that stays, unless the game says otherwise.</summary>
+    protected virtual Task Aim(ShownAttack attack)
+    {
+        foreach(var target in attack.Targets) Draw((Control)attack.From, (Control)target, Speed, TextureScale);
+        return Task.CompletedTask;
+    }
 
     /// <summary>What the attacker does once the lines are drawn (e.g. lunge at its target); nothing unless the game says.</summary>
     protected virtual Task Strike(ShownAttack attack) => Task.CompletedTask;

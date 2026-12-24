@@ -31,8 +31,6 @@ public sealed class VanguardGuardPrompt(VanguardInput input)
     OpenWindow? window;
     readonly Queue<Func<ActionChoice, Request>> staged = new();
 
-    VanguardPlayArea PlayArea => input.PlayArea;
-
     public async Task<Request> Answer(ActionChoice offered, OpenWindow open)
     {
         if(!window.IsSame(open))
@@ -59,7 +57,7 @@ public sealed class VanguardGuardPrompt(VanguardInput input)
                 .Select(intercept => intercept.RearGuard).ToList();
             if(guardians.Count == 0 && interceptors.Count == 0) continue;
             var hint = attacked.Count == 1 ? Text.Guard : string.Format(Text.GuardOneOf, circle.Card!.Name, i + 1, attacked.Count);
-            var (picked, intercepts) = await input.GuardView.Stage(hint, battle.AttackerSpace, circle, PlayArea, guardians, interceptors, input.CardTags);
+            var (picked, intercepts) = await input.GuardView.Stage(hint, battle.AttackerSpace, circle, guardians, interceptors, input.CardTags);
 
             foreach(var rearGuard in intercepts)
             {

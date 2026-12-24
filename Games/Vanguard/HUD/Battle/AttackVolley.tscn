@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Games/Vanguard/HUD/Battle/AttackVolley.cs" id="volley"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/GUI/attack_arrow_front.svg" id="front"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/GUI/attack_arrow_middle.svg" id="middle"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/GUI/attack_arrow_back.svg" id="back"]
+
+[node name="AttackVolley" type="Node2D"]
+script = ExtResource("volley")
+
+[node name="Front" type="Sprite2D" parent="."]
+texture_filter = 4
+position = Vector2(0, 0)
+texture = ExtResource("front")
+
+[node name="Middle" type="Sprite2D" parent="."]
+texture_filter = 4
+position = Vector2(-78, 0)
+texture = ExtResource("middle")
+
+[node name="Back" type="Sprite2D" parent="."]
+texture_filter = 4
+position = Vector2(-156, 0)
+texture = ExtResource("back")

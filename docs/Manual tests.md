@@ -17,7 +17,10 @@ What the component tests can't judge, to look at in Godot. Tick or take out what
 
 ## Attack lines
 
-- [ ] Vanguard: a line from the attacker and one from the booster, with the target sound.
+- [ ] Vanguard, your attack and the opponent's: POW on the attacker, then on the target, then the three arrows (and a line from the
+  booster), with the target sound; a hit counts down to a red 0. The speed is in `AttackVolley.tscn` and `PowerBadge.tscn`.
+- [ ] Vanguard's guard screen: guard with cards and with an interceptor, against one attack and against one on several units; the details of a
+  tapped card cover the attacker only; swiping the screen down shows the board as it was.
 - [ ] YuGiOh: the line, the lunge, and a direct attack pointing at the hand.
 - [ ] Hololive: a line when an art is used.
 - [ ] The lines go once the battle is over.

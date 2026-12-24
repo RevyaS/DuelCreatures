@@ -1,0 +1,83 @@
+using System.Threading.Tasks;
+using Godot;
+
+/// <summary>
+/// A unit's power in the battle being fought, in the POW hexagon (%Frame) of its player's colour, with the number (%Value)
+/// under the word. It only shows what it's given; its scene has the look and the size.
+/// </summary>
+[Tool]
+public partial class PowerBadge : Control
+{
+    [Export] public Texture2D? PlayerFrame { get; set { field = value; Render(); } }
+    [Export] public Texture2D? OpponentFrame { get; set { field = value; Render(); } }
+    [Export] public Color NumberColor { get; set { field = value; Render(); } } = Colors.White;
+    /// <summary>The number's colour once the unit is beaten.</summary>
+    [Export] public Color BeatenColor { get; set { field = value; Render(); } } = new(1f, 0.15f, 0.12f);
+
+    /// <summary>Seconds it takes to pop in; it starts at <see cref="PopScale"/> of its size.</summary>
+    [ExportGroup("Animation")]
+    [Export(PropertyHint.Range, "0,1,0.01")] public float PopTime { get; set; } = 0.18f;
+    [Export(PropertyHint.Range, "0,3,0.05")] public float PopScale { get; set; } = 1.6f;
+    /// <summary>Seconds the 0 of a beaten unit stays before the game goes on.</summary>
+    [Export(PropertyHint.Range, "0,2,0.05")] public float BeatenHold { get; set; } = 0.35f;
+
+    /// <summary>The opponent's unit (red), not the player's (blue).</summary>
+    [ExportGroup("")]
+    [Export] public bool Opponent { get; set { field = value; Render(); } }
+
+    // Looked up when used: in the editor, rebuilding the C# project resets fields while the nodes stay ready
+    private TextureRect Frame => GetNode<TextureRect>($"%{nameof(Frame)}");
+    private CountingLabel Value => GetNode<CountingLabel>($"%{nameof(Value)}");
+
+    /// <summary>The unit was beaten: it stays at 0, whatever its power does until the battle ends.</summary>
+    public bool Beaten { get; private set; }
+    public int Power => Value.Value;
+
+    public override void _Ready() => Render();
+
+    /// <summary>Shows <paramref name="power"/> of a unit entering a battle, popping in when <paramref name="animate"/>.</summary>
+    public async Task Enter(int power, bool animate)
+    {
+        Beaten = false;
+        Value.Value = power;
+        Render();
+        Show();
+        if(!animate || PopTime <= 0) return;
+        PivotOffset = Size / 2;
+        Scale = Vector2.One * PopScale;
+        Modulate = Modulate with { A = 0 };
+        var tween = CreateTween().SetParallel();
+        tween.TweenProperty(this, "scale", Vector2.One, PopTime).SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
+        tween.TweenProperty(this, "modulate:a", 1f, PopTime);
+        await Seconds(PopTime);
+    }
+
+    /// <summary>Counts to a power that changed during the battle (a guard, a trigger).</summary>
+    public void ChangeTo(int power)
+    {
+        if(!Beaten) Value.CountTo(power);
+    }
+
+    /// <summary>The attack hit: the power counts down to 0, in <see cref="BeatenColor"/>.</summary>
+    public async Task Beat(bool animate)
+    {
+        Beaten = true;
+        Render();
+        if(!animate)
+        {
+            Value.Value = 0;
+            return;
+        }
+        Value.CountTo(0);
+        await Seconds(Value.CountTime + BeatenHold);
+    }
+
+    private async Task Seconds(float seconds) => await ToSignal(GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
+
+    private void Render()
+    {
+        if(!IsNodeReady()) return;
+        Frame.Texture = Opponent ? OpponentFrame : PlayerFrame;
+        Value.AddThemeColorOverride("font_color", Beaten ? BeatenColor : NumberColor);
+    }
+}

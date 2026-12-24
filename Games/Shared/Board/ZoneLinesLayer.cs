@@ -28,9 +28,8 @@ public partial class ZoneLinesLayer : Control
         // Its curve is in this layer's coordinates, and its own (not the scene's shared one)
         line.Position = Vector2.Zero;
         line.Curve = new Curve2D();
-        var toLocal = GetGlobalTransform().AffineInverse();
-        line.Curve.AddPoint(toLocal * CentreOf(from));
-        line.Curve.AddPoint(toLocal * CentreOf(to));
+        line.Curve.AddPoint(CentreOf(from));
+        line.Curve.AddPoint(CentreOf(to));
         line.Speed = speed;
         line.TextureScale = textureScale;
         line.Show();
@@ -45,14 +44,20 @@ public partial class ZoneLinesLayer : Control
         targets.Add(zone);
     }
 
-    /// <summary>Removes every line drawn, and every target marked.</summary>
-    public void Clear()
+    /// <summary>Removes every line drawn; the targets stay marked.</summary>
+    protected void ClearLines()
     {
         foreach(var line in lines)
         {
             if(IsInstanceValid(line)) line.QueueFree();
         }
         lines.Clear();
+    }
+
+    /// <summary>Removes every line drawn, and every target marked.</summary>
+    public void Clear()
+    {
+        ClearLines();
         foreach(var zone in targets)
         {
             if(zone is GodotObject node && IsInstanceValid(node)) zone.SetTargeted(false);
@@ -60,5 +65,6 @@ public partial class ZoneLinesLayer : Control
         targets.Clear();
     }
 
-    private static Vector2 CentreOf(Control control) => control.GetGlobalTransform() * (control.Size / 2);
+    /// <summary>The centre of <paramref name="control"/>, in this layer's coordinates.</summary>
+    protected Vector2 CentreOf(Control control) => GetGlobalTransform().AffineInverse() * (control.GetGlobalTransform() * (control.Size / 2));
 }

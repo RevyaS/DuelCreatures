@@ -15,6 +15,9 @@
 [ext_resource type="Script" path="res://Games/Shared/HUD/PhaseBanner.cs" id="16_banner"]
 [ext_resource type="FontFile" path="res://Assets/Fonts/Commet.res" id="17_font"]
 [ext_resource type="Script" uid="uid://bdhn0i6xtl5f6" path="res://Games/Shared/Input/InputHintLabel.cs" id="18_hint"]
+[ext_resource type="Script" path="res://Games/Vanguard/HUD/Battle/BattlePowers.cs" id="19_powers"]
+[ext_resource type="PackedScene" path="res://Games/Vanguard/HUD/Battle/PowerBadge.tscn" id="20_power"]
+[ext_resource type="PackedScene" path="res://Games/Vanguard/HUD/Battle/AttackVolley.tscn" id="21_volley"]
 
 [node name="VanguardBoardView" type="Control"]
 layout_mode = 3
@@ -268,6 +271,18 @@ offset_top = -56.0
 offset_bottom = 0.0
 grow_vertical = 0
 
+[node name="BattlePowers" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("19_powers")
+BadgeScene = ExtResource("20_power")
+
 [node name="BattleLines" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 15
@@ -278,6 +293,7 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("10_lines")
 AttackHold = 0.0
+VolleyScene = ExtResource("21_volley")
 IndicatorScene = ExtResource("8_0i5bu")
 
 [node name="PhaseBanner" type="Label" parent="."]

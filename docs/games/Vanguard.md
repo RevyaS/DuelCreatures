@@ -7,10 +7,15 @@ Beside [Shared.md](Shared.md):
   circle of its column (**Move**); [ACT] skills from the details.
 - **Attack:** drag from a front-row unit to a target. Boost: drag from the back-row unit over the unit in front (the line
   reaches it first), then to the target. Targets show three arrows.
-- **Guard:** the guard screen. On top the battle: the attacker, its power and critical, against your overall power, which
-  previews the picked shields. Below, the hand cards that can guard (shield shown) and the front rear-guards that can
-  intercept. **Guard** answers, **No Guard** passes; nothing moves until then. When several units are attacked, the screen
-  asks for each in turn ("1 of 2"), without the cards already used; the attack's lines go to every one of them.
+- **A battle:** once an attack has its target, the attacker's total power shows on it (POW: blue yours, red the opponent's),
+  then the power of each unit attacked. Three arrows fly from the attacker, coming apart, and the game goes on when the last one is
+  there. The powers follow guards and triggers. A unit that is hit counts down to a red 0; one that isn't keeps its power. They
+  leave as the battle ends.
+- **Guard:** the guard screen, after the arrows. From the top: the attacker as it stands (resting) with its power, and its
+  critical above 1; the prompt; your own circles, where POW marks the unit attacked; the hand cards that can guard (shield
+  shown) and the front rear-guards that can intercept. The guarded unit's POW previews the picked shields. **Guard** answers,
+  **No Guard** passes; nothing moves until then. When several units are attacked, the screen asks for each in turn ("1 of 2"),
+  without the cards already used.
 - **Triggers:** the trigger screen, with the battle and the revealed trigger on top. Tap a unit to pick it (the battle
   previews the effect), another to move the pick, OK.
 - **Skill targets:** the field selection screen, the opponent's cards turned to face you.
