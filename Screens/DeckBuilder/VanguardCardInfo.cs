@@ -8,6 +8,8 @@ public partial class VanguardCardInfo : VBoxContainer
     /// <summary>The card's size, as a ratio of the card component's own size.</summary>
     [Export(PropertyHint.Range, "0.05, 2.0, 0.01, or_greater")]
     public float CardScale { get; set { field = value; if(shown is not null) shown.CardScale = value; } } = 1.4f;
+    /// <summary>{0} copies are owned, {1} are in the deck.</summary>
+    [Export] public string OwnedText { get; set; } = "Owned:{0}      In Deck:{1}";
 
     TappableCard? shown;
 
@@ -34,7 +36,7 @@ public partial class VanguardCardInfo : VBoxContainer
         shown = TappableCard.CreateBadged(card, CardScale);
         CardSlot.AddChild(shown);
 
-        Owned.Text = $"Owned:{owned}      In Deck:{inDeck}";
+        Owned.Text = string.Format(OwnedText, owned, inDeck);
         CardDetails.Show(new CardDetail(card));
     }
 }

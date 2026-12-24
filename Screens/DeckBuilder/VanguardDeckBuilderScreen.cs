@@ -17,13 +17,28 @@ public partial class VanguardDeckBuilderScreen : Control
     [Export(PropertyHint.Range, "0.05, 2.0, 0.01, or_greater")]
     public float DeckCardScale { get; set { field = value; if(IsNodeReady()) RenderDeck(); } } = 0.35f;
     [Export] public Color StarterOutline { get; set { field = value; if(IsNodeReady()) RenderDeck(); } } = new(1f, 0.8f, 0.2f);
+    /// <summary>In the starter's place while the deck has none.</summary>
+    [Export(PropertyHint.MultilineText)]
+    public string NoStarterText { get; set { field = value; if(IsNodeReady()) RenderDeck(); } } = "Long press\na grade 0";
+    /// <summary>On a card of the deck: {0} is its copies.</summary>
+    [Export] public string CopiesText { get; set { field = value; if(IsNodeReady()) RenderDeck(); } } = "x{0}";
+    /// <summary>On a card of the pool: {0} copies are in the deck, {1} are owned.</summary>
+    [Export] public string InDeckText { get; set { field = value; if(IsNodeReady()) RenderPool(); } } = "{0}/{1}";
+    /// <summary>The deck's size: {0} cards of {1}.</summary>
+    [Export] public string TotalText { get; set { field = value; if(IsNodeReady()) RenderHeader(); } } = "{0}/{1}";
+    [Export] public string SavedText { get; set; } = "Saved";
+    /// <summary>Saved, but the deck can't be played: {0} is the first problem.</summary>
+    [Export] public string SavedUnplayableText { get; set; } = "Saved, not playable yet: {0}";
+    /// <summary>Added when it has more problems: {0} is how many.</summary>
+    [Export] public string MoreProblemsText { get; set; } = " (+{0} more)";
 
     DataManager DataManager = null!;
     CardCatalog Catalog = null!;
     IReadOnlyDictionary<string, int> OwnedCards = null!;
-    DeckInfo Deck = null!;
+    DeckInfo opened = null!;
+    VanguardDeckEditor Editor = null!;
+    DeckInfo Deck => Editor.Deck;
     int? DeckIndex;
-    bool Dirty;
 
     bool ownedOnly = true;
     int? gradeFilter;
@@ -44,7 +59,7 @@ public partial class VanguardDeckBuilderScreen : Control
     /// <summary>Call before adding the screen to the tree. A null index makes a new deck in the profile on save.</summary>
     public void Initialize(DeckInfo deck, int? deckIndex)
     {
-        Deck = deck.Clone();
+        opened = deck.Clone();
         DeckIndex = deckIndex;
     }
 
@@ -53,6 +68,7 @@ public partial class VanguardDeckBuilderScreen : Control
         DataManager = DataManager.Get(this);
         Catalog = DataManager.CardPools.Cards;
         OwnedCards = DataManager.Profiles.Current?.OwnedCards ?? throw new InvalidOperationException("The deck builder needs a loaded profile");
+        Editor = new(opened, Catalog, OwnedCards);
 
         DeckName = GetNode<Label>($"%{nameof(DeckName)}");
         G1Count = GetNode<Label>($"%{nameof(G1Count)}");
@@ -125,88 +141,23 @@ public partial class VanguardDeckBuilderScreen : Control
     }
 
     #region Deck changes
-    private void AddCard(string cardId)
+    // Says what the edit did, and shows the deck when it changed
+    private void Show(DeckEdit? edit)
     {
-        string? problem = CanAdd(cardId);
-        if(problem is not null)
-        {
-            SetStatus(problem);
-            return;
-        }
-        Deck.Cards[cardId] = Deck.Cards.GetValueOrDefault(cardId) + 1;
-        ChangeDeck($"Added {Catalog.GetData(cardId).Name}");
-    }
-
-    private void RemoveCard(string cardId)
-    {
-        if(!Deck.Cards.TryGetValue(cardId, out int count)) return;
-
-        if(count > 1) Deck.Cards[cardId] = count - 1;
-        else Deck.Cards.Remove(cardId);
-        ChangeDeck($"Removed {Catalog.GetData(cardId).Name}");
-    }
-
-    private void RemoveStarter(string cardId)
-    {
-        Deck.FirstVanguardId = null;
-        ChangeDeck($"Removed {Catalog.GetData(cardId).Name} as the starter");
-    }
-
-    private void SetStarter(string cardId)
-    {
-        if(Deck.FirstVanguardId == cardId) return;
-        if(Catalog.GetData(cardId).Grade != VanguardDeckRules.StarterGrade)
-        {
-            SetStatus($"Only a grade {VanguardDeckRules.StarterGrade} can be the starter");
-            return;
-        }
-
-        // Takes a copy from the deck when no other copy is free
-        if(CanAdd(cardId, countsTowardDeckSize: false) is string problem)
-        {
-            if(!Deck.Cards.ContainsKey(cardId))
-            {
-                SetStatus(problem);
-                return;
-            }
-            Deck.Cards[cardId]--;
-            if(Deck.Cards[cardId] == 0) Deck.Cards.Remove(cardId);
-        }
-        Deck.FirstVanguardId = cardId;
-        ChangeDeck($"{Catalog.GetData(cardId).Name} is the starter");
-    }
-
-    /// <summary>Why another copy can't go in the deck, null when it can.</summary>
-    private string? CanAdd(string cardId, bool countsTowardDeckSize = true)
-    {
-        var name = Catalog.GetData(cardId).Name;
-        int inDeck = Deck.GetCount(cardId);
-        int owned = OwnedCards.GetValueOrDefault(cardId);
-
-        if(inDeck >= owned) return owned == 0 ? $"{name} is not owned" : $"All {owned} owned copies of {name} are in the deck";
-        if(inDeck >= VanguardDeckRules.MaxCopies) return $"At most {VanguardDeckRules.MaxCopies} copies of {name}";
-        // Leaves room for the starter when there is none yet
-        int deckSpace = VanguardDeckRules.DeckSize - (Deck.FirstVanguardId is null ? 1 : 0);
-        if(countsTowardDeckSize && Deck.Cards.Values.Sum() >= deckSpace) return $"The deck is full";
-        return null;
-    }
-
-    private void ChangeDeck(string status)
-    {
-        Dirty = true;
-        SetStatus(status);
-        Render();
+        if(edit is not { } done) return;
+        SetStatus(done.Message);
+        if(done.Changed) Render();
     }
 
     private void SaveDeck()
     {
         DeckIndex = DataManager.Decks.Save(Deck.Clone(), DeckIndex);
-        Dirty = false;
+        Editor.MarkSaved();
 
         var problems = DataManager.Decks.Validate(Deck);
         SetStatus(problems.Count == 0
-            ? "Saved"
-            : $"Saved, not playable yet: {problems[0]}{(problems.Count > 1 ? $" (+{problems.Count - 1} more)" : string.Empty)}");
+            ? SavedText
+            : string.Format(SavedUnplayableText, problems[0]) + (problems.Count > 1 ? string.Format(MoreProblemsText, problems.Count - 1) : string.Empty));
     }
     #endregion
 
@@ -228,7 +179,7 @@ public partial class VanguardDeckBuilderScreen : Control
         G2Count.Text = CountGrade(2).ToString();
         G3Count.Text = CountGrade(3).ToString();
         TriggerCount.Text = cards.Where(card => card.Data.Trigger != VanguardTrigger.NONE).Sum(card => card.Count).ToString();
-        TotalCount.Text = $"{cards.Sum(card => card.Count)}/{VanguardDeckRules.DeckSize}";
+        TotalCount.Text = string.Format(TotalText, cards.Sum(card => card.Count), VanguardDeckRules.DeckSize);
     }
 
     private void RenderDeck()
@@ -238,14 +189,14 @@ public partial class VanguardDeckBuilderScreen : Control
         {
             var starter = CreateCard(starterId, DeckCardScale);
             starter.Outline = StarterOutline;
-            starter.SwipedDown += () => RemoveStarter(starterId);
+            starter.SwipedDown += () => Show(Editor.RemoveStarter());
             StarterSlot.AddChild(starter);
         }
         else
         {
             StarterSlot.AddChild(new Label
             {
-                Text = "Long press\na grade 0",
+                Text = NoStarterText,
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center
             });
@@ -255,9 +206,9 @@ public partial class VanguardDeckBuilderScreen : Control
         foreach(var (cardId, count) in SortById(Deck.Cards))
         {
             var view = CreateCard(cardId, DeckCardScale);
-            view.BadgeText = $"x{count}";
-            view.SwipedDown += () => RemoveCard(cardId);
-            view.LongPressed += () => SetStarter(cardId);
+            view.BadgeText = string.Format(CopiesText, count);
+            view.SwipedDown += () => Show(Editor.Remove(cardId));
+            view.LongPressed += () => Show(Editor.SetStarter(cardId));
             DeckCards.AddChild(view);
         }
     }
@@ -277,11 +228,11 @@ public partial class VanguardDeckBuilderScreen : Control
             int inDeck = Deck.GetCount(card.Id);
 
             var view = CreateCard(card.Id, PoolCardScale);
-            view.BadgeText = $"{inDeck}/{owned}";
-            view.Dimmed = CanAdd(card.Id) is not null;
-            view.SwipedUp += () => AddCard(card.Id);
-            view.SwipedDown += () => RemoveCard(card.Id);
-            view.LongPressed += () => SetStarter(card.Id);
+            view.BadgeText = string.Format(InDeckText, inDeck, owned);
+            view.Dimmed = !Editor.CanAdd(card.Id);
+            view.SwipedUp += () => Show(Editor.Add(card.Id));
+            view.SwipedDown += () => Show(Editor.Remove(card.Id));
+            view.LongPressed += () => Show(Editor.SetStarter(card.Id));
             CardPoolList.AddChild(view);
         }
     }
@@ -337,18 +288,12 @@ public partial class VanguardDeckBuilderScreen : Control
         NameEdit.SelectAll();
     }
 
-    private void RenameDeck()
-    {
-        var name = NameEdit.Text.Trim();
-        if(name.Length == 0 || name == Deck.Name) return;
-        Deck.Name = name;
-        ChangeDeck($"Renamed to {name}");
-    }
+    private void RenameDeck() => Show(Editor.Rename(NameEdit.Text));
 
     private void BackPressed()
     {
         var guiManager = GUIManager.Get(this);
-        if(!Dirty)
+        if(!Editor.Dirty)
         {
             guiManager.OpenMainScreen();
             return;

@@ -18,6 +18,14 @@ public partial class VanguardDeckList : VBoxContainer
     /// <summary>The counts' font size.</summary>
     [Export(PropertyHint.Range, "8, 100, 1, or_greater")]
     public int FontSize { get; set { field = value; redraw?.Invoke(); } } = 32;
+    /// <summary>{0} triggers of the {1} a deck needs.</summary>
+    [Export] public string TriggersText { get; set { field = value; redraw?.Invoke(); } } = "Triggers: {0}/{1}";
+    /// <summary>{0} cards of the {1} a deck needs.</summary>
+    [Export] public string TotalText { get; set { field = value; redraw?.Invoke(); } } = "Deck: {0}/{1}";
+    /// <summary>A row's grade.</summary>
+    [Export] public string GradeText { get; set { field = value; redraw?.Invoke(); } } = "Grade {0}";
+    /// <summary>On a card: {0} is its copies.</summary>
+    [Export] public string CopiesText { get; set { field = value; redraw?.Invoke(); } } = "x{0}";
 
     // Shows the same deck again, once it shows one
     Action? redraw;
@@ -70,20 +78,20 @@ public partial class VanguardDeckList : VBoxContainer
             .Select(trigger => (Control)CreateLabel(cards.Where(card => card.Data.Trigger == trigger).Sum(card => card.Count).ToString()))
             .ToArray());
         int triggers = cards.Where(card => card.Data.Trigger != VanguardTrigger.NONE).Sum(card => card.Count);
-        TotalTriggers.Text = $"Triggers: {triggers}/{VanguardDeckRules.TriggerCount}";
-        DeckTotal.Text = $"Deck: {cards.Sum(card => card.Count)}/{VanguardDeckRules.DeckSize}";
+        TotalTriggers.Text = string.Format(TriggersText, triggers, VanguardDeckRules.TriggerCount);
+        DeckTotal.Text = string.Format(TotalText, cards.Sum(card => card.Count), VanguardDeckRules.DeckSize);
 
         CardsPerGrade.ClearRows();
         foreach(var grade in cards.GroupBy(card => card.Data.Grade))
         {
             var info = new VBoxContainer();
-            info.AddChild(CreateLabel($"Grade {grade.Key}"));
+            info.AddChild(CreateLabel(string.Format(GradeText, grade.Key)));
             info.AddChild(CreateLabel(grade.Sum(card => card.Count).ToString()));
 
             var grid = new GridContainer { Columns = CardsPerRow };
             foreach(var card in grade)
             {
-                grid.AddChild(CreateCard(card.Id, catalog, CardScale, $"x{card.Count}"));
+                grid.AddChild(CreateCard(card.Id, catalog, CardScale, string.Format(CopiesText, card.Count)));
             }
             CardsPerGrade.AddRow(info, grid);
         }
