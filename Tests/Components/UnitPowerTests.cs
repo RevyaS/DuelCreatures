@@ -27,7 +27,7 @@ public sealed class UnitPowerTests
         List<SettledReading> readings = [];
         session.EventBus.Subscribe<AttackRequest>(_ =>
         {
-            foreach(var circle in session.Actions.Current<VanguardBattle>()!.TargetSpaces.Where(attacked.Add))
+            foreach(var circle in session.Actions.CurrentOf<VanguardBattle>()!.TargetSpaces.Where(attacked.Add))
             {
                 readings.Add(SettledReading.Of(session.EventBus, null, () => PowerOf(circle), power => { read[circle] = power; }));
             }

@@ -46,7 +46,7 @@ public partial class BattleLines : ZoneLinesLayer, IBindable<GameSession>
         // Published inside its battle, which knows the defender
         subscriptions.Add(session.EventBus.Subscribe<AttackRequest>(attack =>
         {
-            if(session.Actions.Current<Battle>() is { } battle) Show(battle, attack.Targets);
+            if(session.Actions.CurrentOf<Battle>() is { } battle) Show(battle, attack.Targets);
         }));
         subscriptions.Add(session.EventBus.Subscribe<ChangeAttackTargetsRequest>(change =>
         {

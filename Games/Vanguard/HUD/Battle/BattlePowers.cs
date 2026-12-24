@@ -92,7 +92,7 @@ public partial class BattlePowers : Control, IBindable<VanguardGameSession>
     private List<(UnitCircle Circle, int Power)> ReadChanges()
     {
         if(VanguardAttackPhase.Guarding(Session.Actions.Windows) is null) previewed.Clear();
-        return Session.Actions.Current<VanguardBattle>() is { } battle
+        return Session.Actions.CurrentOf<VanguardBattle>() is { } battle
             ? PowersOf(battle).Where(power => !previewed.Contains(power.Circle)).ToList()
             : [];
     }

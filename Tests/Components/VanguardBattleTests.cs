@@ -52,7 +52,7 @@ public sealed class VanguardBattleTests : ComponentTestBase
         session.EventBus.Subscribe<AttackRequest>(async _ =>
         {
             attacks++;
-            var battle = session.Actions.Current<VanguardBattle>()!;
+            var battle = session.Actions.CurrentOf<VanguardBattle>()!;
             await provider.Presenter.WhenIdle();
             foreach(var circle in battle.TargetSpaces.Prepend(battle.AttackerSpace))
             {

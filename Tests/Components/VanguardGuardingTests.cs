@@ -119,7 +119,7 @@ public sealed class VanguardGuardingTests : ComponentTestBase
     private async Task Guard()
     {
         var (provider, session, _, _) = await UnderAttack([ RoyalPaladin.YggdrasilMaidenElaine ], RoyalPaladin.KnightOfSilenceGallatin);
-        var battle = session.Actions.Current<VanguardBattle>();
+        var battle = session.Actions.CurrentOf<VanguardBattle>();
         var (guards, over) = (0, false);
         session.EventBus.Subscribe<GuardShieldRequest>(_ => guards++);
         session.EventBus.Subscribe<Battle>(_ => over = true);

@@ -50,7 +50,7 @@ public sealed class BattleLinesTests
         session.EventBus.Subscribe<AttackRequest>(attack =>
         {
             attacks++;
-            if(session.Actions.Current<Battle>() is { } battle && BattleLines.ZonesOf(session, battle, attack.Targets) is not null) drawn++;
+            if(session.Actions.CurrentOf<Battle>() is { } battle && BattleLines.ZonesOf(session, battle, attack.Targets) is not null) drawn++;
         });
         session.EventBus.Subscribe<Battle>(_ => { ended++; });
         for(int phase = 0; phase < MostPhases && !session.IsGameOver(); phase++)
