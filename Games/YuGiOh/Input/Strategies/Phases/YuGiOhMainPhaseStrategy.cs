@@ -57,6 +57,8 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, ActionChoice offe
         public static readonly CardCommand ActivateSet = new("Activate");
     }
 
+    readonly YuGiOhSummons summons = new(offered, input.PlayArea);
+
     YuGiOhPlayArea PlayArea => input.PlayArea;
 
     public async Task<Request> Answer()
@@ -86,7 +88,7 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, ActionChoice offe
 
             case CardDropped { Card: var monster, To: MonsterZone zone }:
                 return await PickPlay(monster, MonsterChoices(monster, zone), Text.SummonOrSet) is { } monsterPlay
-                    ? Summon(monster, zone, setting: monsterPlay.IsSame(Choices.Set))
+                    ? summons.NormalTo(monster, zone, setting: monsterPlay.IsSame(Choices.Set))
                     : await Answer();
             case CardDropped { Card: var card, To: ISingleSpace zone }:
                 var spellPlay = await PickPlay(card, SpellTrapChoices(card, zone), Text.ActivateOrSet);
@@ -100,16 +102,16 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, ActionChoice offe
 
             case CommandPressed { Command: var command, Card: var xyz } when command.IsSame(Commands.XyzSummon):
                 input.CardList.Hide();
-                return XyzSummonOf(xyz);
+                return summons.Xyz(xyz);
             case CommandPressed { Command: var command, Card: var link } when command.IsSame(Commands.LinkSummon):
                 input.CardList.Hide();
-                return LinkPlays(link).First();
+                return summons.Link(link);
             case CommandPressed { Command: var command, From: SpellAndTrapZone zone } when command.IsSame(Commands.ActivateSet):
                 return offered.GetSingle<ActivateSetRequest>(activation => activation.Zone.IsSame(zone));
 
             case SkillActivated { Skill: AlternativeSummonSkill alternative, Card: var summoned }:
                 input.CardList.Hide();
-                return AlternativeSummonOf(summoned, alternative.Summon);
+                return summons.Alternative(summoned, alternative.Summon);
             case SkillActivated activation:
                 input.CardList.Hide();
                 return offered.GetActivation(activation.Card, activation.From, activation.Skill);
@@ -119,73 +121,19 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, ActionChoice offe
         }
     }
 
-    #region Summons
-    // The offered Normal Summon or Set of the monster (ArC offers one per monster, its zone left open)
-    private PlayUnitRequest? NormalPlay(CardBase card, bool setting)
-        => offered.OfType<PlayUnitRequest>().FirstOrDefault(play => play.Card.IsSame(card)
-            && (setting ? play.Mechanic is NormalSet : play.Mechanic is NormalSummon));
-
-    // What a monster from the hand can be dropped on this zone as: an empty zone takes any offered summon or set; an
-    // occupied one of the player's only a tribute summon or set (its monster can be one of the tributes)
+    // What a monster from the hand can be dropped on this zone as
     private IReadOnlyList<DropChoice> MonsterChoices(CardBase card, MonsterZone zone)
     {
-        bool Takes(PlayUnitRequest? play) => play is not null
-            && (zone.Card is null || card is YuGiOhNormalMonsterCard monster && YuGiOhGameRules.TributesNeeded(monster) > 0 && PlayArea.ControlledMonsterZones.ContainsSame(zone));
         List<DropChoice> choices = [];
-        if(Takes(NormalPlay(card, setting: false))) choices.Add(Choices.Summon);
-        if(Takes(NormalPlay(card, setting: true))) choices.Add(Choices.Set);
+        if(summons.CanNormalTo(card, zone, setting: false)) choices.Add(Choices.Summon);
+        if(summons.CanNormalTo(card, zone, setting: true)) choices.Add(Choices.Set);
         return choices;
     }
 
-    // The offered summon (or set) of the monster, onto the zone it was dropped on; ArC asks for its tributes
-    private Request Summon(CardBase monster, MonsterZone zone, bool setting)
-    {
-        var play = NormalPlay(monster, setting)
-            ?? throw new InvalidOperationException($"No offered {(setting ? "Set" : "Normal Summon")} of {monster.Name}. Offered: {offered}");
-        return play with { To = zone };
-    }
-
-    private bool XyzPlaysOffered => offered.Contains<PlayUnitRequest>(play => play.Mechanic is XyzSummonMechanic);
-
-    private IEnumerable<PlayUnitRequest> XyzPlays(CardBase xyz)
-        => offered.WhereOf<PlayUnitRequest>(play => play.Card.IsSame(xyz) && play.Mechanic is XyzSummonMechanic);
-
-    private bool LinkPlaysOffered => offered.Contains<PlayUnitRequest>(play => play.Mechanic is ArC.CardGames.YuGiOh.LinkSummon);
-
-    // ArC asks for its materials, then its zone
-    private IEnumerable<PlayUnitRequest> LinkPlays(CardBase link)
-        => offered.WhereOf<PlayUnitRequest>(play => play.Card.IsSame(link) && play.Mechanic is ArC.CardGames.YuGiOh.LinkSummon);
-
-    // The offered Xyz Summon of the monster (its own materials before an alternative's); ArC asks for its materials, then its zone
-    private Request XyzSummonOf(CardBase xyz)
-        => XyzPlays(xyz).OrderBy(play => ((XyzSummonMechanic)play.Mechanic).Alternative is null ? 0 : 1).First();
-    #endregion
-
-    #region Alternative summons
-    // A monster's own way to be Special Summoned (its AlternativeSummons): a Contact Fusion from the Extra Deck, or a
-    // tribute procedure from the hand. ArC offers one play per way, then asks for the monsters it uses and its zone.
-    private static AlternativeSummon? AlternativeOf(PlayUnitRequest play) => play.Mechanic switch
-    {
-        ContactFusionMechanic fusion => fusion.Procedure,
-        TributeProcedureMechanic tribute => tribute.Procedure,
-        _ => null,
-    };
-
-    private bool HasAlternativeSummon(CardBase monster)
-        => offered.Contains<PlayUnitRequest>(play => play.Card.IsSame(monster) && AlternativeOf(play) is not null);
-
     // A skill offered now, or a monster's own Special Summon (its details' row) when ArC offers it from where the card is
     private bool CanActivate(CardBase card, ICardSpace? from, ISkill skill) => skill is AlternativeSummonSkill alternative
-        ? (from.IsSame(PlayArea.Hand) || from.IsSame(PlayArea.ExtraMonsterDeck))
-            && offered.Contains<PlayUnitRequest>(play => IsAlternativeSummon(play, card, alternative.Summon))
+        ? summons.CanAlternative(card, from, alternative.Summon)
         : offered.CanActivate(card, from, skill);
-
-    private static bool IsAlternativeSummon(PlayUnitRequest play, CardBase monster, AlternativeSummon summon)
-        => play.Card.IsSame(monster) && AlternativeOf(play).IsSame(summon);
-
-    private Request AlternativeSummonOf(CardBase monster, AlternativeSummon summon)
-        => offered.GetSingle<PlayUnitRequest>(play => IsAlternativeSummon(play, monster, summon));
-    #endregion
 
     #region Usable marks
     // Marks what can be used now: the hand cards with an effect usable there, the field cards with an effect or a
@@ -193,10 +141,10 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, ActionChoice offe
     private void MarkUsable(InputScope scope)
     {
         // Only a card with an effect usable from the hand; spells, and cards that can only be summoned or Set, aren't marked
-        scope.Usable(PlayArea.Hand, card => HasActivation(card, PlayArea.Hand) || HasAlternativeSummon(card));
+        scope.Usable(PlayArea.Hand, card => HasActivation(card, PlayArea.Hand) || summons.HasAlternative(card));
         var places = offered.OfType<ActivateSkillRequest>().Select(activation => activation.From)
             .Concat(offered.OfType<ActivateSetRequest>().Select(activation => (ICardSpace)activation.Zone))
-            .Concat(XyzPlaysOffered || LinkPlaysOffered || offered.Contains<PlayUnitRequest>(play => play.Mechanic is ContactFusionMechanic) ? [ PlayArea.ExtraMonsterDeck ] : [])
+            .Concat(summons.AnyFromExtraDeck ? [ PlayArea.ExtraMonsterDeck ] : [])
             .Where(place => !place.IsSame(PlayArea.Hand))
             .Distinct(ReferenceEqualityComparer.Instance).Cast<ICardSpace>();
         ICardSpace[] field = [ ..PlayArea.ControlledMonsterZones, ..PlayArea.SpellAndTrapZones, PlayArea.FieldZone ];
@@ -239,7 +187,7 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, ActionChoice offe
     }
 
     private bool CanPlayFromHand(CardBase card)
-        => NormalPlay(card, setting: false) is not null || NormalPlay(card, setting: true) is not null
+        => summons.CanNormal(card, setting: false) || summons.CanNormal(card, setting: true)
         || offered.Contains<PlayAbilityRequest>(play => play.Card.IsSame(card))
         || offered.Contains<SetCardRequest>(set => set.Card.IsSame(card));
 
@@ -262,11 +210,11 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, ActionChoice offe
     // An Xyz or Link monster in the player's Extra Deck that an offered Xyz or Link Summon brings out; a Set card an offered activation turns face up
     private IEnumerable<CardCommand> CommandsFor(CardBase card, ICardSpace? from)
     {
-        if(from.IsSame(PlayArea.ExtraMonsterDeck) && XyzPlays(card).Any())
+        if(from.IsSame(PlayArea.ExtraMonsterDeck) && summons.CanXyz(card))
         {
             yield return Commands.XyzSummon;
         }
-        if(from.IsSame(PlayArea.ExtraMonsterDeck) && LinkPlays(card).Any())
+        if(from.IsSame(PlayArea.ExtraMonsterDeck) && summons.CanLink(card))
         {
             yield return Commands.LinkSummon;
         }
