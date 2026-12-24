@@ -258,7 +258,7 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
     }
 
     /// <summary>The game's strategy for <paramref name="where"/> (the phase or window asking) picks one of <paramref name="offered"/>.</summary>
-    protected virtual Task<Request> Act(ActionChoice offered, object where)
+    protected virtual Task<Request> Act(ActionChoice offered, IActionMoment where)
         => throw new NotSupportedException($"{GetType().Name} has no gesture for a choice in {where}. Offered: {offered}");
     #endregion
 }

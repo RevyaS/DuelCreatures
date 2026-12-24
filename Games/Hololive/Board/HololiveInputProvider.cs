@@ -47,7 +47,7 @@ public partial class HololiveInputProvider : InputProvider<HololiveGameSession, 
 
     protected override IEnumerable<IConfirmationStrategy> ConfirmationStrategies() => [ new HololiveRedrawStrategy(Input, RedrawText, KeepText) ];
 
-    protected override async Task<Request> Act(ActionChoice offered, object where) => where switch
+    protected override async Task<Request> Act(ActionChoice offered, IActionMoment where) => where switch
     {
         HololiveMainPhase => await new HololiveMainPhaseStrategy(Input, offered).Answer(),
         HololivePerformancePhase => await new HololivePerformanceStrategy(Input, offered).Answer(),

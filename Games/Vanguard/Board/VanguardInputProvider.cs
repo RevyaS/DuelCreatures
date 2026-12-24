@@ -61,7 +61,7 @@ public partial class VanguardInputProvider : InputProvider<VanguardGameSession, 
         new CardSelectQuestionStrategy(Views.CardSelect, Input.TagOf),
     ];
 
-    protected override async Task<Request> Act(ActionChoice offered, object where) => where switch
+    protected override async Task<Request> Act(ActionChoice offered, IActionMoment where) => where switch
     {
         RidePhase => await new VanguardRidePhaseStrategy(Input, offered).Answer(),
         VanguardMainPhase => await new VanguardMainPhaseStrategy(Input, offered).Answer(),

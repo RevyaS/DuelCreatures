@@ -33,7 +33,7 @@ public partial class WeissSchwarzInputProvider : InputProvider<WeissSchwarzGameS
         new CardSelectQuestionStrategy(Views.CardSelect, Input.TagOf),
     ];
 
-    protected override async Task<Request> Act(ActionChoice offered, object where) => where switch
+    protected override async Task<Request> Act(ActionChoice offered, IActionMoment where) => where switch
     {
         WeissSchwarzMainPhase => await new WeissSchwarzMainPhaseStrategy(Input, offered).Answer(),
         WeissSchwarzClimaxPhase => await new WeissSchwarzClimaxPhaseStrategy(Input, offered).Answer(),

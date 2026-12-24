@@ -93,7 +93,7 @@ public partial class YuGiOhInputProvider : InputProvider<YuGiOhGameSession, YuGi
         }),
     ];
 
-    protected override async Task<Request> Act(ActionChoice offered, object where) => where switch
+    protected override async Task<Request> Act(ActionChoice offered, IActionMoment where) => where switch
     {
         YuGiOhMainPhase => await new YuGiOhMainPhaseStrategy(Input, offered).Answer(),
         YuGiOhBattlePhase => await new YuGiOhBattlePhaseStrategy(Input, offered).Answer(),
