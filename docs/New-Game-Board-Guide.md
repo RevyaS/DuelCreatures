@@ -251,7 +251,7 @@ These are scripts placed in the scenes. Binding finds them; nothing wires them b
 
 - Values with no event of their own (stats with continuous effects, life points) use `SettledReading.Of(eventBus,
   presentation, read, show)`: it reads each time the game settles and shows in step with the animations. Say only what to
-  read and how to show it, and dispose it in `_ExitTree`. A plain number can go on a `CountingLabel` (`CountTo`).
+  read and how to show it, and keep it in a `WhileInTree`, which ends it when the node leaves. A plain number can go on a `CountingLabel` (`CountTo`).
 - A card's stats in play: list them in your presentation's `FieldStats` (`FieldStat.Of(MyStats.Power)`, also `Text`,
   `Icon` and `Badge`). They go in the footer, or at a corner with `.At(StatPlace.TopLeft, overflow: 0.5f)`: half of it outside.
   For a look of its own, a game's slot scene has an inherited `CardStatsOverlay.tscn` (`VanguardStatsOverlay.tscn`).
@@ -463,6 +463,12 @@ Known gaps, left for later. Take an item out once it's done.
 
 Not reviewed yet: component strategies, input strategies, and assets (how they are fetched while
 running, and how the ones other than card art are organized).
+
+### Texts of the input strategies
+
+The hints and questions of the input strategies (their `Text` classes, `public static string`, in every game) are not
+final. Once they are, they become exported texts in a resource per game, like the card tags, so they can be edited and
+translated. Until then, leave them where they are.
 
 ### Reference or value checks
 

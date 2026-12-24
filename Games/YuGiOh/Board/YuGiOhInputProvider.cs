@@ -25,6 +25,7 @@ public partial class YuGiOhInputProvider : InputProvider<YuGiOhGameSession, YuGi
 
     /// <summary>The location tags on cards offered to pick (YuGiOhCardTags.tres).</summary>
     [Export] public YuGiOhCardTags CardTags { get; set; } = null!;
+    protected override CardIndicators? LocationTags => CardTags;
 
     // Made once the game is shown; the events before that aren't followed
     YuGiOhInput? input;
@@ -43,8 +44,6 @@ public partial class YuGiOhInputProvider : InputProvider<YuGiOhGameSession, YuGi
         BoardLayout = GetNode<Control>($"%{nameof(BoardLayout)}");
         SwipeUp = Views.SwipeUp as YuGiOhSwipeUpPicker
             ?? throw new InvalidOperationException($"{GetPath()}: %{nameof(InputViews.SwipeUp)} is a {nameof(YuGiOhSwipeUpPicker)} (YuGiOhSwipeUpPicker.tscn), to show the chain");
-        if(CardTags is null) throw new InvalidOperationException($"{GetPath()}: set {nameof(CardTags)} (YuGiOhCardTags.tres)");
-        CardTags.EnsureComplete();
     }
 
     protected override Control FieldRoot => BoardLayout;

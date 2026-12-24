@@ -1,7 +1,5 @@
-using System;
 using System.Threading.Tasks;
 using ArC.CardGames.Actions;
-using ArC.CardGames.Components;
 using ArC.CardGames.Rules;
 using Godot;
 
@@ -29,7 +27,7 @@ public partial class LookedAtPanel : Control
 
     Label text = null!;
     SelectionGrid cards = null!;
-    IDisposable? subscription;
+    readonly WhileInTree following = new();
 
     public override void _Ready()
     {
@@ -49,15 +47,14 @@ public partial class LookedAtPanel : Control
         grid.PreviewCards = SampleCards;
     }
 
-    /// <summary>Shows the looks of <paramref name="session"/>; the player's are those of <paramref name="playArea"/>'s owner.</summary>
-    public void Bind(GameSession session, PlayAreaBase playArea, PresentationContext presentation)
+    /// <summary>Shows the looks of <paramref name="session"/>.</summary>
+    public void Bind(GameSession session, PresentationContext presentation)
     {
-        subscription?.Dispose();
-        subscription = session.EventBus.Subscribe<CardsLookedAtEvent>(looked =>
+        following.Follow(this, session.EventBus.Subscribe<CardsLookedAtEvent>(looked =>
         {
-            var mine = session.IsPlayAreaOf(playArea, looked.Player);
+            var mine = session.SideOf(looked.Player) == BoardSide.Player;
             presentation.Present(() => ShowLook(looked, mine));
-        });
+        }));
     }
 
     private async Task ShowLook(CardsLookedAtEvent looked, bool mine)
@@ -70,11 +67,5 @@ public partial class LookedAtPanel : Control
         await ToSignal(GetTree().CreateTimer(HoldTime + (mine ? HoldTimePerCard * looked.Cards.Count : 0)), SceneTreeTimer.SignalName.Timeout);
         Hide();
         cards.Clear();
-    }
-
-    public override void _ExitTree()
-    {
-        subscription?.Dispose();
-        subscription = null;
     }
 }

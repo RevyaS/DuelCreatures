@@ -1,5 +1,3 @@
-using System;
-using System.Linq;
 using ArC.CardGames;
 using ArC.CardGames.Rules;
 using Godot;
@@ -19,7 +17,7 @@ public partial class TurnLabel : Label, IBindable<GameSession>
     [ExportGroup("Editor preview")]
     [Export] public bool SampleOpponentTurn { get; set { field = value; RenderSample(); } }
 
-    IDisposable? subscription;
+    readonly WhileInTree following = new();
 
     public override void _Ready()
     {
@@ -36,18 +34,10 @@ public partial class TurnLabel : Label, IBindable<GameSession>
     public void Bind(GameSession session)
     {
         var presentation = this.DependOn<PresentationContext>();
-        var player1 = session.Game.Profiles.First();
-        subscription?.Dispose();
-        subscription = session.EventBus.Subscribe<PhaseStartedEvent>(started =>
+        following.Follow(this, session.EventBus.Subscribe<PhaseStartedEvent>(started =>
         {
-            var text = started.TurnPlayer.IsSame(player1) ? PlayerTurnText : OpponentTurnText;
+            var text = session.SideOf(started.TurnPlayer) == BoardSide.Player ? PlayerTurnText : OpponentTurnText;
             presentation.Present(() => Text = text);
-        });
-    }
-
-    public override void _ExitTree()
-    {
-        subscription?.Dispose();
-        subscription = null;
+        }));
     }
 }

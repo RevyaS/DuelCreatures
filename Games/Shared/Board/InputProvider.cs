@@ -44,6 +44,9 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
     public InputBoard InputBoard { get; private set; } = null!;
     /// <summary>Card details and zone lists, on taps that answer nothing.</summary>
     protected CardInspector Inspector { get; private set; } = null!;
+    /// <summary>The game's card tags, exported by its input provider: checked when the scene opens, so a missing one fails there.</summary>
+    protected abstract CardIndicators? LocationTags { get; }
+
     // The HUD slot showing both play areas' resolution zones, when the game's HUD has one
     CardSlot? resolution;
     TurnOrder turnOrder = null!;
@@ -59,6 +62,7 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
 
     public override void _Ready()
     {
+        (LocationTags ?? throw new InvalidOperationException($"{GetPath()}: set its card tags (the game's CardTags resource)")).EnsureComplete();
         Board = this.Descendants<TBoardView>().FirstOrDefault()
             ?? throw new InvalidOperationException($"{GetPath()}: put the game's board scene ({typeof(TBoardView).Name}) under the input provider");
         CardListComponent = GetNode<CardList>($"%{nameof(CardListComponent)}");
@@ -168,7 +172,7 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
 
         Inspector.Follow(driver);
         // Cards either player's effects look at, in step with the board
-        GetNode<LookedAtPanel>("%LookedAt").Bind(session, player, new(Presenter, Board.Sfx, BoardSide.Both));
+        GetNode<LookedAtPanel>("%LookedAt").Bind(session, new(Presenter, Board.Sfx, BoardSide.Both));
         Views.Attach(InputBoard, driver, FieldRoot);
         OnShown(driver, session);
         InputBoard.Attach(driver);

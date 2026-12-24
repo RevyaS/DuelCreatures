@@ -1,4 +1,3 @@
-using System;
 using ArC.CardGames.Vanguard;
 using Godot;
 
@@ -26,7 +25,7 @@ public partial class VanguardStatusBar : Control, IBindable<VanguardPlayArea>
     [ExportGroup("Editor preview")]
     [Export(PropertyHint.Range, "0,6,1")] public int SampleDamage { get; set { field = value; Render(); } } = 3;
 
-    IDisposable? reading;
+    readonly WhileInTree following = new();
 
     public override void _Ready()
     {
@@ -35,13 +34,10 @@ public partial class VanguardStatusBar : Control, IBindable<VanguardPlayArea>
         GetNode<Button>("%SeenButton").Pressed += OpenSeen;
     }
 
-    public override void _ExitTree() => reading?.Dispose();
-
     public void Bind(VanguardPlayArea area)
     {
-        reading?.Dispose();
         Show(Status.Of(area));
-        reading = SettledReading.Of(area.EventBus, this.DependOn<PresentationContext>(), () => Status.Of(area), Show);
+        following.Follow(this, SettledReading.Of(area.EventBus, this.DependOn<PresentationContext>(), () => Status.Of(area), Show));
     }
 
     private void Show(Status status)

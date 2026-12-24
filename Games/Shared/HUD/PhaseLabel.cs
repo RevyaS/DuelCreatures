@@ -19,40 +19,32 @@ public partial class PhaseLabel : Label, IBindable<GameSession>
     /// </summary>
     [Export] public bool OnlyOnItsAreasTurn { get; set; }
 
-    IDisposable? subscription;
+    readonly WhileInTree following = new();
 
     public void Bind(GameSession session)
     {
         var presentation = this.DependOn<PresentationContext>();
-        var owner = OnlyOnItsAreasTurn ? OwnerOfItsArea(session) : null;
-        if(owner is not null) Visible = false;
+        var side = OnlyOnItsAreasTurn ? SideOfItsArea() : (BoardSide?)null;
+        if(side is not null) Visible = false;
 
-        subscription?.Dispose();
-        subscription = session.EventBus.Subscribe<PhaseStartedEvent>(started =>
+        following.Follow(this, session.EventBus.Subscribe<PhaseStartedEvent>(started =>
         {
             var text = PhaseNames.Of(started.Phase, session);
-            var shown = owner is null || started.TurnPlayer.IsSame(owner);
+            var shown = side is null || session.SideOf(started.TurnPlayer) == side;
             presentation.Present(() =>
             {
                 Text = text;
                 Visible = shown;
             });
-        });
+        }));
     }
 
-    // The player of the play area this label is in: player 1 plays the Player side (the profiles are in seat order)
-    private PlayerProfile OwnerOfItsArea(GameSession session)
+    // The side of the play area this label is in
+    private BoardSide SideOfItsArea()
     {
         var driver = this.DependOn<ArcDriver>();
         var area = driver.AreaHolding(this)
             ?? throw new InvalidOperationException($"{GetPath()}: {nameof(OnlyOnItsAreasTurn)} needs the label inside a play area scene");
-        var profiles = session.Game.Profiles;
-        return driver.SideOf(area) == BoardSide.Player ? profiles[0] : profiles[1];
-    }
-
-    public override void _ExitTree()
-    {
-        subscription?.Dispose();
-        subscription = null;
+        return driver.SideOf(area);
     }
 }

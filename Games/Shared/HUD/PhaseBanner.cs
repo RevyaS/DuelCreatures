@@ -1,5 +1,3 @@
-using System;
-using System.Linq;
 using System.Threading.Tasks;
 using ArC.CardGames;
 using ArC.CardGames.Predefined.Common;
@@ -35,7 +33,7 @@ public partial class PhaseBanner : Label, IBindable<GameSession>
     [Export] public bool SampleOpponentTurn { get; set { field = value; RenderSample(); } }
     [ExportToolButton("Play")] private Callable PlaySample => Callable.From(() => { _ = Play(SamplePhase, SampleOpponentTurn); });
 
-    IDisposable? subscription;
+    readonly WhileInTree following = new();
     Tween? playing;
     float? restingX;
 
@@ -48,22 +46,21 @@ public partial class PhaseBanner : Label, IBindable<GameSession>
     public void Bind(GameSession session)
     {
         var presentation = this.DependOn<PresentationContext>();
-        var player1 = session.Game.Profiles.First();
-        subscription?.Dispose();
-        subscription = session.EventBus.Subscribe<PhaseStartedEvent>(started =>
+        following.Follow(this, session.EventBus.Subscribe<PhaseStartedEvent>(started =>
         {
             // Setting up the game isn't part of a turn
             if(started.Phase is ShufflePhase or MulliganPhase) return;
             var name = PhaseNames.Of(started.Phase, session);
-            var opponent = !started.TurnPlayer.IsSame(player1);
+            var side = session.SideOf(started.TurnPlayer);
+            var opponent = side == BoardSide.Opponent;
             presentation.Present(() =>
             {
-                if(Presenter.Animates(opponent ? BoardSide.Opponent : BoardSide.Player)) return Play(name, opponent);
+                if(Presenter.Animates(side)) return Play(name, opponent);
                 Render(name, opponent);
                 Show();
                 return Task.CompletedTask;
             });
-        });
+        }));
     }
 
     /// <summary>Slides <paramref name="phase"/> in, in place of the one shown; done once there was time to read it.</summary>
@@ -106,11 +103,5 @@ public partial class PhaseBanner : Label, IBindable<GameSession>
     {
         Text = UpperCase ? phase.ToUpperInvariant() : phase;
         AddThemeColorOverride("font_outline_color", opponentTurn ? OpponentGlow : PlayerGlow);
-    }
-
-    public override void _ExitTree()
-    {
-        subscription?.Dispose();
-        subscription = null;
     }
 }

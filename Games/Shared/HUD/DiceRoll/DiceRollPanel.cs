@@ -1,7 +1,6 @@
 using System;
 using System.Threading.Tasks;
 using ArC.CardGames.Actions;
-using ArC.CardGames.Components;
 using ArC.CardGames.Rules;
 using Godot;
 
@@ -39,7 +38,7 @@ public partial class DiceRollPanel : Control
     Label? faceLabel, rollerLabel;
     Label face => faceLabel ??= GetNode<Label>("%Face");
     Label roller => rollerLabel ??= GetNode<Label>("%Roller");
-    IDisposable? subscription;
+    readonly WhileInTree following = new();
     readonly Random random = new();
 
     public override void _Ready()
@@ -65,15 +64,14 @@ public partial class DiceRollPanel : Control
         RenderSample();
     }
 
-    /// <summary>Shows the rolls of <paramref name="session"/>; the player's are those of <paramref name="playArea"/>'s owner.</summary>
-    public void Bind(GameSession session, PlayAreaBase playArea, PresentationContext presentation)
+    /// <summary>Shows the rolls of <paramref name="session"/>.</summary>
+    public void Bind(GameSession session, PresentationContext presentation)
     {
-        subscription?.Dispose();
-        subscription = session.EventBus.Subscribe<DieRolledEvent>(rolled =>
+        following.Follow(this, session.EventBus.Subscribe<DieRolledEvent>(rolled =>
         {
-            var mine = session.IsPlayAreaOf(playArea, rolled.Roll.Player);
+            var mine = session.SideOf(rolled.Roll.Player) == BoardSide.Player;
             presentation.Present(() => Roll(rolled.Roll.Sides, rolled.Result, mine));
-        });
+        }));
     }
 
     /// <summary>Rolls a die of <paramref name="sides"/> sides landing on <paramref name="result"/>, the player's when <paramref name="mine"/>.</summary>
@@ -105,10 +103,4 @@ public partial class DiceRollPanel : Control
     }
 
     private SignalAwaiter Wait(float seconds) => ToSignal(GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
-
-    public override void _ExitTree()
-    {
-        subscription?.Dispose();
-        subscription = null;
-    }
 }

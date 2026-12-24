@@ -13,21 +13,20 @@ using Godot;
 /// </summary>
 public partial class GuardianShields : Node, IBindable<GuardZone>
 {
-    IDisposable? reading;
+    readonly WhileInTree following = new();
     readonly Dictionary<CardBase, int> shields = new(ReferenceEqualityComparer.Instance);
 
     public void Bind(GuardZone guardZone)
     {
-        reading?.Dispose();
         var zone = GetParent() as ZoneView ?? throw new InvalidOperationException($"{GetPath()}: {nameof(GuardianShields)} goes directly under the guardian circle's zone");
-        reading = SettledReading.Of(this.DependOn<VanguardGameSession>().EventBus, this.DependOn<PresentationContext>(),
+        following.Follow(this, SettledReading.Of(this.DependOn<VanguardGameSession>().EventBus, this.DependOn<PresentationContext>(),
             () => guardZone.CardsInPlay.Select(guardian => (guardian.Card, Shield: StatService.ValueOf(guardian, VanguardStats.Shield))).ToList(),
             read =>
             {
                 shields.Clear();
                 foreach(var (card, shield) in read) shields[card] = shield;
                 zone.Refresh();
-            });
+            }));
 
         // Every card shown here is a guardian: its shield as last read (printed until then)
         zone.Decorate(node =>
@@ -37,6 +36,4 @@ public partial class GuardianShields : Node, IBindable<GuardZone>
             guardian.Guard = shields.TryGetValue(card, out var shield) ? shield : card.Guard;
         });
     }
-
-    public override void _ExitTree() => reading?.Dispose();
 }

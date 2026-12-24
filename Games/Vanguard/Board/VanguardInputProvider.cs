@@ -25,6 +25,7 @@ public partial class VanguardInputProvider : InputProvider<VanguardGameSession, 
 
     /// <summary>The location tags on cards offered to pick (VanguardCardTags.tres).</summary>
     [Export] public VanguardCardTags CardTags { get; set; } = null!;
+    protected override CardIndicators? LocationTags => CardTags;
 
     // Made once the game is shown
     VanguardInput Input = null!;
@@ -36,8 +37,6 @@ public partial class VanguardInputProvider : InputProvider<VanguardGameSession, 
         TriggerSelect = GetNode<VanguardTriggerSelectView>($"%{nameof(TriggerSelect)}");
         GuardView = GetNode<VanguardGuardView>($"%{nameof(GuardView)}");
         GuardView.CardPressed += card => CardDetails.Show(new CardDetail(card));
-        if(CardTags is null) throw new InvalidOperationException($"{GetPath()}: set {nameof(CardTags)} (VanguardCardTags.tres)");
-        CardTags.EnsureComplete();
     }
 
     protected override void OnShown(ArcDriver driver, VanguardGameSession session)

@@ -13,16 +13,10 @@ public partial class WeissSchwarzInputProvider : InputProvider<WeissSchwarzGameS
 {
     /// <summary>The location tags on cards offered to pick (WeissSchwarzCardTags.tres).</summary>
     [Godot.Export] public WeissSchwarzCardTags CardTags { get; set; } = null!;
+    protected override CardIndicators? LocationTags => CardTags;
 
     // Made once the game is shown
     WeissSchwarzInput Input = null!;
-
-    public override void _Ready()
-    {
-        base._Ready();
-        if(CardTags is null) throw new System.InvalidOperationException($"{GetPath()}: set {nameof(CardTags)} (WeissSchwarzCardTags.tres)");
-        CardTags.EnsureComplete();
-    }
 
     protected override void OnShown(ArcDriver driver, WeissSchwarzGameSession session) => Input = new(this, CardTags);
 

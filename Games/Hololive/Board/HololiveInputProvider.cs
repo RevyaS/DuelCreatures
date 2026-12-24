@@ -17,22 +17,16 @@ public partial class HololiveInputProvider : InputProvider<HololiveGameSession, 
 
     /// <summary>The location tags on cards offered to pick (HololiveCardTags.tres).</summary>
     [Godot.Export] public HololiveCardTags CardTags { get; set; } = null!;
+    protected override CardIndicators? LocationTags => CardTags;
 
     // Made once the game is shown
     HololiveInput Input = null!;
-
-    public override void _Ready()
-    {
-        base._Ready();
-        if(CardTags is null) throw new System.InvalidOperationException($"{GetPath()}: set {nameof(CardTags)} (HololiveCardTags.tres)");
-        CardTags.EnsureComplete();
-    }
 
     protected override void OnShown(ArcDriver driver, HololiveGameSession session)
     {
         Input = new(this, CardTags);
         // Every die roll, both players', shown in step with the board (the HUD's %DiceRoll)
-        GetNode<DiceRollPanel>("%DiceRoll").Bind(session, PlayArea, new(Presenter, Board.Sfx, BoardSide.Both));
+        GetNode<DiceRollPanel>("%DiceRoll").Bind(session, new(Presenter, Board.Sfx, BoardSide.Both));
     }
 
     protected override IEnumerable<IQuestionStrategy> QuestionStrategies() =>
