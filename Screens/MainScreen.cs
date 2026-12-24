@@ -9,6 +9,11 @@ using Godot;
 /// </summary>
 public partial class MainScreen : Control
 {
+    /// <summary>A slot whose profile can't be read, in the list of slots. {0}: the slot's number.</summary>
+    [Export] public string DamagedSlotText { get; set; } = "Slot {0} - Damaged";
+    /// <summary>Shown when that slot is loaded. {0}: the slot's number.</summary>
+    [Export] public string DamagedText { get; set; } = "The profile in slot {0} is damaged and can't be loaded";
+
     TabContainer TabContainer = null!;
     Button PlayButton = null!, NewProfile = null!, LoadProfile = null!, EditDecks = null!, Gacha = null!;
     Label ProfileLabel = null!, Tickets = null!;
@@ -80,7 +85,13 @@ public partial class MainScreen : Control
 
     private void LoadProfilePressed()
     {
-        ShowSlotSelector(SlotSelectorMode.LOAD, slot => DataManager.Profiles.Load(slot));
+        ShowSlotSelector(SlotSelectorMode.LOAD, LoadSlot);
+    }
+
+    private void LoadSlot(SaveSlot slot)
+    {
+        if(DataManager.Profiles.TryRead(slot) is null) ShowMessage(string.Format(DamagedText, slot.Number));
+        else DataManager.Profiles.Load(slot);
     }
 
     private void ShowSlotSelector(SlotSelectorMode mode, Action<SaveSlot> onSelected)
@@ -100,7 +111,8 @@ public partial class MainScreen : Control
     private string DescribeSlot(SaveSlot slot)
     {
         if(!slot.IsOccupied) return SlotSelectorDialog.DefaultDescription(slot);
-        var profile = DataManager.Profiles.Read(slot);
+        // One damaged profile mustn't keep the others from being listed
+        if(DataManager.Profiles.TryRead(slot) is not { } profile) return string.Format(DamagedSlotText, slot.Number);
         return $"Slot {slot.Number} - {profile.Name} ({slot.LastModified:g})";
     }
     #endregion

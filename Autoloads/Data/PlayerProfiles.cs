@@ -1,7 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using ArC.CardGames.Vanguard;
+using Godot;
+using MessagePack;
 
 /// <summary>The profile in use (none until one is created or loaded), and the slots profiles are saved in.</summary>
 public sealed class PlayerProfiles(RevDataManager files)
@@ -30,6 +33,20 @@ public sealed class PlayerProfiles(RevDataManager files)
 
     /// <summary>The profile saved in <paramref name="slot"/>, without using it.</summary>
     public Profile Read(SaveSlot slot) => files.Load<Profile>(slot.Path);
+
+    /// <summary>Like <see cref="Read"/>, but null (and the reason in the console) when the slot's file is damaged.</summary>
+    public Profile? TryRead(SaveSlot slot)
+    {
+        try
+        {
+            return Read(slot) ?? throw new MessagePackSerializationException("The file holds no profile");
+        }
+        catch(Exception e) when(e is MessagePackSerializationException or IOException)
+        {
+            GD.PushError($"The profile at {slot.Path} can't be read: {e}");
+            return null;
+        }
+    }
 
     /// <summary>Creates a new profile in the slot, replacing whatever was there, and uses it.</summary>
     public void Create(SaveSlot slot, string name)
