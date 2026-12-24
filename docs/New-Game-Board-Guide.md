@@ -10,7 +10,7 @@ What you write per game, and what is shared:
 | ArC | the game: zones as properties, moves through `Move`/`PublishMoved`, in-place changes through `Turn`, move reasons, rules (`Can…`/`Validate…`), a `…SessionBuilder` | `CardsMovedEvent`, `CardTurnedEvent`, `PlayAreaBase.ZonesByName`, `EventBus.Settled`, `PhaseStarted` |
 | Look | a style resource (card scene, art folder, sleeves), face parts, move timings and sounds, which move reason animates how | `CardGameStyle`, `CardStyles`, `Card` + `CardFaceText`/`CardFacePanel`, `PresentationConfig`, `Presenter`, `CardFlightLayer`, `SfxBus`/`SfxPlayer` |
 | Board | a play area scene, a board scene, a small board script | zone scenes, `ArcDriver` (moves, clicks, desync check; `BoardBinder` binds, `ShownZones` looks up, `MoveRules` picks animations), `DropChoicesOverlay` |
-| Extras | game-specific extensions (stats, shields, battle lines, life points) | `PhaseLabel`, `TurnLabel`, `ZoneLinesLayer`, `IBindable`/`DependOn` |
+| Extras | game-specific extensions (stats, shields, battle lines, life points) | `PhaseLabel`, `ZoneLinesLayer`, `IBindable`/`DependOn` |
 | Details | a details scene from parts, maybe a stat part or two | `CardDetailsView` + parts, `IActivationGate`, `CardDetailsOverlay` |
 | Input | input context, phase and question strategies, input provider, HUD scene | `InputProvider`, `GameInput`, `QuestionStrategy`, `InputBoard`, `InputScope`, gestures, `InputViews`, `Prompts` |
 | Session | the session scene script | `SessionLoop` |
@@ -247,7 +247,7 @@ These are scripts placed in the scenes. Binding finds them; nothing wires them b
 |------|-------|-----------|---------|
 | Zone extension | Child of a zone view | `IBindable<TZone>` | `GuardianShields` |
 | Play area component | Anywhere in the play area scene | `IBindable<TPlayArea>` | `LifePoints` (see "Placing things in a play area") |
-| Session component | Anywhere under the board or HUD | `IBindable<GameSession>` or `IBindable<MySession>` | `PhaseLabel`, `TurnLabel`, `PhaseBanner`, `BattleLines` |
+| Session component | Anywhere under the board or HUD | `IBindable<GameSession>` or `IBindable<MySession>` | `PhaseLabel`, `PhaseBanner`, `BattleLines` |
 
 - Values with no event of their own (stats with continuous effects, life points) use `SettledReading.Of(eventBus,
   presentation, read, show)`: it reads each time the game settles and shows in step with the animations. Say only what to
@@ -446,10 +446,8 @@ Features and fixes to come, in no order yet. Take an item out once it's done; th
 - **P10. Play area themes.** A "playmat" behind the play area, an image or a plain colour; zones (the deck and damage zone too)
   and other parts can have their own effects, background image or colour.
 - **P11. More ways to show a card being activated.** YuGiOh has one; see also "Animations" in Debt: each game gets its own variation.
-- **P12. Icons in the card details' text.** Vanguard first: `[VC]`, `[RC]` and `[VC/RC]` as the circles' icons, `[CB2]` and `[SB1]`
-  as the Counter Blast and Soul Blast icons with their number (the user is looking for those two). Each game says which tag
-  is which icon; a tag without one stays text. The skill texts and the buttons that activate a skill are plain labels now,
-  which can't have pictures in them.
+- **P12. The circles as icons in Vanguard's skill texts:** `[VC]`, `[RC]` and `[VC/RC]` (`VanguardTextIcons`), and icons on the
+  buttons that activate a skill, which are plain labels.
 - **P13. Vanguard art and sounds not used yet.** The boost arrow, clan icons, the sentinel's shield when guarding, and the sounds in `Assets/Vanguard/Sfx` for damage, guards, triggers, standing, turns and the
   result. The draw and shuffle sounds point at files that aren't there: the shared ones should play.
 
@@ -461,8 +459,7 @@ Known gaps, left for later. Take an item out once it's done.
 
 ### Components
 
-Not reviewed yet: component strategies, input strategies, and assets (how they are fetched while
-running, and how the ones other than card art are organized).
+Not reviewed yet: how the assets other than card art are organized.
 
 ### Texts of the input strategies
 
@@ -489,7 +486,7 @@ hash code still follows their state. Views, nodes and drop choices are the clien
    (`YuGiOhEffects`), not a shared one. Vanguard's is already thought out by the user.
 2. **How Weiss Schwarz attacks is under scrutiny:** the player drags onto the position across, a box splits Side and Front,
    and an empty position is a Direct Attack. No attack line is drawn; decide how it should work before adding `BattleLines`.
-3. **Hololive has no `GamePresentation`:** its moves all use the default timing and it has no sounds of its own.
+3. **Hololive's moves all use the default timing** and it has no sounds of its own.
 
 ### Sounds
 
@@ -516,31 +513,10 @@ These were found by building Vanguard after YuGiOh. They're ordered by how much 
 
 ### Worth merging
 
-5. **(Done) The board scripts were nearly identical:** they now derive from `BoardView<TSession, TPlayArea>`.
-6. **(Done) `PresentationContext` came from two places:** the `ArcDriver` makes it, and the board and the shared
-   `InputProvider` provide that one.
-7. **(Done) `Descendants(node)` was written seven times, `IgnoreMouse` three:** both are now Rev-Godot-Core
-   extensions (`node.Descendants()`, `node.Descendants<T>()`, `node.IgnoreMouse()`).
-   It belongs in Rev-Godot-Core next to `UniqueNodes`.
-8. **(Done) The "read on `Settled`, then present" pattern was repeated** in four components: they now use
-   `SettledReading`.
 9. **Two line layers:** `AimIndicatorLayer` (the line while aiming) and `ZoneLinesLayer` (battle lines) both
    instantiate and place `AttackIndicator`s. One layer with "temporary" and "until cleared" lines would do both.
 
 ### Worth deciding
 
-10. **`TurnLabel` vs `PhaseLabel.OnlyOnItsAreasTurn`** say the same thing in two ways; YuGiOh still uses
-	`TurnLabel`.
 11. **Card details placement** differs (in the HUD for YuGiOh, an overlay for Vanguard). It's a layout choice, but
 	`CardDetailsOverlay` could be the default so a game needs no decision.
-
-### Done since
-
-- **Card looks per game:** `CardGameStyle` replaced the settable `CardScenes.Create`, `SceneFactory`, the sleeve
-  export on Vanguard's play area (copied to the hands in code) and the sleeve path fixed in pack opening. Vanguard's
-  stat panels left the shared `Card.tscn` for `VanguardCard.tscn`.
-
-### Removed in step 8e
-
-The old Vanguard board and the shared classes only it used are gone. The old board's reveal holds came back as
-`MoveRules.Hold<TReason>(seconds, sides)`. `SceneFactory` stays: Vanguard's cards and `CardScenes.Create` use it.

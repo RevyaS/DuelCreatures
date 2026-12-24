@@ -6,9 +6,9 @@ using Godot;
 
 /// <summary>
 /// Shows which phase it is, for any game: it binds a GameSession (found by ArcDriver.BindAll) and shows each
-/// PhaseStarted in step with the board (through the PresentationContext an ancestor provides). Whose turn it is:
-/// <see cref="TurnLabel"/>, or put one of these in each play area scene with <see cref="OnlyOnItsAreasTurn"/>, so
-/// the phase shows on the side of whoever is playing.
+/// PhaseStarted in step with the board (through the PresentationContext an ancestor provides). To show
+/// whose turn it is too, put one in each play area scene with <see cref="OnlyOnItsAreasTurn"/>: the phase then shows on
+/// the side of whoever is playing.
 /// </summary>
 [GlobalClass]
 public partial class PhaseLabel : Label, IBindable<GameSession>
@@ -24,7 +24,7 @@ public partial class PhaseLabel : Label, IBindable<GameSession>
     public void Bind(GameSession session)
     {
         var presentation = this.DependOn<PresentationContext>();
-        var side = OnlyOnItsAreasTurn ? SideOfItsArea() : (BoardSide?)null;
+        var side = OnlyOnItsAreasTurn ? this.DependOn<ArcDriver>().SideHolding(this) : (BoardSide?)null;
         if(side is not null) Visible = false;
 
         following.Follow(this, session.EventBus.Subscribe<PhaseStartedEvent>(started =>
@@ -37,14 +37,5 @@ public partial class PhaseLabel : Label, IBindable<GameSession>
                 Visible = shown;
             });
         }));
-    }
-
-    // The side of the play area this label is in
-    private BoardSide SideOfItsArea()
-    {
-        var driver = this.DependOn<ArcDriver>();
-        var area = driver.AreaHolding(this)
-            ?? throw new InvalidOperationException($"{GetPath()}: {nameof(OnlyOnItsAreasTurn)} needs the label inside a play area scene");
-        return driver.SideOf(area);
     }
 }

@@ -69,6 +69,10 @@ public sealed class ArcDriver : IDisposable
     /// <summary>The play area whose view holds <paramref name="node"/>, if any (e.g. a label inside a play area scene).</summary>
     public PlayAreaBase? AreaHolding(Node node) => shown.AreaHolding(node);
 
+    /// <summary>The side of the play area whose view holds <paramref name="node"/>; fails when none does.</summary>
+    public BoardSide SideHolding(Node node) => SideOf(AreaHolding(node)
+        ?? throw new InvalidOperationException($"{node.GetPath()} must be inside a play area scene to know its side"));
+
     public IEnumerable<IZoneView> Views => shown.Views;
 
     /// <summary>Whether a view shows <paramref name="zone"/> (a play area may have zones its board doesn't show).</summary>
