@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://b3rw6rjka7eon" path="res://Games/Shared/Cards/Card.tscn" id="1_uvjtr"]
 [ext_resource type="Script" uid="uid://bo34fh6nunsrb" path="res://Games/Vanguard/Cards/VanguardCardComponent.cs" id="2_kdthh"]
 [ext_resource type="Texture2D" uid="uid://pa8cxhggayht" path="res://Assets/Vanguard/Triggers/Draw.png" id="3_kdthh"]
-[ext_resource type="Texture2D" uid="uid://gk22rlg4j1s0" path="res://Assets/Vanguard/Grades/fight@grade_icon_00.png" id="3_vq1fm"]
+[ext_resource type="PackedScene" path="res://Games/Vanguard/Cards/GradeBadge.tscn" id="grade"]
 
 [ext_resource type="Script" uid="uid://dlx0iriqbw2l0" path="res://Games/Shared/Cards/CardFacePanel.cs" id="4_panel"]
 [ext_resource type="Script" uid="uid://h8fmiw4q5bli" path="res://Games/Shared/Cards/CardFaceText.cs" id="5_text"]
@@ -85,13 +85,9 @@ offset_bottom = 62.0
 pivot_offset = Vector2(78, 70)
 theme_override_styles/panel = SubResource("StyleBoxEmpty_vq1fm")
 
-[node name="GradeRect" type="TextureRect" parent="Border/GradePanel" index="0"]
+[node name="Grade" parent="Border/GradePanel" index="0" instance=ExtResource("grade")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(234, 210)
 layout_mode = 2
-texture = ExtResource("3_vq1fm")
-expand_mode = 1
-stretch_mode = 5
 
 [node name="TriggerPanel" type="PanelContainer" parent="Border" index="5"]
 unique_name_in_owner = true

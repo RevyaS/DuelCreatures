@@ -58,6 +58,9 @@ public sealed record FieldStat(Func<CardInPlay, IEnumerable<StatReading>> Read)
     /// <summary>One of ArC's stats, shown by a badge scene.</summary>
     public static FieldStat Badge(Stat<int> stat, string scene) => new(card => card.Stats.Has(stat) ? [ new StatReading.Badge(scene, StatService.ValueOf(card, stat)) ] : []);
 
+    /// <summary>A printed number, shown by a badge scene; null: the card has none.</summary>
+    public static FieldStat Badge(Func<CardBase, int?> number, string scene) => new(card => number(card.Card) is { } value ? [ new StatReading.Badge(scene, value) ] : []);
+
     /// <summary>The same stat at <paramref name="place"/> instead of in the footer, sticking out by <paramref name="overflow"/> (<see cref="StatReading.Overflow"/>).</summary>
     public FieldStat At(StatPlace place, float overflow = 0) => new(card => Read(card).Select(stat => stat with { Place = place, Overflow = overflow }));
 

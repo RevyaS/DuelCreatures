@@ -25,9 +25,12 @@ public sealed class VanguardPresentation : GamePresentation
     public BoardSide GuardReveal { get; init; } = BoardSide.Opponent;
     public float GuardRevealHold { get; init; } = 0.8f;
 
+    /// <summary>The scene of a grade (res:// path).</summary>
+    public const string GradeBadge = "res://Games/Vanguard/Cards/GradeBadge.tscn";
+
     public override IReadOnlyList<FieldStat> FieldStats { get; } =
     [
-        FieldStat.Icon(card => card is VanguardCard unit ? VanguardCardComponent.GradeIcon(unit.Grade) : null).At(StatPlace.TopLeft, overflow: 0.5f),
+        FieldStat.Badge(card => (card as VanguardCard)?.Grade, GradeBadge).At(StatPlace.TopLeft, overflow: 0.5f),
         FieldStat.Of(VanguardStats.Power),
         FieldStat.Of(VanguardStats.Critical),
     ];

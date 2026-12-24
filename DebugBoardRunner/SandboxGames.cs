@@ -119,7 +119,7 @@ public static class SandboxGames
                 {
                     await slot.ShowStats(card,
                     [
-                        new StatReading.Icon(VanguardCardComponent.GradeIcon(unit.Grade)) { Place = StatPlace.TopLeft, Overflow = 0.5f },
+                        new StatReading.Badge(VanguardPresentation.GradeBadge, unit.Grade) { Place = StatPlace.TopLeft, Overflow = 0.5f },
                         new StatReading.Number(unit.Power + power, unit.Power),
                         new StatReading.Number(unit.Critical + critical, unit.Critical),
                     ], stage.Context);

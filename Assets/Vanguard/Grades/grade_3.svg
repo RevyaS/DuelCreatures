@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="312" height="280" viewBox="0 0 78 70">
+  <defs>
+    <radialGradient id="inside" gradientUnits="userSpaceOnUse" cx="39" cy="34.5" r="30">
+      <stop offset="0" stop-color="#5a5766"/>
+      <stop offset="0.55" stop-color="#4a4858"/>
+      <stop offset="0.72" stop-color="#5e5236"/>
+      <stop offset="0.9" stop-color="#0b0f28"/>
+    </radialGradient>
+  </defs>
+  <polygon points="7.88,34.09 24.06,6.70 53.94,6.70 70.12,34.09 53.94,62.30 24.06,62.30" fill="url(#inside)"/>
+  <polygon points="1.50,34.00 21.00,1.00 24.06,6.70 7.88,34.09" fill="#ffc95f" stroke="#ffc95f" stroke-width="0.3"/>
+  <polygon points="21.00,1.00 57.00,1.00 53.94,6.70 24.06,6.70" fill="#ffd98a" stroke="#ffd98a" stroke-width="0.3"/>
+  <polygon points="57.00,1.00 76.50,34.00 70.12,34.09 53.94,6.70" fill="#ffebc4" stroke="#ffebc4" stroke-width="0.3"/>
+  <polygon points="76.50,34.00 57.00,68.00 53.94,62.30 70.12,34.09" fill="#a8763f" stroke="#a8763f" stroke-width="0.3"/>
+  <polygon points="57.00,68.00 21.00,68.00 24.06,62.30 53.94,62.30" fill="#8a5a30" stroke="#8a5a30" stroke-width="0.3"/>
+  <polygon points="21.00,68.00 1.50,34.00 7.88,34.09 24.06,62.30" fill="#7a5130" stroke="#7a5130" stroke-width="0.3"/>
+  <polygon points="7.88,34.09 24.06,6.70 53.94,6.70 70.12,34.09 53.94,62.30 24.06,62.30" fill="none" stroke="#05081c" stroke-width="1.2"/>
+  <polygon points="1.50,34.00 21.00,1.00 57.00,1.00 76.50,34.00 57.00,68.00 21.00,68.00" fill="none" stroke="#1c1a2c" stroke-width="0.8"/>
+</svg>
