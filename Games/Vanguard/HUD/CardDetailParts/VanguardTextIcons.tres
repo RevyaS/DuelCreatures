@@ -1,6 +1,9 @@
-[gd_resource type="Resource" script_class="VanguardTextIcons" load_steps=31 format=3]
+[gd_resource type="Resource" script_class="VanguardTextIcons" load_steps=27 format=3]
 
 [ext_resource type="Script" path="res://Games/Vanguard/HUD/CardDetailParts/VanguardTextIcons.cs" id="1_icons"]
+[ext_resource type="Script" path="res://Games/Shared/HUD/CardDetails/NumberBadge.cs" id="2_badge"]
+[ext_resource type="Script" path="res://Games/Shared/HUD/CardDetails/TextBanner.cs" id="3_banner"]
+[ext_resource type="Script" path="res://Games/Shared/HUD/CardDetails/DrawnText.cs" id="4_text"]
 [ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/skill_act.svg" id="skill_act"]
 [ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/skill_auto.svg" id="skill_auto"]
 [ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/skill_cont.svg" id="skill_cont"]
@@ -8,61 +11,115 @@
 [ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/counter_charge.svg" id="counter_charge"]
 [ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/soul_blast.svg" id="soul_blast"]
 [ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/soul_charge.svg" id="soul_charge"]
-[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/counter_1.svg" id="counter_1"]
-[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/counter_2.svg" id="counter_2"]
-[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/counter_3.svg" id="counter_3"]
-[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/counter_4.svg" id="counter_4"]
-[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/counter_5.svg" id="counter_5"]
-[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/counter_6.svg" id="counter_6"]
-[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/counter_7.svg" id="counter_7"]
-[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/counter_8.svg" id="counter_8"]
-[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/counter_9.svg" id="counter_9"]
-[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/counter_10.svg" id="counter_10"]
-[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/counter_15.svg" id="counter_15"]
-[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/soul_1.svg" id="soul_1"]
-[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/soul_2.svg" id="soul_2"]
-[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/soul_3.svg" id="soul_3"]
-[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/soul_4.svg" id="soul_4"]
-[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/soul_5.svg" id="soul_5"]
-[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/soul_6.svg" id="soul_6"]
-[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/soul_7.svg" id="soul_7"]
-[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/soul_8.svg" id="soul_8"]
-[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/soul_9.svg" id="soul_9"]
-[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/soul_10.svg" id="soul_10"]
-[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/soul_15.svg" id="soul_15"]
+
+[sub_resource type="Resource" id="Text_tag"]
+script = ExtResource("4_text")
+Size = 0.625
+Boldness = 0.06
+
+[sub_resource type="Resource" id="Text_blast"]
+script = ExtResource("4_text")
+Size = 0.6
+Boldness = 0.045
+
+[sub_resource type="Resource" id="Text_counter_charge"]
+script = ExtResource("4_text")
+Color = Color(0.106, 0.165, 0.471, 1)
+Size = 0.6
+Boldness = 0.045
+
+[sub_resource type="Resource" id="Text_soul_charge"]
+script = ExtResource("4_text")
+Color = Color(0.722, 0.039, 0.039, 1)
+Size = 0.6
+Boldness = 0.045
+
+[sub_resource type="Resource" id="Text_digit"]
+script = ExtResource("4_text")
+Size = 0.65
+
+[sub_resource type="Resource" id="Text_number"]
+script = ExtResource("4_text")
+Size = 0.52
+
+[sub_resource type="Texture2D" id="Banner_skill_act"]
+script = ExtResource("3_banner")
+Text = "ACT"
+Background = ExtResource("skill_act")
+Writing = SubResource("Text_tag")
+
+[sub_resource type="Texture2D" id="Banner_skill_auto"]
+script = ExtResource("3_banner")
+Text = "AUTO"
+Background = ExtResource("skill_auto")
+Writing = SubResource("Text_tag")
+
+[sub_resource type="Texture2D" id="Banner_skill_cont"]
+script = ExtResource("3_banner")
+Text = "CONT"
+Background = ExtResource("skill_cont")
+Writing = SubResource("Text_tag")
+
+[sub_resource type="Texture2D" id="Banner_counter_blast"]
+script = ExtResource("3_banner")
+Text = "Blast"
+Background = ExtResource("counter_blast")
+Writing = SubResource("Text_blast")
+LeftEnd = 1.0
+RightEnd = 0.4
+LeftMargin = 1.05
+RightMargin = 0.42
+
+[sub_resource type="Texture2D" id="Banner_counter_charge"]
+script = ExtResource("3_banner")
+Text = "Charge"
+Background = ExtResource("counter_charge")
+Writing = SubResource("Text_counter_charge")
+LeftEnd = 1.0
+RightEnd = 0.4
+LeftMargin = 1.05
+RightMargin = 0.37
+
+[sub_resource type="Texture2D" id="Banner_soul_blast"]
+script = ExtResource("3_banner")
+Text = "Blast"
+Background = ExtResource("soul_blast")
+Writing = SubResource("Text_blast")
+LeftEnd = 1.0
+RightEnd = 0.4
+LeftMargin = 1.05
+RightMargin = 0.42
+
+[sub_resource type="Texture2D" id="Banner_soul_charge"]
+script = ExtResource("3_banner")
+Text = "Charge"
+Background = ExtResource("soul_charge")
+Writing = SubResource("Text_soul_charge")
+LeftEnd = 1.0
+RightEnd = 0.4
+LeftMargin = 1.05
+RightMargin = 0.37
+
+[sub_resource type="Texture2D" id="NumberBadge_counter"]
+script = ExtResource("2_badge")
+FillColor = Color(0.106, 0.165, 0.471, 1)
+Digit = SubResource("Text_digit")
+LongNumber = SubResource("Text_number")
+
+[sub_resource type="Texture2D" id="NumberBadge_soul"]
+script = ExtResource("2_badge")
+FillColor = Color(0.722, 0.039, 0.039, 1)
+Digit = SubResource("Text_digit")
+LongNumber = SubResource("Text_number")
 
 [resource]
 script = ExtResource("1_icons")
-Act = ExtResource("skill_act")
-Auto = ExtResource("skill_auto")
-Cont = ExtResource("skill_cont")
-CounterBlast = ExtResource("counter_blast")
-CounterCharge = ExtResource("counter_charge")
-SoulBlast = ExtResource("soul_blast")
-SoulCharge = ExtResource("soul_charge")
-CounterAmounts = Dictionary[int, Texture2D]({
-1: ExtResource("counter_1"),
-2: ExtResource("counter_2"),
-3: ExtResource("counter_3"),
-4: ExtResource("counter_4"),
-5: ExtResource("counter_5"),
-6: ExtResource("counter_6"),
-7: ExtResource("counter_7"),
-8: ExtResource("counter_8"),
-9: ExtResource("counter_9"),
-10: ExtResource("counter_10"),
-15: ExtResource("counter_15")
-})
-SoulAmounts = Dictionary[int, Texture2D]({
-1: ExtResource("soul_1"),
-2: ExtResource("soul_2"),
-3: ExtResource("soul_3"),
-4: ExtResource("soul_4"),
-5: ExtResource("soul_5"),
-6: ExtResource("soul_6"),
-7: ExtResource("soul_7"),
-8: ExtResource("soul_8"),
-9: ExtResource("soul_9"),
-10: ExtResource("soul_10"),
-15: ExtResource("soul_15")
-})
+Act = SubResource("Banner_skill_act")
+Auto = SubResource("Banner_skill_auto")
+Cont = SubResource("Banner_skill_cont")
+CounterBlast = SubResource("Banner_counter_blast")
+CounterCharge = SubResource("Banner_counter_charge")
+SoulBlast = SubResource("Banner_soul_blast")
+SoulCharge = SubResource("Banner_soul_charge")
+CounterAmount = SubResource("NumberBadge_counter")
+SoulAmount = SubResource("NumberBadge_soul")
