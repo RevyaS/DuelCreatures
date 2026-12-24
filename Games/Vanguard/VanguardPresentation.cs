@@ -97,12 +97,12 @@ public sealed class VanguardPresentation : GamePresentation
         .Animate<RetireRequest>(VanguardMoves.ToDropZone)
         .Animate<CallGuardianRequest>(VanguardMoves.ToGuardZone)
         .Animate<InterceptRequest>(VanguardMoves.ToGuardZone)
-        // After the battle the guardians go, and a hit rear-guard; a check reveals a card, then its trigger check sends it on
+        // After the battle the guardians go, and a hit rear-guard; a check reveals a card, then the check sends it on
         .Animate<ClearGuardiansRequest>(VanguardMoves.GuardToDropZone)
         .Animate<HitRearGuardRequest>(VanguardMoves.ToDropZone)
         .Animate<CheckTopCardRequest>(VanguardMoves.DeckToTriggerZone)
-        .Animate<TriggerCheck, TriggerZone, DamageZone>(VanguardMoves.TriggerToDamage)
-        .Animate<TriggerCheck, DamageZone, DropZone>(VanguardMoves.ToDropZone)
+        .Animate<MoveFromRequest, TriggerZone, DamageZone>(VanguardMoves.TriggerToDamage)
+        .Animate<MoveFromRequest, DamageZone, DropZone>(VanguardMoves.ToDropZone)
         // Held to be read: drive and damage checks, and the opponent's guards
         .Hold<CheckTopCardRequest>(CheckRevealHold, CheckReveal)
         .Hold<CallGuardianRequest>(GuardRevealHold, GuardReveal)
