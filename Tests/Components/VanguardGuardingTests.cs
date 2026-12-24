@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using ArC.CardGames;
 using ArC.CardGames.Actions;
+using ArC.CardGames.Components;
 using ArC.CardGames.Debugging;
 using ArC.CardGames.Rules;
 using ArC.CardGames.Vanguard;
@@ -14,7 +15,8 @@ using static ArC.CardGames.Vanguard.Cards.VanguardCardsFactory;
 
 /// <summary>
 /// The player guarding a bot's attack on the real guard screen, with a hand card and an interceptor: the power previewed on
-/// the guarded unit stays as they're called one by one and their shields come in, until the battle's result.
+/// the guarded unit stays as they're called one by one and their shields come in, until the battle's result. A Sentinel guards
+/// too, also when the card it discards was picked to guard after it.
 /// </summary>
 [TestSuite]
 [RequireGodotRuntime]
@@ -36,7 +38,24 @@ public sealed class VanguardGuardingTests : ComponentTestBase
         }
     }
 
-    private async Task Guard()
+    [TestCase(Timeout = 60000)]
+    public async Task ASentinelMayDiscardTheNextGuard()
+    {
+        Engine.TimeScale = 4;
+        try
+        {
+            await GuardWithASentinel();
+        }
+        finally
+        {
+            Engine.TimeScale = 1;
+        }
+    }
+
+    sealed record Attacked(VanguardInputProvider Provider, VanguardGameSession Session, VanguardPlayArea You, Task Phase);
+
+    // The guard screen up against the bot's Dragonic Overlord, with hand among your cards
+    private async Task<Attacked> UnderAttack(VanguardCard[] hand, VanguardCard? frontLeft = null)
     {
         var provider = GD.Load<PackedScene>("res://Games/Vanguard/Board/VanguardInputProvider.tscn").Instantiate<VanguardInputProvider>();
         Stage.AddChild(provider);
@@ -49,22 +68,63 @@ public sealed class VanguardGuardingTests : ComponentTestBase
         var (you, opponent) = (session.Game.Board.Player1Area, session.Game.Board.Player2Area);
         var editor = new BoardEditor(session.Game.Board);
         await editor.Put(RoyalPaladin.BlasterBlade, you.Vanguard);
-        await editor.Put(RoyalPaladin.KnightOfSilenceGallatin, you.FrontLeft);
-        await editor.Put(RoyalPaladin.YggdrasilMaidenElaine, you.Hand);
+        if(frontLeft is not null) await editor.Put(frontLeft, you.FrontLeft);
+        await editor.Put(hand, you.Hand);
         await editor.Put(Kagero.DragonicOverlord, opponent.Vanguard);
         while(session.CurrentPhase is not VanguardAttackPhase || !session.IsPlayerTurn(session.Game.Player2)) session.NextPhase();
         provider.Show(session, BoardSleeves.Defaults<VanguardCard>());
-
-        VanguardBattle? battle = null;
-        var (guards, over) = (0, false);
-        session.EventBus.Subscribe<AttackRequest>(_ => battle ??= session.Actions.Current<VanguardBattle>());
-        session.EventBus.Subscribe<GuardShieldRequest>(_ => guards++);
-        session.EventBus.Subscribe<Battle>(_ => over = true);
         var phase = session.ExecutePhase();
+        await Until(() => provider.GetNode<VanguardGuardView>("%GuardView").Visible || phase.IsCompleted, "the guard screen opens");
+        await LaidOut();
+        return new(provider, session, you, phase);
+    }
+
+    private static void PressOk(InputView view)
+        => view.GetNode<PromptButtons>("%Buttons").GetNode<Button>("%Ok").EmitSignal(BaseButton.SignalName.Pressed);
+
+    private async Task Pick(InputView view, CardBase card)
+        => await Tap(view.GetNode<SelectionGrid>("%Grid").Items.Single(item => item.Card.IsSame(card)).GetGlobalRect().GetCenter());
+
+    private async Task GuardWithASentinel()
+    {
+        var (sentinel, next) = (RoyalPaladin.FlashShieldIseult, RoyalPaladin.YggdrasilMaidenElaine);
+        // One more to guard with: without any left, the guard step would be over after the discard
+        var (provider, session, you, phase) = await UnderAttack([ sentinel, next, RoyalPaladin.LittleSageMarron ]);
+        var over = false;
+        session.EventBus.Subscribe<Battle>(_ => over = true);
+        var damage = you.DamageZone.Count;
 
         var guardView = provider.GetNode<VanguardGuardView>("%GuardView");
-        await Until(() => guardView.Visible || phase.IsCompleted, "the guard screen opens");
+        await Pick(guardView, sentinel);
+        await Pick(guardView, next);
+        PressOk(guardView);
+
+        var useSkill = provider.GetNode<SwipeUpPicker>("%SwipeUp");
+        await Until(() => useSkill.Visible, "the Sentinel's skill is asked about");
         await LaidOut();
+        useSkill.GetNode<DropArea>("%PickArea").DropCard(useSkill.Descendants<Card>().First(card => sentinel.IsSame(card.CurrentCard)));
+
+        var discard = provider.GetNode<CardSelectView>("%CardSelect");
+        await Until(() => discard.Visible, "the discard is asked for");
+        await LaidOut();
+        await Pick(discard, next);
+        PressOk(discard);
+
+        await Until(() => over || phase.IsFaulted, "the battle ends");
+        if(phase.IsFaulted) await phase;
+        Check(you.DropZone.Contains(next) && you.DropZone.Contains(sentinel), "the Sentinel and the discarded card aren't both in the drop zone");
+        Same(damage, you.DamageZone.Count, "damage behind a Sentinel");
+    }
+
+    private async Task Guard()
+    {
+        var (provider, session, _, _) = await UnderAttack([ RoyalPaladin.YggdrasilMaidenElaine ], RoyalPaladin.KnightOfSilenceGallatin);
+        var battle = session.Actions.Current<VanguardBattle>();
+        var (guards, over) = (0, false);
+        session.EventBus.Subscribe<GuardShieldRequest>(_ => guards++);
+        session.EventBus.Subscribe<Battle>(_ => over = true);
+
+        var guardView = provider.GetNode<VanguardGuardView>("%GuardView");
         if(battle?.TargetSpace is not { } target) throw new InvalidOperationException("The guard screen is up without a battle");
         var before = target.GetOverallPower();
         var shields = 0;
@@ -77,7 +137,7 @@ public sealed class VanguardGuardingTests : ComponentTestBase
         Check(shields > 0 && powers.BadgeOf(target)?.Power == before + shields, $"{before} guarded with {shields} previews {powers.BadgeOf(target)?.Power}");
 
         List<int> shown = [];
-        guardView.GetNode<PromptButtons>("%Buttons").GetNode<Button>("%Ok").EmitSignal(BaseButton.SignalName.Pressed);
+        PressOk(guardView);
         await Until(() =>
         {
             if(powers.BadgeOf(target) is { Beaten: false } badge && (shown.Count == 0 || shown[^1] != badge.Power)) shown.Add(badge.Power);

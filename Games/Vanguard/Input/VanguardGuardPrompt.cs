@@ -15,6 +15,7 @@ using ArC.CardGames.Vanguard;
 /// <para>
 /// Nothing moves in the game until Guard. ArC asks again after every guardian until the player passes, so the staged
 /// guards are answered one per question, each matched (by card, circle and unit protected) against what it offers, then the window is passed.
+/// A staged card that left the hand meanwhile (discarded for a Sentinel) is skipped.
 /// </para>
 /// </summary>
 public sealed class VanguardGuardPrompt(VanguardInput input)
@@ -26,9 +27,12 @@ public sealed class VanguardGuardPrompt(VanguardInput input)
         public static string GuardOneOf = "Select the cards to guard {0} with ({1} of {2})";
     }
 
+    // StillThere: false once what it guards with is gone, e.g. a card discarded for a Sentinel staged before it
+    sealed record StagedGuard(Func<bool> StillThere, Func<ActionChoice, Request> Pick);
+
     // The guard step being answered, and what's left of what the player staged in it
     OpenWindow? window;
-    readonly Queue<Func<ActionChoice, Request>> staged = new();
+    readonly Queue<StagedGuard> staged = new();
 
     public async Task<Request> Answer(ActionChoice offered, OpenWindow open)
     {
@@ -40,7 +44,11 @@ public sealed class VanguardGuardPrompt(VanguardInput input)
             await Stage(offered, battle);
         }
 
-        return staged.TryDequeue(out var guard) ? guard(offered) : offered.GetSingle<PassRequest>();
+        while(staged.TryDequeue(out var guard))
+        {
+            if(guard.StillThere()) return guard.Pick(offered);
+        }
+        return offered.GetSingle<PassRequest>();
     }
 
     private async Task Stage(ActionChoice offered, VanguardBattle battle)
@@ -61,14 +69,15 @@ public sealed class VanguardGuardPrompt(VanguardInput input)
             foreach(var rearGuard in intercepts)
             {
                 used.Add(rearGuard);
-                staged.Enqueue(now => now.GetSingle<InterceptRequest>(
-                    intercept => intercept.RearGuard.IsSame(rearGuard) && intercept.Protects.IsSame(circle)));
+                var unit = rearGuard.Card;
+                staged.Enqueue(new(() => rearGuard.Card.IsSame(unit), now => now.GetSingle<InterceptRequest>(
+                    intercept => intercept.RearGuard.IsSame(rearGuard) && intercept.Protects.IsSame(circle))));
             }
             foreach(var card in picked)
             {
                 used.Add(card);
-                staged.Enqueue(now => now.GetSingle<CallGuardianRequest>(
-                    call => call.Guardian.IsSame(card) && call.Protects.IsSame(circle)));
+                staged.Enqueue(new(() => input.PlayArea.Hand.Cards.ContainsSame(card), now => now.GetSingle<CallGuardianRequest>(
+                    call => call.Guardian.IsSame(card) && call.Protects.IsSame(circle))));
             }
         }
     }

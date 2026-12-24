@@ -14,7 +14,8 @@ Beside [Shared.md](Shared.md):
 - **Guard:** the guard screen, after the arrows. From the top: the attacker in its box as on the board (resting, its stats
   upright in the footer) with its POW; the prompt; your own circles, where POW marks the unit attacked; the hand cards that can guard (shield
   shown) and the front rear-guards that can intercept. The guarded unit's POW previews the picked shields. **Guard** answers,
-  **No Guard** passes; nothing moves until then. When several units are attacked, the screen asks for each in turn ("1 of 2"),
+  **No Guard** passes; nothing moves until then. A Sentinel guards too, with no shield to preview: its skill asks for a discard, and a
+  card picked to guard that is discarded for it no longer guards. When several units are attacked, the screen asks for each in turn ("1 of 2"),
   without the cards already used.
 - **Triggers:** the trigger screen, with the battle and the revealed trigger on top. Tap a unit to pick it, another to
   move the pick, OK. While a trigger's power is given, the POW of a picked unit in the battle previews it.
