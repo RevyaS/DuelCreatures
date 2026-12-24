@@ -98,7 +98,8 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, ActionChoice offe
                     : offered.GetSingle<SetCardRequest>(set => set.Card.IsSame(card) && set.To.IsSame(zone));
 
             case ZoneSwiped { Zone: MonsterZone zone } swipe:
-                return SwipeAction(zone, swipe.Direction)!;
+                return SwipeAction(zone, swipe.Direction)
+                    ?? throw new InvalidOperationException($"{swipe} matches no offered position change. Offered: {offered}");
 
             case CommandPressed { Command: var command, Card: var xyz } when command.IsSame(Commands.XyzSummon):
                 input.CardList.Hide();

@@ -23,6 +23,9 @@ public partial class VanguardInputProvider : InputProvider<VanguardGameSession, 
     VanguardTriggerSelectView TriggerSelect = null!;
     VanguardGuardView GuardView = null!;
 
+    /// <summary>The mulligan's prompt.</summary>
+    [Export] public string MulliganText { get; set; } = "Select Cards to Mulligan";
+
     /// <summary>The location tags on cards offered to pick (VanguardCardTags.tres).</summary>
     [Export] public VanguardCardTags CardTags { get; set; } = null!;
     protected override CardIndicators? LocationTags => CardTags;
@@ -50,7 +53,7 @@ public partial class VanguardInputProvider : InputProvider<VanguardGameSession, 
 
     protected override IEnumerable<IQuestionStrategy> QuestionStrategies() =>
     [
-        new VanguardMulliganStrategy(Input),
+        new MulliganStrategy(Views.CardSelect, Input.TagOf, MulliganText, () => Input.GoesFirst),
         new VanguardTriggerStrategy(TriggerSelect),
         new CardByZoneQuestionStrategy(Views.FieldSelect, Input.CircleOf),
         new CounterBlastStrategy(Input),

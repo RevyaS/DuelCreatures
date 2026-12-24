@@ -35,8 +35,10 @@ public sealed class VanguardRidePhaseStrategy(VanguardInput input, ActionChoice 
         {
             case CardDropped drop:
                 return offered.GetSingle<PlayUnitRequest>(ride => ride.Mechanic is VanguardRide && ride.Card.IsSame(drop.Card));
-            default:
+            case ButtonPressed:
                 return offered.GetSingle<EndPhaseRequest>();
+            case var other:
+                throw new System.InvalidOperationException($"{nameof(VanguardRidePhaseStrategy)} allowed {other} but doesn't handle it");
         }
     }
 

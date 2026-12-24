@@ -33,8 +33,10 @@ public sealed class WeissSchwarzAttackPhaseStrategy(WeissSchwarzInput input, Act
 
         return await scope.Next() switch
         {
-            Aimed { From: CenterStage attacker, Choice: { } choice } => Attack(attacker, choice)!,
-            _ => offered.GetSingle<EndPhaseRequest>(),
+            Aimed { From: CenterStage attacker, Choice: { } choice } => Attack(attacker, choice)
+                ?? throw new System.InvalidOperationException($"{attacker.InPlay} has no offered {choice} attack. Offered: {offered}"),
+            ButtonPressed => offered.GetSingle<EndPhaseRequest>(),
+            var other => throw new System.InvalidOperationException($"{nameof(WeissSchwarzAttackPhaseStrategy)} allowed {other} but doesn't handle it"),
         };
     }
 

@@ -43,8 +43,10 @@ public sealed class YuGiOhBattlePhaseStrategy(YuGiOhInput input, ActionChoice of
 
         return await scope.Next() switch
         {
-            Aimed { From: MonsterZone attacker } aim => AttackOn(attacker, aim.Target)!,
-            _ => declined,
+            Aimed { From: MonsterZone attacker } aim => AttackOn(attacker, aim.Target)
+                ?? throw new System.InvalidOperationException($"{aim} matches no offered attack. Offered: {offered}"),
+            ButtonPressed => declined,
+            var other => throw new System.InvalidOperationException($"{nameof(YuGiOhBattlePhaseStrategy)} allowed {other} but doesn't handle it"),
         };
     }
 

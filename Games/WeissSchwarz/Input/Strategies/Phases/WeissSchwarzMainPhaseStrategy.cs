@@ -33,7 +33,7 @@ public sealed class WeissSchwarzMainPhaseStrategy(WeissSchwarzInput input, Actio
         IGesture gesture;
         using(var scope = input.Board.Scope()
             .Drag(PlayArea.Hand, card => offered.Contains<PlayUnitRequest>(play => play.Card.IsSame(card)))
-            .Activatable((card, from, skill) => offered.CanActivate(card, from, skill) || PlaysOf(card, skill).Any())
+            .Activatable((card, from, skill) => offered.CanActivate(card, from, skill) || offered.PlaysOf(card, skill).Any())
             .Button(BoardButton.NextPhase)
             .Hint(Text.Play))
         {
@@ -52,7 +52,7 @@ public sealed class WeissSchwarzMainPhaseStrategy(WeissSchwarzInput input, Actio
                 => offered.GetSingle<PlayUnitRequest>(play => play.Card.IsSame(card) && play.To.IsSame(to)),
             CardDropped { From: StagePosition from, To: StagePosition to } drop when drop.Choice.IsSame(Text.Move)
                 => Swaps().First(swap => Has(swap, from) && Has(swap, to)),
-            SkillActivated { Card: var card, Skill: var skill } when PlaysOf(card, skill).FirstOrDefault() is { } play => play,
+            SkillActivated { Card: var card, Skill: var skill } when offered.PlaysOf(card, skill).FirstOrDefault() is { } play => play,
             SkillActivated activated => offered.GetActivation(activated.Card, activated.From, activated.Skill),
             var other => throw new InvalidOperationException($"{nameof(WeissSchwarzMainPhaseStrategy)} allowed {other} but doesn't handle it"),
         };
@@ -71,8 +71,4 @@ public sealed class WeissSchwarzMainPhaseStrategy(WeissSchwarzInput input, Actio
 
     private static bool Has(SwapCardsRequest<WeissSchwarzCharacterCard> swap, StagePosition position)
         => swap.First.IsSame(position) || swap.Second.IsSame(position);
-
-    // The offered plays of an event for this effect, pressed in its details
-    private IEnumerable<PlayAbilityRequest> PlaysOf(CardBase card, ISkill skill)
-        => offered.WhereOf<PlayAbilityRequest>(play => play.Card.IsSame(card) && (play.Effect is null || play.Effect.IsSame(skill)));
 }

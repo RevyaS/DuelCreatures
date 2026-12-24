@@ -29,7 +29,8 @@ public sealed class WeissSchwarzClimaxPhaseStrategy(WeissSchwarzInput input, Act
         return await scope.Next() switch
         {
             CardDropped { Card: var card } => Plays(card).First(),
-            _ => offered.GetSingle<EndPhaseRequest>(),
+            ButtonPressed => offered.GetSingle<EndPhaseRequest>(),
+            var other => throw new System.InvalidOperationException($"{nameof(WeissSchwarzClimaxPhaseStrategy)} allowed {other} but doesn't handle it"),
         };
     }
 

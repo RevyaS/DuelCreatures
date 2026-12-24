@@ -50,7 +50,7 @@ public sealed class HololiveMainPhaseStrategy(HololiveInput input, ActionChoice 
             .Drag(PlayArea.Hand, CanPlayFromHand)
             .Drag(PlayArea.Back, CanMoveFromBack)
             .DropToActivate(CanPlay)
-            .Activatable((card, from, skill) => offered.CanActivate(card, from, skill) || PlaysOf(card, skill).Any())
+            .Activatable((card, from, skill) => offered.CanActivate(card, from, skill) || offered.PlaysOf(card, skill).Any())
             .Button(BoardButton.NextPhase)
             .Hint(Text.Play))
         {
@@ -76,7 +76,7 @@ public sealed class HololiveMainPhaseStrategy(HololiveInput input, ActionChoice 
             case CardDroppedToActivate { Card: var card }:
                 return await PlaySupport(card);
 
-            case SkillActivated { Card: var card, Skill: var skill } when PlaysOf(card, skill).FirstOrDefault() is { } play:
+            case SkillActivated { Card: var card, Skill: var skill } when offered.PlaysOf(card, skill).FirstOrDefault() is { } play:
                 return play;
             case SkillActivated activated:
                 return offered.GetActivation(activated.Card, activated.From, activated.Skill);
@@ -114,10 +114,6 @@ public sealed class HololiveMainPhaseStrategy(HololiveInput input, ActionChoice 
         => offered.WhereOf<AttachRequest>(attach => attach.Attaching.IsSame(card) && IsTarget(attach.Holder, position, onto));
 
     private bool CanPlay(CardBase card) => offered.Contains<PlayAbilityRequest>(play => play.Card.IsSame(card));
-
-    // The offered plays of a support for this effect, pressed in its details
-    private IEnumerable<PlayAbilityRequest> PlaysOf(CardBase card, ISkill skill)
-        => offered.WhereOf<PlayAbilityRequest>(play => play.Card.IsSame(card) && (play.Effect is null || play.Effect.IsSame(skill)));
 
     private bool CanPlayFromHand(CardBase card)
         => offered.Contains<PlayUnitRequest>(play => play.Card.IsSame(card))

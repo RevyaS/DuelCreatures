@@ -11,6 +11,9 @@ using ArC.CardGames.WeissSchwarz;
 /// </summary>
 public partial class WeissSchwarzInputProvider : InputProvider<WeissSchwarzGameSession, WeissSchwarzPlayArea, WeissSchwarzBoardView>
 {
+    /// <summary>The mulligan's prompt.</summary>
+    [Godot.Export] public string MulliganText { get; set; } = "Tap the cards to put back and redraw, then OK";
+
     /// <summary>The location tags on cards offered to pick (WeissSchwarzCardTags.tres).</summary>
     [Godot.Export] public WeissSchwarzCardTags CardTags { get; set; } = null!;
     protected override CardIndicators? LocationTags => CardTags;
@@ -22,7 +25,7 @@ public partial class WeissSchwarzInputProvider : InputProvider<WeissSchwarzGameS
 
     protected override IEnumerable<IQuestionStrategy> QuestionStrategies() =>
     [
-        new WeissSchwarzMulliganStrategy(Input),
+        new MulliganStrategy(Views.CardSelect, Input.TagOf, MulliganText, () => Input.GoesFirst),
         new FieldCardQuestionStrategy(Views.FieldSelect, Input.OnStage),
         new CardSelectQuestionStrategy(Views.CardSelect, Input.TagOf),
     ];
