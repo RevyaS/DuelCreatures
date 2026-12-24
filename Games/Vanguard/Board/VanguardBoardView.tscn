@@ -104,9 +104,6 @@ grow_horizontal = 2
 unique_name_in_owner = true
 custom_minimum_size = Vector2(1080, 0)
 layout_mode = 2
-HighlightColor = Color(1, 0.85, 0.2, 1)
-HighlightWidth = 4.0
-CardHighlightColor = Color(1, 0.85, 0.2, 1)
 TargetColor = Color(1, 0.85, 0.2, 0.35)
 
 [node name="Cards" parent="Opp Hand/OppHand" index="0"]
@@ -220,9 +217,6 @@ offset_bottom = 96.5
 grow_horizontal = 2
 grow_vertical = 2
 Inspectable = false
-HighlightColor = Color(1, 0.85, 0.2, 1)
-HighlightWidth = 4.0
-CardHighlightColor = Color(1, 0.85, 0.2, 1)
 
 [node name="Cards" parent="GuardZone" index="0"]
 CardScale = 0.2
@@ -247,9 +241,6 @@ grow_vertical = 0
 unique_name_in_owner = true
 custom_minimum_size = Vector2(1080, 0)
 layout_mode = 2
-HighlightColor = Color(1, 0.85, 0.2, 1)
-HighlightWidth = 4.0
-CardHighlightColor = Color(1, 0.85, 0.2, 1)
 TargetColor = Color(1, 0.85, 0.2, 0.35)
 
 [node name="Cards" parent="PlayerHand/PlayerHand" index="0"]

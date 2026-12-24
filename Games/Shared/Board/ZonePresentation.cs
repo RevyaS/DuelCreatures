@@ -31,6 +31,10 @@ public static class ZonePresentation
         throw new InvalidOperationException($"{card.Name} is not in the zone's snapshot: the change and its snapshot disagree");
     }
 
+    /// <summary>How <paramref name="card"/> shows in a zone of several: its back while the zone hides its cards, its front with <paramref name="always"/> (to debug).</summary>
+    public static CardSnapshot AsShown(CardSnapshot card, bool hidden, bool always)
+        => always ? card with { Facing = Facing.UP } : hidden ? card with { Facing = Facing.DOWN } : card;
+
     public static Card CreateNode(CardSnapshot card)
     {
         var node = CardScenes.Create(card.Card);

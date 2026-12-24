@@ -27,9 +27,6 @@ layout_mode = 2
 unique_name_in_owner = true
 custom_minimum_size = Vector2(1080, 0)
 layout_mode = 2
-HighlightColor = Color(1, 0.85, 0.2, 1)
-HighlightWidth = 4.0
-CardHighlightColor = Color(1, 0.85, 0.2, 1)
 
 [node name="Cards" parent="Board/VBoxContainer2/OppHand" index="0"]
 CardScale = 0.275
@@ -97,9 +94,6 @@ grow_vertical = 0
 unique_name_in_owner = true
 custom_minimum_size = Vector2(1080, 0)
 layout_mode = 2
-HighlightColor = Color(1, 0.85, 0.2, 1)
-HighlightWidth = 4.0
-CardHighlightColor = Color(1, 0.85, 0.2, 1)
 
 [node name="Cards" parent="Board/VBoxContainer/PlayerHand" index="0"]
 CardScale = 0.275

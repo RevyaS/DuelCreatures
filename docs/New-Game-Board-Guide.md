@@ -143,6 +143,7 @@ registers it and applies it. Override what the game has:
 ## 2. Play area scene
 
 Copy `Games/YuGiOh/Board/YuGiOhPlayAreaComponent.tscn` or `Games/Vanguard/Board/VanguardPlayAreaView.tscn`.
+The colours of what can be clicked are every zone's `ZoneLook.tres`; give a zone its own only to make it differ.
 
 - **One unique node (`%Name`) per zone property, named exactly like the property.** A misspelt name or a missing
   node fails at startup with a list of every problem (`BindingException`).
@@ -314,6 +315,8 @@ Copy `Games/YuGiOh/HUD/CardDetails/` or `Games/Vanguard/HUD/CardDetailParts/`.
   `GrantedSkillsPart`, `ActivationListPart`, `CardCommandsPart`; scroll the skills with a `DragScrollContainer` to
   keep the height fixed. The card's values (grade, ATK, HP, ...) are plain `LabelValueContainer`s with unique names,
   filled by the game's details script in `ShowValues` with `SetValue` (null hides one); a value that needs no label of its own is a plain `Label`, filled with the same `SetValue`.
+- Icons in the skill texts: `SkillTags.tres` has the tags games share (ACT, AUTO, CONT, QUICK, once per turn), given by the details'
+  `TextIcons`; a game with its own icons holds it beside them (`VanguardTextIcons`). The pictures are `TextBanner`s (a text on a background that stretches to it) and `NumberBadge`s.
 - Put it in the input provider scene under %CardDetails, the `CardDetailsOverlay` that `InputProviderBase.tscn` brings
   (it uses the first `CardDetailsView` under it). Over the board, a press outside shows the card pressed there
   instead, or closes them; untick `ClosesOnPressOutside` when the layout leaves the details a space of their own. How they
@@ -358,6 +361,7 @@ Then copy `Games/Vanguard/Input/` (or `Games/YuGiOh/Input/`) for the strategies:
    - `Drag`/`Drop` with `DropChoice`s (labelled regions on the zone; an empty list: doesn't take this card);
    - `Aim`, or `Aim(…, via, …)` for a boost (no line until a target is under the pointer; the target shows
 	 `SetTargeted`: a yellow block on a `CardSlot`, or the zone's own `%TargetMark`);
+     Only a `CardSlot` can be aimed from or swiped (`ITakesGestures`);
    - `Swipe`, `LongPress`, `Cards`/`Zones` taps, `Numbered` for picks;
    - `Button(BoardButton.…)`;
    - `Activatable`/`Commands` for the card details;

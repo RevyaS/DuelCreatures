@@ -11,17 +11,17 @@ public partial class ZoneLookPreview : Control
     // The card scene's own outline width, before the card is scaled
     const float CardOutlineWidth = 20;
 
-    Color highlight, card;
+    ZoneLook? look;
     Color? target;
-    float width, cardScale;
+    float cardScale;
 
     /// <summary>Shows, updates or removes the preview of <paramref name="zone"/>; a zone that is never targeted has no <paramref name="target"/>.</summary>
-    public static void Render(Control zone, bool shown, Color highlight, float width, Color card, float cardScale, Color? target = null)
+    public static void Render(Control zone, bool shown, ZoneLook? look, float cardScale, Color? target = null)
     {
         if(!EditorSample.Shows(zone)) return;
         // Found by type: a C# rebuild resets the zone's fields
         var preview = zone.GetChildren().OfType<ZoneLookPreview>().FirstOrDefault();
-        if(!shown)
+        if(!shown || look is null)
         {
             preview?.QueueFree();
             return;
@@ -32,16 +32,28 @@ public partial class ZoneLookPreview : Control
             zone.AddChild(preview);
             preview.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         }
-        (preview.highlight, preview.width, preview.card, preview.cardScale, preview.target) = (highlight, width, card, cardScale, target);
+        preview.Follow(look);
+        (preview.cardScale, preview.target) = (cardScale, target);
         preview.QueueRedraw();
+    }
+
+    public override void _ExitTree() => Follow(null);
+
+    // Drawn again when the look's colours change
+    private void Follow(ZoneLook? next)
+    {
+        if(look is not null) look.Changed -= QueueRedraw;
+        look = next;
+        if(look is not null) look.Changed += QueueRedraw;
     }
 
     public override void _Draw()
     {
+        if(look is null) return;
         var zone = new Rect2(Vector2.Zero, Size);
         if(target is { } block) DrawRect(zone, block);
-        DrawRect(zone.Grow(-width / 2), highlight, filled: false, width: width);
+        DrawRect(zone.Grow(-look.HighlightWidth / 2), look.HighlightColor, filled: false, width: look.HighlightWidth);
         var size = SizeConstants.CardDefaultSize * cardScale;
-        DrawRect(new Rect2((Size - size) / 2, size).Grow(-CardOutlineWidth * cardScale / 2), card, filled: false, width: CardOutlineWidth * cardScale);
+        DrawRect(new Rect2((Size - size) / 2, size).Grow(-CardOutlineWidth * cardScale / 2), look.CardHighlightColor, filled: false, width: CardOutlineWidth * cardScale);
     }
 }

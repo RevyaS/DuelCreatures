@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3 uid="uid://dk4uk5atvw82b"]
+[gd_scene load_steps=11 format=3 uid="uid://dk4uk5atvw82b"]
 
 [ext_resource type="Script" uid="uid://28bdt7fllktt" path="res://Games/Shared/Board/Zones/CardSlot.cs" id="1_zone"]
 [ext_resource type="Script" uid="uid://byg03sk2symej" path="res://Games/Vanguard/Board/Zones/UnitCircleArt.cs" id="6_art"]
@@ -8,12 +8,14 @@
 [ext_resource type="PackedScene" uid="uid://b3rw6rjka7eon" path="res://Games/Shared/Cards/Card.tscn" id="3_card"]
 [ext_resource type="PackedScene" path="res://Games/Vanguard/Board/Zones/VanguardStatsOverlay.tscn" id="stats"]
 [ext_resource type="Texture2D" uid="uid://5xkkafu44j3" path="res://Assets/Vanguard/Board/UnitCircle/fight@card_effect_arrow.png" id="5_arrow"]
+[ext_resource type="Resource" path="res://Games/Shared/Board/Zones/ZoneLook.tres" id="look"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_circle"]
 
 [node name="UnitCircleZone" type="PanelContainer"]
 theme_override_styles/panel = SubResource("StyleBoxEmpty_circle")
 script = ExtResource("1_zone")
+Look = ExtResource("look")
 AllowsSideways = true
 
 [node name="Art" type="PanelContainer" parent="."]

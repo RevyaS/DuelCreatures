@@ -238,16 +238,6 @@ public sealed class ZoneViewTests : ComponentTestBase
         Check(!view.GetNode<ColorRect>("Target").Visible, "the block stays");
     }
 
-    // Swipes and aims are refused
-    [TestCase]
-    public async Task RefusesGestures()
-    {
-        var view = await View(null);
-        view.SetGestures(false, false);
-        Fails<NotSupportedException>(() => view.SetGestures(true, false), "swipes");
-        Fails<NotSupportedException>(() => view.SetGestures(false, true), "aims");
-    }
-
     // Finds the card under a point
     [TestCase]
     public async Task FindsCardUnderPoint()

@@ -131,15 +131,12 @@ public sealed class StackZoneTests : ComponentTestBase
         Check(sleeve.IsSame(view.FindCardNode(c[1])!.SleeveInfo), "the new top card has another sleeve");
     }
 
-    // Swipes, aims and dragging out are refused
+    // Dragging out is refused
     [TestCase]
-    public async Task RefusesGestures()
+    public async Task RefusesDraggingOut()
     {
         var view = await View([]);
-        view.SetGestures(false, false);
         view.SetDraggable(null);
-        Fails<NotSupportedException>(() => view.SetGestures(true, false), "swipes");
-        Fails<NotSupportedException>(() => view.SetGestures(false, true), "aims");
         Fails<NotSupportedException>(() => view.SetDraggable(_ => true), "dragging out");
     }
 }

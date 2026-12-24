@@ -58,9 +58,6 @@ custom_minimum_size = Vector2(406, 0)
 layout_mode = 2
 size_flags_vertical = 8
 Inspectable = false
-HighlightColor = Color(1, 0.85, 0.2, 1)
-HighlightWidth = 4.0
-CardHighlightColor = Color(1, 0.85, 0.2, 1)
 
 [node name="Cards" parent="HBoxContainer/VBoxContainer/HBoxContainer/QuarterTurnContainer/Stock" index="0"]
 ShowCount = true
@@ -83,9 +80,6 @@ metadata/_custom_type_script = "uid://bxkfbgldole4n"
 [node name="Climax" parent="HBoxContainer/VBoxContainer/HBoxContainer/VBoxContainer/QuarterTurnContainer" instance=ExtResource("4_txngy")]
 unique_name_in_owner = true
 layout_mode = 2
-HighlightColor = Color(1, 0.85, 0.2, 1)
-HighlightWidth = 4.0
-CardHighlightColor = Color(1, 0.85, 0.2, 1)
 TargetColor = Color(1, 0.85, 0.2, 0.45)
 SwipeDistance = 60.0
 SwipeMaxTime = 0.35
@@ -104,9 +98,6 @@ metadata/_custom_type_script = "uid://bxkfbgldole4n"
 unique_name_in_owner = true
 layout_mode = 2
 Inspectable = false
-HighlightColor = Color(1, 0.85, 0.2, 1)
-HighlightWidth = 4.0
-CardHighlightColor = Color(1, 0.85, 0.2, 1)
 
 [node name="Cards" parent="HBoxContainer/VBoxContainer/HBoxContainer/VBoxContainer/QuarterTurnContainer2/Level" index="0"]
 MaxCards = 4
@@ -167,9 +158,6 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 6
 Inspectable = false
-HighlightColor = Color(1, 0.85, 0.2, 1)
-HighlightWidth = 4.0
-CardHighlightColor = Color(1, 0.85, 0.2, 1)
 
 [node name="Cards" parent="HBoxContainer/HBoxContainer/VBoxContainer/Clock" index="0"]
 MaxCards = 7
@@ -191,18 +179,12 @@ metadata/_custom_type_script = "uid://bxkfbgldole4n"
 unique_name_in_owner = true
 layout_mode = 2
 Inspectable = false
-HighlightColor = Color(1, 0.85, 0.2, 1)
-HighlightWidth = 4.0
-CardHighlightColor = Color(1, 0.85, 0.2, 1)
 
 [node name="Deck" parent="HBoxContainer/HBoxContainer/VBoxContainer2" instance=ExtResource("7_mindt")]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 4
 Inspectable = false
-HighlightColor = Color(1, 0.85, 0.2, 1)
-HighlightWidth = 4.0
-CardHighlightColor = Color(1, 0.85, 0.2, 1)
 ShowCount = true
 
 [node name="WaitingRoom" parent="HBoxContainer/HBoxContainer/VBoxContainer2" instance=ExtResource("7_mindt")]
@@ -211,9 +193,6 @@ layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
 Inspectable = true
-HighlightColor = Color(1, 0.85, 0.2, 1)
-HighlightWidth = 4.0
-CardHighlightColor = Color(1, 0.85, 0.2, 1)
 ShowCount = true
 
 [node name="Control" type="Control" parent="."]
@@ -234,9 +213,6 @@ metadata/_custom_type_script = "uid://bxkfbgldole4n"
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 4
-HighlightColor = Color(1, 0.85, 0.2, 1)
-HighlightWidth = 4.0
-CardHighlightColor = Color(1, 0.85, 0.2, 1)
 TargetColor = Color(1, 0.85, 0.2, 0.45)
 SwipeDistance = 60.0
 SwipeMaxTime = 0.35
@@ -257,9 +233,6 @@ offset_right = 794.0
 offset_bottom = 447.0
 size_flags_horizontal = 4
 Inspectable = false
-HighlightColor = Color(1, 0.85, 0.2, 1)
-HighlightWidth = 4.0
-CardHighlightColor = Color(1, 0.85, 0.2, 1)
 
 [node name="Cards" parent="Control/DamageResolution" index="0"]
 MaxCards = 8

@@ -14,7 +14,7 @@ using Orientation = ArC.CardGames.Components.Orientation;
 /// card's stats over it (%Stats, a <see cref="CardStatsOverlay"/>; any slot's scene may have one).
 /// </summary>
 [Tool]
-public partial class CardSlot : CardArea, IShowsSeveralZones, IBindable<ISingleSpace>
+public partial class CardSlot : CardArea, IShowsSeveralZones, ITakesGestures, IBindable<ISingleSpace>
 {
     public ICardSpace? Space { get; private set; }
 
@@ -28,9 +28,8 @@ public partial class CardSlot : CardArea, IShowsSeveralZones, IBindable<ISingleS
     /// <summary>Whether its card may lie sideways: only where its scene has room for one (CardBox); elsewhere it's an error.</summary>
     [Export] public bool AllowsSideways { get; set; }
 
-    [Export] public Color HighlightColor { get; set { field = value; RenderHighlights(); } } = new(1f, 0.85f, 0.2f);
-    [Export] public float HighlightWidth { get; set { field = value; RenderHighlights(); } } = 4;
-    [Export] public Color CardHighlightColor { get; set { field = value; RenderHighlights(); } } = new(1f, 0.85f, 0.2f);
+    /// <summary>The colours of what can be clicked (ZoneLook.tres).</summary>
+    [Export] public ZoneLook? Look { get; set { field = value; RenderHighlights(); } }
     /// <summary>The block over the slot while a drag would be let go on it (SetTargeted).</summary>
     [Export] public Color TargetColor { get; set { field = value; RenderHighlights(); } } = new(1f, 0.85f, 0.2f, 0.45f);
     /// <summary>Editor only: shows the colours above, the zone highlighted and targeted, with the outline of a highlighted card.</summary>
@@ -39,12 +38,8 @@ public partial class CardSlot : CardArea, IShowsSeveralZones, IBindable<ISingleS
     [Export] public float SwipeDistance { get; set; } = 60;
     [Export] public float SwipeMaxTime { get; set; } = 0.35f;
 
-    ReferenceRect? highlight;
-    ColorRect? targetBlock;
-    SelectionBadge? pickNumber;
-    Func<CardBase, bool>? highlightedCards;
+    ZoneMarks? marks;
     GestureDetector? gestures;
-    DropChoicesOverlay? drops;
     // Which cards a drag from the slot moves out (SetDraggable), and whether drags aim (SetGestures)
     Func<CardBase, bool>? draggableCards;
     bool aims;
@@ -53,7 +48,7 @@ public partial class CardSlot : CardArea, IShowsSeveralZones, IBindable<ISingleS
 
     private void RenderHighlights()
     {
-        if(EditorSample.Shows(this)) ZoneLookPreview.Render(this, PreviewHighlights, HighlightColor, HighlightWidth, CardHighlightColor, CardScale, TargetColor);
+        if(EditorSample.Shows(this)) ZoneLookPreview.Render(this, PreviewHighlights, Look, CardScale, TargetColor);
     }
 
     public override void _Ready()
@@ -61,7 +56,8 @@ public partial class CardSlot : CardArea, IShowsSeveralZones, IBindable<ISingleS
         base._Ready();
         RenderHighlights();
         if(Engine.IsEditorHint()) return;
-        highlight = ZoneInput.AddHighlight(this, HighlightColor, HighlightWidth);
+        marks = new ZoneMarks(this, Look);
+        marks.CardDropped += (card, choice, onto) => CardDropped?.Invoke(this, card, choice, onto);
         ZoneInput.PassClicksToZone(this);
 
         // The slot takes every press (its card only shows): a tap, a swipe, or a drag from it
@@ -121,7 +117,7 @@ public partial class CardSlot : CardArea, IShowsSeveralZones, IBindable<ISingleS
     public void SetTargeted(bool targeted)
     {
         if(GetNodeOrNull<Control>("%TargetMark") is { } mark) mark.Visible = targeted;
-        else ZoneInput.ShowTargetBlock(this, ref targetBlock, TargetColor, targeted);
+        else marks?.ShowTargeted(targeted, TargetColor);
     }
 
     /// <summary>How far a lifted card rises, as a ratio of its height (SetLifted).</summary>
@@ -168,8 +164,7 @@ public partial class CardSlot : CardArea, IShowsSeveralZones, IBindable<ISingleS
         return overlay.Show(stats, presentation);
     }
 
-    public void SetPickNumber(int? number)
-        => ZoneInput.ShowPickNumber(this, ref pickNumber, number);
+    public void SetPickNumber(int? number) => marks?.ShowPickNumber(number);
 
     public void UseSleeve(DuelCreatures.Data.SleeveInfo sleeve)
     {
@@ -211,21 +206,11 @@ public partial class CardSlot : CardArea, IShowsSeveralZones, IBindable<ISingleS
         if(Space is ISingleSpace space) Bind(space);
     }
 
-    public void OfferDrop(DropOffer? offer)
-    {
-        if(offer is null && drops is null) return;
-        if(drops is null)
-        {
-            drops = DropChoicesOverlay.For(this);
-            drops.Dropped += (card, choice, onto) => CardDropped?.Invoke(this, card, choice, onto);
-        }
-        drops.Offer(offer);
-    }
+    public void OfferDrop(DropOffer? offer) => marks?.OfferDrop(offer);
 
     public void SetHighlight(bool zone, Func<CardBase, bool>? cards)
     {
-        if(highlight is not null) highlight.Visible = zone;
-        highlightedCards = cards;
+        marks?.Highlight(zone, cards);
         OutlineCard();
     }
 
@@ -233,7 +218,7 @@ public partial class CardSlot : CardArea, IShowsSeveralZones, IBindable<ISingleS
     {
         if(Container.CurrentCard is { CurrentCard: { } card } node)
         {
-            node.Outline = highlightedCards?.Invoke(card) == true ? CardHighlightColor : null;
+            node.Outline = marks?.OutlineOf(card);
         }
     }
 

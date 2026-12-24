@@ -256,7 +256,9 @@ public sealed class InputScope : InteractionScope
 
     private void UpdateGestures(ICardSpace zone)
     {
-        var view = board.ViewOf(zone);
+        var shown = board.ViewOf(zone);
+        var view = shown as ITakesGestures
+            ?? throw new InvalidOperationException($"{ZoneDesync.NameOf(shown)} ({shown.GetType().Name}) doesn't take swipes or aims: show its zone with a {nameof(CardSlot)}");
         bool first = !swipes.ContainsKey(zone) || !aims.ContainsKey(zone);
         view.SetGestures(swipes.ContainsKey(zone), aims.ContainsKey(zone));
         if(first) OnDispose(() => view.SetGestures(false, false));

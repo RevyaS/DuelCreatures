@@ -130,8 +130,9 @@ public sealed class ArcDriver : IDisposable
         view.Clicked += (clicked, card) => OnClicked(clicked, card, side);
         view.LongPressed += (pressed, card) => LongPressed?.Invoke(pressed, card);
         view.CardDropped += (target, card, choice, onto) => CardDropped?.Invoke(target, card, choice, onto);
-        view.Swiped += (swiped, direction) => Swiped?.Invoke(swiped, direction);
-        view.Aiming += (from, step, position) => Aiming?.Invoke(from, step, position);
+        if(view is not ITakesGestures gestures) return;
+        gestures.Swiped += (swiped, direction) => Swiped?.Invoke(swiped, direction);
+        gestures.Aiming += (from, step, position) => Aiming?.Invoke(from, step, position);
     }
 
     // A card is inspected first, while whatever the click answers is still asking (so a listener can tell the click was

@@ -31,9 +31,8 @@ public partial class ZoneView : CardHolder, IZoneView, IBindable<GroupSpace>, IC
     /// <summary>Pressing a card lists the whole zone (ArcDriver.ZoneInspected).</summary>
     [Export] public bool Inspectable { get; set; }
 
-    [Export] public Color HighlightColor { get; set { field = value; RenderHighlights(); } } = new(1f, 0.85f, 0.2f);
-    [Export] public float HighlightWidth { get; set { field = value; RenderHighlights(); } } = 4;
-    [Export] public Color CardHighlightColor { get; set { field = value; RenderHighlights(); } } = new(1f, 0.85f, 0.2f);
+    /// <summary>The colours of what can be clicked (ZoneLook.tres).</summary>
+    [Export] public ZoneLook? Look { get; set { field = value; RenderHighlights(); } }
     /// <summary>The block over the zone while it's targeted (e.g. a YuGiOh direct attack on its player's hand).</summary>
     [Export] public Color TargetColor { get; set { field = value; RenderHighlights(); } } = new(1f, 0.85f, 0.2f, 0.35f);
     /// <summary>Editor only: shows the colours above, the zone highlighted and targeted, with the outline of a highlighted card.</summary>
@@ -43,24 +42,20 @@ public partial class ZoneView : CardHolder, IZoneView, IBindable<GroupSpace>, IC
     public event Action<IZoneView, CardBase?>? Clicked;
     public event Action<IZoneView, CardBase?>? LongPressed;
     public event Action<IZoneView, CardBase, DropChoice, CardBase?>? CardDropped;
-    // Only a zone of one card swipes or is aimed from (SetGestures)
-    public event Action<IZoneView, GestureDetector.SwipeDirection>? Swiped { add {} remove {} }
-    public event Action<IZoneView, AimStep, Vector2>? Aiming { add {} remove {} }
 
-    ReferenceRect highlight = null!;
-    ColorRect? targetBlock;
-    DropChoicesOverlay? drops;
+    ZoneMarks? marks;
 
     private void RenderHighlights()
     {
-        if(EditorSample.Shows(this)) ZoneLookPreview.Render(this, PreviewHighlights, HighlightColor, HighlightWidth, CardHighlightColor, Cards.CardScale, TargetColor);
+        if(EditorSample.Shows(this)) ZoneLookPreview.Render(this, PreviewHighlights, Look, Cards.CardScale, TargetColor);
     }
 
     public override void _Ready()
     {
         RenderHighlights();
         if(Engine.IsEditorHint()) return;
-        highlight = ZoneInput.AddHighlight(this, HighlightColor, HighlightWidth);
+        marks = new ZoneMarks(this, Look);
+        marks.CardDropped += (card, choice, onto) => CardDropped?.Invoke(this, card, choice, onto);
         Cards.CardPressed += node =>
         {
             if(node.CurrentCard is { } card) Clicked?.Invoke(this, card);
@@ -105,9 +100,7 @@ public partial class ZoneView : CardHolder, IZoneView, IBindable<GroupSpace>, IC
 
     public ZoneSnapshot VisiblePart(ZoneSnapshot zone) => zone with { Cards = zone.Cards.Select(AsShown).ToList() };
 
-    // How a card shows here: hidden ones show their backs, AlwaysShowCards every front
-    private CardSnapshot AsShown(CardSnapshot card)
-        => AlwaysShowCards ? card with { Facing = Facing.UP } : HideCards ? card with { Facing = Facing.DOWN } : card;
+    private CardSnapshot AsShown(CardSnapshot card) => ZonePresentation.AsShown(card, HideCards, AlwaysShowCards);
 
     public int? ShownTotal => null;
 
@@ -160,11 +153,11 @@ public partial class ZoneView : CardHolder, IZoneView, IBindable<GroupSpace>, IC
 
     public void SetHighlight(bool zone, Func<CardBase, bool>? cards)
     {
-        highlight.Visible = zone;
-        Cards.OutlineCard = cards is null ? null : node => node.CurrentCard is { } card && cards(card) ? CardHighlightColor : null;
+        marks?.Highlight(zone, cards);
+        Cards.OutlineCard = cards is null ? null : node => node.CurrentCard is { } card ? marks?.OutlineOf(card) : null;
     }
 
-    public void SetTargeted(bool targeted) => ZoneInput.ShowTargetBlock(this, ref targetBlock, TargetColor, targeted);
+    public void SetTargeted(bool targeted) => marks?.ShowTargeted(targeted, TargetColor);
     #endregion
 
     #region Input
@@ -180,20 +173,6 @@ public partial class ZoneView : CardHolder, IZoneView, IBindable<GroupSpace>, IC
         Cards.Draggable = cards is not null;
     }
 
-    public void OfferDrop(DropOffer? offer)
-    {
-        if(offer is null && drops is null) return;
-        if(drops is null)
-        {
-            drops = DropChoicesOverlay.For(this);
-            drops.Dropped += (card, choice, onto) => CardDropped?.Invoke(this, card, choice, onto);
-        }
-        drops.Offer(offer);
-    }
-
-    public void SetGestures(bool swipes, bool aims)
-    {
-        if(swipes || aims) throw new NotSupportedException($"{GetPath()} ({GetType().Name}) doesn't take swipes or aims; only a CardSlot does");
-    }
+    public void OfferDrop(DropOffer? offer) => marks?.OfferDrop(offer);
     #endregion
 }

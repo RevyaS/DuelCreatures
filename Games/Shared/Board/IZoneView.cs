@@ -56,17 +56,8 @@ public interface IZoneView : ICardLocation
     /// <summary>Takes dropped cards as <paramref name="offer"/> says, split into its choices while one hovers (none when null).</summary>
     void OfferDrop(DropOffer? offer);
 
-    /// <summary>
-    /// Whether it reports swipes and drags from it (aims). Only zones holding one card do (CardSlot); asking
-    /// another kind of zone fails.
-    /// </summary>
-    void SetGestures(bool swipes, bool aims);
-
     /// <summary>A card was dropped on it, on <see cref="DropChoice"/>'s region (see <see cref="OfferDrop"/>), onto one of its cards when it tells which (else null).</summary>
     event Action<IZoneView, CardBase, DropChoice, CardBase?>? CardDropped;
-
-    /// <summary>It was swiped (see <see cref="SetGestures"/>).</summary>
-    event Action<IZoneView, GestureDetector.SwipeDirection>? Swiped;
 
     /// <summary>The player long pressed a card it shows (the card), or the zone itself (null).</summary>
     event Action<IZoneView, CardBase?>? LongPressed;
@@ -100,8 +91,18 @@ public interface IZoneView : ICardLocation
     /// Zones whose cards never attack show nothing.
     /// </summary>
     void SetLifted(bool lifted) {}
+}
 
-    /// <summary>A drag from it started, moved, ended or was cancelled, at the global pointer position (see <see cref="SetGestures"/>).</summary>
+/// <summary>A zone view that can be swiped and aimed from: only a zone of one card (CardSlot).</summary>
+public interface ITakesGestures : IZoneView
+{
+    /// <summary>Whether it reports swipes, and drags from it (aims).</summary>
+    void SetGestures(bool swipes, bool aims);
+
+    /// <summary>It was swiped.</summary>
+    event Action<IZoneView, GestureDetector.SwipeDirection>? Swiped;
+
+    /// <summary>A drag from it started, moved, ended or was cancelled, at the global pointer position.</summary>
     event Action<IZoneView, AimStep, Godot.Vector2>? Aiming;
 }
 

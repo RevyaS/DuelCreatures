@@ -36,18 +36,16 @@ public partial class StackZone : CardVerticalStack, IZoneView, IBindable<GroupSp
     // A pile isn't long pressed: it lists its cards when pressed (Inspectable)
     public event Action<IZoneView, CardBase?>? LongPressed { add {} remove {} }
 
-    [Export] public Color HighlightColor { get; set { field = value; RenderHighlights(); } } = new(1f, 0.85f, 0.2f);
-    [Export] public float HighlightWidth { get; set { field = value; RenderHighlights(); } } = 4;
-    [Export] public Color CardHighlightColor { get; set { field = value; RenderHighlights(); } } = new(1f, 0.85f, 0.2f);
+    /// <summary>The colours of what can be clicked (ZoneLook.tres).</summary>
+    [Export] public ZoneLook? Look { get; set { field = value; RenderHighlights(); } }
     /// <summary>Editor only: shows the colours above, the zone highlighted, with the outline of a highlighted card.</summary>
     [Export] public bool PreviewHighlights { get; set { field = value; RenderHighlights(); } }
 
-    ReferenceRect? highlight;
-    Func<CardBase, bool>? highlightedCards;
+    ZoneMarks? marks;
 
     private void RenderHighlights()
     {
-        if(EditorSample.Shows(this)) ZoneLookPreview.Render(this, PreviewHighlights, HighlightColor, HighlightWidth, CardHighlightColor, CardScale);
+        if(EditorSample.Shows(this)) ZoneLookPreview.Render(this, PreviewHighlights, Look, CardScale);
     }
 
     public override void _Ready()
@@ -55,44 +53,24 @@ public partial class StackZone : CardVerticalStack, IZoneView, IBindable<GroupSp
         base._Ready();
         RenderHighlights();
         if(Engine.IsEditorHint()) return;
-        highlight = ZoneInput.AddHighlight(this, HighlightColor, HighlightWidth);
+        marks = new ZoneMarks(this, Look);
+        marks.CardDropped += (card, choice, onto) => CardDropped?.Invoke(this, card, choice, onto);
         // Its PressArea takes the presses, whatever its scene draws over it
         BoardMouse.LetThroughIn(this);
     }
 
     public event Action<IZoneView, CardBase, DropChoice, CardBase?>? CardDropped;
-    // Only a zone of one card swipes or is aimed from (SetGestures)
-    public event Action<IZoneView, GestureDetector.SwipeDirection>? Swiped { add {} remove {} }
-    public event Action<IZoneView, AimStep, Vector2>? Aiming { add {} remove {} }
-
-    DropChoicesOverlay? drops;
 
     public void SetDraggable(Func<CardBase, bool>? cards)
     {
         if(cards is not null) throw new NotSupportedException($"{GetPath()} ({GetType().Name}) can't have cards dragged out of it yet");
     }
 
-    public void OfferDrop(DropOffer? offer)
-    {
-        if(offer is null && drops is null) return;
-        if(drops is null)
-        {
-            drops = DropChoicesOverlay.For(this);
-            drops.Dropped += (card, choice, onto) => CardDropped?.Invoke(this, card, choice, onto);
-        }
-        drops.Offer(offer);
-    }
-
-    // Only a zone of one card swipes or is aimed from
-    public void SetGestures(bool swipes, bool aims)
-    {
-        if(swipes || aims) throw new NotSupportedException($"{GetPath()} ({GetType().Name}) doesn't take swipes or aims; only a CardSlot does");
-    }
+    public void OfferDrop(DropOffer? offer) => marks?.OfferDrop(offer);
 
     public void SetHighlight(bool zone, Func<CardBase, bool>? cards)
     {
-        if(highlight is not null) highlight.Visible = zone;
-        highlightedCards = cards;
+        marks?.Highlight(zone, cards);
         OutlineTop();
     }
 
@@ -100,7 +78,7 @@ public partial class StackZone : CardVerticalStack, IZoneView, IBindable<GroupSp
     {
         if(VisiblePart(shownSnapshot).Top is { } top && FindCardNode(top.Card) is { } node)
         {
-            node.Outline = highlightedCards?.Invoke(top.Card) == true ? CardHighlightColor : null;
+            node.Outline = marks?.OutlineOf(top.Card);
         }
     }
 
@@ -137,9 +115,7 @@ public partial class StackZone : CardVerticalStack, IZoneView, IBindable<GroupSp
         return new([ AsShown(top) ], null);
     }
 
-    // How a card shows here: hidden ones show their backs, AlwaysShowCards every front
-    private CardSnapshot AsShown(CardSnapshot card)
-        => AlwaysShowCards ? card with { Facing = Facing.UP } : HideCards ? card with { Facing = Facing.DOWN } : card;
+    private CardSnapshot AsShown(CardSnapshot card) => ZonePresentation.AsShown(card, HideCards, AlwaysShowCards);
 
     public int? ShownTotal => ShowCount ? CountValue : null;
 
