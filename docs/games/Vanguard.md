@@ -18,7 +18,9 @@ Beside [Shared.md](Shared.md):
   exactly enough.
 - **Superior call:** pick the cards, then place them on circles.
 - Long press a vanguard: its soul. Drive and damage checks and the opponent's guards pause briefly to be read.
-- The phase shows in the turn player's play area, the hint under yours. Next Phase and Confirm share a place, left of the
+- In the damage zone only the last card shows its grade and the rest of its stats.
+- The phase shows under the guardian circle, blue in your turn and red in the opponent's; a new phase's name slides in and the game
+  waits for it. The hint is under it. Next Phase and Confirm share a place, left of the
   guardian circle.
 - **Status bars:** the opponent's (red) at the top edge, yours (blue) at the bottom: deck, a trigger/sentinel button, Soul Blast and
   Counter Blast available, and damage as 6 cells: yellow up to 3, then orange, dark orange and red. Tap the button for the triggers and sentinels seen so

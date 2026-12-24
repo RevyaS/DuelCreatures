@@ -16,7 +16,7 @@ public partial class SelectionGrid : ScrollContainer
     [Export] public PackedScene ItemScene { get; set; } = null!;
     /// <summary>Each card's size, as a ratio of the card component's own size (SizeConstants.CardDefaultSize).</summary>
     [Export(PropertyHint.Range, "0.05, 2.0, 0.01, or_greater")]
-    public float CardScale { get; set { field = value; if(Engine.IsEditorHint()) Preview(); } } = 0.4f;
+    public float CardScale { get; set { field = value; KeepRoom(); if(Engine.IsEditorHint()) Preview(); } } = 0.4f;
 
     /// <summary>Editor only: how many card-sized placeholders to show, to judge <see cref="CardScale"/>; never shown in a game.</summary>
     [Export(PropertyHint.Range, "0, 10, 1")] public int PreviewCards { get; set { field = value; if(Engine.IsEditorHint()) Preview(); } }
@@ -24,6 +24,9 @@ public partial class SelectionGrid : ScrollContainer
     readonly List<Control> previews = [];
     /// <summary>The most rows of cards the grid grows to (e.g. 1.5 shows that there's more below); more scroll.</summary>
     [Export(PropertyHint.Range, "0.5, 3.0, 0.1, or_greater")] public float VisibleRows { get; set; } = 1;
+
+    /// <summary>Room around the cards for what sticks out of them (e.g. a grade over the corner), as a ratio of a card's width; the grid cuts off the rest.</summary>
+    [Export(PropertyHint.Range, "0, 0.5, 0.01")] public float RoomAroundCards { get; set { field = value; KeepRoom(); } } = 0.14f;
 
     Container? items;
     Container ItemsContainer => items ??= GetNode<Container>("%Items");
@@ -89,8 +92,18 @@ public partial class SelectionGrid : ScrollContainer
 
     public override void _Ready()
     {
+        KeepRoom();
         ItemsContainer.Resized += FitRows;
         if(Engine.IsEditorHint()) Preview();
+    }
+
+    int Room => Mathf.CeilToInt(SizeConstants.CardDefaultSize.X * CardScale * RoomAroundCards);
+
+    private void KeepRoom()
+    {
+        if(GetNodeOrNull<MarginContainer>("%Room") is not { } around) return;
+        foreach(var side in new[] { "left", "top", "right", "bottom" }) around.AddThemeConstantOverride($"margin_{side}", Room);
+        Callable.From(FitRows).CallDeferred();
     }
 
     private void Preview()
@@ -118,7 +131,7 @@ public partial class SelectionGrid : ScrollContainer
         Control? first = shown.Count > 0 ? shown[0] : previews.Count > 0 ? previews[0] : null;
         if(first is null || !IsInstanceValid(first)) return;
         var row = first.GetCombinedMinimumSize().Y + ItemsContainer.GetThemeConstant("v_separation");
-        var height = Mathf.Min(ItemsContainer.Size.Y, row * VisibleRows);
+        var height = Mathf.Min(ItemsContainer.Size.Y, row * VisibleRows) + 2 * Room;
         CustomMinimumSize = CustomMinimumSize with { Y = Mathf.Ceil(height) };
     }
 

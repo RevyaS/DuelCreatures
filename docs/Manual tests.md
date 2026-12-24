@@ -43,11 +43,12 @@ What the component tests can't judge, to look at in Godot. Tick or take out what
   Hololive's level (top left), HP (top right) and damage (right, half outside; new damage still drops onto it).
 - [ ] YuGiOh: an Xyz Summon's materials stay on the field until the monster takes them under it (they vanished before), also
   when the materials are Xyz monsters with materials of their own.
-- [ ] Vanguard: the attacked vanguard's power goes back once the battle is over. It couldn't be reproduced in the game's
-  rules; if it still stays, note the attack and the guard.
 - [ ] Vanguard: the status bars at the top and bottom follow the game; the trigger/sentinel button opens the counts and a tap elsewhere closes them;
   the hands, the hint and the guardian circle still have room (the field moved to the middle), also on your phone's screen.
 - [ ] YuGiOh: Normal Summon, Set, activating from the field and from the hand, life points counting.
+- [ ] Vanguard: the phase under the guardian circle isn't too slow, and the hint under it is readable and covers no unit; Next Phase (the hexagon) is easy to press and covers nothing.
+- [ ] The yellow borders in the hand and on the field lie inside the card and the zone, in every game.
+- [ ] Card selection prompts: the grades at the top aren't cut off, also when scrolling; the prompts still fit the screen.
 - [ ] Vanguard: power and shield, the guard and trigger prompts, the circles' art, the deck builder (tap, long press, swipe).
 - [ ] Hololive: HP, damage, cheers, and the setup (tap an empty back stage).
 - [ ] Weiss Schwarz: the phase reads "Main Phase", without the game's name.

@@ -39,6 +39,19 @@ public sealed class CardLineTests : ComponentTestBase
         Same(0, line.GetNonEmptyCards().Count(), "cards");
     }
 
+    // Only the card on top keeps its stats when asked, also after it leaves
+    [TestCase]
+    public async Task StatsOnTopCardOnly()
+    {
+        var line = await Line(600, line => line.StatsOnTopCardOnly = true);
+        var cards = await Fill(line, 3);
+        Check(line.GetNonEmptyCards().Select(node => node.ShowsStats).SequenceEqual([ false, false, true ]), "not only the top card shows its stats");
+        line.RemoveCard(cards[2]);
+        Check(line.GetNonEmptyCards().Select(node => node.ShowsStats).SequenceEqual([ false, true ]), "the new top card doesn't show its stats");
+        line.StatsOnTopCardOnly = false;
+        Check(line.GetNonEmptyCards().All(node => node.ShowsStats), "a card doesn't show its stats");
+    }
+
     // Is one card tall when empty
     [TestCase]
     public async Task KeepsItsHeight()

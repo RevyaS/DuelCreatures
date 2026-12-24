@@ -62,6 +62,13 @@ public partial class CardLine : PanelContainer, ICardLocation
     [Export]
     public float EmptyHeightPadding { get; set { field = value; Render(); } } = 4;
 
+    /// <summary>
+    /// Only the last card, the one on top, shows its stats (icons and labels): for a line that overlaps its cards, where
+    /// those sticking out of the cards beneath look messy (e.g. a damage zone).
+    /// </summary>
+    [Export]
+    public bool StatsOnTopCardOnly { get; set { field = value; Render(); } }
+
     // Rotates every card 180 degrees
     [Export]
     public bool FlippedAppearance { get; set { field = value; Render(); } } = false;
@@ -186,6 +193,7 @@ public partial class CardLine : PanelContainer, ICardLocation
     {
         SlotOf(card).Draggable = Draggable && CanDragCard?.Invoke(card) != false;
         card.Outline = OutlineCard?.Invoke(card);
+        card.ShowsStats = !StatsOnTopCardOnly || Slots.LastOrDefault(slot => slot.HasCard)?.CurrentCard.IsSame(card) == true;
         DecorateCard?.Invoke(card);
     }
 

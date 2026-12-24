@@ -26,7 +26,7 @@ public sealed class ResolvingSkillsTests
     public async Task ShowsWhoAsks()
     {
         skills.Started(own, new TestSkill());
-        await skills.Asking(new QuestionSource(null!, other, null), () =>
+        await skills.Asking(new CardPlayQuestionSource(null!, other), () =>
         {
             Same(other, skills.Current?.Card, "while the other card asks");
             Check(skills.IsAsking, "it isn't asking");

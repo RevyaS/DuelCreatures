@@ -9,7 +9,7 @@ using Godot;
 public partial class ZoneLookPreview : Control
 {
     // The card scene's own outline width, before the card is scaled
-    const float CardOutlineWidth = 8;
+    const float CardOutlineWidth = 20;
 
     Color highlight, card;
     Color? target;
@@ -40,8 +40,8 @@ public partial class ZoneLookPreview : Control
     {
         var zone = new Rect2(Vector2.Zero, Size);
         if(target is { } block) DrawRect(zone, block);
-        DrawRect(zone, highlight, filled: false, width: width);
+        DrawRect(zone.Grow(-width / 2), highlight, filled: false, width: width);
         var size = SizeConstants.CardDefaultSize * cardScale;
-        DrawRect(new Rect2((Size - size) / 2, size), card, filled: false, width: CardOutlineWidth * cardScale);
+        DrawRect(new Rect2((Size - size) / 2, size).Grow(-CardOutlineWidth * cardScale / 2), card, filled: false, width: CardOutlineWidth * cardScale);
     }
 }

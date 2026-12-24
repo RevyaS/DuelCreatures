@@ -47,6 +47,10 @@ public abstract partial class CardBaseComponent : Control
     ColorRect Border = null!;
     // Drawn over the card while it has an outline: the Border itself is covered by the face and the back
     ReferenceRect OutlineRect = null!;
+
+    /// <summary>How thick the <see cref="Outline"/> is, in the card's own pixels; all of it lies inside the card.</summary>
+    [Export(PropertyHint.Range, "1, 60, 1")] public float OutlineWidth { get; set { field = value; Render(); } } = 20;
+
     Color defaultBorderColor = Colors.Black;
 
     private Color? _outline = null;
@@ -103,6 +107,9 @@ public abstract partial class CardBaseComponent : Control
         Border.Color = _outline ?? defaultBorderColor;
         OutlineRect.Visible = _outline is not null;
         if(_outline is { } outline) OutlineRect.BorderColor = outline;
+        OutlineRect.BorderWidth = OutlineWidth;
+        // A ReferenceRect draws its border half outside itself
+        OutlineRect.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, margin: Mathf.CeilToInt(OutlineWidth / 2));
 
         SetSleeveInfo(SleeveInfo);
     }

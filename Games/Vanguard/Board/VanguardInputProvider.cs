@@ -41,9 +41,6 @@ public partial class VanguardInputProvider : InputProvider<VanguardGameSession, 
         CardTags.EnsureComplete();
     }
 
-    // The hint is the player's play area's (each play area scene has one under its phase label)
-    protected override InputHintLabel? HintLabel() => Board.PlayerArea.Descendants<InputHintLabel>().FirstOrDefault();
-
     protected override void OnShown(ArcDriver driver, VanguardGameSession session)
     {
         Input = new(this, TriggerSelect, GuardView, CardTags);

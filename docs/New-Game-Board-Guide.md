@@ -246,7 +246,7 @@ These are scripts placed in the scenes. Binding finds them; nothing wires them b
 |------|-------|-----------|---------|
 | Zone extension | Child of a zone view | `IBindable<TZone>` | `GuardianShields` |
 | Play area component | Anywhere in the play area scene | `IBindable<TPlayArea>` | `LifePoints` (see "Placing things in a play area") |
-| Session component | Anywhere under the board or HUD | `IBindable<GameSession>` or `IBindable<MySession>` | `PhaseLabel`, `TurnLabel`, `BattleLines` |
+| Session component | Anywhere under the board or HUD | `IBindable<GameSession>` or `IBindable<MySession>` | `PhaseLabel`, `TurnLabel`, `PhaseBanner`, `BattleLines` |
 
 - Values with no event of their own (stats with continuous effects, life points) use `SettledReading.Of(eventBus,
   presentation, read, show)`: it reads each time the game settles and shows in step with the animations. Say only what to
@@ -377,8 +377,8 @@ Then copy `Games/Vanguard/Input/` (or `Games/YuGiOh/Input/`) for the strategies:
    the layer, and whether it's showing).
 8. **The HUD scene:**
    - **For the strategies:** a `BoardButtonView` per `BoardButton` they offer (set
-	 `HideWhenUnavailable` to share a spot), and an `InputHintLabel` (Vanguard's is in the player's play area,
-	 under its phase label).
+	 `HideWhenUnavailable` to share a spot), and an `InputHintLabel` (Vanguard's is on the board,
+	 under the phase).
    - **Details:** the details scene (step 6).
 
 ## 8. Session scene
@@ -429,18 +429,8 @@ which decks it lists, a random opponent, and how to play (`YuGiOhTab` is the sho
 
 Features and fixes to come, in no order yet. Take an item out once it's done; the numbers stay, so they can be referred to.
 
-### Fixes
-
-- **P3. What sticks out of a card is cut off.** Vanguard's grade is a box that overlaps the card's edge; in the card
-  selection prompt the top of the cards disappears.
-- **P5. The attacked vanguard's power keeps the guard's power after the attack.** Not found any more: the power read for the
-  board goes back once the battle is over (`UnitPowerTests`). Take it out once it's seen right in a game.
-- **P6. The yellow glow (what can be picked) is outside the card** in the hand and in a `CardBox`. It should be inside.
-
 ### Features
 
-- **P4. A card can lose its icons and labels while it's behind another.** In Vanguard's damage zone only the top card would
-  keep its grade. Something a card line offers, off by default: in a hand every card keeps them.
 - **P7. A status bar per player** in the other games: Vanguard has its own (`VanguardStatusBar`).
 - **P8. Hololive shows an art's damage with its bonus.** The card details show the printed damage, and a member in play none.
 - **P9. A table of the effects in play,** opened with a button in every game.
@@ -451,7 +441,7 @@ Features and fixes to come, in no order yet. Take an item out once it's done; th
   as the Counter Blast and Soul Blast icons with their number (the user is looking for those two). Each game says which tag
   is which icon; a tag without one stays text. The skill texts and the buttons that activate a skill are plain labels now,
   which can't have pictures in them.
-- **P13. Vanguard art and sounds not used yet.** The phase shown big as it starts, the total power in a battle, the
+- **P13. Vanguard art and sounds not used yet.** The total power in a battle, the
   boost arrow, clan icons, the sentinel's shield when guarding, and the sounds in `Assets/Vanguard/Sfx` for damage, guards, triggers, standing, turns and the
   result. The draw and shuffle sounds point at files that aren't there: the shared ones should play.
 

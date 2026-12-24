@@ -1,0 +1,35 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" uid="uid://wpkwmk8pl57r" path="res://Games/Shared/Input/BoardButtonView.cs" id="1_button"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/GUI/next_phase_button.svg" id="2_frame"]
+[ext_resource type="FontFile" path="res://Assets/Fonts/Commet.res" id="3_font"]
+
+[sub_resource type="StyleBoxTexture" id="normal"]
+texture = ExtResource("2_frame")
+
+[sub_resource type="StyleBoxTexture" id="hover"]
+texture = ExtResource("2_frame")
+modulate_color = Color(1.15, 1.15, 1.15, 1)
+
+[sub_resource type="StyleBoxTexture" id="pressed"]
+texture = ExtResource("2_frame")
+modulate_color = Color(0.7, 0.7, 0.7, 1)
+
+[node name="NextPhase" type="Button"]
+custom_minimum_size = Vector2(184, 200)
+offset_right = 184.0
+offset_bottom = 200.0
+theme_override_colors/font_outline_color = Color(0, 0.11, 0.24, 1)
+theme_override_constants/outline_size = 8
+theme_override_constants/line_spacing = -10
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 48
+theme_override_styles/normal = SubResource("normal")
+theme_override_styles/hover = SubResource("hover")
+theme_override_styles/pressed = SubResource("pressed")
+theme_override_styles/disabled = SubResource("normal")
+theme_override_styles/focus = SubResource("normal")
+text = "NEXT
+PHASE"
+script = ExtResource("1_button")
+HideWhenUnavailable = true

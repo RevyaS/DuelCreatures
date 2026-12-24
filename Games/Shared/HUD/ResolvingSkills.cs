@@ -37,10 +37,17 @@ public sealed class ResolvingSkills
     /// </summary>
     public async Task<T> Asking<T>(QuestionSource? by, Func<Task<T>> answer)
     {
-        SetAsking(true, by is null ? null : (by.Card, by.Skill));
+        SetAsking(true, by is null ? null : AskerIn(by));
         try { return await answer(); }
         finally { SetAsking(false, null); }
     }
+
+    private static (CardBase, ISkill?) AskerIn(QuestionSource by) => by switch
+    {
+        SkillQuestionSource source => (source.Card, source.Skill),
+        CardPlayQuestionSource source => (source.Card, null),
+        _ => throw new NotSupportedException($"{by.GetType().Name} is a new kind of question source: say who asks in {nameof(ResolvingSkills)}"),
+    };
 
     private void SetAsking(bool isAsking, (CardBase, ISkill?)? by)
     {

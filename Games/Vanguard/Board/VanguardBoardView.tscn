@@ -11,6 +11,10 @@
 [ext_resource type="Script" uid="uid://c0uhwfyolhjxx" path="res://Games/Vanguard/Board/Zones/GuardianShields.cs" id="11_shields"]
 [ext_resource type="Script" uid="uid://wpkwmk8pl57r" path="res://Games/Shared/Input/BoardButtonView.cs" id="13_button"]
 [ext_resource type="PackedScene" path="res://Games/Vanguard/HUD/Status/VanguardStatusBar.tscn" id="14_status"]
+[ext_resource type="PackedScene" path="res://Games/Vanguard/HUD/NextPhaseButton.tscn" id="15_next"]
+[ext_resource type="Script" path="res://Games/Shared/HUD/PhaseBanner.cs" id="16_banner"]
+[ext_resource type="FontFile" path="res://Assets/Fonts/Commet.res" id="17_font"]
+[ext_resource type="Script" uid="uid://bdhn0i6xtl5f6" path="res://Games/Shared/Input/InputHintLabel.cs" id="18_hint"]
 
 [node name="VanguardBoardView" type="Control"]
 layout_mode = 3
@@ -170,20 +174,16 @@ size_flags_vertical = 3
 texture = ExtResource("5_te0hm")
 expand_mode = 2
 
-[node name="NextPhase" type="Button" parent="."]
+[node name="NextPhase" parent="." instance=ExtResource("15_next")]
 layout_mode = 1
 anchors_preset = 4
 anchor_top = 0.5
 anchor_bottom = 0.5
-offset_left = 15.0
-offset_top = -40.0
-offset_right = 185.0
-offset_bottom = 40.0
+offset_left = 4.0
+offset_top = -100.0
+offset_right = 188.0
+offset_bottom = 100.0
 grow_vertical = 2
-theme_override_font_sizes/font_size = 28
-text = "Next Phase"
-script = ExtResource("13_button")
-HideWhenUnavailable = true
 
 [node name="Confirm" type="Button" parent="."]
 layout_mode = 1
@@ -279,6 +279,43 @@ mouse_filter = 2
 script = ExtResource("10_lines")
 AttackHold = 0.0
 IndicatorScene = ExtResource("8_0i5bu")
+
+[node name="PhaseBanner" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_top = 150.0
+offset_bottom = 232.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/outline_size = 18
+theme_override_fonts/font = ExtResource("17_font")
+theme_override_font_sizes/font_size = 74
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("16_banner")
+
+[node name="InputHint" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -315.0
+offset_top = 234.0
+offset_right = 315.0
+offset_bottom = 346.0
+grow_horizontal = 2
+theme_override_constants/outline_size = 8
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 26
+horizontal_alignment = 1
+autowrap_mode = 3
+max_lines_visible = 3
+script = ExtResource("18_hint")
 
 [node name="SfxPlayer" parent="." instance=ExtResource("9_sfx")]
 unique_name_in_owner = true

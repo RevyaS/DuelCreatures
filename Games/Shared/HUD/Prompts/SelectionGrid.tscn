@@ -13,7 +13,13 @@ ItemScene = ExtResource("2_item")
 CardScale = 0.4
 VisibleRows = 1.0
 
-[node name="Items" type="HFlowContainer" parent="."]
+[node name="Room" type="MarginContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Items" type="HFlowContainer" parent="Room"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3

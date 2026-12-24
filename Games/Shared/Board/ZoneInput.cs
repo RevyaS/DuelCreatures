@@ -4,7 +4,7 @@ using Godot;
 // What every zone view does the same way for input: its highlight, and letting clicks on its own controls reach it
 public static class ZoneInput
 {
-    /// <summary>A border drawn above the zone's content while it's highlighted (hidden until then); it never takes clicks.</summary>
+    /// <summary>A border just inside the zone's edges, above its content, while it's highlighted (hidden until then); it never takes clicks.</summary>
     public static ReferenceRect AddHighlight(Control zone, Color color, float width)
     {
         var overlay = new ReferenceRect
@@ -17,7 +17,8 @@ public static class ZoneInput
             Visible = false,
         };
         zone.AddChild(overlay);
-        overlay.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        // A ReferenceRect draws its border half outside itself
+        overlay.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect, margin: Mathf.CeilToInt(width / 2));
         return overlay;
     }
 
