@@ -5,62 +5,22 @@ using ArC.CardGames;
 using ArC.CardGames.Components;
 using Godot;
 
-public partial class CardList : Control, ICardDropTarget, ICollapsiblePrompt
+public partial class CardList : Control, ICollapsiblePrompt
 {
     // A swipe down on the list's panel (not the screen behind it, whose press closes the list) collapses its PromptLayer
     public Control SwipeArea => CardListPanel;
     public bool IsShowing => IsVisibleInTree();
 
     CardListPanel CardListPanel = null!;
-    Card? draggedCard = null;
     
     public bool CanClose { get; set; } = true;
-
-    private bool _cardDraggable = false;
-    public bool CardsDraggable { 
-        get => _cardDraggable;
-        set
-        {
-            _cardDraggable = value;
-            Render();
-        }
-    }
-
-    private bool _baseDroppable = false;
-    /// <summary>
-    /// A card dragged out of the list and let go outside it is <see cref="CardDroppedOutside"/>; let go back over the
-    /// list's panel, it returns to the list (a drag out started by accident can be undone).
-    /// </summary>
-    public bool BaseDroppable
-    {
-        get => _baseDroppable;
-        set
-        {
-            _baseDroppable = value;
-            if(IsNodeReady()) CardListPanel.Droppable = value;
-        }
-    }
 
     public override void _Ready()
     {
         CardListPanel = GetNode<CardListPanel>($"%{nameof(CardListPanel)}");
         CardListPanel.CardPressed += OnCardPressed;
-        CardListPanel.CardDragging += OnCardDragging;
-        CardListPanel.CardDropped += OnCardReturned;
 
         VisibilityChanged += OnVisibilityChanged;
-    }
-
-    private void OnCardDragging(Card card)
-    {
-        draggedCard = card;
-    }
-
-    // Let go back over the panel (its drop area wins over the list's, being later in the tree): nothing is picked
-    private void OnCardReturned(Card card)
-    {
-        draggedCard = null;
-        card.CurrentlyDragged = false;
     }
 
     private void OnVisibilityChanged()
@@ -69,37 +29,6 @@ public partial class CardList : Control, ICardDropTarget, ICollapsiblePrompt
         {
             OnClosed?.Invoke();
         }
-    }
-
-    private void Render()
-    {
-        CardListPanel.CardsDraggable = CardsDraggable;
-    }
-
-    public override void _EnterTree()
-    {
-        CardDrag.Register(this);
-    }
-
-    public override void _ExitTree()
-    {
-        CardDrag.Unregister(this);
-    }
-
-    // The whole screen behind the list: a card dragged out of the list and let go anywhere
-    // else counts; over the panel, the panel's own drop area takes it back (OnCardReturned)
-    public Control DropRegion => this;
-
-    public bool AcceptsCard(Card card) => BaseDroppable && IsVisibleInTree() && draggedCard.IsSame(card);
-
-    public void DropCard(Card card)
-    {
-        draggedCard = null;
-        CardDroppedOutside?.Invoke(card);
-    }
-
-    public void SetCardHovering(bool hovering)
-    {
     }
 
     readonly List<Control> letThrough = [];
@@ -151,6 +80,5 @@ public partial class CardList : Control, ICardDropTarget, ICollapsiblePrompt
     public Card? CardAt(Vector2 point) => IsShowing && UnderPointer.Contains(CardListPanel, point) ? UnderPointer.Find(ShownCards, point) : null;
 
     public event Action<Card>? CardPressed;
-    public event Action<Card>? CardDroppedOutside;
     public event Action? OnClosed;
 }

@@ -11,8 +11,7 @@ using Godot;
 [Tool]
 public partial class CardCommandsPart : BoxContainer, ICardDetailPart
 {
-    CardDetail? detail;
-    IActivationGate? gate;
+    readonly DetailActivations activations = new();
     readonly Dictionary<Button, CardCommand> assigned = [];
     bool connected;
 
@@ -20,8 +19,7 @@ public partial class CardCommandsPart : BoxContainer, ICardDetailPart
 
     public void Show(CardDetail detail)
     {
-        this.detail = detail;
-        UseGate(detail.IsFocused ? null : ActivationGates.ProvidedTo(this));
+        activations.Follow(this, detail, Refresh);
         Refresh();
     }
 
@@ -32,7 +30,7 @@ public partial class CardCommandsPart : BoxContainer, ICardDetailPart
             foreach(var button in Buttons) button.Pressed += () => OnPressed(button);
             connected = true;
         }
-        IReadOnlyList<CardCommand> commands = detail is not null && gate is not null ? gate.CommandsFor(detail.Card, detail.From) : [];
+        var commands = activations.Commands;
         var buttons = Buttons;
         if(commands.Count > buttons.Count)
         {
@@ -52,20 +50,6 @@ public partial class CardCommandsPart : BoxContainer, ICardDetailPart
 
     private void OnPressed(Button button)
     {
-        if(detail is not null && gate is not null && assigned.TryGetValue(button, out var command)) gate.Invoke(detail.Card, detail.From, command);
-    }
-
-    private void UseGate(IActivationGate? next)
-    {
-        if(ReferenceEquals(gate, next)) return;
-        if(gate is not null) gate.Changed -= Refresh;
-        gate = next;
-        if(gate is not null) gate.Changed += Refresh;
-    }
-
-    public override void _ExitTree()
-    {
-        if(gate is not null) gate.Changed -= Refresh;
-        gate = null;
+        if(assigned.TryGetValue(button, out var command)) activations.Invoke(command);
     }
 }

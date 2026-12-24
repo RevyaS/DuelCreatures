@@ -17,16 +17,7 @@ public abstract partial class CardVerticalStack : PanelContainer, ICardLocation
     [Export(PropertyHint.Range, "0.05, 2.0, 0.01, or_greater")]
     public float CardScale { get; set { field = value; Render(); } } = SizeConstants.DefaultCardScale;
 
-    private int _countValue = 0;
-    public int CountValue
-    {
-        get => _countValue;
-        protected set
-        {
-            _countValue = value;
-            Render();
-        }
-    }
+    public int CountValue { get; protected set { field = value; Render(); } }
 
     [Export]
     public bool ShowCount { get; set { field = value; Render(); } } = false;

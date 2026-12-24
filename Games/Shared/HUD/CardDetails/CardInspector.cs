@@ -60,8 +60,7 @@ public sealed class CardInspector(CardList list, CardDetailsOverlay details, Inp
 
     private bool InspectListed(Card node)
     {
-        // While the list offers cards to pick (cards draggable), the pick shows what each card stands for instead
-        if(list.CardsDraggable || node.CurrentCard is not { } card) return false;
+        if(node.CurrentCard is not { } card) return false;
         details.Show(new CardDetail(card, listedZone, []));
         return true;
     }

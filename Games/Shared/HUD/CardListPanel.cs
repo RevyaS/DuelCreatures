@@ -9,62 +9,31 @@ public partial class CardListPanel : PanelContainer, ICollapsiblePrompt
     public Control SwipeArea => this;
     public bool IsShowing => IsVisibleInTree();
 
-    DropArea DropArea = null!;
     Label Title = null!, Amount = null!;
     HFlowNodeContainer CardContainerList = null!;
     IChildManagerComponent CardContainerManager = null!;
-
-    private bool _cardDraggable = false;
-    public bool CardsDraggable { 
-        get => _cardDraggable;
-        set
-        {
-            _cardDraggable = value;
-            Render();
-        }
-    }
 
     // Size of the listed cards; cards moved in take this scale
     [Export(PropertyHint.Range, "0.05, 2.0, 0.01, or_greater")]
     public float CardScale { get; set { field = value; Render(); } } = SizeConstants.DefaultCardScale;
 
-    private bool _Droppable = false;
-    public bool Droppable { 
-        get => _Droppable;
-        set
-        {
-            _Droppable = value;
-            Render();
-        }
-    }
-
     public override void _Ready()
     {
-        DropArea = GetNode<DropArea>($"%{nameof(DropArea)}");
         Title = GetNode<Label>($"%{nameof(Title)}");
         Amount = GetNode<Label>($"%{nameof(Amount)}");
         CardContainerList = GetNode<HFlowNodeContainer>($"%{nameof(CardContainerList)}");
         CardContainerManager = CardContainerList;
-
-        DropArea.CardDropped += OnCardDropped;
-    }
-
-    private void OnCardDropped(Card card)
-    {
-        CardDropped?.Invoke(card);
     }
 
     private void Render()
     {
         if(!IsNodeReady()) return;
         CardContainerManager.ApplyToChildren<CardContainer>(ConfigureContainer);
-        DropArea.Visible = Droppable;
     }
 
     private void ConfigureContainer(CardContainer container)
     {
         container.TakesPresses = true;
-        container.Draggable = CardsDraggable;
         container.CardScale = CardScale;
     }
 
@@ -87,13 +56,7 @@ public partial class CardListPanel : PanelContainer, ICollapsiblePrompt
         ConfigureContainer(container);
         container.AddCard(card);
         container.CardPressed += OnCardPressed;
-        container.CardDragging += OnCardDragging;
         CardContainerList.AddChild(container);
-    }
-
-    private void OnCardDragging(Card card)
-    {
-        CardDragging?.Invoke(card);
     }
 
     private void OnCardPressed(Card card)
@@ -108,6 +71,4 @@ public partial class CardListPanel : PanelContainer, ICollapsiblePrompt
         .ToList();
 
     public event Action<Card>? CardPressed;
-    public event Action<Card>? CardDropped;
-    public event Action<Card>? CardDragging;
 }

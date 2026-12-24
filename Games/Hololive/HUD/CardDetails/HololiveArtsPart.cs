@@ -46,16 +46,14 @@ public partial class HololiveArtsPart : VBoxContainer, ICardDetailPart
     }
 
     readonly List<(Button Button, HololiveArt Art)> buttons = [];
-    CardDetail? detail;
-    IActivationGate? gate;
+    readonly DetailActivations activations = new();
 
     public void Show(CardDetail detail)
     {
-        this.detail = detail;
         this.FreeChildren();
         buttons.Clear();
         var arts = detail.IsFocused ? [] : (detail.Card as HololiveMemberCard)?.Arts ?? [];
-        UseGate(arts.Length > 0 ? ActivationGates.ProvidedTo(this) : null);
+        activations.Follow(this, detail, Refresh);
         foreach(var art in arts) AddChild(Row(art, art.Text is { Parts.Count: > 0 } text ? text.ToString() : null));
         Visible = arts.Length > 0;
         Refresh();
@@ -66,10 +64,10 @@ public partial class HololiveArtsPart : VBoxContainer, ICardDetailPart
     {
         var row = new PanelContainer();
         row.AddThemeStyleboxOverride("panel", new StyleBoxEmpty());
-        if(gate is not null)
+        if(activations.Available)
         {
             var button = new Button();
-            button.Pressed += () => OnPressed(art);
+            button.Pressed += () => activations.Activate(art);
             row.AddChild(button);
             buttons.Add((button, art));
         }
@@ -139,32 +137,9 @@ public partial class HololiveArtsPart : VBoxContainer, ICardDetailPart
         return dot;
     }
 
-    private void OnPressed(HololiveArt art)
-    {
-        if(detail is null || gate is null || !gate.CanActivate(detail.Card, detail.From, art)) return;
-        gate.Activate(detail.Card, detail.From, art);
-    }
-
     // Enabled exactly while the gate allows it
     private void Refresh()
     {
-        foreach(var (button, art) in buttons)
-        {
-            button.Disabled = detail is null || gate is null || !gate.CanActivate(detail.Card, detail.From, art);
-        }
-    }
-
-    private void UseGate(IActivationGate? next)
-    {
-        if(gate.IsSame(next)) return;
-        if(gate is not null) gate.Changed -= Refresh;
-        gate = next;
-        if(gate is not null) gate.Changed += Refresh;
-    }
-
-    public override void _ExitTree()
-    {
-        if(gate is not null) gate.Changed -= Refresh;
-        gate = null;
+        foreach(var (button, art) in buttons) button.Disabled = !activations.CanActivate(art);
     }
 }

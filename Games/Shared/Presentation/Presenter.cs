@@ -18,7 +18,6 @@ public class Presenter
     bool running = false;
     TaskCompletionSource? idle = null;
 
-    public bool IsIdle => !running;
 
     /// <summary>A step failed. It was reported, and the next ones still play.</summary>
     public event Action<Exception>? StepFailed;

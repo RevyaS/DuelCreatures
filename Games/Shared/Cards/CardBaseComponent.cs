@@ -14,15 +14,15 @@ public abstract partial class CardBaseComponent : Control
     TextureRect Front = null!;
     BackgroundRect Back = null!;
 
-    private bool _currentlyDragged = false;
     // The card stays where it is but can't be seen while a copy of it is dragged around.
     // Transparent rather than hidden: a hidden control loses the press it's tracking.
-    public bool CurrentlyDragged { 
-        get => _currentlyDragged;
+    public bool CurrentlyDragged
+    {
+        get;
         set
         {
-            _currentlyDragged = value;
-            Modulate = _currentlyDragged ? Colors.Transparent : Colors.White;
+            field = value;
+            Modulate = value ? Colors.Transparent : Colors.White;
         }
     }
 
@@ -53,17 +53,8 @@ public abstract partial class CardBaseComponent : Control
 
     Color defaultBorderColor = Colors.Black;
 
-    private Color? _outline = null;
     // Colors the card's border (e.g. to mark intercepting units); null for the normal border
-    public Color? Outline
-    {
-        get => _outline;
-        set
-        {
-            _outline = value;
-            Render();
-        }
-    }
+    public Color? Outline { get; set { field = value; Render(); } }
 
     public override void _Ready()
     {
@@ -104,9 +95,9 @@ public abstract partial class CardBaseComponent : Control
         Face.Visible = IsFront;
         FaceColor.Color = FaceColorValue;
         Front.Texture = TurnLandscapeArt ? TurnedArt.Of(Texture, LandscapeArtTurn) : Texture;
-        Border.Color = _outline ?? defaultBorderColor;
-        OutlineRect.Visible = _outline is not null;
-        if(_outline is { } outline) OutlineRect.BorderColor = outline;
+        Border.Color = Outline ?? defaultBorderColor;
+        OutlineRect.Visible = Outline is not null;
+        if(Outline is { } outline) OutlineRect.BorderColor = outline;
         OutlineRect.BorderWidth = OutlineWidth;
         // A ReferenceRect draws its border half outside itself
         OutlineRect.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, margin: Mathf.CeilToInt(OutlineWidth / 2));

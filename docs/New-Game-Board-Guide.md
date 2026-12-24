@@ -34,7 +34,7 @@ The goal: reusable components, so making a game is only defining its components,
 | Screen | The main Godot scene. Built like a View, but never a child of another component |
 
 A name says its kind: `...View` for a pop-up (`CardSelectView`), `...Screen` for a main scene (`GameSessionScreen`),
-`...Display` for looks only (`StatDisplay`). The board's own parts keep `View` for what they show of the game: `ZoneView`,
+`...Display` for looks only (`CardTagDisplay`). The board's own parts keep `View` for what they show of the game: `ZoneView`,
 `PlayAreaView`, `BoardView`.
 
 ### Composition or inheritance

@@ -9,8 +9,8 @@ using ArC.CardGames.Components;
 /// shows a card's details; its select button picks or drops it. A filterable request (e.g. "declare a card name") shows
 /// the %Filter.
 /// <para>
-/// Layouts: CardSelectView.tscn (the board hidden above), CardSelectSheet.tscn (only the bottom, the board above as it
-/// is) and CardSelectOverBoard.tscn (a %FieldFocus above enlarges the whole board to fit there).
+/// Layouts: CardSelectView.tscn (the board hidden above) and CardSelectSheet.tscn (only the bottom, the board above as
+/// it is).
 /// </para>
 /// </summary>
 [Tool]
@@ -20,8 +20,6 @@ public partial class CardSelectView : InputView
     SelectionGrid grid = null!;
     PromptButtons buttons = null!;
     LineEdit? filter;
-    // Only a layout with a %FieldFocus has one
-    EnlargedField? enlarged;
 
     public event Action<CardBase>? CardPressed;
 
@@ -35,11 +33,7 @@ public partial class CardSelectView : InputView
         filter = GetNodeOrNull<LineEdit>("%Filter");
         if(filter is not null) filter.Visible = false;
         grid.CardPressed += card => CardPressed?.Invoke(card.Card);
-        if(GetNodeOrNull<FieldFocus>("%FieldFocus") is { } focus) enlarged = new(this, focus);
     }
-
-    /// <summary>The board a layout with a %FieldFocus enlarges (once the game is shown).</summary>
-    public void Attach(Control boardRoot) => enlarged?.Show(boardRoot, [ boardRoot ]);
 
     /// <summary>The picks answering <paramref name="request"/>, in picking order; none when cancelled.</summary>
     public async System.Threading.Tasks.Task<IReadOnlyList<CardBase>> ChooseCards(CardSelectRequest request)

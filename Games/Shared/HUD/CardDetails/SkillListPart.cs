@@ -51,8 +51,7 @@ public partial class SkillListPart : VBoxContainer, ICardDetailPart
     Button activate = null!;
     KeywordPopup popup = null!;
     readonly List<Row> shown = [];
-    CardDetail? detail;
-    IActivationGate? gate;
+    readonly DetailActivations activations = new();
     Row? picked;
     string? activateText;
 
@@ -85,15 +84,13 @@ public partial class SkillListPart : VBoxContainer, ICardDetailPart
     public void Show(CardDetail detail)
     {
         FindNodes();
-        this.detail = detail;
         rows.FreeChildren();
         shown.Clear();
         picked = null;
         popup.Hide();
 
         var interpreter = this.DependOn<ISkillTextInterpreter>(SkillKindInterpreter.Instance);
-        var provided = ActivationGates.ProvidedTo(this);
-        UseGate(detail.IsFocused ? null : provided);
+        activations.Follow(this, detail, Refresh);
 
         if(detail.FocusText is { } focusText)
         {
@@ -112,7 +109,7 @@ public partial class SkillListPart : VBoxContainer, ICardDetailPart
             foreach(var skill in detail.AllSkills)
             {
                 if(!IncludeAttacks && skill is AttackSkill) continue;
-                bool pickable = gate is not null && buttons.HasButton(skill, detail);
+                bool pickable = activations.Available && buttons.HasButton(skill, detail);
                 // Granted skills read in the GrantedSkillsPart, unless they're used from here
                 if(!own.Contains(skill) && !pickable) continue;
                 var text = interpreter.TextOf(skill);
@@ -127,7 +124,7 @@ public partial class SkillListPart : VBoxContainer, ICardDetailPart
             // What the card does besides its skills (e.g. a YuGiOh monster's own Special Summon), read like a skill
             foreach(var action in this.DependOn<IDetailActions?>(null)?.ActionsOf(detail) ?? [])
             {
-                AddRow(action.Skill, action.Text, pickable: gate is not null, action.ButtonLabel);
+                AddRow(action.Skill, action.Text, pickable: activations.Available, action.ButtonLabel);
             }
             if(shown.Count == 0 && !detail.AllSkills.Except(detail.GrantedSkills).Any() && NoSkillsText.Length > 0)
                 AddRow(null, new CardText(NoSkillsText), pickable: false);
@@ -176,12 +173,11 @@ public partial class SkillListPart : VBoxContainer, ICardDetailPart
 
     private void OnActivate()
     {
-        if(detail is null || gate is null || picked is null || !gate.CanActivate(detail.Card, detail.From, picked.Skill)) return;
-        gate.Activate(detail.Card, detail.From, picked.Skill);
+        if(picked is not null) activations.Activate(picked.Skill);
     }
 
     // Whether the row's skill can be activated now: only then can its row be picked
-    private bool CanUse(Row row) => row.Pickable && detail is not null && gate is not null && gate.CanActivate(detail.Card, detail.From, row.Skill);
+    private bool CanUse(Row row) => row.Pickable && activations.CanActivate(row.Skill);
 
     // Rows that can be used now take taps (the picked one darker); the others only read. A pick that can't be used any
     // more is dropped. Activate shows while a skill is picked.
@@ -197,19 +193,5 @@ public partial class SkillListPart : VBoxContainer, ICardDetailPart
         activate.Visible = picked is not null;
         activate.Text = picked?.ButtonLabel ?? activateText;
         activate.Disabled = picked is null;
-    }
-
-    private void UseGate(IActivationGate? next)
-    {
-        if(gate.IsSame(next)) return;
-        if(gate is not null) gate.Changed -= Refresh;
-        gate = next;
-        if(gate is not null) gate.Changed += Refresh;
-    }
-
-    public override void _ExitTree()
-    {
-        if(gate is not null) gate.Changed -= Refresh;
-        gate = null;
     }
 }

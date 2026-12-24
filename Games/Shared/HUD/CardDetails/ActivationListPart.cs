@@ -38,30 +38,27 @@ public partial class ActivationListPart : VBoxContainer, ICardDetailPart
     }
 
     readonly List<(Button Button, ISkill Skill)> buttons = [];
-    CardDetail? detail;
-    IActivationGate? gate;
+    readonly DetailActivations activations = new();
 
     public void Show(CardDetail detail)
     {
-        this.detail = detail;
         this.FreeChildren();
         buttons.Clear();
 
         // Read-only (no gate provided, e.g. the deck builder) or one effect in focus: no buttons, the skill text shows it
-        if(detail.IsFocused || ActivationGates.ProvidedTo(this) is not { } provided)
+        activations.Follow(this, detail, Refresh);
+        if(!activations.Available)
         {
-            UseGate(null);
             Visible = false;
             return;
         }
-        UseGate(provided);
         var interpreter = this.DependOn<ISkillTextInterpreter>(SkillKindInterpreter.Instance);
         var withButtons = this.DependOn<ISkillButtons>(SkillButtons.ManuallyActivated);
         foreach(var skill in detail.AllSkills.Where(skill => withButtons.HasButton(skill, detail)))
         {
             // A skill the interpreter writes nothing for still needs its button: it reads its name
             var button = NewButton(interpreter.Describe(skill) is { Length: > 0 } text ? text : SkillKindInterpreter.Instance.Describe(skill));
-            button.Pressed += () => OnPressed(skill);
+            button.Pressed += () => activations.Activate(skill);
             AddChild(button);
             buttons.Add((button, skill));
         }
@@ -69,32 +66,9 @@ public partial class ActivationListPart : VBoxContainer, ICardDetailPart
         Refresh();
     }
 
-    private void OnPressed(ISkill skill)
-    {
-        if(detail is null || gate is null || !gate.CanActivate(detail.Card, detail.From, skill)) return;
-        gate.Activate(detail.Card, detail.From, skill);
-    }
-
     // Enabled exactly while the gate allows it
     private void Refresh()
     {
-        foreach(var (button, skill) in buttons)
-        {
-            button.Disabled = detail is null || gate is null || !gate.CanActivate(detail.Card, detail.From, skill);
-        }
-    }
-
-    private void UseGate(IActivationGate? next)
-    {
-        if(gate.IsSame(next)) return;
-        if(gate is not null) gate.Changed -= Refresh;
-        gate = next;
-        if(gate is not null) gate.Changed += Refresh;
-    }
-
-    public override void _ExitTree()
-    {
-        if(gate is not null) gate.Changed -= Refresh;
-        gate = null;
+        foreach(var (button, skill) in buttons) button.Disabled = !activations.CanActivate(skill);
     }
 }

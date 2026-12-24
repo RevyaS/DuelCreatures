@@ -25,11 +25,10 @@ public sealed record InputViews(FieldSelectView FieldSelect, CardSelectView Card
         return screens;
     }
 
-    /// <summary>Gives the field selection screen (and a card selection layout with a %FieldFocus) the board it enlarges (once the game is shown).</summary>
+    /// <summary>Gives the field selection screen the board it enlarges (once the game is shown).</summary>
     public void Attach(InputBoard input, ArcDriver driver, Control boardRoot)
     {
         FieldSelect.Attach(input, driver, boardRoot);
-        CardSelect.Attach(boardRoot);
     }
 
     /// <summary>Makes every ResolvingSkillDetails under <paramref name="owner"/> (the pinned one, the screens' banners) show <paramref name="skills"/>.</summary>

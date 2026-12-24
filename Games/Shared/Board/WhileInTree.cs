@@ -19,7 +19,8 @@ public sealed class WhileInTree
         node.TreeExiting += End;
     }
 
-    private void End()
+    /// <summary>Ends what it follows now, if anything.</summary>
+    public void End()
     {
         if(owner is not null) owner.TreeExiting -= End;
         owner = null;
