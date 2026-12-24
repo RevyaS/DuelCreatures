@@ -4,7 +4,6 @@ using System.Linq;
 using System.Reflection;
 using ArC.CardGames;
 using ArC.CardGames.Components;
-using ArC.CardGames.Predefined.Common;
 using Godot;
 
 /// <summary>A view matched to a zone by name that isn't a zone view (IZoneView), so nothing would show the zone.</summary>

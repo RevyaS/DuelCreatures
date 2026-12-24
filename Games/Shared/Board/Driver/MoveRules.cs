@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using ArC.CardGames.Components;
-using ArC.CardGames.Predefined.Common;
 
 /// <summary>
 /// How a game's moves look and sound, by their reason (and the zones they go between): the animation, the sound once the

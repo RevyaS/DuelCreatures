@@ -6,7 +6,6 @@ using ArC.CardGames;
 using ArC.CardGames.Setup;
 using ArC.CardGames.Actions;
 using ArC.CardGames.Components;
-using ArC.CardGames.Predefined.Common;
 using ArC.CardGames.Vanguard;
 
 /// <summary>

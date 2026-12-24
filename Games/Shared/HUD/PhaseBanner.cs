@@ -1,6 +1,6 @@
 using System.Threading.Tasks;
 using ArC.CardGames;
-using ArC.CardGames.Predefined.Common;
+using ArC.CardGames.Components;
 using ArC.CardGames.Rules;
 using Godot;
 

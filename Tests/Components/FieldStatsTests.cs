@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using ArC.CardGames.Bots;
 using ArC.CardGames.Components;
 using ArC.CardGames.Hololive;
 using ArC.CardGames.Hololive.Bots;

@@ -3,7 +3,7 @@ using ArC.CardGames;
 using ArC.CardGames.Components;
 using ArC.CardGames.YuGiOh;
 using Godot;
-using HandSpace = ArC.CardGames.Predefined.Common.Hand;
+using HandSpace = ArC.CardGames.Components.Hand;
 
 /// <summary>
 /// YuGiOh's card tags (YuGiOhCardTags.tres): one per place a card offered to pick can be in. <see cref="For"/> finds the

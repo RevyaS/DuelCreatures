@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
-using ArC.CardGames.Predefined.Common;
+using ArC.CardGames.Components;
 using ArC.CardGames.Hololive;
 using ArC.CardGames.Rules;
 using ArC.Common.Attributes;

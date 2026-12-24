@@ -1,5 +1,4 @@
 using ArC.CardGames.Components;
-using ArC.CardGames.Predefined.Common;
 using GdUnit4;
 using static ComponentTestBase;
 
@@ -14,7 +13,7 @@ public sealed class MoveRulesTests
     static readonly CardMove Special = new(nameof(Special));
 
     readonly Hand hand = new();
-    readonly Deck deck = new([], null!, null!, null!);
+    readonly Deck deck = new([]);
     readonly TestZone zone = new();
 
     // Deck to hand is a draw, whatever the reason

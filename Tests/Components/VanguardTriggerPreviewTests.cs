@@ -4,7 +4,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using ArC.CardGames;
 using ArC.CardGames.Actions;
-using ArC.CardGames.Bots;
 using ArC.CardGames.Debugging;
 using ArC.CardGames.Rules;
 using ArC.CardGames.Vanguard;

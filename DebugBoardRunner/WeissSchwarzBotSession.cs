@@ -1,4 +1,3 @@
-using ArC.CardGames.Bots;
 using ArC.CardGames.Setup;
 using ArC.CardGames.WeissSchwarz;
 using ArC.CardGames.WeissSchwarz.Bots;

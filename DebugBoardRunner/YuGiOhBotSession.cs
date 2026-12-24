@@ -1,4 +1,3 @@
-using ArC.CardGames.Bots;
 using ArC.CardGames.Setup;
 using ArC.CardGames.YuGiOh;
 using ArC.CardGames.YuGiOh.Bots;

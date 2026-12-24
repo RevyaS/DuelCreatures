@@ -2,7 +2,6 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using ArC.CardGames;
-using ArC.CardGames.Bots;
 using ArC.CardGames.Components;
 using ArC.CardGames.Debugging;
 using ArC.CardGames.Rules;

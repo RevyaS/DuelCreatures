@@ -1,4 +1,3 @@
-using ArC.CardGames.Bots;
 using ArC.CardGames.Hololive;
 using ArC.CardGames.Hololive.Bots;
 using ArC.CardGames.Setup;

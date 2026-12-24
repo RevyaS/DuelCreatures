@@ -1,6 +1,5 @@
 using ArC.CardGames;
 using ArC.CardGames.Flow;
-using ArC.CardGames.Predefined.Common;
 using ArC.CardGames.Rules;
 using ArC.CardGames.Skills;
 using ArC.CardGames.Stats;

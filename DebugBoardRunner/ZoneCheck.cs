@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using ArC.CardGames;
-using ArC.CardGames.Bots;
 using ArC.CardGames.Components;
 using ArC.CardGames.Rules;
 using ArC.CardGames.Setup;
@@ -97,7 +96,7 @@ public partial class ZoneCheck : Control
             () => Expect(Hand.Displayed.Count == 8 && Deck.CountValue == 2, "8 in hand, 2 in the deck"));
 
         var monster = area.Hand.Cards.OfType<YuGiOhNormalMonsterCard>().First();
-        await Step("Summon into the CardBox", () => area.SummonCard(monster, area.Hand, area.MonsterZone1, new ZoneCheckSummon()),
+        await Step("Summon into the CardBox", () => area.Move<YuGiOhMonsterCard>(monster, area.Hand, area.MonsterZone1, new ZoneCheckSummon()),
             () => Expect(Shows(MonsterZone1, monster) && Hand.Displayed.Count == 7, "the monster is in the box, 7 in hand"));
 
         await Step("Turn it sideways (Defense Position)", () => area.Turn(area.MonsterZone1, orientation: Orientation.HORIZONTAL),

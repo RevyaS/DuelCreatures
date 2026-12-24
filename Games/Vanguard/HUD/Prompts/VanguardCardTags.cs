@@ -2,8 +2,8 @@ using System;
 using ArC.CardGames;
 using ArC.CardGames.Components;
 using Godot;
-using DeckSpace = ArC.CardGames.Predefined.Common.Deck;
-using HandSpace = ArC.CardGames.Predefined.Common.Hand;
+using DeckSpace = ArC.CardGames.Components.Deck;
+using HandSpace = ArC.CardGames.Components.Hand;
 using VanguardZones = ArC.CardGames.Vanguard;
 
 /// <summary>

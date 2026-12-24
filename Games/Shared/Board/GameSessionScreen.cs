@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using ArC.CardGames.Bots;
 using ArC.CardGames.Components;
 using ArC.CardGames.Rules;
 using ArC.CardGames.Setup;

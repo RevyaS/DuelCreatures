@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using ArC.CardGames.Actions;
-using ArC.CardGames.Bots;
 using ArC.CardGames.Vanguard;
 using ArC.CardGames.Vanguard.Bots;
 using GdUnit4;
