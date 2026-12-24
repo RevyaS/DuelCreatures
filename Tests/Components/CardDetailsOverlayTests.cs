@@ -27,9 +27,8 @@ public sealed class CardDetailsOverlayTests : ComponentTestBase
     // Two face-up cards on the board, looked at with overlay
     private async Task<(ZoneView View, List<CardBase> Cards)> Board(CardDetailsOverlay overlay)
     {
-        var zone = new TestZone();
         var cards = NewCards(2);
-        foreach(var card in cards) zone.AddCard(card);
+        var zone = TestBoard.ZoneOf([ ..cards ]);
         var view = await Put<ZoneView>("res://Games/Shared/Board/Zones/ZoneView.tscn", 400, _ => {});
         var driver = new ArcDriver(new EventBus(), new Presenter(), new SfxBus());
         driver.Bind(view, zone, BoardSide.Player);

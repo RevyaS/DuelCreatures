@@ -6,6 +6,8 @@ public partial class HololiveBoardView : BoardView<HololiveGameSession, Hololive
 {
     MemberStates? memberStates;
 
+    protected override GamePresentation Presentation { get; } = new HololivePresentation();
+
     protected override TwoPlayerBoard<HololivePlayArea> BoardOf(HololiveGameSession session) => session.Game.Board;
 
     // Cheer cards are face down only in the cheer deck and in life

@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" uid="uid://28bdt7fllktt" path="res://Games/Shared/Board/Zones/CardSlot.cs" id="1_box"]
 [ext_resource type="Script" uid="uid://d0xdsvmtayatq" path="res://Games/Shared/Components/CardRotationContainer.cs" id="2_rotation"]
 [ext_resource type="PackedScene" uid="uid://b3rw6rjka7eon" path="res://Games/Shared/Cards/Card.tscn" id="3_card"]
+[ext_resource type="PackedScene" path="res://Games/Shared/Cards/CardStatsOverlay.tscn" id="stats"]
 
 [node name="CardBox" type="PanelContainer"]
 script = ExtResource("1_box")
@@ -28,3 +29,7 @@ metadata/_custom_type_script = "uid://d0xdsvmtayatq"
 [node name="Card" parent="MarginContainer/Container" instance=ExtResource("3_card")]
 layout_mode = 1
 scale = Vector2(0.225, 0.225)
+
+[node name="Stats" parent="." instance=ExtResource("stats")]
+unique_name_in_owner = true
+layout_mode = 2

@@ -6,7 +6,7 @@ using Godot;
 /// <summary>
 /// A Vanguard card: its power and critical (%PowerLabel, %CriticalLabel), or in <see cref="GuardMode"/> its shield
 /// (%GuardLabel) instead, in the scene's face texts; its grade and trigger as icons. Power, critical and guard start as
-/// printed and are changed by the board (a unit's power with every effect on it, a guardian's shield with boosts).
+/// printed and can be changed (a guardian's shield with boosts); a unit in play has them on its circle instead.
 /// </summary>
 [Tool]
 public partial class VanguardCardComponent : Card
@@ -16,11 +16,11 @@ public partial class VanguardCardComponent : Card
     TextureRect TriggerRect = null!, GradeRect = null!;
     public override VanguardCard CurrentCard => (VanguardCard)base.CurrentCard;
 
-    // The power/critical panel, e.g. to pulse it when they change
-    public Control StatsPanel => PowerPanel;
-
     private const string GradeTexturePath = "res://Assets/Vanguard/Grades/";
     private const string TriggerTexturePath = "res://Assets/Vanguard/Triggers/";
+
+    /// <summary>The icon of a grade (res:// path).</summary>
+    public static string GradeIcon(int grade) => $"{GradeTexturePath}fight@grade_icon_0{grade}.png";
 
     private VanguardTrigger Trigger { get; set; } = VanguardTrigger.NONE;
 
@@ -65,10 +65,10 @@ public partial class VanguardCardComponent : Card
     protected override void RenderCore()
     {
         base.RenderCore();
-        GradePanel.Visible = IsFront;
-        GradeRect.Texture = ResourceLoader.Load<Texture2D>(GradeTexturePath + $"fight@grade_icon_0{Grade}.png");
+        GradePanel.Visible = IsFront && ShowsStats;
+        GradeRect.Texture = ResourceLoader.Load<Texture2D>(GradeIcon(Grade));
 
-        TriggerPanel.Visible = IsFront && Trigger != VanguardTrigger.NONE;
+        TriggerPanel.Visible = IsFront && ShowsStats && Trigger != VanguardTrigger.NONE;
         if(TriggerPanel.Visible) TriggerRect.Texture = ResourceLoader.Load<Texture2D>(TriggerTexturePath + Trigger switch
         {
             VanguardTrigger.DRAW => "Draw.png",

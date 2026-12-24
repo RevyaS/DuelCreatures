@@ -6,7 +6,7 @@ using Godot;
 /// </summary>
 [GlobalClass]
 [Tool]
-public partial class DamageBadge : Control, ICardFacePart
+public partial class DamageBadge : Control, ICardFacePart, IStatBadge
 {
     /// <summary>How far above the badge the counter starts falling, in the card's pixels.</summary>
     [Export] public float DropHeight { get; set; } = 440;

@@ -36,11 +36,13 @@ public sealed class CardArtIndexTests
         try
         {
             image.SavePng($"{Root}/Nikke/Yellow/Privaty.png");
+            // Godot lists an image of the project by the .import file it makes next to it
+            using(FileAccess.Open($"{Root}/Nikke/Yellow/Privaty.png.import", FileAccess.ModeFlags.Write)) { }
             Same($"{Root}/Nikke/Yellow/Privaty.png", CardArtIndex.Of(Root).Find("Privaty"), "an image two folders down");
         }
         finally
         {
-            foreach(var path in new[] { "/Nikke/Yellow/Privaty.png", "/Nikke/Yellow", "/Nikke", "" }) DirAccess.RemoveAbsolute(Root + path);
+            foreach(var path in new[] { "/Nikke/Yellow/Privaty.png.import", "/Nikke/Yellow/Privaty.png", "/Nikke/Yellow", "/Nikke", "" }) DirAccess.RemoveAbsolute(Root + path);
         }
     }
 }

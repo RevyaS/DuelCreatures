@@ -5,7 +5,7 @@ using Godot;
 
 // The Vanguard board (see BoardView): %Player1Area and %Player2Area are VanguardPlayAreaView scenes holding one zone
 // node per VanguardPlayArea zone, %GuardZone (the guardian circle) is shared. Its components (zone extensions like
-// UnitStats, and session components like the phase label and VanguardBattleLines) find the session, the board's
+// GuardianShields, and session components like the phase label and VanguardBattleLines) find the session, the board's
 // presentation and the driver through it.
 public partial class VanguardBoardView : BoardView<VanguardGameSession, VanguardPlayArea>, IProvide<VanguardGameSession>
 {

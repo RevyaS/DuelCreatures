@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using ArC.CardGames.Components;
 using DuelCreatures.Data;
 using Godot;
@@ -21,6 +22,8 @@ public sealed class StandIn : IDisposable
     {
         // The copy first: if it can't be made, nothing is hidden
         Copy = flights.CreateCopy(card, at, faceUp, sleeve);
+        // Looks like the card it stands for, whose stats may be on its slot
+        if(hides.OfType<Card>().FirstOrDefault() is { } shown) Copy.ShowsStats = shown.ShowsStats;
         hidden = hides;
         SetHidden(true);
     }

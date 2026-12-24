@@ -55,6 +55,16 @@ public sealed class YuGiOhPresentation : GamePresentation
     public Transition NegatedGreyOut { get; init; } = new(0.12f, Easing.EaseOut);
     public Transition NegatedFade { get; init; } = new(0.25f, Easing.EaseIn);
 
+    public override IReadOnlyList<FieldStat> FieldStats { get; } =
+    [
+        FieldStat.Of(YuGiOhStats.Level, "★").At(StatPlace.TopRight),
+        FieldStat.Of(YuGiOhStats.Rank, "☆").At(StatPlace.TopRight),
+        FieldStat.Of(YuGiOhStats.Attack),
+        // A Link Monster has no DEF
+        FieldStat.Of(YuGiOhStats.Defense).Where(card => card is not YuGiOhLinkMonsterCard),
+        FieldStat.Of(YuGiOhStats.LinkRating, "LINK-").At(StatPlace.BottomRight, overflow: 0.5f),
+    ];
+
     public override IReadOnlyDictionary<CardMove, Transition> Moves { get; } = new Dictionary<CardMove, Transition>
     {
         // To its place over the zone, turning face up (then it rises: Rise)

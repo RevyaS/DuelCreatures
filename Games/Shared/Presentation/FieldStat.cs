@@ -1,0 +1,66 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using ArC.CardGames.Components;
+using ArC.CardGames.Stats;
+
+/// <summary>Where a stat shows on the slot of a card in play (<see cref="CardStatsOverlay"/>), as seen on the screen.</summary>
+public enum StatPlace { Footer, TopLeft, TopRight, CenterRight, BottomRight }
+
+/// <summary>What a slot shows of one stat of its card in play (<see cref="CardStatsOverlay"/>).</summary>
+public abstract record StatReading
+{
+    public StatPlace Place { get; init; } = StatPlace.Footer;
+
+    /// <summary>How much of it sticks out of the slot, as a ratio of its size: 0 inside, 0.5 its middle on the slot's edge. Not for the footer.</summary>
+    public float Overflow { get; init; }
+
+    /// <summary>A number with every effect on it, coloured when it isn't the <paramref name="Printed"/> one.</summary>
+    public sealed record Number(int Value, int Printed, string Prefix = "") : StatReading;
+
+    /// <summary>Something printed that effects don't change.</summary>
+    public sealed record Text(string Value) : StatReading;
+
+    /// <summary>A picture (res:// path), e.g. a grade.</summary>
+    public sealed record Icon(string Path) : StatReading;
+
+    /// <summary>How many there are of what a picture (res:// path) shows, e.g. cheers of a colour.</summary>
+    public sealed record Count(string Path, int Value) : StatReading;
+
+    /// <summary>A number a scene of its own shows (res:// path, its root an <see cref="IStatBadge"/>), sized as on a card.</summary>
+    public sealed record Badge(string Scene, int Value) : StatReading;
+}
+
+/// <summary>A badge with an animation of its own for a change (e.g. damage dropping onto it).</summary>
+public interface IStatBadge
+{
+    /// <summary>Shows <paramref name="value"/>; with <paramref name="animate"/>, changing to it from the last one.</summary>
+    void Show(int value, bool animate);
+}
+
+/// <summary>
+/// One stat a game shows on the slots of its cards in play, in the order listed (GamePresentation.FieldStats).
+/// <see cref="Read"/> gives what to show for a card: nothing when that card has no such stat (e.g. a Link Monster's DEF).
+/// </summary>
+public sealed record FieldStat(Func<CardInPlay, IEnumerable<StatReading>> Read)
+{
+    /// <summary>One of ArC's stats, with every effect on it.</summary>
+    public static FieldStat Of(Stat<int> stat, string prefix = "") => new(card => card.Stats.Has(stat)
+        ? [ new StatReading.Number(StatService.ValueOf(card, stat), card.Stats.Printed(stat), prefix) ]
+        : []);
+
+    /// <summary>A text the card prints; null: it has none.</summary>
+    public static FieldStat Text(Func<CardBase, string?> text) => new(card => text(card.Card) is { } value ? [ new StatReading.Text(value) ] : []);
+
+    /// <summary>A picture for the card (res:// path); null: it has none.</summary>
+    public static FieldStat Icon(Func<CardBase, string?> path) => new(card => path(card.Card) is { } found ? [ new StatReading.Icon(found) ] : []);
+
+    /// <summary>One of ArC's stats, shown by a badge scene.</summary>
+    public static FieldStat Badge(Stat<int> stat, string scene) => new(card => card.Stats.Has(stat) ? [ new StatReading.Badge(scene, StatService.ValueOf(card, stat)) ] : []);
+
+    /// <summary>The same stat at <paramref name="place"/> instead of in the footer, sticking out by <paramref name="overflow"/> (<see cref="StatReading.Overflow"/>).</summary>
+    public FieldStat At(StatPlace place, float overflow = 0) => new(card => Read(card).Select(stat => stat with { Place = place, Overflow = overflow }));
+
+    /// <summary>The same stat, only on the cards <paramref name="shows"/> accepts.</summary>
+    public FieldStat Where(Func<CardBase, bool> shows) => new(card => shows(card.Card) ? Read(card) : []);
+}

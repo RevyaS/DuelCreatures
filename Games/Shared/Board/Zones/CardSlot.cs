@@ -1,5 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
+using ArC.CardGames;
 using ArC.CardGames.Components;
 using Godot;
 using Orientation = ArC.CardGames.Components.Orientation;
@@ -7,7 +10,8 @@ using Orientation = ArC.CardGames.Components.Orientation;
 /// <summary>
 /// An ArC zone of one card. It only changes through the zone: ArcDriver binds it and passes on its changes. A prompt
 /// shows a card that isn't there yet with <see cref="Preview"/>. Two scenes: CardSlot is shaped like a card (a trigger
-/// zone, a spell &amp; trap zone), CardBox is a square a card can also lie sideways in (<see cref="AllowsSideways"/>).
+/// zone, a spell &amp; trap zone), CardBox is a square a card can also lie sideways in (<see cref="AllowsSideways"/>), with its
+/// card's stats over it (%Stats, a <see cref="CardStatsOverlay"/>; any slot's scene may have one).
 /// </summary>
 [Tool]
 public partial class CardSlot : CardArea, IShowsSeveralZones, IBindable<ISingleSpace>
@@ -140,6 +144,30 @@ public partial class CardSlot : CardArea, IShowsSeveralZones, IBindable<ISingleS
         lifting.TweenProperty(face, "scale", Vector2.One * (lifted ? LiftScale : 1f), LiftTime);
     }
 
+    CardStatsOverlay? Stats => GetNodeOrNull<CardStatsOverlay>($"%{nameof(Stats)}");
+
+    // For when its card comes back after a preview stood in for it
+    (CardBase Card, IReadOnlyList<StatReading> Stats)? lastStats;
+
+    /// <summary>Whether its scene shows its card's stats beside the card.</summary>
+    public bool ShowsStats => Stats is not null;
+
+    /// <summary>
+    /// Shows <paramref name="card"/>'s stats on the slot instead of on it, while it's face up; until then the card has its own.
+    /// Nothing when the card isn't here any more, or the slot shows none.
+    /// </summary>
+    public Task ShowStats(CardBase card, IReadOnlyList<StatReading> stats, PresentationContext? presentation)
+    {
+        if(Stats is not { } overlay || stats.Count == 0) return Task.CompletedTask;
+        lastStats = (card, stats);
+        if(FindCardNode(card) is not { } node) return Task.CompletedTask;
+        // A new card's stats show at once: they aren't the last card's changing
+        if(node.ShowsStats) overlay.Clear();
+        node.ShowsStats = false;
+        overlay.Visible = node.IsFront;
+        return overlay.Show(stats, presentation);
+    }
+
     public void SetPickNumber(int? number)
         => ZoneInput.ShowPickNumber(this, ref pickNumber, number);
 
@@ -270,6 +298,7 @@ public partial class CardSlot : CardArea, IShowsSeveralZones, IBindable<ISingleS
         if(snapshot.Top is not { } top)
         {
             ClearCard();
+            Stats?.Clear();
             return;
         }
         if(FindCardNode(top.Card) is { } node)
@@ -279,7 +308,10 @@ public partial class CardSlot : CardArea, IShowsSeveralZones, IBindable<ISingleS
         else
         {
             AddCard(ZonePresentation.CreateNode(top));
+            Stats?.Clear();
+            if(lastStats is { } last && last.Card.IsSame(top.Card)) _ = ShowStats(last.Card, last.Stats, null);
         }
+        if(Stats is { } overlay) overlay.Visible = top.IsFaceUp;
         Container.ChangeOrientation(snapshot.Orientation ?? Orientation.VERTICAL);
         OutlineCard();
     }

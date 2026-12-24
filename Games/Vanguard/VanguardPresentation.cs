@@ -25,6 +25,13 @@ public sealed class VanguardPresentation : GamePresentation
     public BoardSide GuardReveal { get; init; } = BoardSide.Opponent;
     public float GuardRevealHold { get; init; } = 0.8f;
 
+    public override IReadOnlyList<FieldStat> FieldStats { get; } =
+    [
+        FieldStat.Icon(card => card is VanguardCard unit ? VanguardCardComponent.GradeIcon(unit.Grade) : null).At(StatPlace.TopLeft, overflow: 0.5f),
+        FieldStat.Of(VanguardStats.Power),
+        FieldStat.Of(VanguardStats.Critical),
+    ];
+
     public override IReadOnlyDictionary<CardMove, Transition> Moves { get; } = new Dictionary<CardMove, Transition>
     {
         [VanguardMoves.DeckToTriggerZone] = new(0.30f, Easing.EaseOut),

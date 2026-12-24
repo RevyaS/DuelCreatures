@@ -17,6 +17,13 @@ public sealed class WeissSchwarzPresentation : GamePresentation
     public float TriggerRevealHold { get; init; } = 0.4f;
     public BoardSide TriggerReveal { get; init; } = BoardSide.Both;
 
+    public override IReadOnlyList<FieldStat> FieldStats { get; } =
+    [
+        FieldStat.Text(card => (card as WeissSchwarzCharacterCard)?.Level is { } level ? $"{level}" : null).At(StatPlace.TopLeft),
+        FieldStat.Of(WeissSchwarzStats.Power),
+        FieldStat.Of(WeissSchwarzStats.Soul),
+    ];
+
     public override IReadOnlyDictionary<CardMove, Transition> Moves { get; } = new Dictionary<CardMove, Transition>
     {
         [WeissSchwarzMoves.DeckToCheckZone]       = new(0.30f, Easing.EaseOut),

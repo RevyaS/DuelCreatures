@@ -1,0 +1,72 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Games/Shared/Cards/CardStatsOverlay.cs" id="1_stats"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_back"]
+bg_color = Color(0, 0, 0, 0.6)
+
+[node name="CardStatsOverlay" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("1_stats")
+
+[node name="Turned" type="Control" parent="."]
+unique_name_in_owner = true
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Footer" type="PanelContainer" parent="Turned"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_back")
+
+[node name="Box" type="HBoxContainer" parent="Turned/Footer"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="TopLeft" type="PanelContainer" parent="Turned"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_back")
+
+[node name="Box" type="HBoxContainer" parent="Turned/TopLeft"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="TopRight" type="PanelContainer" parent="Turned"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_back")
+
+[node name="Box" type="HBoxContainer" parent="Turned/TopRight"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="CenterRight" type="PanelContainer" parent="Turned"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_back")
+
+[node name="Box" type="HBoxContainer" parent="Turned/CenterRight"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="BottomRight" type="PanelContainer" parent="Turned"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_back")
+
+[node name="Box" type="HBoxContainer" parent="Turned/BottomRight"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1

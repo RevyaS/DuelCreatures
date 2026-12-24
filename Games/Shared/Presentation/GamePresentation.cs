@@ -22,6 +22,9 @@ public abstract class GamePresentation
     /// <summary>Cues that come in bursts (draws, several power ups at once): how close together each may play.</summary>
     public virtual IReadOnlyDictionary<SfxCue, SfxSpacing> SfxSpacings { get; } = new Dictionary<SfxCue, SfxSpacing>();
 
+    /// <summary>What the slot of a card in play shows (<see cref="CardStatsOverlay"/>): in its footer, left to right, or at a corner (FieldStat.At); none: cards keep their stats on them.</summary>
+    public virtual IReadOnlyList<FieldStat> FieldStats { get; } = [];
+
     /// <summary>The sound of each HUD button as the player presses it; buttons left out are silent.</summary>
     public virtual IReadOnlyDictionary<BoardButton, SfxCue> ButtonSounds { get; } = new Dictionary<BoardButton, SfxCue>();
 

@@ -24,6 +24,7 @@ public abstract partial class BoardView<TSession, TPlayArea> : Control, IProvide
     PresentationContext? presentation;
     ArcDriver? driver;
     BoardSounds? sounds;
+    CardStatsInPlay? cardStats;
 
     PresentationContext IProvide<PresentationContext>.Value() => presentation ?? throw NotShown<PresentationContext>();
     ArcDriver IProvide<ArcDriver>.Value() => driver ?? throw NotShown<ArcDriver>();
@@ -41,7 +42,11 @@ public abstract partial class BoardView<TSession, TPlayArea> : Control, IProvide
         GetNode<SfxPlayer>("%SfxPlayer").Listen(Sfx);
     }
 
-    public override void _ExitTree() => sounds?.Dispose();
+    public override void _ExitTree()
+    {
+        cardStats?.Dispose();
+        sounds?.Dispose();
+    }
 
     /// <summary>The play areas of <paramref name="session"/>'s game: player 1's, the human's, and player 2's.</summary>
     public (TPlayArea Player, TPlayArea Opponent) AreasOf(TSession session)
@@ -101,6 +106,7 @@ public abstract partial class BoardView<TSession, TPlayArea> : Control, IProvide
         Sounds(sounds, session);
         driver.UseSleeves(sleeves, new[] { board.Player1Area, board.Player2Area }.SelectMany(SecondDeckZones));
         driver.Start();
+        if(Presentation.FieldStats.Count > 0) cardStats = new CardStatsInPlay(session.EventBus, driver, Presentation.FieldStats);
         return driver;
     }
 }

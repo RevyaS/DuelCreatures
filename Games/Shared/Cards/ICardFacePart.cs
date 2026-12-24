@@ -5,6 +5,9 @@
 /// </summary>
 public interface ICardFacePart
 {
+    /// <summary>Whether it goes when the card's stats are shown beside it instead (<see cref="Card.ShowsStats"/>).</summary>
+    bool IsStat => true;
+
     /// <summary>The card turned face up or down: the part shows only face up.</summary>
     void FaceUp(bool faceUp);
 }

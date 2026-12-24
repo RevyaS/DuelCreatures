@@ -28,12 +28,7 @@ public sealed class ZoneViewTests : ComponentTestBase
 
     private static CardLine Line(ZoneView view) => view.GetNode<CardLine>("%Cards");
 
-    private static TestZone Zone(IEnumerable<CardBase> cards)
-    {
-        var zone = new TestZone();
-        foreach(var card in cards) zone.AddCard(card);
-        return zone;
-    }
+    private static TestZone Zone(IEnumerable<CardBase> cards) => TestBoard.ZoneOf([ ..cards ]);
 
     private static ZoneSnapshot Of(params CardBase[] cards) => new(cards.Select(card => new CardSnapshot(card, Facing.UP)).ToList(), null);
 
@@ -47,7 +42,7 @@ public sealed class ZoneViewTests : ComponentTestBase
     public async Task BindingShowsTheZone()
     {
         var cards = NewCards(3);
-        await FaceDown(cards[1]);
+        FaceDown(cards[1]);
         var zone = Zone(cards);
         var view = await View(zone);
         Check(zone.IsSame(view.Space), "Space isn't the zone");
@@ -171,7 +166,7 @@ public sealed class ZoneViewTests : ComponentTestBase
     public async Task Previews()
     {
         var c = NewCards(3);
-        await FaceDown(c[2]);
+        FaceDown(c[2]);
         var zone = Zone([ c[0] ]);
         var view = await View(zone);
         view.Preview([ c[1], c[2] ]);

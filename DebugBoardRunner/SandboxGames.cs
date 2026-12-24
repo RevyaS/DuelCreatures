@@ -112,8 +112,19 @@ public static class SandboxGames
             Effect(nameof(PresentationConfig.StatChangePulse), async stage =>
             {
                 var card = await stage.PutOne(StageZone.Zone);
-                var node = (VanguardCardComponent)stage.View(StageZone.Zone).FindCardNode(card)!;
-                await UnitStats.Show(node, node.Power + 5000, node.Critical + 1, stage.Context);
+                var unit = (ArC.CardGames.Vanguard.VanguardCard)card;
+                var slot = (CardSlot)stage.View(StageZone.Zone);
+                // As printed, raised, then lowered
+                foreach(var (power, critical) in new[] { (0, 0), (5000, 1), (-3000, 0) })
+                {
+                    await slot.ShowStats(card,
+                    [
+                        new StatReading.Icon(VanguardCardComponent.GradeIcon(unit.Grade)) { Place = StatPlace.TopLeft, Overflow = 0.5f },
+                        new StatReading.Number(unit.Power + power, unit.Power),
+                        new StatReading.Number(unit.Critical + critical, unit.Critical),
+                    ], stage.Context);
+                    await stage.Hold();
+                }
             }),
             Effect("Attack with a boost", async stage =>
             {
@@ -130,7 +141,7 @@ public static class SandboxGames
         ],
     };
 
-    private static SandboxGame Hololive() => new("Hololive", new DefaultPresentation(),
+    private static SandboxGame Hololive() => new("Hololive", new HololivePresentation(),
         () => TokinoSoraDeckBot.TokinoSoraDeck.MainDeck.GetCards().OfType<HololiveMemberCard>().ToList<CardBase>())
     {
         Effects =

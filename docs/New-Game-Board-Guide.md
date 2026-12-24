@@ -244,13 +244,17 @@ These are scripts placed in the scenes. Binding finds them; nothing wires them b
 
 | Kind | Where | Implements | Example |
 |------|-------|-----------|---------|
-| Zone extension | Child of a zone view | `IBindable<TZone>` | `UnitStats` (power/critical), `GuardianShields` |
+| Zone extension | Child of a zone view | `IBindable<TZone>` | `GuardianShields` |
 | Play area component | Anywhere in the play area scene | `IBindable<TPlayArea>` | `LifePoints` (see "Placing things in a play area") |
 | Session component | Anywhere under the board or HUD | `IBindable<GameSession>` or `IBindable<MySession>` | `PhaseLabel`, `TurnLabel`, `BattleLines` |
 
 - Values with no event of their own (stats with continuous effects, life points) use `SettledReading.Of(eventBus,
   presentation, read, show)`: it reads each time the game settles and shows in step with the animations. Say only what to
   read and how to show it, and dispose it in `_ExitTree`. A plain number can go on a `CountingLabel` (`CountTo`).
+- A card's stats in play: list them in your presentation's `FieldStats` (`FieldStat.Of(MyStats.Power)`, also `Text`,
+  `Icon` and `Badge`). They go in the footer, or at a corner with `.At(StatPlace.TopLeft, overflow: 0.5f)`: half of it outside.
+  Every `CardBox`, or any slot scene with a `CardStatsOverlay` named `%Stats`, then shows them instead of the card, upright and
+  coloured when raised or lowered. A face part that must stay on the card (Link arrows) returns false from `IsStat`.
 - Attack lines: put a `BattleLines` on the board, with its `IndicatorScene`. It draws every attack of any game, the player's and
   the opponent's (a bot's too), from ArC's `AttackRequest` until the `Battle` is published, once over; a direct attack points at
   the defender's hand. Derive it only for what your attacks have besides: `SupportersOf` (Vanguard's booster) or `Strike` (YuGiOh's
@@ -434,15 +438,12 @@ Features and fixes to come, in no order yet. Take an item out once it's done; th
 
 ### Features
 
-- **P1. A `CardBox` shows its card's stats in a footer.** A card placed in one loses its own stat icons and labels, and the
-  box shows them, so they read upright however the card lies. A changed stat has another colour: blue when raised, orange
-  when lowered.
 - **P4. A card can lose its icons and labels while it's behind another.** In Vanguard's damage zone only the top card would
   keep its grade. Something a card line offers, off by default: in a hand every card keeps them.
 - **P7. A status bar per player,** as in Vanguard Zero: the opponent's at the top, the player's at the bottom. For Vanguard, in
   order: deck, a button opening the trigger and sentinel counts, Soul Blast count, Counter Blast count, and damage as 6
   parallelograms.
-- **P8. Hololive shows an art's damage with its bonus.** Probably comes with P1.
+- **P8. Hololive shows an art's damage with its bonus.** The card details show the printed damage, and a member in play none.
 - **P9. A table of the effects in play,** opened with a button in every game.
 - **P10. Play area themes.** A "playmat" behind the play area, an image or a plain colour; zones (the deck and damage zone too)
   and other parts can have their own effects, background image or colour.

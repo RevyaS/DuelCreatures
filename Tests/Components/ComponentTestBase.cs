@@ -60,7 +60,7 @@ public abstract class ComponentTestBase
         .ToList();
 
     /// <summary>Turns <paramref name="card"/> face down the way the core allows: by placing it so.</summary>
-    protected static Task FaceDown(CardBase card) => new TestSlot().At(Facing.DOWN).Put(card);
+    protected static void FaceDown(CardBase card) => TestBoard.TurnFaceDown(card);
     #endregion
 
     #region Mouse

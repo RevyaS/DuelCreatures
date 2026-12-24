@@ -18,8 +18,7 @@ public sealed class StackZoneTests : ComponentTestBase
     private Task<StackZone> View(IEnumerable<CardBase> cards, Action<StackZone>? setUp = null)
         => Put<StackZone>("res://Games/Shared/Board/Zones/StackZone.tscn", 0, view =>
         {
-            var zone = new TestZone();
-            foreach(var card in cards) zone.AddCard(card);
+            var zone = TestBoard.ZoneOf([ ..cards ]);
             view.CardScale = CardScale;
             view.ShowCount = true;
             setUp?.Invoke(view);
@@ -90,7 +89,7 @@ public sealed class StackZoneTests : ComponentTestBase
     public async Task AlwaysShowsCards()
     {
         var c = NewCards(1);
-        await FaceDown(c[0]);
+        FaceDown(c[0]);
         var view = await View(c, view => view.SetHidden(true));
         view.AlwaysShowCards = true;
         Check(view.Displayed.Top is { IsFaceUp: true }, "the top card is face down");

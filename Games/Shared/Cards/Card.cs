@@ -17,6 +17,12 @@ public partial class Card : CardBaseComponent
 
     List<ICardFacePart>? faceParts;
 
+    /// <summary>
+    /// Whether its stats are on it (its texts and icons, ICardFacePart.IsStat). Not while the slot it lies in shows
+    /// them.
+    /// </summary>
+    public bool ShowsStats { get; set { field = value; Render(); } } = true;
+
     // Its game's card scene, so a dragged copy shows what the card shows
     public override Card CreateClone() => CardScenes.Create(CurrentCard);
 
@@ -37,7 +43,7 @@ public partial class Card : CardBaseComponent
     {
         base.RenderCore();
         if(card is not null) ShowFace(card);
-        foreach(var part in FaceParts) part.FaceUp(IsFront);
+        foreach(var part in FaceParts) part.FaceUp(IsFront && (ShowsStats || !part.IsStat));
     }
 
     // Found once: the scene doesn't add parts after it's built

@@ -34,6 +34,9 @@ public partial class LinkArrows : Control, ICardFacePart
         Refresh();
     }
 
+    // Stays on the card in play
+    public bool IsStat => false;
+
     public void FaceUp(bool faceUp)
     {
         this.faceUp = faceUp;

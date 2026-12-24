@@ -25,12 +25,8 @@ public sealed class CardSlotTests : ComponentTestBase
         if(zone is not null) view.Ready += () => view.Bind(zone);
     });
 
-    private static TestSlot Zone(CardBase? card = null)
-    {
-        var zone = new TestSlot();
-        if(card is not null) zone.Assign(card);
-        return zone;
-    }
+    private static TestSlot Zone(CardBase? card = null, Orientation orientation = Orientation.VERTICAL)
+        => card is null ? new() : TestBoard.SlotOf(card, orientation);
 
     private static ZoneSnapshot Of(CardBase? card, Orientation orientation = Orientation.VERTICAL, Facing facing = Facing.UP)
         => new(card is null ? [] : [ new(card, facing) ], orientation);
@@ -43,9 +39,8 @@ public sealed class CardSlotTests : ComponentTestBase
     public async Task BindingShowsTheZone()
     {
         var card = NewCards(1)[0];
-        await FaceDown(card);
-        var zone = Zone(card);
-        zone.Orientation = Orientation.HORIZONTAL;
+        FaceDown(card);
+        var zone = Zone(card, Orientation.HORIZONTAL);
         var view = await View(zone, Box);
         Check(zone.IsSame(view.Space), "Space isn't the zone");
         Shows(view, card);
@@ -113,7 +108,7 @@ public sealed class CardSlotTests : ComponentTestBase
     public async Task Previews()
     {
         var c = NewCards(2);
-        await FaceDown(c[1]);
+        FaceDown(c[1]);
         var zone = Zone(c[0]);
         var view = await View(zone);
         view.Preview(c[1]);
@@ -216,6 +211,92 @@ public sealed class CardSlotTests : ComponentTestBase
         Check(mark.Visible && !view.HasNode("Target"), "the arrows don't show, or a block does");
         view.SetTargeted(false);
         Check(!mark.Visible, "the arrows stay");
+    }
+
+    // A box shows its card's stats instead of the card, coloured by how they changed, and not on a slot without a footer
+    [TestCase]
+    public async Task ShowsStatsInTheFooter()
+    {
+        var c = NewCards(2);
+        StatReading[] stats = [ new StatReading.Number(1500, 1000, "ATK "), new StatReading.Number(500, 1000), new StatReading.Number(4, 4) ];
+        var view = await View(Zone(c[0], Orientation.HORIZONTAL), Box);
+        var node = view.FindCardNode(c[0])!;
+        Check(node.ShowsStats, "the card lost its stats before the footer has them");
+
+        await view.ShowStats(c[0], stats, null);
+        await LaidOut();
+        var footer = view.GetNode<CardStatsOverlay>("%Stats");
+        Check(!node.ShowsStats, "the card still shows its stats");
+        var labels = footer.GetNode("%Footer").GetChild(0).GetChildren().Cast<Label>().ToList();
+        Same("ATK 1500 500 4", string.Join(' ', labels.Select(label => label.Text)), "the footer");
+        Same(footer.RaisedColor, labels[0].GetThemeColor("font_color"), "a raised stat's colour");
+        Same(footer.LoweredColor, labels[1].GetThemeColor("font_color"), "a lowered stat's colour");
+        Same(footer.TextColor, labels[2].GetThemeColor("font_color"), "an unchanged stat's colour");
+
+        // Another card previewed over it has its own; the card coming back has the footer again
+        view.Preview(c[1]);
+        Same(0, footer.Shown.Count, "stats in the footer during a preview");
+        Check(view.FindCardNode(c[1])!.ShowsStats, "the previewed card shows no stats");
+        view.Resync();
+        Same(3, footer.Shown.Count, "stats in the footer after the preview");
+
+        view.Apply(new ZoneCardsLeft([ c[0] ], null, Of(null)), null);
+        Same(0, footer.Shown.Count, "stats in the footer of an empty box");
+        Check(!(await View(Zone(c[1]))).ShowsStats, "a card-shaped slot shows stats beside the card");
+    }
+
+    // A corner's stat sticks out of the box as much as it says, and its badge shows its number
+    [TestCase]
+    public async Task PutsStatsAtTheCorners()
+    {
+        var card = NewCards(1)[0];
+        var view = await View(Zone(card), Box);
+        await view.ShowStats(card,
+        [
+            new StatReading.Text("4") { Place = StatPlace.TopRight },
+            new StatReading.Text("2") { Place = StatPlace.BottomRight, Overflow = 0.5f },
+            new StatReading.Badge("res://Games/Hololive/Cards/DamageBadge.tscn", 30) { Place = StatPlace.CenterRight, Overflow = 0.5f },
+        ], null);
+        await LaidOut();
+        var stats = view.GetNode("%Stats");
+        var box = view.GetGlobalRect();
+        var inside = stats.GetNode<Control>("%TopRight").GetGlobalRect();
+        Near(box.End.X, inside.End.X, "the right edge of what's inside");
+        Near(box.Position.Y, inside.Position.Y, "the top edge of what's inside");
+        Near(box.End.X, stats.GetNode<Control>("%BottomRight").GetGlobalRect().GetCenter().X, "the middle of what's at the bottom right");
+        Near(box.End.Y, stats.GetNode<Control>("%BottomRight").GetGlobalRect().GetCenter().Y, "the middle of what's at the bottom right, down");
+        var badge = stats.GetNode<Control>("%CenterRight");
+        Near(box.End.X, badge.GetGlobalRect().GetCenter().X, "the middle of the badge");
+        Near(box.GetCenter().Y, badge.GetGlobalRect().GetCenter().Y, "the middle of the badge, down");
+        Same("30", badge.GetChild(0).GetChild(0).GetChild(0).GetNode<Label>("%Value").Text, "the badge");
+        Check(!stats.GetNode<Control>("%Footer").Visible, "an empty footer shows");
+    }
+
+    // On the far side of the board, the whole slot turned half around, the footer is still upright at the bottom
+    [TestCase]
+    public async Task FooterReadsUprightOnTheFarSide()
+    {
+        var card = NewCards(1)[0];
+        var view = await View(Zone(card), Box);
+        view.PivotOffset = view.Size / 2;
+        view.Rotation = Mathf.Pi;
+        await view.ShowStats(card, [ new StatReading.Number(1, 1) ], null);
+        await LaidOut();
+        var label = view.GetNode("%Stats").GetNode("%Footer").GetChild(0).GetChild<Label>(0);
+        Near(0, Mathf.Sin(label.GetGlobalTransform().Rotation), "the text's turn", within: 0.01f);
+        Check(Mathf.Cos(label.GetGlobalTransform().Rotation) > 0, "the text is upside down");
+        Check((label.GetGlobalTransform() * (label.Size / 2)).Y > (view.GetGlobalTransform() * (view.Size / 2)).Y, "the footer isn't at the bottom");
+    }
+
+    // A face-down card's stats aren't given away
+    [TestCase]
+    public async Task HidesTheFooterFaceDown()
+    {
+        var card = NewCards(1)[0];
+        FaceDown(card);
+        var view = await View(Zone(card), Box);
+        await view.ShowStats(card, [ new StatReading.Number(1, 1) ], null);
+        Check(!view.GetNode<Control>("%Stats").Visible, "the footer shows");
     }
 
     // A unit circle's art shows what it's given, and its icon turns on the far side

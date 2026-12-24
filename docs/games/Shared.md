@@ -5,6 +5,9 @@ What the player can do and what they see, in every game. A game's own file adds 
 - **Reading:** tap a face-up card for its details (unless the tap answers what is asked); tap a pile for its card list.
   With details open, a tap on another card shows that one's at once (it does nothing else on the board); a tap anywhere
   else, or on a card that would answer what is asked, closes them. They slide in from the left as they open.
+- **Stats in play:** around the card, not on it, where cards can lie sideways: they read upright whichever way the card or its
+  side of the board is turned. Blue: above what's printed; orange: below. A face-down card shows none. The ones that keep changing are
+  at the bottom, the others at the corners, where some stick out.
 - **Aiming:** the line and marker show only over a valid target; letting go elsewhere does nothing. Every attack (bots'
   too) stays drawn until the battle ends. Units that can still attack are lifted off the board.
 - **Picking one** skill, trigger, option or chain response: the **swipe-up picker**. Swipe the card up; only **Cancel**

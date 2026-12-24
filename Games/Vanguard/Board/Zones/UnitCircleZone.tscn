@@ -6,7 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://73eh8fb8nl0h" path="res://Assets/Vanguard/Board/fight_field@rgcircle_icon.png" id="8_icon"]
 [ext_resource type="Script" uid="uid://d0xdsvmtayatq" path="res://Games/Shared/Components/CardRotationContainer.cs" id="2_rotation"]
 [ext_resource type="PackedScene" uid="uid://b3rw6rjka7eon" path="res://Games/Shared/Cards/Card.tscn" id="3_card"]
-[ext_resource type="Script" uid="uid://b8i8tjo734bwk" path="res://Games/Vanguard/Board/Zones/UnitStats.cs" id="4_stats"]
+[ext_resource type="PackedScene" path="res://Games/Shared/Cards/CardStatsOverlay.tscn" id="stats"]
 [ext_resource type="Texture2D" uid="uid://5xkkafu44j3" path="res://Assets/Vanguard/Board/UnitCircle/fight@card_effect_arrow.png" id="5_arrow"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_circle"]
@@ -56,8 +56,9 @@ metadata/_custom_type_script = "uid://d0xdsvmtayatq"
 layout_mode = 1
 scale = Vector2(0.225, 0.225)
 
-[node name="Stats" type="Node" parent="."]
-script = ExtResource("4_stats")
+[node name="Stats" parent="." instance=ExtResource("stats")]
+unique_name_in_owner = true
+layout_mode = 2
 
 [node name="TargetMark" type="Control" parent="."]
 unique_name_in_owner = true
