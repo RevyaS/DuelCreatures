@@ -47,7 +47,7 @@ public sealed class ZoneViewTests : ComponentTestBase
     public async Task BindingShowsTheZone()
     {
         var cards = NewCards(3);
-        cards[1].FaceDown();
+        await FaceDown(cards[1]);
         var zone = Zone(cards);
         var view = await View(zone);
         Check(zone.IsSame(view.Space), "Space isn't the zone");
@@ -159,7 +159,7 @@ public sealed class ZoneViewTests : ComponentTestBase
     public async Task Previews()
     {
         var c = NewCards(3);
-        c[2].FaceDown();
+        await FaceDown(c[2]);
         var zone = Zone([ c[0] ]);
         var view = await View(zone);
         view.Preview([ c[1], c[2] ]);

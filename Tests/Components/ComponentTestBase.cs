@@ -58,6 +58,9 @@ public abstract class ComponentTestBase
     protected static List<CardBase> NewCards(int count) => Enumerable.Range(1, count)
         .Select(i => (CardBase)new YuGiOhNormalMonsterCard(4, $"Component Test {i}", YuGiOhAttribute.DARK, [], 1000, 1000, [ MonsterType.EFFECT ]))
         .ToList();
+
+    /// <summary>Turns <paramref name="card"/> face down the way the core allows: by placing it so.</summary>
+    protected static Task FaceDown(CardBase card) => new TestSlot().At(Facing.DOWN).Put(card);
     #endregion
 
     #region Mouse

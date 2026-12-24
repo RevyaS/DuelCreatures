@@ -43,7 +43,7 @@ public sealed class CardSlotTests : ComponentTestBase
     public async Task BindingShowsTheZone()
     {
         var card = NewCards(1)[0];
-        card.FaceDown();
+        await FaceDown(card);
         var zone = Zone(card);
         zone.Orientation = Orientation.HORIZONTAL;
         var view = await View(zone, Box);
@@ -113,7 +113,7 @@ public sealed class CardSlotTests : ComponentTestBase
     public async Task Previews()
     {
         var c = NewCards(2);
-        c[1].FaceDown();
+        await FaceDown(c[1]);
         var zone = Zone(c[0]);
         var view = await View(zone);
         view.Preview(c[1]);
