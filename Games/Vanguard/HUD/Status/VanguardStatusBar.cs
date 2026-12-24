@@ -66,11 +66,7 @@ public partial class VanguardStatusBar : Control, IBindable<VanguardPlayArea>
     private void Render()
     {
         if(!IsNodeReady()) return;
-        if((Opponent ? OpponentBox : PlayerBox) is { } box)
-        {
-            foreach(var panel in GetNode("%Parts").Descendants<PanelContainer>()) panel.AddThemeStyleboxOverride("panel", box);
-            foreach(var state in new[] { "normal", "hover", "pressed", "focus" }) GetNode<Button>("%SeenButton").AddThemeStyleboxOverride(state, box);
-        }
+        if((Opponent ? OpponentBox : PlayerBox) is { } box) StatusBoxes.Dress(GetNode("%Parts"), box);
         var gauge = GetNode<DamageGauge>("%Damage");
         gauge.Mirrored = Opponent;
         if(Engine.IsEditorHint()) gauge.Damage = SampleDamage;

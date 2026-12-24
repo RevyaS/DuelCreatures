@@ -11,36 +11,8 @@
 [ext_resource type="Texture2D" path="res://Assets/Vanguard/Triggers/Stand.png" id="t2"]
 [ext_resource type="Texture2D" path="res://Assets/Vanguard/Triggers/Heal.png" id="t3"]
 [ext_resource type="Texture2D" path="res://Assets/Vanguard/Textures/fightcutin@sentinel.png" id="t4"]
-
-[sub_resource type="StyleBoxFlat" id="player"]
-content_margin_left = 26.0
-content_margin_top = 4.0
-content_margin_right = 26.0
-content_margin_bottom = 4.0
-bg_color = Color(0.02, 0.2, 0.32, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 1, 1, 1)
-skew = Vector2(0.4, 0)
-shadow_color = Color(0.15, 0.55, 1, 0.7)
-shadow_size = 5
-
-[sub_resource type="StyleBoxFlat" id="opponent"]
-content_margin_left = 26.0
-content_margin_top = 4.0
-content_margin_right = 26.0
-content_margin_bottom = 4.0
-bg_color = Color(0.42, 0.02, 0.07, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 1, 1, 1)
-skew = Vector2(-0.4, 0)
-shadow_color = Color(1, 0.1, 0.15, 0.7)
-shadow_size = 5
+[ext_resource type="StyleBox" path="res://Games/Shared/HUD/Status/PlayerBox.tres" id="box_player"]
+[ext_resource type="StyleBox" path="res://Games/Shared/HUD/Status/OpponentBox.tres" id="box_opponent"]
 
 [sub_resource type="StyleBoxFlat" id="popup"]
 content_margin_left = 20.0
@@ -60,20 +32,20 @@ corner_radius_bottom_left = 8
 
 [sub_resource type="Theme" id="theme"]
 default_font = ExtResource("4_font")
-default_font_size = 32
+default_font_size = 44
 
 [node name="VanguardStatusBar" type="Control"]
-custom_minimum_size = Vector2(1080, 56)
+custom_minimum_size = Vector2(1080, 76)
 layout_mode = 3
 anchors_preset = 10
 anchor_right = 1.0
-offset_bottom = 56.0
+offset_bottom = 76.0
 grow_horizontal = 2
 mouse_filter = 2
 theme = SubResource("theme")
 script = ExtResource("1_bar")
-PlayerBox = SubResource("player")
-OpponentBox = SubResource("opponent")
+PlayerBox = ExtResource("box_player")
+OpponentBox = ExtResource("box_opponent")
 
 [node name="Parts" type="HBoxContainer" parent="."]
 unique_name_in_owner = true
@@ -100,7 +72,7 @@ theme_override_constants/separation = 12
 alignment = 1
 
 [node name="Icon" type="TextureRect" parent="Parts/DeckPart/Row"]
-custom_minimum_size = Vector2(24, 0)
+custom_minimum_size = Vector2(34, 0)
 layout_mode = 2
 mouse_filter = 2
 texture = ExtResource("5_deck")
@@ -126,7 +98,7 @@ expand_icon = true
 
 [node name="SoulBlastPart" type="PanelContainer" parent="Parts"]
 layout_mode = 2
-custom_minimum_size = Vector2(130, 0)
+custom_minimum_size = Vector2(150, 0)
 mouse_filter = 2
 
 [node name="SoulBlast" type="Label" parent="Parts/SoulBlastPart"]
@@ -140,7 +112,7 @@ Format = "SB {0}"
 
 [node name="CounterBlastPart" type="PanelContainer" parent="Parts"]
 layout_mode = 2
-custom_minimum_size = Vector2(130, 0)
+custom_minimum_size = Vector2(150, 0)
 mouse_filter = 2
 
 [node name="CounterBlast" type="Label" parent="Parts/CounterBlastPart"]
@@ -162,6 +134,7 @@ unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 script = ExtResource("2_gauge")
+CellSize = Vector2(74, 52)
 
 [node name="Seen" type="PopupPanel" parent="."]
 unique_name_in_owner = true

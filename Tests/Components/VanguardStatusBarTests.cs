@@ -44,6 +44,16 @@ public sealed partial class VanguardStatusBarTests : ComponentTestBase
     }
 
     [TestCase]
+    public async Task TheLargestCountsFit()
+    {
+        var bar = NewBar();
+        foreach(var (name, count) in new[] { ("Deck", 50), ("SoulBlast", 20), ("CounterBlast", 10) }) bar.GetNode<CountingLabel>($"%{name}").Value = count;
+        await LaidOut();
+        var parts = bar.GetNode<Control>("%Parts");
+        Check(parts.GetCombinedMinimumSize().X <= 1080 - 2 * parts.Position.X, $"the bar needs {parts.GetCombinedMinimumSize().X}");
+    }
+
+    [TestCase]
     public async Task OpensTheTriggersSeen()
     {
         var bar = NewBar();
