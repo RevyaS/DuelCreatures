@@ -4,85 +4,112 @@ using System.Linq;
 using System.Threading.Tasks;
 using ArC.CardGames;
 using ArC.CardGames.Actions;
+using ArC.CardGames.Components;
 using ArC.CardGames.Rules;
+using ArC.CardGames.Stats;
 using ArC.CardGames.Vanguard;
 using ArC.CardGames.Vanguard.Flow;
 using Godot;
 
 /// <summary>
-/// The powers of the battle being fought: once an attack is declared, a <see cref="BadgeScene"/> (PowerBadge) on the attacker,
-/// then one on each unit it attacks. They follow the powers (guards, triggers), a unit that is hit counts down to 0, and
-/// they leave as the battle ends. Over the board, full size, and before its battle lines in the scene: the powers show first.
+/// The powers of the battle being fought: a <see cref="BadgeScene"/> (PowerBadge) on the attacker and on each unit it
+/// attacks. The battle lines say when they come (<see cref="Read"/>) and leave (<see cref="Clear"/>); in between they follow
+/// the powers (guards, triggers), and a unit that is hit counts down to 0. Only this changes the numbers: a prompt
+/// asks for a preview (<see cref="PreviewShield"/>). Over the board, full size.
 /// </summary>
-public partial class BattlePowers : Control, IBindable<GameSession>
+public partial class BattlePowers : Control, IBindable<VanguardGameSession>
 {
     [Export] public PackedScene BadgeScene { get; set; } = null!;
 
     readonly List<IDisposable> subscriptions = [];
     readonly Dictionary<UnitCircle, PowerBadge> badges = new(ReferenceEqualityComparer.Instance);
-    // The game's battle, ahead of the badges shown
-    VanguardBattle? current;
+    // The circles showing a preview, which the game's own numbers don't replace yet
+    readonly HashSet<UnitCircle> previewed = new(ReferenceEqualityComparer.Instance);
+    VanguardGameSession? session;
+    ArcDriver? driver;
 
-    public void Bind(GameSession session)
+    VanguardGameSession Session => session ?? throw new InvalidOperationException($"{GetPath()} shows no game yet");
+    ArcDriver Driver => driver ?? throw new InvalidOperationException($"{GetPath()} shows no game yet");
+
+    public void Bind(VanguardGameSession session)
     {
         Unbind();
         if(BadgeScene is null) throw new InvalidOperationException($"{GetPath()}: set {nameof(BadgeScene)} (PowerBadge.tscn)");
+        this.session = session;
+        driver = this.DependOn<ArcDriver>();
         var presentation = this.DependOn<PresentationContext>();
-        var driver = this.DependOn<ArcDriver>();
 
-        // Published inside its battle, boost included
-        subscriptions.Add(session.EventBus.Subscribe<AttackRequest>(_ => Start(session.Actions.Current<VanguardBattle>())));
-        subscriptions.Add(session.EventBus.Subscribe<ChangeAttackTargetsRequest>(change => Start(change.Battle as VanguardBattle)));
         subscriptions.Add(session.EventBus.Subscribe<AttackHitEvent>(hit =>
         {
             var (target, animate) = (hit.Target, Animates(hit.Battle));
             presentation.Present(() => badges.TryGetValue(target, out var badge) ? badge.Beat(animate) : Task.CompletedTask);
         }));
-        // A battle is published once it's over
-        subscriptions.Add(session.EventBus.Subscribe<Battle>(_ =>
+        subscriptions.Add(SettledReading.Of(session.EventBus, presentation, ReadChanges, powers =>
         {
-            current = null;
-            presentation.Present(Clear);
+            foreach(var (circle, power) in powers) BadgeOf(circle)?.ChangeTo(power);
         }));
-        subscriptions.Add(SettledReading.Of(session.EventBus, presentation, () => PowersOf(current), powers =>
-        {
-            foreach(var (circle, power) in powers)
-            {
-                if(badges.TryGetValue(circle, out var badge)) badge.ChangeTo(power);
-            }
-        }));
-
-        bool Animates(VanguardBattle battle) => Presenter.Animates(driver.SideOf(session.PlayAreaOf(battle.Player)));
-
-        // Read now: by the time it's shown, the game may be further
-        void Start(VanguardBattle? battle)
-        {
-            current = battle;
-            if(battle is null) return;
-            var (attacker, targets) = (battle.AttackerSpace, battle.TargetSpaces.ToList());
-            var (powers, animate) = (PowersOf(battle), Animates(battle));
-            var attackerIsOpponents = driver.SideOf(session.PlayAreaOf(battle.Player)) == BoardSide.Opponent;
-            presentation.Present(async () =>
-            {
-                Clear();
-                await ShowPowers(powers.Where(power => power.Circle.IsSame(attacker)), attackerIsOpponents);
-                await ShowPowers(powers.Where(power => targets.ContainsSame(power.Circle)), !attackerIsOpponents);
-            });
-
-            Task ShowPowers(IEnumerable<(UnitCircle Circle, int Power)> units, bool opponents)
-                => Task.WhenAll(units.ToList().Select(unit => Add(unit.Circle, (Control)driver.ViewOf(unit.Circle), opponents).Enter(unit.Power, animate)));
-        }
     }
 
-    // The attacker first
-    private static List<(UnitCircle Circle, int Power)> PowersOf(VanguardBattle? battle) => battle is null ? [] :
-        new[] { battle.AttackerSpace }.Concat(battle.TargetSpaces)
-            .Where(circle => !circle.IsEmpty)
-            .Select(circle => (circle, circle.GetOverallPower()))
-            .ToList();
+    /// <summary>The powers <paramref name="battle"/> starts with, read now: how to show them, the attacker's and then the attacked units'.</summary>
+    public Func<Task> Read(VanguardBattle battle)
+    {
+        var (attacker, powers, animate) = (battle.AttackerSpace, PowersOf(battle), Animates(battle));
+        var attackerIsOpponents = Driver.SideOf(Session.PlayAreaOf(battle.Player)) == BoardSide.Opponent;
+        return async () =>
+        {
+            Clear();
+            await ShowPowers(powers.Where(power => power.Circle.IsSame(attacker)), attackerIsOpponents);
+            await ShowPowers(powers.Where(power => !power.Circle.IsSame(attacker)), !attackerIsOpponents);
+        };
+
+        Task ShowPowers(IEnumerable<(UnitCircle Circle, int Power)> units, bool opponents)
+            => Task.WhenAll(units.ToList().Select(unit => Add(unit.Circle, (Control)Driver.ViewOf(unit.Circle), opponents).Enter(unit.Power, animate)));
+    }
+
+    /// <summary>
+    /// Shows <paramref name="circle"/>'s unit with <paramref name="shield"/> more, the guards picked for it. It stands until the
+    /// guard step is over: the picks are called one by one, and the game's own numbers would count up again with each.
+    /// </summary>
+    public void PreviewShield(UnitCircle circle, int shield)
+    {
+        previewed.Add(circle);
+        BadgeOf(circle)?.ChangeTo(circle.GetOverallPower() + shield);
+    }
 
     /// <summary>The badge on <paramref name="circle"/>'s unit; null while it isn't in the battle shown.</summary>
     public PowerBadge? BadgeOf(UnitCircle circle) => badges.GetValueOrDefault(circle);
+
+    /// <summary>Shows no battle any more.</summary>
+    public void Clear()
+    {
+        foreach(var badge in badges.Values) badge.QueueFree();
+        badges.Clear();
+    }
+
+    private bool Animates(VanguardBattle battle) => Presenter.Animates(Driver.SideOf(Session.PlayAreaOf(battle.Player)));
+
+    private List<(UnitCircle Circle, int Power)> ReadChanges()
+    {
+        if(VanguardAttackPhase.Guarding(Session.Actions.Windows) is null) previewed.Clear();
+        return Session.Actions.Current<VanguardBattle>() is { } battle
+            ? PowersOf(battle).Where(power => !previewed.Contains(power.Circle)).ToList()
+            : [];
+    }
+
+    private List<(UnitCircle Circle, int Power)> PowersOf(VanguardBattle battle) => new[] { battle.AttackerSpace }.Concat(battle.TargetSpaces)
+        .Where(circle => !circle.IsEmpty)
+        .Select(circle => (circle, circle.GetOverallPower() + ShieldToCome(battle, circle)))
+        .ToList();
+
+    // The game adds the guardians' shields once the guard step is over; they show as each guardian is called
+    private int ShieldToCome(VanguardBattle battle, UnitCircle circle)
+    {
+        var history = Session.History;
+        var guardians = ((VanguardPlayArea)Session.PlayAreaOf(battle.Opponent)).GuardZone.CardsInPlay;
+        if(history.SinceProcedure(battle).OfType<GuardShieldRequest>().Any(added => added.Target.IsSame(circle))) return 0;
+        return guardians.Where(guardian => circle.IsSame(battle.FindCircleProtectedBy(history, guardian.Card)))
+            .Sum(guardian => StatService.ValueOf(guardian, VanguardStats.Shield));
+    }
 
     /// <summary>A badge over <paramref name="view"/>, the zone view of <paramref name="circle"/>.</summary>
     private PowerBadge Add(UnitCircle circle, Control view, bool opponents)
@@ -96,12 +123,6 @@ public partial class BattlePowers : Control, IBindable<GameSession>
         badge.PlaceOn(toLocal * new Rect2(Vector2.Zero, view.Size));
         badges[circle] = badge;
         return badge;
-    }
-
-    private void Clear()
-    {
-        foreach(var badge in badges.Values) badge.QueueFree();
-        badges.Clear();
     }
 
     private void Unbind()

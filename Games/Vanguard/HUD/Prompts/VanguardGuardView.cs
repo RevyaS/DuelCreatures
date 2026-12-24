@@ -39,7 +39,6 @@ public partial class VanguardGuardView : InputView, IFieldFit
 
     VanguardBoardView? board;
     IReadOnlyList<Control> circles = [];
-    BattlePowers? powers;
 
     public event Action<CardBase>? CardPressed;
 
@@ -68,7 +67,6 @@ public partial class VanguardGuardView : InputView, IFieldFit
     {
         this.board = board;
         circles = driver.AreaViews[own].Descendants<CardSlot>().Where(slot => slot.Space is UnitCircle).ToList<Control>();
-        powers = board.GetNode<BattlePowers>("%BattlePowers");
     }
 
     /// <summary>
@@ -78,13 +76,13 @@ public partial class VanguardGuardView : InputView, IFieldFit
     public async Task<(List<VanguardCard> Guardians, List<RearGuard> Interceptors)> Stage(string hint, UnitCircle attacker, UnitCircle target,
         IReadOnlyList<VanguardCard> guardians, IReadOnlyList<RearGuard> interceptors, VanguardCardTags tags)
     {
-        if(board is null || powers is null || enlarged is null) throw new InvalidOperationException($"{GetPath()} has no board yet ({nameof(Attach)})");
+        if(board is null || enlarged is null) throw new InvalidOperationException($"{GetPath()} has no board yet ({nameof(Attach)})");
         UpdatePrompt(hint);
         var interceptingUnits = interceptors.Select(circle => (CardBase)(circle.Card ?? throw new InvalidOperationException($"An empty {circle} was offered to intercept"))).ToList();
         var offered = guardians.Cast<CardBase>().Concat(interceptingUnits).ToList();
         var selection = new CardSelection<CardBase>(offered, 0, offered.Count);
-        var defense = target.GetOverallPower();
-        void PreviewShield() => powers.BadgeOf(target)?.ChangeTo(defense + selection.Picks.Cast<VanguardCard>().Sum(card => card.Guard));
+        var powers = board.Powers;
+        void PreviewShield() => powers.PreviewShield(target, selection.Picks.Cast<VanguardCard>().Sum(card => card.Guard));
         try
         {
             ShowAttacker(attacker, board);
@@ -106,7 +104,7 @@ public partial class VanguardGuardView : InputView, IFieldFit
 
             if(await buttons.NextPress() == PromptButton.Cancel)
             {
-                powers.BadgeOf(target)?.ChangeTo(defense);
+                powers.PreviewShield(target, 0);
                 return ([], []);
             }
             var picked = selection.Picks;

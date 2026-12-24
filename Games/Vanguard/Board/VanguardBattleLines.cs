@@ -8,13 +8,23 @@ using ArC.CardGames.Vanguard;
 using Godot;
 
 /// <summary>
-/// Vanguard's battle lines (see BattleLines): an attack flies at each of its targets once (<see cref="VolleyScene"/>, an
+/// Vanguard's battle lines (see BattleLines): the powers first (%BattlePowers), then an attack flies at each of its targets once (<see cref="VolleyScene"/>, an
 /// AttackVolley) instead of staying drawn, as BattlePowers marks who fights whom; a boosted one also has a line from the
 /// booster to the unit it boosts meanwhile.
 /// </summary>
 public partial class VanguardBattleLines : BattleLines
 {
     [Export] public PackedScene VolleyScene { get; set; } = null!;
+
+    BattlePowers Powers => GetNode<BattlePowers>($"%Battle{nameof(Powers)}");
+
+    protected override Func<Task> ReadIntro(Battle battle) => battle is VanguardBattle fought ? Powers.Read(fought) : base.ReadIntro(battle);
+
+    protected override void ClearAttack()
+    {
+        base.ClearAttack();
+        Powers.Clear();
+    }
 
     protected override IEnumerable<ICardSpace> SupportersOf(Battle battle) => battle is VanguardBattle { Booster: { } booster } ? [ booster ] : [];
 

@@ -258,7 +258,7 @@ These are scripts placed in the scenes. Binding finds them; nothing wires them b
   coloured when raised or lowered. A face part that must stay on the card (Link arrows) returns false from `IsStat`.
 - Attack lines: put a `BattleLines` on the board, with its `IndicatorScene`. It draws every attack of any game, the player's and
   the opponent's (a bot's too), from ArC's `AttackRequest` until the `Battle` is published, once over; a direct attack points at
-  the defender's hand. Derive it only for what your attacks have besides: `SupportersOf` (Vanguard's booster), `Aim` (Vanguard's arrows) or `Strike` (YuGiOh's
+  the defender's hand. Derive it only for what your attacks have besides: `ReadIntro` (what shows first: Vanguard's powers), `SupportersOf` (Vanguard's booster), `Aim` (Vanguard's arrows) or `Strike` (YuGiOh's
   lunge). Other lines between zones: derive `ZoneLinesLayer`; `Target(view)` marks a zone until `Clear()`.
 - `PhaseLabel.OnlyOnItsAreasTurn` inside a play area shows the phase only on the side whose turn it is.
 - A phase reads as its type's name in words, without the game's name (`PhaseNames`). The game's name comes from its session:

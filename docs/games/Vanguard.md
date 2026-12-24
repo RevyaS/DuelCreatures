@@ -9,7 +9,7 @@ Beside [Shared.md](Shared.md):
   reaches it first), then to the target. Targets show three arrows.
 - **A battle:** once an attack has its target, the attacker's total power shows on the right of its box (POW: blue yours, red the opponent's),
   then the power of each unit attacked. Three arrows fly from the attacker, coming apart, and the game goes on when the last one is
-  there. The powers follow guards and triggers. A unit that is hit counts down to a red 0; one that isn't keeps its power. They
+  there. The powers follow guards (as each is called) and triggers. A unit that is hit counts down to a red 0; one that isn't keeps its power. They
   leave as the battle ends.
 - **Guard:** the guard screen, after the arrows. From the top: the attacker in its box as on the board (resting, its stats
   upright in the footer) with its POW; the prompt; your own circles, where POW marks the unit attacked; the hand cards that can guard (shield

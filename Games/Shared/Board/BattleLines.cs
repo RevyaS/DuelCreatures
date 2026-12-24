@@ -20,8 +20,9 @@ public sealed record ShownAttack(IZoneView From, IReadOnlyList<IZoneView> Target
 /// Draws every attack of any game on the board, both players', until its battle ends; an attack given other targets is
 /// drawn anew. A direct attack points at the defender's hand. Bound to the session (ArcDriver.BindAll); finds the zones'
 /// views through the ArcDriver an ancestor provides, and draws in step with the board. A game derives it only for what its
-/// attacks have besides: who supports them (<see cref="SupportersOf"/>), how they reach
-/// their targets (<see cref="Aim"/>), how the attacker moves (<see cref="Strike"/>).
+/// attacks have besides: what shows first (<see cref="ReadIntro"/>), who supports them (<see cref="SupportersOf"/>), how they reach
+/// their targets (<see cref="Aim"/>), how the attacker moves (<see cref="Strike"/>). It's the one component following a
+/// battle from start to end: what else shows with it is shown by it, so the order is here and not in the scene.
 /// </summary>
 [GlobalClass]
 public partial class BattleLines : ZoneLinesLayer, IBindable<GameSession>
@@ -49,11 +50,11 @@ public partial class BattleLines : ZoneLinesLayer, IBindable<GameSession>
         }));
         subscriptions.Add(session.EventBus.Subscribe<ChangeAttackTargetsRequest>(change =>
         {
-            presentation.Present(Clear);
-            Show(change.Battle, change.NewTargets);
+            presentation.Present(ClearAttack);
+            Show(change.Battle, change.Battle.Targets);
         }));
         // A battle is published once it's over
-        subscriptions.Add(session.EventBus.Subscribe<Battle>(_ => presentation.Present(Clear)));
+        subscriptions.Add(session.EventBus.Subscribe<Battle>(_ => presentation.Present(ClearAttack)));
 
         // The zones are looked up now: by the time it's drawn, the game may be further
         void Show(Battle battle, IReadOnlyList<AttackTarget> targets)
@@ -65,7 +66,12 @@ public partial class BattleLines : ZoneLinesLayer, IBindable<GameSession>
                 Supporters = SupportersOf(battle).Select(driver.ViewOf).ToList(),
                 Flights = Presenter.Animates(driver.SideOf(session.PlayAreaOf(battle.Player))) ? presentation.Presenter.Flights : null,
             };
-            presentation.Present(() => PlayAttack(attack));
+            var intro = ReadIntro(battle);
+            presentation.Present(async () =>
+            {
+                await intro();
+                await PlayAttack(attack);
+            });
         }
     }
 
@@ -94,6 +100,15 @@ public partial class BattleLines : ZoneLinesLayer, IBindable<GameSession>
         await Strike(attack);
         if(AttackHold > 0) await ToSignal(GetTree().CreateTimer(AttackHold), SceneTreeTimer.SignalName.Timeout);
     }
+
+    /// <summary>
+    /// What shows before the lines of <paramref name="battle"/>'s attack; nothing unless the game says. Read the game now and
+    /// return how to show it: by then the game may be further.
+    /// </summary>
+    protected virtual Func<Task> ReadIntro(Battle battle) => () => Task.CompletedTask;
+
+    /// <summary>The battle is over, or its attack about to be drawn anew: nothing of it shows any more.</summary>
+    protected virtual void ClearAttack() => Clear();
 
     /// <summary>The zones supporting <paramref name="battle"/>'s attacker; none unless the game says.</summary>
     protected virtual IEnumerable<ICardSpace> SupportersOf(Battle battle) => [];

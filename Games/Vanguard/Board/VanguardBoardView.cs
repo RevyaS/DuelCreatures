@@ -11,6 +11,9 @@ public partial class VanguardBoardView : BoardView<VanguardGameSession, Vanguard
 {
     VanguardGameSession IProvide<VanguardGameSession>.Value() => Session;
 
+    /// <summary>The powers of the battle being fought, which the guard screen previews its shields on.</summary>
+    public BattlePowers Powers => GetNode<BattlePowers>($"%Battle{nameof(Powers)}");
+
     protected override GamePresentation Presentation { get; } = new VanguardPresentation();
 
     protected override TwoPlayerBoard<VanguardPlayArea> BoardOf(VanguardGameSession session) => session.Game.Board;
@@ -21,7 +24,7 @@ public partial class VanguardBoardView : BoardView<VanguardGameSession, Vanguard
     protected override void Configure(ArcDriver driver, VanguardGameSession session)
     {
         // The phase, the battle lines
-        driver.BindAll<GameSession>(this, session);
+        driver.BindAll(this, session);
         // Each player's status bar, at their edge of the screen
         var (player, opponent) = AreasOf(session);
         GetNode<VanguardStatusBar>("%PlayerStatus").Bind(player);
