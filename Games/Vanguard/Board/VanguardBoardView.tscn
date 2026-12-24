@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3 uid="uid://d1t7f2y5vfi7i"]
+[gd_scene format=3 uid="uid://d1t7f2y5vfi7i"]
 
 [ext_resource type="Script" uid="uid://ccgreqr3xo6av" path="res://Games/Vanguard/Board/VanguardBoardView.cs" id="1_024yw"]
 [ext_resource type="PackedScene" path="res://Games/Vanguard/Board/VanguardPlayAreaView.tscn" id="2_d5ajh"]
@@ -10,6 +10,7 @@
 [ext_resource type="Script" uid="uid://dmq58qpr5mvcd" path="res://Games/Vanguard/Board/VanguardBattleLines.cs" id="10_lines"]
 [ext_resource type="Script" uid="uid://c0uhwfyolhjxx" path="res://Games/Vanguard/Board/Zones/GuardianShields.cs" id="11_shields"]
 [ext_resource type="Script" uid="uid://wpkwmk8pl57r" path="res://Games/Shared/Input/BoardButtonView.cs" id="13_button"]
+[ext_resource type="PackedScene" path="res://Games/Vanguard/HUD/Status/VanguardStatusBar.tscn" id="14_status"]
 
 [node name="VanguardBoardView" type="Control"]
 layout_mode = 3
@@ -58,7 +59,7 @@ pivot_offset = Vector2(540, 430)
 FlippedAppearance = true
 
 [node name="CenterArea" type="Control" parent="VBoxContainer"]
-custom_minimum_size = Vector2(0, 120)
+custom_minimum_size = Vector2(0, 8)
 layout_mode = 2
 
 [node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/CenterArea"]
@@ -88,7 +89,8 @@ size_flags_vertical = 3
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_bottom = 189.0
+offset_top = 56.0
+offset_bottom = 245.0
 grow_horizontal = 2
 
 [node name="OppHand" parent="Opp Hand" instance=ExtResource("4_0sx56")]
@@ -233,7 +235,8 @@ anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -189.0
+offset_top = -245.0
+offset_bottom = -56.0
 grow_horizontal = 2
 grow_vertical = 0
 
@@ -249,6 +252,21 @@ TargetColor = Color(1, 0.85, 0.2, 0.35)
 [node name="Cards" parent="PlayerHand/PlayerHand" index="0"]
 Alignment = 1
 ShowBackground = false
+
+[node name="OpponentStatus" parent="." instance=ExtResource("14_status")]
+unique_name_in_owner = true
+layout_mode = 1
+Opponent = true
+
+[node name="PlayerStatus" parent="." instance=ExtResource("14_status")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -56.0
+offset_bottom = 0.0
+grow_vertical = 0
 
 [node name="BattleLines" type="Control" parent="."]
 layout_mode = 1

@@ -1,0 +1,221 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Games/Vanguard/HUD/Status/VanguardStatusBar.cs" id="1_bar"]
+[ext_resource type="Script" path="res://Games/Vanguard/HUD/Status/DamageGauge.cs" id="2_gauge"]
+[ext_resource type="Script" path="res://Games/Shared/Components/CountingLabel.cs" id="3_count"]
+[ext_resource type="FontFile" path="res://Assets/Fonts/Commet.res" id="4_font"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Triggers/Critical.png" id="t0"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Triggers/Draw.png" id="t1"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Triggers/Stand.png" id="t2"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Triggers/Heal.png" id="t3"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Textures/fightcutin@sentinel.png" id="t4"]
+
+[sub_resource type="StyleBoxFlat" id="player"]
+content_margin_left = 26.0
+content_margin_top = 4.0
+content_margin_right = 26.0
+content_margin_bottom = 4.0
+bg_color = Color(0.02, 0.2, 0.32, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+skew = Vector2(0.4, 0)
+shadow_color = Color(0.15, 0.55, 1, 0.7)
+shadow_size = 5
+
+[sub_resource type="StyleBoxFlat" id="opponent"]
+content_margin_left = 26.0
+content_margin_top = 4.0
+content_margin_right = 26.0
+content_margin_bottom = 4.0
+bg_color = Color(0.42, 0.02, 0.07, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+skew = Vector2(-0.4, 0)
+shadow_color = Color(1, 0.1, 0.15, 0.7)
+shadow_size = 5
+
+[sub_resource type="StyleBoxFlat" id="popup"]
+content_margin_left = 20.0
+content_margin_top = 14.0
+content_margin_right = 20.0
+content_margin_bottom = 14.0
+bg_color = Color(0.03, 0.06, 0.16, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 0.8)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="Theme" id="theme"]
+default_font = ExtResource("4_font")
+default_font_size = 32
+
+[node name="VanguardStatusBar" type="Control"]
+custom_minimum_size = Vector2(1080, 56)
+layout_mode = 3
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 56.0
+grow_horizontal = 2
+mouse_filter = 2
+theme = SubResource("theme")
+script = ExtResource("1_bar")
+PlayerBox = SubResource("player")
+OpponentBox = SubResource("opponent")
+
+[node name="Parts" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = 6.0
+offset_right = -20.0
+offset_bottom = -6.0
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="DeckPart" type="PanelContainer" parent="Parts"]
+layout_mode = 2
+custom_minimum_size = Vector2(180, 0)
+mouse_filter = 2
+
+[node name="Deck" type="Label" parent="Parts/DeckPart"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("3_count")
+Value = 50
+Format = "DECK {0}"
+
+[node name="SeenButton" type="Button" parent="Parts"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+focus_mode = 0
+text = "TRIGGER"
+
+[node name="SoulBlastPart" type="PanelContainer" parent="Parts"]
+layout_mode = 2
+custom_minimum_size = Vector2(130, 0)
+mouse_filter = 2
+
+[node name="SoulBlast" type="Label" parent="Parts/SoulBlastPart"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("3_count")
+Value = 0
+Format = "SB {0}"
+
+[node name="CounterBlastPart" type="PanelContainer" parent="Parts"]
+layout_mode = 2
+custom_minimum_size = Vector2(130, 0)
+mouse_filter = 2
+
+[node name="CounterBlast" type="Label" parent="Parts/CounterBlastPart"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("3_count")
+Value = 0
+Format = "CB {0}"
+
+[node name="Space" type="Control" parent="Parts"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Damage" type="Control" parent="Parts"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("2_gauge")
+
+[node name="Seen" type="PopupPanel" parent="."]
+unique_name_in_owner = true
+transparent_bg = true
+theme_override_styles/panel = SubResource("popup")
+
+[node name="Counts" type="HBoxContainer" parent="Seen"]
+theme_override_constants/separation = 28
+
+[node name="CriticalIcon" type="TextureRect" parent="Seen/Counts"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+texture = ExtResource("t0")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Critical" type="Label" parent="Seen/Counts"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+script = ExtResource("3_count")
+
+[node name="DrawIcon" type="TextureRect" parent="Seen/Counts"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+texture = ExtResource("t1")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Draw" type="Label" parent="Seen/Counts"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+script = ExtResource("3_count")
+
+[node name="StandIcon" type="TextureRect" parent="Seen/Counts"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+texture = ExtResource("t2")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Stand" type="Label" parent="Seen/Counts"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+script = ExtResource("3_count")
+
+[node name="HealIcon" type="TextureRect" parent="Seen/Counts"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+texture = ExtResource("t3")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Heal" type="Label" parent="Seen/Counts"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+script = ExtResource("3_count")
+
+[node name="SentinelIcon" type="TextureRect" parent="Seen/Counts"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+texture = ExtResource("t4")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Sentinel" type="Label" parent="Seen/Counts"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+script = ExtResource("3_count")
+

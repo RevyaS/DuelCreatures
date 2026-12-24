@@ -45,6 +45,8 @@ What the component tests can't judge, to look at in Godot. Tick or take out what
   when the materials are Xyz monsters with materials of their own.
 - [ ] Vanguard: the attacked vanguard's power goes back once the battle is over. It couldn't be reproduced in the game's
   rules; if it still stays, note the attack and the guard.
+- [ ] Vanguard: the status bars at the top and bottom follow the game; TRIGGER opens the counts and a tap elsewhere closes them;
+  the hands, the hint and the guardian circle still have room (the field moved to the middle), also on your phone's screen.
 - [ ] YuGiOh: Normal Summon, Set, activating from the field and from the hand, life points counting.
 - [ ] Vanguard: power and shield, the guard and trigger prompts, the circles' art, the deck builder (tap, long press, swipe).
 - [ ] Hololive: HP, damage, cheers, and the setup (tap an empty back stage).

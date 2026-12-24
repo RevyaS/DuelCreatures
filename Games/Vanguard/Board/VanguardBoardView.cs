@@ -33,5 +33,9 @@ public partial class VanguardBoardView : BoardView<VanguardGameSession, Vanguard
     {
         // The phase and turn labels, the battle lines
         driver.BindAll<GameSession>(this, session);
+        // Each player's status bar, at their edge of the screen
+        var (player, opponent) = AreasOf(session);
+        GetNode<VanguardStatusBar>("%PlayerStatus").Bind(player);
+        GetNode<VanguardStatusBar>("%OpponentStatus").Bind(opponent);
     }
 }

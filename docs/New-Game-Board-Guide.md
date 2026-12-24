@@ -440,9 +440,7 @@ Features and fixes to come, in no order yet. Take an item out once it's done; th
 
 - **P4. A card can lose its icons and labels while it's behind another.** In Vanguard's damage zone only the top card would
   keep its grade. Something a card line offers, off by default: in a hand every card keeps them.
-- **P7. A status bar per player,** as in Vanguard Zero: the opponent's at the top, the player's at the bottom. For Vanguard, in
-  order: deck, a button opening the trigger and sentinel counts, Soul Blast count, Counter Blast count, and damage as 6
-  parallelograms.
+- **P7. A status bar per player** in the other games: Vanguard has its own (`VanguardStatusBar`).
 - **P8. Hololive shows an art's damage with its bonus.** The card details show the printed damage, and a member in play none.
 - **P9. A table of the effects in play,** opened with a button in every game.
 - **P10. Play area themes.** A "playmat" behind the play area, an image or a plain colour; zones (the deck and damage zone too)
