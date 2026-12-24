@@ -17,7 +17,7 @@ using Godot;
 /// phase or window asking: the Main Phases, the Battle Phase (and a battle whose target left), the chain responses, priority and summon windows. The chain
 /// so far is kept for the responses. The card details read the game from it (what a card is equipped to).
 /// </summary>
-public partial class YuGiOhInputProvider : InputProvider<YuGiOhGameSession, YuGiOhPlayArea, YuGiOhBoardView>, IProvide<PresentationContext>, IProvide<YuGiOhGameSession?>
+public partial class YuGiOhInputProvider : InputProvider<YuGiOhGameSession, YuGiOhPlayArea, YuGiOhBoardView>, IProvide<YuGiOhGameSession?>
 {
     YuGiOhSwipeUpPicker SwipeUp = null!;
     // The board and the HUD rows under it: what the field selection screen enlarges (no container holds it)
@@ -47,10 +47,6 @@ public partial class YuGiOhInputProvider : InputProvider<YuGiOhGameSession, YuGi
     }
 
     protected override Control FieldRoot => BoardLayout;
-
-    // For the HUD's components outside the board showing the game in step with it (e.g. the phase label, life points)
-    PresentationContext? hudPresentation;
-    PresentationContext IProvide<PresentationContext>.Value() => hudPresentation ??= new(Presenter, Board.Sfx, BoardSide.Both);
 
     // For the card details; null until the game is shown
     YuGiOhGameSession? IProvide<YuGiOhGameSession?>.Value() => input?.Session;

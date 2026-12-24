@@ -64,9 +64,10 @@ public partial class DiceRollPanel : Control
         RenderSample();
     }
 
-    /// <summary>Shows the rolls of <paramref name="session"/>.</summary>
-    public void Bind(GameSession session, PresentationContext presentation)
+    /// <summary>Shows the rolls of <paramref name="session"/>, in step with the board (through the PresentationContext an ancestor provides).</summary>
+    public void Bind(GameSession session)
     {
+        var presentation = this.DependOn<PresentationContext>();
         following.Follow(this, session.EventBus.Subscribe<DieRolledEvent>(rolled =>
         {
             var mine = session.SideOf(rolled.Roll.Player) == BoardSide.Player;

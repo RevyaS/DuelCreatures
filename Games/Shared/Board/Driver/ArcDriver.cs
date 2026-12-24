@@ -79,6 +79,7 @@ public sealed class ArcDriver : IDisposable
     public IZoneView ViewOf(ICardSpace zone) => shown.ViewOf(zone);
     #endregion
 
+    /// <summary>What presents in step with the board for <paramref name="side"/>: the only place a game's contexts are made.</summary>
     public PresentationContext ContextFor(BoardSide side)
     {
         if(!contexts.TryGetValue(side, out var context)) contexts[side] = context = new(presenter, sfx, side);

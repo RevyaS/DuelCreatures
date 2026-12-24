@@ -47,9 +47,10 @@ public partial class LookedAtPanel : Control
         grid.PreviewCards = SampleCards;
     }
 
-    /// <summary>Shows the looks of <paramref name="session"/>.</summary>
-    public void Bind(GameSession session, PresentationContext presentation)
+    /// <summary>Shows the looks of <paramref name="session"/>, in step with the board (through the PresentationContext an ancestor provides).</summary>
+    public void Bind(GameSession session)
     {
+        var presentation = this.DependOn<PresentationContext>();
         following.Follow(this, session.EventBus.Subscribe<CardsLookedAtEvent>(looked =>
         {
             var mine = session.SideOf(looked.Player) == BoardSide.Player;

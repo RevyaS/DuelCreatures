@@ -236,8 +236,8 @@ public ArcDriver Show(MyGameSession session, Presenter presenter)
 ```
 
 - **What it can provide its components** (`IProvide<T>`, found with `DependOn<T>()`): the session, a
-  `PresentationContext`, the `ArcDriver`. Vanguard's board provides all three; YuGiOh's input provider provides the
-  `PresentationContext` instead (see the redundancy notes).
+  `PresentationContext`, the `ArcDriver`. Every board provides the last two to what's in it, and the shared `InputProvider`
+  the same `PresentationContext` to what's beside the board (the HUD). Don't make one yourself: `ArcDriver.ContextFor` does.
 
 ## 4. Extensions and components
 
@@ -517,9 +517,8 @@ These were found by building Vanguard after YuGiOh. They're ordered by how much 
 ### Worth merging
 
 5. **(Done) The board scripts were nearly identical:** they now derive from `BoardView<TSession, TPlayArea>`.
-6. **`PresentationContext` comes from two places:** every board provides it (`BoardView`), but YuGiOh's input
-   provider also provides one for its HUD outside the board. Vanguard's HUD components get theirs from the provider's
-   `Show`; one way for both would do.
+6. **(Done) `PresentationContext` came from two places:** the `ArcDriver` makes it, and the board and the shared
+   `InputProvider` provide that one.
 7. **(Done) `Descendants(node)` was written seven times, `IgnoreMouse` three:** both are now Rev-Godot-Core
    extensions (`node.Descendants()`, `node.Descendants<T>()`, `node.IgnoreMouse()`).
    It belongs in Rev-Godot-Core next to `UniqueNodes`.

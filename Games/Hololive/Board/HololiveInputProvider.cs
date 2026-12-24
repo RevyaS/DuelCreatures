@@ -26,7 +26,7 @@ public partial class HololiveInputProvider : InputProvider<HololiveGameSession, 
     {
         Input = new(this, CardTags);
         // Every die roll, both players', shown in step with the board (the HUD's %DiceRoll)
-        GetNode<DiceRollPanel>("%DiceRoll").Bind(session, new(Presenter, Board.Sfx, BoardSide.Both));
+        GetNode<DiceRollPanel>("%DiceRoll").Bind(session);
     }
 
     protected override IEnumerable<IQuestionStrategy> QuestionStrategies() =>

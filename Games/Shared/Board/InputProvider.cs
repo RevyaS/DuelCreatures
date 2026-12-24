@@ -26,7 +26,7 @@ using Godot;
 /// The scene has %CardListComponent, %CardDetails (a CardDetailsOverlay), %CardFlights, %TurnOrderIntro, the input views
 /// (<see cref="InputViews"/>) and the game's board view anywhere under it.
 /// </summary>
-public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : Control, IPlayerInput, IProvide<IActivationGate>
+public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : Control, IPlayerInput, IProvide<IActivationGate>, IProvide<PresentationContext>
     where TSession : GameSession
     where TPlayArea : PlayAreaBase
     where TBoardView : BoardView<TSession, TPlayArea>
@@ -54,7 +54,9 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
     // Board animations play from this queue; prompts wait until it's done
     public Presenter Presenter { get; } = new();
     /// <summary>The board's presentation from the player's side, e.g. to play a sound in step with the board as the player acts.</summary>
-    public PresentationContext Presentation => field ??= new(Presenter, Board.Sfx, BoardSide.Player);
+    public PresentationContext Presentation => Shown.Driver.ContextFor(BoardSide.Player);
+    // For everything beside the board (the HUD, the panels): the same one the board gives its own components
+    PresentationContext IProvide<PresentationContext>.Value() => Shown.Driver.ContextFor(BoardSide.Both);
 
     /// <summary>What the card details may activate: nothing, unless the current scope puts its gate in (InputScope.Activatable).</summary>
     public ActivationGateSlot Activations { get; } = new();
@@ -172,7 +174,7 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
 
         Inspector.Follow(driver);
         // Cards either player's effects look at, in step with the board
-        GetNode<LookedAtPanel>("%LookedAt").Bind(session, new(Presenter, Board.Sfx, BoardSide.Both));
+        GetNode<LookedAtPanel>("%LookedAt").Bind(session);
         Views.Attach(InputBoard, driver, FieldRoot);
         OnShown(driver, session);
         InputBoard.Attach(driver);

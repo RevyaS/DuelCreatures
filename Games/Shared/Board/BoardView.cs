@@ -21,12 +21,11 @@ public abstract partial class BoardView<TSession, TPlayArea> : Control, IProvide
     ZoneView OppHand = null!;
 
     TSession? session;
-    PresentationContext? presentation;
     ArcDriver? driver;
     BoardSounds? sounds;
     CardStatsInPlay? cardStats;
 
-    PresentationContext IProvide<PresentationContext>.Value() => presentation ?? throw NotShown<PresentationContext>();
+    PresentationContext IProvide<PresentationContext>.Value() => (driver ?? throw NotShown<PresentationContext>()).ContextFor(BoardSide.Both);
     ArcDriver IProvide<ArcDriver>.Value() => driver ?? throw NotShown<ArcDriver>();
 
     protected TSession Session => session ?? throw NotShown<TSession>();
@@ -94,7 +93,6 @@ public abstract partial class BoardView<TSession, TPlayArea> : Control, IProvide
     {
         if(driver is not null) throw new InvalidOperationException($"{Name} already shows a game");
         this.session = session;
-        presentation = new(presenter, Sfx, BoardSide.Both);
 
         var board = BoardOf(session);
         driver = new ArcDriver(session.EventBus, presenter, Sfx);
