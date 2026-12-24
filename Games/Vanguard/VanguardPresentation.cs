@@ -51,6 +51,12 @@ public sealed class VanguardPresentation : GamePresentation
         [VanguardSfx.SkillActivated] = SfxPath + "skill.ogg",
     };
 
+    // Every use of Next Phase, whatever the phase
+    public override IReadOnlyDictionary<BoardButton, SfxCue> ButtonSounds { get; } = new Dictionary<BoardButton, SfxCue>
+    {
+        [BoardButton.NextPhase] = VanguardSfx.PhaseChangeButton,
+    };
+
     // Sfx cue -> how loud it plays, as a ratio of its file's volume (0 silent, 1 as recorded, 2 twice as loud);
     // cues left out play at 1
     public override IReadOnlyDictionary<SfxCue, float> SfxBalance { get; } = new Dictionary<SfxCue, float>
@@ -98,6 +104,7 @@ public sealed class VanguardPresentation : GamePresentation
     public override BoardSounds Sounds(BoardSounds sounds) => sounds
         .Common()
         .On<PhaseStartedEvent>(VanguardSfx.PhaseChange, started => started.Phase is VanguardAttackPhase or EndPhase)
+        .On<AttackRequest>(VanguardSfx.Target)
         .On<SkillUseStartedEvent>(VanguardSfx.SkillActivated, where: started => started.Run.PlayArea)
         // A power up, not a guard's shield or a boost (the battle shows those)
         .On<StatChangedEvent<int>>(VanguardSfx.PowerUp, changed => changed.Which.IsSame(VanguardStats.Power)

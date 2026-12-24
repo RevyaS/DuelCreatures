@@ -12,7 +12,30 @@ using Godot;
 [Tool]
 public partial class ActivationListPart : VBoxContainer, ICardDetailPart
 {
-    [Export] public int FontSize { get; set; } = 32;
+    [Export] public int FontSize { get; set { field = value; RenderSample(); } } = 32;
+
+    /// <summary>Editor only: the button shown there, once usable and once not.</summary>
+    [ExportGroup("Editor preview")]
+    [Export] public string SampleText { get; set { field = value; RenderSample(); } } = "[ACT] Counter Blast 1: draw a card.";
+
+    public override void _Ready() => RenderSample();
+
+    private void RenderSample()
+    {
+        if(!EditorSample.Shows(this)) return;
+        EditorSample.Clear(this);
+        AddChild(NewButton(SampleText));
+        var unusable = NewButton(SampleText);
+        unusable.Disabled = true;
+        AddChild(unusable);
+    }
+
+    private Button NewButton(string text)
+    {
+        var button = new Button { Text = text, ClipText = true, AutowrapMode = TextServer.AutowrapMode.WordSmart, Alignment = HorizontalAlignment.Left };
+        button.AddThemeFontSizeOverride("font_size", FontSize);
+        return button;
+    }
 
     readonly List<(Button Button, ISkill Skill)> buttons = [];
     CardDetail? detail;
@@ -36,15 +59,8 @@ public partial class ActivationListPart : VBoxContainer, ICardDetailPart
         var withButtons = this.DependOn<ISkillButtons>(SkillButtons.ManuallyActivated);
         foreach(var skill in detail.AllSkills.Where(skill => withButtons.HasButton(skill, detail)))
         {
-            var button = new Button
-            {
-                // A skill the interpreter writes nothing for still needs its button: it reads its name
-                Text = interpreter.Describe(skill) is { Length: > 0 } text ? text : SkillKindInterpreter.Instance.Describe(skill),
-                ClipText = true,
-                AutowrapMode = TextServer.AutowrapMode.WordSmart,
-                Alignment = HorizontalAlignment.Left,
-            };
-            button.AddThemeFontSizeOverride("font_size", FontSize);
+            // A skill the interpreter writes nothing for still needs its button: it reads its name
+            var button = NewButton(interpreter.Describe(skill) is { Length: > 0 } text ? text : SkillKindInterpreter.Instance.Describe(skill));
             button.Pressed += () => OnPressed(skill);
             AddChild(button);
             buttons.Add((button, skill));

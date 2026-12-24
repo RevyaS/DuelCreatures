@@ -7,14 +7,15 @@ using Godot;
 /// won and may choose (<see cref="AskGoFirst"/>), or %Waiting if they lost, then %TurnOrder for <see cref="HoldTime"/>.
 /// The input provider runs it (<see cref="Play"/>); ArC decides everything, this only shows it.
 /// </summary>
+[Tool]
 public partial class TurnOrderIntro : Control
 {
     /// <summary>The side the coin lands on when the player wins it; the other side is the opponent's.</summary>
-    [Export] public CoinSide PlayerSide { get; set; } = CoinSide.Heads;
-    [Export] public string PlayerWonText { get; set; } = "You won the coin flip";
-    [Export] public string OpponentWonText { get; set; } = "Your opponent won the coin flip";
-    [Export] public string GoingFirstText { get; set; } = "Going First";
-    [Export] public string GoingSecondText { get; set; } = "Going Second";
+    [Export] public CoinSide PlayerSide { get; set { field = value; RenderSample(); } } = CoinSide.Heads;
+    [Export] public string PlayerWonText { get; set { field = value; RenderSample(); } } = "You won the coin flip";
+    [Export] public string OpponentWonText { get; set { field = value; RenderSample(); } } = "Your opponent won the coin flip";
+    [Export] public string GoingFirstText { get; set { field = value; RenderSample(); } } = "Going First";
+    [Export] public string GoingSecondText { get; set { field = value; RenderSample(); } } = "Going Second";
     /// <summary>Seconds the coin flip's outcome shows before the game goes on (the choice, or who goes first).</summary>
     [Export] public float OutcomeTime { get; set; } = 0.8f;
     /// <summary>Seconds "Going First"/"Going Second" stays before it fades.</summary>
@@ -23,6 +24,15 @@ public partial class TurnOrderIntro : Control
     [Export] public float FadeTime { get; set; } = 1f;
     /// <summary>Seconds the backdrop and the coin take to go once the turn order is known.</summary>
     [Export] public float ClearTime { get; set; } = 0.3f;
+
+    /// <summary>The moments of the intro, to lay each out in the editor.</summary>
+    public enum Moment { Choosing, Waiting, TurnOrder }
+
+    /// <summary>Editor only: the moment shown there.</summary>
+    [ExportGroup("Editor preview")]
+    [Export] public Moment SampleMoment { get; set { field = value; RenderSample(); } }
+    /// <summary>Editor only: the player goes second.</summary>
+    [Export] public bool SampleGoesSecond { get; set { field = value; RenderSample(); } }
 
     Control backdrop = null!, choice = null!, waiting = null!;
     CoinFlip coinFlip = null!;
@@ -33,6 +43,29 @@ public partial class TurnOrderIntro : Control
 
     public override void _Ready()
     {
+        FindNodes();
+        RenderSample();
+        if(!Engine.IsEditorHint()) Hide();
+    }
+
+    private void RenderSample()
+    {
+        if(!EditorSample.Shows(this)) return;
+        // Again: a C# rebuild in the editor resets the fields
+        FindNodes();
+        var flipping = SampleMoment != Moment.TurnOrder;
+        var won = SampleMoment == Moment.Choosing;
+        backdrop.Visible = coinFlip.Visible = outcome.Visible = flipping;
+        coinFlip.ShowSide(won ? PlayerSide : Other(PlayerSide));
+        outcome.Text = won ? PlayerWonText : OpponentWonText;
+        choice.Visible = won;
+        waiting.Visible = SampleMoment == Moment.Waiting;
+        turnOrder.Visible = !flipping;
+        turnOrder.Text = SampleGoesSecond ? GoingSecondText : GoingFirstText;
+    }
+
+    private void FindNodes()
+    {
         backdrop = GetNode<Control>("%Backdrop");
         coinFlip = GetNode<CoinFlip>("%CoinFlip");
         outcome = GetNode<Label>("%Outcome");
@@ -41,7 +74,6 @@ public partial class TurnOrderIntro : Control
         goSecond = GetNode<Button>("%GoSecond");
         waiting = GetNode<Control>("%Waiting");
         turnOrder = GetNode<Label>("%TurnOrder");
-        Hide();
     }
 
     /// <summary>

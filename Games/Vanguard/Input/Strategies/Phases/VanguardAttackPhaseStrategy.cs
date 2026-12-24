@@ -45,7 +45,6 @@ public sealed class VanguardAttackPhaseStrategy(VanguardInput input, ActionChoic
         switch(await scope.Next())
         {
             case ButtonPressed:
-                input.Presentation.PlaySfx(VanguardSfx.PhaseChangeButton);
                 return offered.GetSingle<EndPhaseRequest>();
 
             case Aimed { Via: UnitCircle boosted } aimed:

@@ -22,6 +22,9 @@ public abstract class GamePresentation
     /// <summary>Cues that come in bursts (draws, several power ups at once): how close together each may play.</summary>
     public virtual IReadOnlyDictionary<SfxCue, SfxSpacing> SfxSpacings { get; } = new Dictionary<SfxCue, SfxSpacing>();
 
+    /// <summary>The sound of each HUD button as the player presses it; buttons left out are silent.</summary>
+    public virtual IReadOnlyDictionary<BoardButton, SfxCue> ButtonSounds { get; } = new Dictionary<BoardButton, SfxCue>();
+
     /// <summary>
     /// Which move reasons animate as which move, sound, or hold the board to be read (<c>moves.Animate</c>,
     /// <c>Sound</c>, <c>Hold</c>). Moves of reasons left out use <see cref="MoveRules"/>' defaults.

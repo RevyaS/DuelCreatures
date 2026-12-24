@@ -24,11 +24,13 @@ public partial class CardSlot : CardArea, IShowsSeveralZones, IBindable<ISingleS
     /// <summary>Whether its card may lie sideways: only where its scene has room for one (CardBox); elsewhere it's an error.</summary>
     [Export] public bool AllowsSideways { get; set; }
 
-    [Export] public Color HighlightColor { get; set; } = new(1f, 0.85f, 0.2f);
-    [Export] public float HighlightWidth { get; set; } = 4;
-    [Export] public Color CardHighlightColor { get; set; } = new(1f, 0.85f, 0.2f);
+    [Export] public Color HighlightColor { get; set { field = value; RenderHighlights(); } } = new(1f, 0.85f, 0.2f);
+    [Export] public float HighlightWidth { get; set { field = value; RenderHighlights(); } } = 4;
+    [Export] public Color CardHighlightColor { get; set { field = value; RenderHighlights(); } } = new(1f, 0.85f, 0.2f);
     /// <summary>The block over the slot while a drag would be let go on it (SetTargeted).</summary>
-    [Export] public Color TargetColor { get; set; } = new(1f, 0.85f, 0.2f, 0.45f);
+    [Export] public Color TargetColor { get; set { field = value; RenderHighlights(); } } = new(1f, 0.85f, 0.2f, 0.45f);
+    /// <summary>Editor only: shows the colours above, the zone highlighted and targeted, with the outline of a highlighted card.</summary>
+    [Export] public bool PreviewHighlights { get; set { field = value; RenderHighlights(); } }
     /// <summary>How far and how fast a flick must be to count as a swipe (GestureDetector).</summary>
     [Export] public float SwipeDistance { get; set; } = 60;
     [Export] public float SwipeMaxTime { get; set; } = 0.35f;
@@ -45,9 +47,15 @@ public partial class CardSlot : CardArea, IShowsSeveralZones, IBindable<ISingleS
     // The card a drag from the slot is moving, until it ends
     Card? movingCard;
 
+    private void RenderHighlights()
+    {
+        if(EditorSample.Shows(this)) ZoneLookPreview.Render(this, PreviewHighlights, HighlightColor, HighlightWidth, CardHighlightColor, CardScale, TargetColor);
+    }
+
     public override void _Ready()
     {
         base._Ready();
+        RenderHighlights();
         if(Engine.IsEditorHint()) return;
         highlight = ZoneInput.AddHighlight(this, HighlightColor, HighlightWidth);
         ZoneInput.PassClicksToZone(this);

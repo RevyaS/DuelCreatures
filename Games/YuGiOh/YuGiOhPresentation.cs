@@ -63,8 +63,11 @@ public sealed class YuGiOhPresentation : GamePresentation
         [YuGiOhMoves.XyzSummon] = new(0.55f, Easing.EaseOut),
     };
 
+    private const string SfxPath = "res://Assets/YuGiOh/Sfx/";
     public override IReadOnlyDictionary<SfxCue, string> SfxStreams { get; } = new Dictionary<SfxCue, string>
     {
+        [YuGiOhSfx.Activation] = SfxPath + "activation.ogg",
+        [YuGiOhSfx.Negated] = SfxPath + "negated.ogg",
     };
 
     public override MoveRules ShowMoves(MoveRules moves) => moves

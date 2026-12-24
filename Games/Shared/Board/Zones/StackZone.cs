@@ -27,16 +27,24 @@ public partial class StackZone : CardVerticalStack, IZoneView, IBindable<GroupSp
     // A pile isn't long pressed: it lists its cards when pressed (Inspectable)
     public event Action<IZoneView, CardBase?>? LongPressed { add {} remove {} }
 
-    [Export] public Color HighlightColor { get; set; } = new(1f, 0.85f, 0.2f);
-    [Export] public float HighlightWidth { get; set; } = 4;
-    [Export] public Color CardHighlightColor { get; set; } = new(1f, 0.85f, 0.2f);
+    [Export] public Color HighlightColor { get; set { field = value; RenderHighlights(); } } = new(1f, 0.85f, 0.2f);
+    [Export] public float HighlightWidth { get; set { field = value; RenderHighlights(); } } = 4;
+    [Export] public Color CardHighlightColor { get; set { field = value; RenderHighlights(); } } = new(1f, 0.85f, 0.2f);
+    /// <summary>Editor only: shows the colours above, the zone highlighted, with the outline of a highlighted card.</summary>
+    [Export] public bool PreviewHighlights { get; set { field = value; RenderHighlights(); } }
 
     ReferenceRect? highlight;
     Func<CardBase, bool>? highlightedCards;
 
+    private void RenderHighlights()
+    {
+        if(EditorSample.Shows(this)) ZoneLookPreview.Render(this, PreviewHighlights, HighlightColor, HighlightWidth, CardHighlightColor, CardScale);
+    }
+
     public override void _Ready()
     {
         base._Ready();
+        RenderHighlights();
         if(Engine.IsEditorHint()) return;
         highlight = ZoneInput.AddHighlight(this, HighlightColor, HighlightWidth);
         // Its PressArea takes the presses, whatever its scene draws over it

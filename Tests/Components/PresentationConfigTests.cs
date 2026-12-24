@@ -31,6 +31,13 @@ public sealed class PresentationConfigTests
     }
 
     [TestCase]
+    public void NextPhaseSoundsInVanguardOnly()
+    {
+        Same(VanguardSfx.PhaseChangeButton, new VanguardPresentation().ButtonSounds[BoardButton.NextPhase], "Vanguard's Next Phase sound");
+        Same(0, new DefaultPresentation().ButtonSounds.Count, "button sounds of a game without its own");
+    }
+
+    [TestCase]
     public void TheNextGameStartsAfresh()
     {
         new DefaultPresentation().Register();

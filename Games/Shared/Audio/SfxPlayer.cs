@@ -17,6 +17,8 @@ public partial class SfxPlayer : Node
     // Per spaced cue: when it may play next (seconds, engine time), and how many plays are waiting
     readonly Dictionary<SfxCue, (double NextAt, int Waiting)> spaced = [];
     SfxBus? bus = null;
+    // Files and sounds already reported as missing
+    readonly HashSet<string> reported = [];
 
     public override void _Ready()
     {
@@ -24,8 +26,13 @@ public partial class SfxPlayer : Node
         foreach(var voice in voices) voiceVolumes[voice] = voice.VolumeDb;
     }
 
+    /// <summary>Plays what <paramref name="sfxBus"/> raises. Call it once the game's presentation is in use: its sounds without a file are reported here.</summary>
     public void Listen(SfxBus sfxBus)
     {
+        foreach(var (cue, path) in PresentationConfig.SfxStreams)
+        {
+            if(!ResourceLoader.Exists(path)) ReportSilent(cue, path, "its file is missing");
+        }
         if(bus is not null)
         {
             bus.CuePlayed -= OnCuePlayed;
@@ -88,9 +95,24 @@ public partial class SfxPlayer : Node
         voice.Play();
     }
 
+    // Once per sound: it may play often
+    private void ReportSilent(SfxCue cue, string missing, string why)
+    {
+        if(reported.Add(missing)) GD.PushWarning($"The sound \"{cue.Name}\" is silent: {why} ({missing})");
+    }
+
     private AudioStream? GetStream(SfxCue cue)
     {
-        if(!PresentationConfig.SfxStreams.TryGetValue(cue, out var path)) return null;
+        if(!PresentationConfig.SfxStreams.TryGetValue(cue, out var path))
+        {
+            ReportSilent(cue, cue.Name, $"add its file to the game's {nameof(GamePresentation.SfxStreams)}");
+            return null;
+        }
+        if(!ResourceLoader.Exists(path))
+        {
+            ReportSilent(cue, path, "its file is missing");
+            return null;
+        }
         if(streams.TryGetValue(path, out var cached)) return cached;
 
         var stream = ResourceLoader.Load<AudioStream>(path);

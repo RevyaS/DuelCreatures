@@ -22,7 +22,7 @@ public partial class UnitStats : Node, IBindable<UnitCircle>
         reading?.Dispose();
         zone = GetParent() as CardArea ?? throw new InvalidOperationException($"{GetPath()}: {nameof(UnitStats)} goes directly under a unit circle zone");
         presentation = this.DependOn<PresentationContext>();
-        reading = SettledReading.Of(circle.EventBus, presentation,
+        reading = SettledReading.Of(this.DependOn<VanguardGameSession>().EventBus, presentation,
             () => circle.Card is { } card ? new Reading(card, circle.GetOverallPower(), circle.GetOverallCritical()) : null,
             read => read is null ? Task.CompletedTask : Show(read.Card, read.Power, read.Critical));
     }

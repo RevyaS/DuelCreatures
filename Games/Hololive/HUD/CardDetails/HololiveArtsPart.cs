@@ -11,25 +11,39 @@ using Godot;
 [Tool]
 public partial class HololiveArtsPart : VBoxContainer, ICardDetailPart
 {
-    [Export] public int FontSize { get; set; } = 32;
+    [Export] public int FontSize { get; set { field = value; RenderSample(); } } = 32;
     /// <summary>The size of an art's effect, under its name.</summary>
-    [Export] public int TextFontSize { get; set; } = 26;
-    [Export] public Color DamageColor { get; set; } = Colors.White;
+    [Export] public int TextFontSize { get; set { field = value; RenderSample(); } } = 26;
+    [Export] public Color DamageColor { get; set { field = value; RenderSample(); } } = Colors.White;
     /// <summary>The cheer icons of a cost, by colour; one unset shows as a dot of the colour below.</summary>
-    [Export] public Texture2D? WhiteCheer { get; set; }
-    [Export] public Texture2D? GreenCheer { get; set; }
-    [Export] public Texture2D? RedCheer { get; set; }
-    [Export] public Texture2D? BlueCheer { get; set; }
-    [Export] public Texture2D? ColorlessCheer { get; set; }
-    [Export] public Color WhiteColor { get; set; } = new(0.95f, 0.95f, 0.95f);
-    [Export] public Color GreenColor { get; set; } = new(0.3f, 0.75f, 0.35f);
-    [Export] public Color RedColor { get; set; } = new(0.9f, 0.25f, 0.25f);
-    [Export] public Color BlueColor { get; set; } = new(0.25f, 0.5f, 0.95f);
-    [Export] public Color ColorlessColor { get; set; } = new(0.6f, 0.6f, 0.6f);
+    [Export] public Texture2D? WhiteCheer { get; set { field = value; RenderSample(); } }
+    [Export] public Texture2D? GreenCheer { get; set { field = value; RenderSample(); } }
+    [Export] public Texture2D? RedCheer { get; set { field = value; RenderSample(); } }
+    [Export] public Texture2D? BlueCheer { get; set { field = value; RenderSample(); } }
+    [Export] public Texture2D? ColorlessCheer { get; set { field = value; RenderSample(); } }
+    [Export] public Color WhiteColor { get; set { field = value; RenderSample(); } } = new(0.95f, 0.95f, 0.95f);
+    [Export] public Color GreenColor { get; set { field = value; RenderSample(); } } = new(0.3f, 0.75f, 0.35f);
+    [Export] public Color RedColor { get; set { field = value; RenderSample(); } } = new(0.9f, 0.25f, 0.25f);
+    [Export] public Color BlueColor { get; set { field = value; RenderSample(); } } = new(0.25f, 0.5f, 0.95f);
+    [Export] public Color ColorlessColor { get; set { field = value; RenderSample(); } } = new(0.6f, 0.6f, 0.6f);
     /// <summary>Each cheer icon's side, in pixels.</summary>
-    [Export] public int CostIconSize { get; set; } = 36;
+    [Export] public int CostIconSize { get; set { field = value; RenderSample(); } } = 36;
     /// <summary>Space between the cost and the name.</summary>
-    [Export] public int CostGap { get; set; } = 12;
+    [Export] public int CostGap { get; set { field = value; RenderSample(); } } = 12;
+
+    /// <summary>Editor only: the sample art's name and effect (its cost has a cheer of every colour).</summary>
+    [ExportGroup("Editor preview")]
+    [Export] public string SampleName { get; set { field = value; RenderSample(); } } = "Sample Art";
+    [Export(PropertyHint.MultilineText)] public string SampleText { get; set { field = value; RenderSample(); } } = "This art gets +20 damage for each cheer on this member.";
+
+    public override void _Ready() => RenderSample();
+
+    private void RenderSample()
+    {
+        if(!EditorSample.Shows(this)) return;
+        EditorSample.Clear(this);
+        AddChild(Row(new HololiveArt(SampleName, 50, new CheerCost { White = 1, Green = 1, Red = 1, Blue = 1, Colorless = 1 }), SampleText));
+    }
 
     readonly List<(Button Button, HololiveArt Art)> buttons = [];
     CardDetail? detail;
@@ -42,13 +56,13 @@ public partial class HololiveArtsPart : VBoxContainer, ICardDetailPart
         buttons.Clear();
         var arts = detail.IsFocused ? [] : (detail.Card as HololiveMemberCard)?.Arts ?? [];
         UseGate(arts.Length > 0 ? ActivationGates.ProvidedTo(this) : null);
-        foreach(var art in arts) AddChild(Row(art));
+        foreach(var art in arts) AddChild(Row(art, art.Text is { Parts.Count: > 0 } text ? text.ToString() : null));
         Visible = arts.Length > 0;
         Refresh();
     }
 
     // A row sized by its labels; in a game, a button under them takes the press
-    private Control Row(HololiveArt art)
+    private Control Row(HololiveArt art, string? effectText)
     {
         var row = new PanelContainer();
         row.AddThemeStyleboxOverride("panel", new StyleBoxEmpty());
@@ -75,13 +89,13 @@ public partial class HololiveArtsPart : VBoxContainer, ICardDetailPart
         damage.AddThemeColorOverride("font_color", DamageColor);
         labels.AddChild(name);
         labels.AddChild(damage);
-        if(art.Text is not { } text || text.Parts.Count == 0)
+        if(string.IsNullOrEmpty(effectText))
         {
             row.AddChild(labels);
             return row;
         }
         var lines = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
-        var effect = new Label { Text = text.ToString(), AutowrapMode = TextServer.AutowrapMode.WordSmart, MouseFilter = MouseFilterEnum.Ignore };
+        var effect = new Label { Text = effectText, AutowrapMode = TextServer.AutowrapMode.WordSmart, MouseFilter = MouseFilterEnum.Ignore };
         effect.AddThemeFontSizeOverride("font_size", TextFontSize);
         lines.AddChild(labels);
         lines.AddChild(effect);

@@ -5,6 +5,7 @@ using Godot;
 /// A coin tossed up, landing on the side it's told (<see cref="Flip"/>): the result comes from ArC. %Coin spins and flies;
 /// %Heads and %Tails are its faces. It doesn't know what the flip decides, so any coin flip can use it.
 /// </summary>
+[Tool]
 public partial class CoinFlip : Control
 {
     /// <summary>Seconds from the toss to the landing.</summary>
@@ -20,14 +21,20 @@ public partial class CoinFlip : Control
     /// <summary>Seconds of the landing bounce.</summary>
     [Export] public float LandTime { get; set; } = 0.25f;
 
-    Control coin = null!, heads = null!, tails = null!;
+    /// <summary>Editor only: the side showing there, and the one "Flip" lands on.</summary>
+    [ExportGroup("Editor preview")]
+    [Export] public CoinSide SampleSide { get; set { field = value; if(EditorSample.Shows(this)) ShowSide(value); } } = CoinSide.Heads;
+    [ExportToolButton("Flip")] private Callable FlipSample => Callable.From(async () => await Flip(SampleSide));
+
+    Control? coinNode, headsNode, tailsNode;
+    Control coin => coinNode ??= GetNode<Control>("%Coin");
+    Control heads => headsNode ??= GetNode<Control>("%Heads");
+    Control tails => tailsNode ??= GetNode<Control>("%Tails");
     Vector2 restPosition;
 
     public override void _Ready()
     {
-        coin = GetNode<Control>("%Coin");
-        heads = GetNode<Control>("%Heads");
-        tails = GetNode<Control>("%Tails");
+        if(EditorSample.Shows(this)) ShowSide(SampleSide);
     }
 
     /// <summary>The coin lying still on <paramref name="side"/>.</summary>

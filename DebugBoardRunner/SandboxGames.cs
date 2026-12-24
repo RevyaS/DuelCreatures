@@ -91,7 +91,7 @@ public static class SandboxGames
         {
             await stage.PutOne(StageZone.Zone);
             await stage.Put(target, stage.Take(4).Skip(1).Take(target == StageZone.Hand ? 3 : 1).ToList());
-            await stage.WithLines<YuGiOhBattleLines>(lines => lines.PlayAttack(stage.View(StageZone.Zone), stage.View(target), stage.Flights));
+            await stage.WithLines<YuGiOhBattleLines>(lines => lines.PlayAttack(new(stage.View(StageZone.Zone), [ stage.View(target) ]) { Flights = stage.Flights }));
         }
     }
 
@@ -122,7 +122,8 @@ public static class SandboxGames
                 await stage.Put(StageZone.Row, [ stage.Take(3)[2] ]);
                 await stage.WithLines<VanguardBattleLines>(async lines =>
                 {
-                    lines.DrawBattle(stage.View(StageZone.Zone), [ stage.View(StageZone.Target) ], stage.View(StageZone.Row), stage.Context);
+                    stage.Context.PlaySfx(VanguardSfx.Target);
+                    await lines.PlayAttack(new(stage.View(StageZone.Zone), [ stage.View(StageZone.Target) ]) { Supporters = [ stage.View(StageZone.Row) ] });
                     await stage.Hold();
                 });
             }),
@@ -150,7 +151,7 @@ public static class SandboxGames
             {
                 await stage.PutOne(StageZone.Zone);
                 await stage.Put(StageZone.Target, [ stage.Take(2)[1] ]);
-                await stage.WithLines<HololiveBattleLines>(lines => lines.PlayAttack(stage.View(StageZone.Zone), stage.View(StageZone.Target)));
+                await stage.WithLines<BattleLines>(lines => lines.PlayAttack(new(stage.View(StageZone.Zone), [ stage.View(StageZone.Target) ])));
             }),
         ],
     };

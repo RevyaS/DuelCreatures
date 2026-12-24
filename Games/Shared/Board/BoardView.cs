@@ -68,6 +68,9 @@ public abstract partial class BoardView<TSession, TPlayArea> : Control, IProvide
     /// <summary>The game's timings, sounds and volumes (a GamePresentation); the shared ones unless the game says.</summary>
     protected virtual GamePresentation Presentation { get; } = new DefaultPresentation();
 
+    /// <summary>The sound <paramref name="button"/> makes when pressed; null: none.</summary>
+    public SfxCue? SoundOf(BoardButton button) => Presentation.ButtonSounds.TryGetValue(button, out var cue) ? cue : null;
+
     /// <summary>
     /// Which sounds the game's events play, all in one place (see <see cref="BoardSounds"/>): the common ones (a draw, a
     /// shuffle) unless the game says otherwise.

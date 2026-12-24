@@ -260,6 +260,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("10_lines")
+AttackHold = 0.0
 IndicatorScene = ExtResource("8_0i5bu")
 
 [node name="SfxPlayer" parent="." instance=ExtResource("9_sfx")]

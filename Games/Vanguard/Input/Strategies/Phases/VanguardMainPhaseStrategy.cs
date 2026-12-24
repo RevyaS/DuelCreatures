@@ -48,7 +48,6 @@ public sealed class VanguardMainPhaseStrategy(VanguardInput input, ActionChoice 
         switch(await scope.Next())
         {
             case ButtonPressed:
-                input.Presentation.PlaySfx(VanguardSfx.PhaseChangeButton);
                 return offered.GetSingle<EndPhaseRequest>();
 
             case CardDropped { To: RearGuard circle } drop when drop.Choice.IsSame(Choices.Call):

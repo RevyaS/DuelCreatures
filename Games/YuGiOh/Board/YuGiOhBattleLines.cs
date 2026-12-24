@@ -1,25 +1,9 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
-using ArC.CardGames.Actions;
-using ArC.CardGames.Components;
-using ArC.CardGames.YuGiOh;
 using Godot;
 
-/// <summary>
-/// Draws each YuGiOh battle on the board: a line from the attacking monster to the monster it attacks (marked), or to
-/// the defending player's hand for a direct attack, until the battle ends. Both players' attacks, so a bot's are easy
-/// to follow. An attack on another target once its own left (ChangeAttackTargetsRequest) is drawn anew. Bound to the session (ArcDriver.BindAll); finds the zones' views through the ArcDriver an ancestor
-/// provides, and draws in step with the board.
-/// </summary>
-public partial class YuGiOhBattleLines : ZoneLinesLayer, IBindable<YuGiOhGameSession>
+/// <summary>YuGiOh's battle lines (see BattleLines): the attacking monster also lunges at what it attacks.</summary>
+public partial class YuGiOhBattleLines : BattleLines
 {
-    [Export] public float Speed { get; set; } = 1.6f;
-    [Export] public float TextureScale { get; set; } = 0.4f;
-    /// <summary>Seconds the board waits once an attack is drawn, so it can be seen (a bot's too).</summary>
-    [Export] public float AttackHold { get; set; } = 0.3f;
-
     /// <summary>
     /// The attacking monster lunges at what it attacks once the line is drawn: it turns to face it while drawing back
     /// (<see cref="LungeWindBack"/>) in this many seconds, waits <see cref="LungePause"/>, dashes most of the way there
@@ -39,60 +23,11 @@ public partial class YuGiOhBattleLines : ZoneLinesLayer, IBindable<YuGiOhGameSes
     /// <summary>How big the monster grows while it lunges.</summary>
     [Export] public float LungeScale { get; set; } = 1.15f;
 
-    readonly List<IDisposable> subscriptions = [];
-
-    public void Bind(YuGiOhGameSession session)
-    {
-        Unbind();
-        var presentation = this.DependOn<PresentationContext>();
-        var driver = this.DependOn<ArcDriver>();
-
-        // The declared attack, published inside its battle, which holds the zones
-        subscriptions.Add(session.EventBus.Subscribe<AttackRequest>(_ =>
-        {
-            if(session.Actions.Current<YuGiOhBattle>() is not { } battle) return;
-            ShowAttack(battle, battle.Attack.Targets);
-        }));
-        // The battle finds its new target's zone only later: it's looked up here
-        subscriptions.Add(session.EventBus.Subscribe<ChangeAttackTargetsRequest>(change =>
-        {
-            if(change.Battle is not YuGiOhBattle battle) return;
-            presentation.Present(Clear);
-            ShowAttack(battle, change.NewTargets);
-        }));
-        // A battle is published once it's over
-        subscriptions.Add(session.EventBus.Subscribe<YuGiOhBattle>(_ => presentation.Present(Clear)));
-
-        // No targets: the attack was stopped
-        void ShowAttack(YuGiOhBattle battle, IReadOnlyList<AttackTarget> targets)
-        {
-            if(targets.Count == 0) return;
-            var defender = session.PlayAreaOf(battle.Opponent);
-            // A direct attack is on the defending player: their hand stands for them
-            ICardSpace target = targets.OfType<AttackTarget.Unit>().FirstOrDefault() is { } unit
-                && defender.FieldSpaceOf<MonsterZone>(unit.Card) is { } monster ? monster : defender.Hand;
-            var (from, to) = (driver.ViewOf(battle.AttackerSpace), driver.ViewOf(target));
-            var side = driver.SideOf(session.PlayAreaOf(battle.Player));
-            presentation.Present(() => PlayAttack(from, to, Presenter.Animates(side) ? presentation.Presenter.Flights : null));
-        }
-    }
-
-    /// <summary>
-    /// Draws the attack from <paramref name="from"/> on <paramref name="to"/>, its monster lunging on <paramref name="flights"/>
-    /// (null: it stays put); the line stays until <see cref="ZoneLinesLayer.Clear"/>.
-    /// </summary>
-    public async Task PlayAttack(IZoneView from, IZoneView to, CardFlightLayer? flights)
-    {
-        Draw((Control)from, (Control)to, Speed, TextureScale);
-        Target(to);
-        await Lunge(from, (Control)to, flights);
-        await ToSignal(GetTree().CreateTimer(AttackHold), SceneTreeTimer.SignalName.Timeout);
-    }
-
     // A copy of the attacker turns to face the target, draws back, dashes at it and goes back; the monster shows again after
-    private async Task Lunge(IZoneView attacker, Control target, CardFlightLayer? flights)
+    protected override async Task Strike(ShownAttack attack)
     {
-        if(flights is null || attacker.Displayed.Cards.Count == 0) return;
+        var (attacker, target) = (attack.From, (Control)attack.Targets[0]);
+        if(attack.Flights is not { } flights || attacker.Displayed.Cards.Count == 0) return;
         var shown = attacker.Displayed.Cards[0];
         var node = attacker.FindCardNode(shown.Card);
         if(node is null) return;
@@ -120,12 +55,4 @@ public partial class YuGiOhBattleLines : ZoneLinesLayer, IBindable<YuGiOhGameSes
         await flights.PlayPoses(copy, () => rest, new(new(LungeDashTime, Easing.EaseIn), drawnBack with { At = 0 }, struck));
         await flights.PlayPoses(copy, () => rest, new(new(LungeReturnTime, Easing.EaseInOut), struck with { At = 0 }, CardPose.Rest with { At = 1 }));
     }
-
-    private void Unbind()
-    {
-        foreach(var subscription in subscriptions) subscription.Dispose();
-        subscriptions.Clear();
-    }
-
-    public override void _ExitTree() => Unbind();
 }

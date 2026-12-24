@@ -36,7 +36,6 @@ public sealed class VanguardRidePhaseStrategy(VanguardInput input, ActionChoice 
             case CardDropped drop:
                 return offered.GetSingle<PlayUnitRequest>(ride => ride.Mechanic is VanguardRide && ride.Card.IsSame(drop.Card));
             default:
-                input.Presentation.PlaySfx(VanguardSfx.PhaseChangeButton);
                 return offered.GetSingle<EndPhaseRequest>();
         }
     }

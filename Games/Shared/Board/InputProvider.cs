@@ -80,6 +80,10 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
         // The HUD's buttons, wherever they are in the scene, and the hint
         InputBoard = new(Activations, this.Descendants<BoardButtonView>(), HintLabel(), this.Descendants<AimIndicatorLayer>().FirstOrDefault(),
             this.Descendants<SkillActivationArea>().FirstOrDefault());
+        InputBoard.Gestures.Subscribe<ButtonPressed>(pressed =>
+        {
+            if(Board.SoundOf(pressed.Button) is { } cue) Presentation.PlaySfx(cue);
+        });
         // A skill activated from the details: they close, the skill goes on on the board
         InputBoard.Gestures.Subscribe<SkillActivated>(_ => CardDetails.Hide());
         Inspector = new(CardListComponent, CardDetails, InputBoard);

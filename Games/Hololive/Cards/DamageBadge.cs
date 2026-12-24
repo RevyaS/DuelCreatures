@@ -19,9 +19,14 @@ public partial class DamageBadge : Control, ICardFacePart
     /// <summary>Seconds the pop takes to settle.</summary>
     [Export] public float PopTime { get; set; } = 0.25f;
     /// <summary>The badge's text: {0} is the damage.</summary>
-    [Export] public string ValueFormat { get; set; } = "{0}";
+    [Export] public string ValueFormat { get; set { field = value; RenderSample(); } } = "{0}";
     /// <summary>The falling counter's text: {0} is the damage added.</summary>
     [Export] public string DropFormat { get; set; } = "+{0}";
+
+    /// <summary>Editor only: the damage shown there, and added again by "Drop damage".</summary>
+    [ExportGroup("Editor preview")]
+    [Export] public int SampleDamage { get; set { field = value; RenderSample(); } } = 50;
+    [ExportToolButton("Drop damage")] private Callable DropSample => Callable.From(() => Play(SampleDamage, SampleDamage * 2));
 
     Control? badge, drop;
     Label? value, dropValue;
@@ -37,6 +42,7 @@ public partial class DamageBadge : Control, ICardFacePart
 
     public override void _Ready()
     {
+        RenderSample();
         if(Engine.IsEditorHint()) return;
         Drop.Hide();
         Refresh();
@@ -60,8 +66,14 @@ public partial class DamageBadge : Control, ICardFacePart
         Play(old, newDamage);
     }
 
+    private void RenderSample()
+    {
+        if(EditorSample.Shows(this)) Value.Text = string.Format(ValueFormat, SampleDamage);
+    }
+
     private void Play(int from, int to)
     {
+        playing?.Kill();
         Show();
         // The badge keeps the old damage (or isn't there yet) until the counter lands
         Badge.Visible = from > 0;
@@ -84,7 +96,11 @@ public partial class DamageBadge : Control, ICardFacePart
         }));
         playing.TweenProperty(Badge, "scale", Vector2.One, PopTime).SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
         playing.Parallel().TweenMethod(Callable.From<int>(shown => Value.Text = string.Format(ValueFormat, shown)), from, to, CountTime);
-        playing.TweenCallback(Callable.From(Refresh));
+        playing.TweenCallback(Callable.From(() =>
+        {
+            Refresh();
+            RenderSample();
+        }));
     }
 
     public void FaceUp(bool faceUp)

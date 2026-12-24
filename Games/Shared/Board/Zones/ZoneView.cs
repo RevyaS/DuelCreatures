@@ -11,6 +11,7 @@ using Godot;
 /// ArcDriver binds it and passes on its changes, and nothing else can add or remove a card. A prompt shows cards that
 /// aren't there yet with <see cref="Preview"/>. Each card keeps its own facing and orientation.
 /// </summary>
+[Tool]
 public partial class ZoneView : CardHolder, IZoneView, IBindable<GroupSpace>, ICardsUnderPointer, IShowsPartOfZone
 {
     public ICardSpace? Space { get; private set; }
@@ -18,11 +19,13 @@ public partial class ZoneView : CardHolder, IZoneView, IBindable<GroupSpace>, IC
     /// <summary>Pressing a card lists the whole zone (ArcDriver.ZoneInspected).</summary>
     [Export] public bool Inspectable { get; set; }
 
-    [Export] public Color HighlightColor { get; set; } = new(1f, 0.85f, 0.2f);
-    [Export] public float HighlightWidth { get; set; } = 4;
-    [Export] public Color CardHighlightColor { get; set; } = new(1f, 0.85f, 0.2f);
+    [Export] public Color HighlightColor { get; set { field = value; RenderHighlights(); } } = new(1f, 0.85f, 0.2f);
+    [Export] public float HighlightWidth { get; set { field = value; RenderHighlights(); } } = 4;
+    [Export] public Color CardHighlightColor { get; set { field = value; RenderHighlights(); } } = new(1f, 0.85f, 0.2f);
     /// <summary>The block over the zone while it's targeted (e.g. a YuGiOh direct attack on its player's hand).</summary>
-    [Export] public Color TargetColor { get; set; } = new(1f, 0.85f, 0.2f, 0.35f);
+    [Export] public Color TargetColor { get; set { field = value; RenderHighlights(); } } = new(1f, 0.85f, 0.2f, 0.35f);
+    /// <summary>Editor only: shows the colours above, the zone highlighted and targeted, with the outline of a highlighted card.</summary>
+    [Export] public bool PreviewHighlights { get; set { field = value; RenderHighlights(); } }
 
     public event Action<ZoneSnapshot>? Presented;
     public event Action<IZoneView, CardBase?>? Clicked;
@@ -36,8 +39,15 @@ public partial class ZoneView : CardHolder, IZoneView, IBindable<GroupSpace>, IC
     ColorRect? targetBlock;
     DropChoicesOverlay? drops;
 
+    private void RenderHighlights()
+    {
+        if(EditorSample.Shows(this)) ZoneLookPreview.Render(this, PreviewHighlights, HighlightColor, HighlightWidth, CardHighlightColor, Cards.CardScale, TargetColor);
+    }
+
     public override void _Ready()
     {
+        RenderHighlights();
+        if(Engine.IsEditorHint()) return;
         highlight = ZoneInput.AddHighlight(this, HighlightColor, HighlightWidth);
         Cards.CardPressed += node =>
         {

@@ -9,6 +9,7 @@ using Godot;
 /// Shows every die roll, both players', in step with the board, which waits meanwhile: the %Face flickers for
 /// <see cref="RollTime"/>, lands on the result and stays <see cref="HoldTime"/>. %Roller says who rolled.
 /// </summary>
+[Tool]
 public partial class DiceRollPanel : Control
 {
     /// <summary>Seconds the die tumbles before it lands.</summary>
@@ -22,22 +23,46 @@ public partial class DiceRollPanel : Control
     /// <summary>Seconds of the landing bounce.</summary>
     [Export] public float LandTime { get; set; } = 0.25f;
     /// <summary>Who rolled, when it's the player: {0} is the die's number of sides.</summary>
-    [Export] public string PlayerRollsText { get; set; } = "You roll a d{0}";
+    [Export] public string PlayerRollsText { get; set { field = value; RenderSample(); } } = "You roll a d{0}";
     /// <summary>Who rolled, when it's the opponent: {0} is the die's number of sides.</summary>
-    [Export] public string OpponentRollsText { get; set; } = "Opponent rolls a d{0}";
+    [Export] public string OpponentRollsText { get; set { field = value; RenderSample(); } } = "Opponent rolls a d{0}";
     /// <summary>A tumbling face's colour; the result shows in the label's own.</summary>
-    [Export] public Color TumblingTint { get; set; } = new(1, 1, 1, 0.6f);
+    [Export] public Color TumblingTint { get; set { field = value; RenderSample(); } } = new(1, 1, 1, 0.6f);
 
-    Label face = null!, roller = null!;
+    /// <summary>Editor only: the opponent's roll.</summary>
+    [ExportGroup("Editor preview")]
+    [Export] public bool SampleOpponentRolls { get; set { field = value; RenderSample(); } }
+    /// <summary>Editor only: the face as it looks while it tumbles.</summary>
+    [Export] public bool SampleTumbling { get; set { field = value; RenderSample(); } }
+    [ExportToolButton("Roll")] private Callable RollSample => Callable.From(PlaySample);
+
+    Label? faceLabel, rollerLabel;
+    Label face => faceLabel ??= GetNode<Label>("%Face");
+    Label roller => rollerLabel ??= GetNode<Label>("%Roller");
     IDisposable? subscription;
     readonly Random random = new();
 
     public override void _Ready()
     {
-        face = GetNode<Label>("%Face");
-        roller = GetNode<Label>("%Roller");
+        RenderSample();
+        if(Engine.IsEditorHint()) return;
         MouseFilter = MouseFilterEnum.Ignore;
         Hide();
+    }
+
+    private void RenderSample()
+    {
+        if(!EditorSample.Shows(this)) return;
+        roller.Text = string.Format(SampleOpponentRolls ? OpponentRollsText : PlayerRollsText, 6);
+        face.Text = "6";
+        face.SelfModulate = SampleTumbling ? TumblingTint : Colors.White;
+    }
+
+    private async void PlaySample()
+    {
+        await Roll(6, 6, !SampleOpponentRolls);
+        Show();
+        RenderSample();
     }
 
     /// <summary>Shows the rolls of <paramref name="session"/>; the player's are those of <paramref name="playArea"/>'s owner.</summary>
@@ -59,7 +84,8 @@ public partial class DiceRollPanel : Control
         face.Scale = Vector2.One;
         face.SelfModulate = TumblingTint;
         Show();
-        MoveToFront();
+        // In the editor it would move in the scene
+        if(!Engine.IsEditorHint()) MoveToFront();
 
         for(var elapsed = 0f; elapsed < RollTime; elapsed += FlickerInterval)
         {

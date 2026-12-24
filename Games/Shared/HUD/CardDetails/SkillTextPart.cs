@@ -11,10 +11,23 @@ using Godot;
 [Tool]
 public partial class SkillTextPart : RichTextLabel, ICardDetailPart
 {
-    [Export] public string NoSkillsText { get; set; } = "This card has no skills";
+    [Export] public string NoSkillsText { get; set { field = value; RenderSample(); } } = "This card has no skills";
     [Export] public bool IncludeActivatedSkills { get; set; }
     /// <summary>Whether attacks (AttackSkill, e.g. Hololive's arts) are listed here; off when a part of their own shows them.</summary>
     [Export] public bool IncludeAttacks { get; set; } = true;
+
+    /// <summary>Editor only: the skills shown there; empty shows <see cref="NoSkillsText"/>.</summary>
+    [ExportGroup("Editor preview")]
+    [Export(PropertyHint.MultilineText)] public string SampleText { get; set { field = value; RenderSample(); } } = "[AUTO] When this card is placed, draw a card.\n[CONT] This card gets power +2000.";
+
+    public override void _Ready() => RenderSample();
+
+    private void RenderSample()
+    {
+        if(!EditorSample.Shows(this)) return;
+        Clear();
+        AddText(SampleText.Length > 0 ? SampleText : NoSkillsText);
+    }
 
     public void Show(CardDetail detail)
     {

@@ -1,0 +1,113 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using ArC.CardGames.Actions;
+using ArC.CardGames.Components;
+using ArC.CardGames.Rules;
+using Godot;
+
+/// <summary>One attack as the board shows it: a line from <paramref name="From"/> to each of <paramref name="Targets"/> (marked).</summary>
+public sealed record ShownAttack(IZoneView From, IReadOnlyList<IZoneView> Targets)
+{
+    /// <summary>The zones lending the attacker their strength (a boost), each with a line to it.</summary>
+    public IReadOnlyList<IZoneView> Supporters { get; init; } = [];
+    /// <summary>Where the attacker's copy may move over the board; null when its side has no animations.</summary>
+    public CardFlightLayer? Flights { get; init; }
+}
+
+/// <summary>
+/// Draws every attack of any game on the board, both players', until its battle ends; an attack given other targets is
+/// drawn anew. A direct attack points at the defender's hand. Bound to the session (ArcDriver.BindAll); finds the zones'
+/// views through the ArcDriver an ancestor provides, and draws in step with the board. A game derives it only for what its
+/// attacks have besides: who supports them (<see cref="SupportersOf"/>), how the attacker moves (<see cref="Strike"/>).
+/// </summary>
+[GlobalClass]
+public partial class BattleLines : ZoneLinesLayer, IBindable<GameSession>
+{
+    [Export] public float Speed { get; set; } = 1.6f;
+    [Export] public float TextureScale { get; set; } = 0.4f;
+    /// <summary>The lines from the supporters to the attacker.</summary>
+    [Export] public float SupportSpeed { get; set; } = 1.6f;
+    [Export] public float SupportTextureScale { get; set; } = 0.4f;
+    /// <summary>Seconds the board waits once an attack is drawn, so it can be seen (a bot's too).</summary>
+    [Export] public float AttackHold { get; set; } = 0.3f;
+
+    readonly List<IDisposable> subscriptions = [];
+
+    public void Bind(GameSession session)
+    {
+        Unbind();
+        var presentation = this.DependOn<PresentationContext>();
+        var driver = this.DependOn<ArcDriver>();
+
+        // Published inside its battle, which knows the defender
+        subscriptions.Add(session.EventBus.Subscribe<AttackRequest>(attack =>
+        {
+            if(session.Actions.Current<Battle>() is { } battle) Show(battle, attack.Targets);
+        }));
+        subscriptions.Add(session.EventBus.Subscribe<ChangeAttackTargetsRequest>(change =>
+        {
+            presentation.Present(Clear);
+            Show(change.Battle, change.NewTargets);
+        }));
+        // A battle is published once it's over
+        subscriptions.Add(session.EventBus.Subscribe<Battle>(_ => presentation.Present(Clear)));
+
+        // The zones are looked up now: by the time it's drawn, the game may be further
+        void Show(Battle battle, IReadOnlyList<AttackTarget> targets)
+        {
+            if(ZonesOf(session, battle, targets) is not var (from, zones)) return;
+
+            var attack = new ShownAttack(driver.ViewOf(from), zones.Select(driver.ViewOf).ToList())
+            {
+                Supporters = SupportersOf(battle).Select(driver.ViewOf).ToList(),
+                Flights = Presenter.Animates(driver.SideOf(session.PlayAreaOf(battle.Player))) ? presentation.Presenter.Flights : null,
+            };
+            presentation.Present(() => PlayAttack(attack));
+        }
+    }
+
+    /// <summary>
+    /// The attacker's zone and those of <paramref name="targets"/> (the defender's hand for a direct attack); null when there
+    /// is nothing to draw: the attack was stopped, or its cards left the field.
+    /// </summary>
+    public static (ICardSpace From, IReadOnlyList<ICardSpace> To)? ZonesOf(GameSession session, Battle battle, IReadOnlyList<AttackTarget> targets)
+    {
+        var defenders = session.PlayAreaOf(battle.Opponent);
+        var zones = targets
+            .Select(target => target is AttackTarget.Unit unit ? ZoneOf(defenders, unit.Card) : defenders.Hand)
+            .OfType<ICardSpace>()
+            .ToList();
+        return zones.Count > 0 && ZoneOf(session.PlayAreaOf(battle.Player), battle.Attack.Attacker) is { } from ? (from, zones) : null;
+
+        static ICardSpace? ZoneOf(PlayAreaBase area, CardInPlay card) => area.FieldSpaceOf<IFieldSpace>(card) as ICardSpace;
+    }
+
+    /// <summary>Draws <paramref name="attack"/>; its lines stay until <see cref="ZoneLinesLayer.Clear"/>.</summary>
+    public async Task PlayAttack(ShownAttack attack)
+    {
+        foreach(var supporter in attack.Supporters) Draw((Control)supporter, (Control)attack.From, SupportSpeed, SupportTextureScale);
+        foreach(var target in attack.Targets)
+        {
+            Draw((Control)attack.From, (Control)target, Speed, TextureScale);
+            Target(target);
+        }
+        await Strike(attack);
+        if(AttackHold > 0) await ToSignal(GetTree().CreateTimer(AttackHold), SceneTreeTimer.SignalName.Timeout);
+    }
+
+    /// <summary>The zones supporting <paramref name="battle"/>'s attacker; none unless the game says.</summary>
+    protected virtual IEnumerable<ICardSpace> SupportersOf(Battle battle) => [];
+
+    /// <summary>What the attacker does once the lines are drawn (e.g. lunge at its target); nothing unless the game says.</summary>
+    protected virtual Task Strike(ShownAttack attack) => Task.CompletedTask;
+
+    private void Unbind()
+    {
+        foreach(var subscription in subscriptions) subscription.Dispose();
+        subscriptions.Clear();
+    }
+
+    public override void _ExitTree() => Unbind();
+}

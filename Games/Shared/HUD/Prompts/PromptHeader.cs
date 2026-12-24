@@ -6,15 +6,42 @@ using Godot;
 /// "2 / 3"), and at the mulligan whether the player goes first or second (%TurnOrder). Laid out in PromptHeader.tscn;
 /// the wordings are exported.
 /// </summary>
+[Tool]
 public partial class PromptHeader : Control
 {
     /// <summary>The counter: {0} is how many are picked, {1} the most that may be.</summary>
-    [Export] public string CounterFormat { get; set; } = "{0} / {1}";
+    [Export] public string CounterFormat { get; set { field = value; RenderSample(); } } = "{0} / {1}";
 
     /// <summary>The turn order note for the player who goes first.</summary>
-    [Export] public string GoingFirstText { get; set; } = "Going 1st";
+    [Export] public string GoingFirstText { get; set { field = value; RenderSample(); } } = "Going 1st";
     /// <summary>The turn order note for the player who goes second.</summary>
-    [Export] public string GoingSecondText { get; set; } = "Going 2nd";
+    [Export] public string GoingSecondText { get; set { field = value; RenderSample(); } } = "Going 2nd";
+
+    /// <summary>Editor only: what it asks there.</summary>
+    [ExportGroup("Editor preview")]
+    [Export] public string SampleHint { get; set { field = value; RenderSample(); } } = "Choose up to 3 cards";
+    [Export] public int SamplePicked { get; set { field = value; RenderSample(); } } = 2;
+    [Export] public int SampleMaximum { get; set { field = value; RenderSample(); } } = 3;
+    /// <summary>Editor only: the turn order note reads "Going 2nd" instead.</summary>
+    [Export] public bool SampleGoesSecond { get; set { field = value; RenderSample(); } }
+
+    public override void _Ready()
+    {
+        RenderSample();
+        if(Engine.IsEditorHint()) return;
+        // The scene may have been saved with the sample showing
+        Hint = string.Empty;
+        HideCount();
+        ShowTurnOrder(null);
+    }
+
+    private void RenderSample()
+    {
+        if(!EditorSample.Shows(this)) return;
+        Hint = SampleHint;
+        ShowCount(SamplePicked, SampleMaximum);
+        ShowTurnOrder(!SampleGoesSecond);
+    }
 
     Label? hint, counter, turnOrder;
     Label TurnOrderLabel => turnOrder ??= GetNode<Label>("%TurnOrder");

@@ -12,12 +12,16 @@ using Godot;
 public partial class SkillActivationArea : Control, ICardDropTarget
 {
     /// <summary>The tint while a card it takes hovers over it.</summary>
-    [Export] public Color HoveredColor { get; set; } = new(1f, 0.85f, 0.2f, 0.2f);
-    [Export] public Color BorderColor { get; set; } = new(1f, 0.85f, 0.2f, 0.8f);
-    [Export] public float BorderWidth { get; set; } = 6;
+    [Export] public Color HoveredColor { get; set { field = value; QueueRedraw(); } } = new(1f, 0.85f, 0.2f, 0.2f);
+    [Export] public Color BorderColor { get; set { field = value; QueueRedraw(); } } = new(1f, 0.85f, 0.2f, 0.8f);
+    [Export] public float BorderWidth { get; set { field = value; QueueRedraw(); } } = 6;
     /// <summary>What letting go here does, shown in the middle while a card hovers.</summary>
-    [Export] public string Text { get; set; } = "Use";
-    [Export] public int FontSize { get; set; } = 64;
+    [Export] public string Text { get; set { field = value; QueueRedraw(); } } = "Use";
+    [Export] public int FontSize { get; set { field = value; QueueRedraw(); } } = 64;
+
+    /// <summary>Editor only: as it looks while a card hovers over it.</summary>
+    [ExportGroup("Editor preview")]
+    [Export] public bool PreviewHovered { get; set { field = value; QueueRedraw(); } }
 
     Func<CardBase, bool>? offered;
     bool hovering;
@@ -64,7 +68,7 @@ public partial class SkillActivationArea : Control, ICardDropTarget
 
     public override void _Draw()
     {
-        if(Engine.IsEditorHint() || !hovering) return;
+        if(!(Engine.IsEditorHint() ? PreviewHovered : hovering)) return;
         var rect = new Rect2(Vector2.Zero, Size);
         DrawRect(rect, HoveredColor);
         DrawRect(rect, BorderColor, filled: false, width: BorderWidth);

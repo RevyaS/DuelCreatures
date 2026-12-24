@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using ArC.CardGames.Hololive;
 using ArC.Common.Attributes;
@@ -11,14 +12,27 @@ using Godot;
 [Tool]
 public partial class HololiveBatonPassPart : HBoxContainer, ICardDetailPart
 {
-    [Export] public string Text { get; set; } = "Baton Pass";
-    [Export] public int FontSize { get; set; } = 26;
-    [Export] public int Gap { get; set; } = 10;
+    [Export] public string Text { get; set { field = value; RenderSample(); } } = "Baton Pass";
+    [Export] public int FontSize { get; set { field = value; RenderSample(); } } = 26;
+    [Export] public int Gap { get; set { field = value; RenderSample(); } } = 10;
     /// <summary>How one tag reads: {0} is its name.</summary>
-    [Export] public string TagFormat { get; set; } = "#{0}";
+    [Export] public string TagFormat { get; set { field = value; RenderSample(); } } = "#{0}";
     /// <summary>Between two tags.</summary>
-    [Export] public string TagSeparator { get; set; } = " ";
-    [Export] public int TagFontSize { get; set; } = 22;
+    [Export] public string TagSeparator { get; set { field = value; RenderSample(); } } = " ";
+    [Export] public int TagFontSize { get; set { field = value; RenderSample(); } } = 22;
+
+    /// <summary>Editor only: the tags shown there.</summary>
+    [ExportGroup("Editor preview")]
+    [Export] public string[] SampleTags { get; set { field = value; RenderSample(); } } = [ "JP", "Gen0", "Song" ];
+
+    public override void _Ready() => RenderSample();
+
+    private void RenderSample()
+    {
+        if(!EditorSample.Shows(this)) return;
+        EditorSample.Clear(this);
+        Fill(SampleTags, new CheerCost { Colorless = 2 });
+    }
 
     public void Show(CardDetail detail)
     {
@@ -28,11 +42,17 @@ public partial class HololiveBatonPassPart : HBoxContainer, ICardDetailPart
             Visible = false;
             return;
         }
+        Fill(member.Tags.Select(tag => tag.GetEnumName()), member.BatonPassCost);
+        Visible = true;
+    }
+
+    private void Fill(IEnumerable<string> names, CheerCost cost)
+    {
         AddThemeConstantOverride("separation", Gap);
         // The tags take the room left of the cost, wrapping when they don't fit
         var tags = new Label
         {
-            Text = string.Join(TagSeparator, member.Tags.Select(tag => string.Format(TagFormat, tag.GetEnumName()))),
+            Text = string.Join(TagSeparator, names.Select(name => string.Format(TagFormat, name))),
             MouseFilter = MouseFilterEnum.Ignore,
             VerticalAlignment = VerticalAlignment.Center,
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
@@ -45,7 +65,6 @@ public partial class HololiveBatonPassPart : HBoxContainer, ICardDetailPart
         AddChild(label);
         var arts = Owner?.Descendants<HololiveArtsPart>().FirstOrDefault()
             ?? throw new System.InvalidOperationException($"{GetPath()} draws its cost with a HololiveArtsPart in the same details; add one");
-        AddChild(arts.Cost(member.BatonPassCost));
-        Visible = true;
+        AddChild(arts.Cost(cost));
     }
 }

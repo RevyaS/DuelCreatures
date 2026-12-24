@@ -124,7 +124,8 @@ registers it and applies it. Override what the game has:
   `Assets/Sfx/Shared/`); a game may map them to its own files in its `SfxStreams`.
 - Sounds of the game's events, all in one list: override `Sounds(BoardSounds)` (default `sounds.Common()`: draw,
   shuffle) with `sounds.Common().On<TEvent>(cue, when, where)`, as `VanguardPresentation` does. Only
-  the player's own input (a button, an aim) plays sounds from its code.
+  the player's own aim plays sounds from its code; a HUD button's sound goes in `ButtonSounds`.
+  A sound without a file is reported once, as a warning.
 - `ShowMoves(MoveRules moves)`: `moves.Animate<Called>(Moves.ToUnitCircle)
   .Sound<Called>(Sfx.Call)` for each move reason, and `.Hold<CheckTopCardRequest>(seconds, sides)` for moves to read
   before the game goes on. The most specific registered reason type wins. A reason that moves cards to several places
@@ -242,15 +243,15 @@ These are scripts placed in the scenes. Binding finds them; nothing wires them b
 |------|-------|-----------|---------|
 | Zone extension | Child of a zone view | `IBindable<TZone>` | `UnitStats` (power/critical), `GuardianShields` |
 | Play area component | Anywhere in the play area scene | `IBindable<TPlayArea>` | `LifePoints` (see "Placing things in a play area") |
-| Session component | Anywhere under the board or HUD | `IBindable<GameSession>` or `IBindable<MySession>` | `PhaseLabel`, `TurnLabel`, `VanguardBattleLines` |
+| Session component | Anywhere under the board or HUD | `IBindable<GameSession>` or `IBindable<MySession>` | `PhaseLabel`, `TurnLabel`, `BattleLines` |
 
 - Values with no event of their own (stats with continuous effects, life points) use `SettledReading.Of(eventBus,
   presentation, read, show)`: it reads each time the game settles and shows in step with the animations. Say only what to
   read and how to show it, and dispose it in `_ExitTree`. A plain number can go on a `CountingLabel` (`CountTo`).
-- Lines between zones: subclass `ZoneLinesLayer` and draw on your game's events; `Target(view)` marks a zone
-  (`SetTargeted`) until `Clear()`. `VanguardBattleLines` and `YuGiOhBattleLines` show every attack, the player's and
-  the opponent's (a bot's too), from the `AttackRequest` until its battle (`VanguardBattle`, `YuGiOhBattle`) is published, once over. A YuGiOh direct attack points at the
-  defender's hand.
+- Attack lines: put a `BattleLines` on the board, with its `IndicatorScene`. It draws every attack of any game, the player's and
+  the opponent's (a bot's too), from ArC's `AttackRequest` until the `Battle` is published, once over; a direct attack points at
+  the defender's hand. Derive it only for what your attacks have besides: `SupportersOf` (Vanguard's booster) or `Strike` (YuGiOh's
+  lunge). Other lines between zones: derive `ZoneLinesLayer`; `Target(view)` marks a zone until `Clear()`.
 - `PhaseLabel.OnlyOnItsAreasTurn` inside a play area shows the phase only on the side whose turn it is.
 - A phase reads as its type's name in words, without the game's name (`PhaseNames`). The game's name comes from its session:
   `MyGameSession`'s `MyMainPhase` is "Main Phase".
@@ -415,6 +416,37 @@ which decks it lists, a random opponent, and how to play (`YuGiOhTab` is the sho
 
 ---
 
+## Planned
+
+Features and fixes to come, in no order yet. Take an item out once it's done; the numbers stay, so they can be referred to.
+
+### Fixes
+
+- **P2. Cards in a transition zone disappear.** Xyz materials wait in one (ArC's `Transit`) until the summon is done, and
+  meanwhile vanish from the field. They should stay shown until they have moved.
+- **P3. What sticks out of a card is cut off.** Vanguard's grade is a box that overlaps the card's edge; in the card
+  selection prompt the top of the cards disappears.
+- **P5. The attacked vanguard's power keeps the guard's power after the attack.** It should go back once the battle is over.
+- **P6. The yellow glow (what can be picked) is outside the card** in the hand and in a `CardBox`. It should be inside.
+
+### Features
+
+- **P1. A `CardBox` shows its card's stats in a footer.** A card placed in one loses its own stat icons and labels, and the
+  box shows them, so they read upright however the card lies. A changed stat has another colour: blue when raised, orange
+  when lowered.
+- **P4. A card can lose its icons and labels while it's behind another.** In Vanguard's damage zone only the top card would
+  keep its grade. Something a card line offers, off by default: in a hand every card keeps them.
+- **P7. A status bar per player,** as in Vanguard Zero: the opponent's at the top, the player's at the bottom. For Vanguard, in
+  order: deck, a button opening the trigger and sentinel counts, Soul Blast count, Counter Blast count, and damage as 6
+  parallelograms.
+- **P8. Hololive shows an art's damage with its bonus.** Probably comes with P1.
+- **P9. A table of the effects in play,** opened with a button in every game.
+- **P10. Play area themes.** A "playmat" behind the play area, an image or a plain colour; zones (the deck and damage zone too)
+  and other parts can have their own effects, background image or colour.
+- **P11. More ways to show a card being activated.** YuGiOh has one; see also "Animations" in Debt: each game gets its own variation.
+
+---
+
 ## Debt
 
 Known gaps, left for later. Take an item out once it's done.
@@ -439,32 +471,24 @@ hash code still follows their state. Views, nodes and drop choices are the clien
 
 ### Animations
 
-1. **YuGiOh's activations are YuGiOh's only.** A card rising as it activates, shown from the hand, or greyed out when
-   negated is nothing a game should write itself; Vanguard, Weiss Schwarz and Hololive show no activation. Only the Xyz
-   Summon is YuGiOh's own.
-2. **Battle lines are written three times:** the same subscriptions, line settings and hold in Vanguard, Hololive and
-   YuGiOh. The game should only say who attacks what, and when it's over.
+1. **Vanguard, Weiss Schwarz and Hololive show no activation.** Each game gets its own variation of it, like YuGiOh's
+   (`YuGiOhEffects`), not a shared one. Vanguard's is already thought out by the user.
+2. **How Weiss Schwarz attacks is under scrutiny:** the player drags onto the position across, a box splits Side and Front,
+   and an empty position is a Direct Attack. No attack line is drawn; decide how it should work before adding `BattleLines`.
 3. **Hololive has no `GamePresentation`:** its moves all use the default timing and it has no sounds of its own.
 
 ### Sounds
 
-1. **A sound without a file is silent and nothing says so:** YuGiOh's `Activation` and `Negated` have none. Report each
-   missing one once, as the board opens.
-2. **The main phase button's sound is played by three Vanguard strategies;** the button could say it itself.
-
-### Tool components
-
-1. **Exports that show nothing in the editor:** the card details parts (skills, arts, granted skills, baton pass), the
-   zones' highlight and target colours, `SkillActivationArea`, and the falling damage of `DamageBadge`. They need sample
-   content or a preview switch, like `TappableCard`.
-2. **Components with looks but no `[Tool]`:** `StatDisplay`, `PromptHeader`, `TurnLabel`, `DiceRollPanel`, `CoinFlip`,
-   `TurnOrderIntro`, `LookedAtPanel`, the card tags.
+1. **Next Phase sounds the same in every phase, and only in Vanguard** (`GamePresentation.ButtonSounds`). It may need a
+   sound per phase.
 
 ### Mouse filters (`BoardMouse`)
 
 - **The HUD and the prompts still set their own mouse filters.** Only the board and the layout around it get theirs by
   themselves. Some of the others cover the board on purpose (a prompt's background), so they first need a way to say which
   do; until then a spacer in the HUD can still block a zone.
+- **Pressing outside a prompt to close it is to be discussed:** an empty area over the whole screen takes the press, and each
+  prompt does it its own way. Whether the press also reaches what's under it differs too.
 - **Only the middle of a zone is checked for something covering it.** One covered at its edge isn't reported. Checking more
   points would also report overlaps that are meant, e.g. a hand over the edge of a zone.
 - **Controls added while playing are missed.** The filters are set, and the zones checked, once: when the screen opens. What

@@ -17,13 +17,33 @@ public partial class SkillListPart : VBoxContainer, ICardDetailPart
     [Export] public string NoSkillsText { get; set; } = "This card has no skills";
     /// <summary>Whether attacks (AttackSkill, e.g. Hololive's arts) are listed here; off when a part of their own shows them.</summary>
     [Export] public bool IncludeAttacks { get; set; } = true;
-    [Export] public int FontSize { get; set; } = 32;
-    [Export] public Color KeywordColor { get; set; } = new(1f, 0.85f, 0.2f);
+    [Export] public int FontSize { get; set { field = value; RenderSample(); } } = 32;
+    [Export] public Color KeywordColor { get; set { field = value; RenderSample(); } } = new(1f, 0.85f, 0.2f);
     /// <summary>A row's background: a skill that can be picked, the picked one (darker), and one only to read.</summary>
-    [Export] public Color PickableColor { get; set; } = new(1f, 1f, 1f, 0.08f);
-    [Export] public Color PickedColor { get; set; } = new(0f, 0f, 0f, 0.55f);
-    [Export] public Color TextRowColor { get; set; } = new(0f, 0f, 0f, 0f);
-    [Export] public int RowPadding { get; set; } = 6;
+    [Export] public Color PickableColor { get; set { field = value; RenderSample(); } } = new(1f, 1f, 1f, 0.08f);
+    [Export] public Color PickedColor { get; set { field = value; RenderSample(); } } = new(0f, 0f, 0f, 0.55f);
+    [Export] public Color TextRowColor { get; set { field = value; RenderSample(); } } = new(0f, 0f, 0f, 0f);
+    [Export] public int RowPadding { get; set { field = value; RenderSample(); } } = 6;
+
+    /// <summary>Editor only: the text of each row there (one to read, one to pick, one picked), after a keyword.</summary>
+    [ExportGroup("Editor preview")]
+    [Export(PropertyHint.MultilineText)] public string SampleText { get; set { field = value; RenderSample(); } } = ": when this unit attacks, it gets power +5000.";
+
+    private void RenderSample()
+    {
+        if(!EditorSample.Shows(this)) return;
+        rows = GetNode<VBoxContainer>("%Rows");
+        EditorSample.Clear(rows);
+        shown.Clear();
+        foreach(var color in new[] { TextRowColor, PickableColor, PickedColor })
+        {
+            var text = new CardText(0, 1);
+            text.AppendFormatted(new Keyword("Keyword", "What it means"));
+            text.AppendLiteral(SampleText);
+            AddRow(null, text, pickable: false);
+            shown[^1].Style.BgColor = color;
+        }
+    }
 
     VBoxContainer rows = null!;
     Button activate = null!;
@@ -42,6 +62,7 @@ public partial class SkillListPart : VBoxContainer, ICardDetailPart
     public override void _Ready()
     {
         // In the editor the part may be open on its own, with no details scene holding the button
+        RenderSample();
         if(Engine.IsEditorHint()) return;
         FindNodes();
         activate.Pressed += OnActivate;
