@@ -101,13 +101,8 @@ public abstract partial class InputView : Control, ICollapsiblePrompt
         }
         Hide();
         if(GetNodeOrNull<BaseButton>("%ViewBoard") is { } viewBoard) viewBoard.Pressed += () => layer?.Collapse();
-        for(var node = GetParent(); node is not null; node = node.GetParent())
-        {
-            if(node is not PromptLayer found) continue;
-            layer = found;
-            layer.CollapsedChanged += OnCollapsedChanged;
-            break;
-        }
+        layer = TreeDependencies.FindAncestor<Node, PromptLayer>(this, node => node.GetParent());
+        if(layer is not null) layer.CollapsedChanged += OnCollapsedChanged;
     }
 
     public override void _ExitTree()

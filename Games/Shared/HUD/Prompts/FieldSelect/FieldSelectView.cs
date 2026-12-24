@@ -17,10 +17,6 @@ public partial class FieldSelectView : InputView
 {
     /// <summary>The region shown on a space while a row card is dragged over it.</summary>
     [Export] public string PlaceText { get; set; } = "Place";
-    /// <summary>
-    /// A single pick is numbered instead of answering: a tap on another space moves it, OK answers. Off: the tap answers.
-    /// </summary>
-    [Export] public bool ConfirmSinglePick { get; set; }
 
     [ExportGroup("Field")]
     /// <summary>The top area's share of the height (skill banner, details, header), against <see cref="FieldShare"/>.</summary>
@@ -82,7 +78,7 @@ public partial class FieldSelectView : InputView
     /// question's unless <paramref name="hint"/> says otherwise.
     /// </summary>
     public Task<IReadOnlyList<ICardSpace>> ChooseZones(Choosing<ICardSpace> question, string? hint = null)
-        => Ask(new ZonePickingStrategy(question, hint ?? question.Prompt, ConfirmSinglePick));
+        => Ask(new ZonePickingStrategy(question, hint ?? question.Prompt));
 
     /// <summary>The placements answering <paramref name="question"/> (checked by the caller with its Expect); none when cancelled.</summary>
     public Task<IReadOnlyList<Placement<TCard, TSpace>>> Assign<TCard, TSpace>(Assigning<TCard, TSpace> question)
@@ -99,7 +95,7 @@ public partial class FieldSelectView : InputView
     /// <paramref name="row"/>: what each pick takes, in order (e.g. the cheer to attach).
     /// </summary>
     public Task<IReadOnlyList<TCard>> PickCardsOnField<TCard>(Choosing<TCard> question, IReadOnlyList<CardBase>? row = null) where TCard : CardBase
-        => Ask(new FieldCardPickingStrategy<TCard>(question, row, ConfirmSinglePick, Driver, DropHoverTint));
+        => Ask(new FieldCardPickingStrategy<TCard>(question, row, Driver, DropHoverTint));
 
     private async Task<IReadOnlyList<TAnswer>> Ask<TAnswer>(FieldSelectStrategy<TAnswer> strategy)
     {

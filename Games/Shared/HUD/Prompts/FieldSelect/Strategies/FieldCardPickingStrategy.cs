@@ -8,18 +8,18 @@ using Godot;
 
 /// <summary>
 /// Cards on the field picked with a tap each (in zones of one card or several), counted; a tap on a picked one drops it,
-/// then OK. Exactly one: the tap answers, unless <paramref name="confirmsOne"/>. One at most: a tap on another card moves
+/// then OK. Exactly one: the tap answers. One at most: a tap on another card moves
 /// the pick. With a <paramref name="row"/> (e.g. the cheer to attach), it shows what each pick takes: a tap on a target
 /// picks it for the leftmost card left in the row, or a row card is dragged onto a target.
 /// </summary>
-public sealed class FieldCardPickingStrategy<TCard>(Choosing<TCard> question, IReadOnlyList<CardBase>? row, bool confirmsOne, ArcDriver driver, Color dropTint)
+public sealed class FieldCardPickingStrategy<TCard>(Choosing<TCard> question, IReadOnlyList<CardBase>? row, ArcDriver driver, Color dropTint)
     : PickingStrategy<TCard>(question) where TCard : CardBase
 {
     readonly Dictionary<TCard, ICardSpace> zoneOf = question.Offered
         .ToDictionary(target => target, target => ZoneShowing(driver, target), (IEqualityComparer<TCard>)ReferenceEqualityComparer.Instance);
 
     public override IReadOnlyList<ICardSpace> Spaces => zoneOf.Values.Distinct(ReferenceEqualityComparer.Instance).Cast<ICardSpace>().ToList();
-    public override bool AnswersOnPick => AsksExactlyOne && !confirmsOne;
+    public override bool AnswersOnPick => AsksExactlyOne;
 
     public override IReadOnlyList<CardBase>? Row => row?.Skip(Picked.Count).ToList();
     public override bool CanDragRow => HasRoom;

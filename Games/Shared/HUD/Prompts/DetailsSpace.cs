@@ -25,14 +25,7 @@ public partial class DetailsSpace : Control
 
     public override void _Ready() => MouseFilter = MouseFilterEnum.Ignore;
 
-    private bool InCollapsedLayer()
-    {
-        for(var node = GetParent(); node is not null; node = node.GetParent())
-        {
-            if(node is PromptLayer layer) return layer.IsCollapsed;
-        }
-        return false;
-    }
+    private bool InCollapsedLayer() => TreeDependencies.FindAncestor<Node, PromptLayer>(this, node => node.GetParent()) is { IsCollapsed: true };
 
     /// <summary>The details space of the screen showing now, or null with no screen up.</summary>
     public static DetailsSpace? Showing()

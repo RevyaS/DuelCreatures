@@ -45,7 +45,6 @@ public partial class HololiveInspectedCard : Control, ICardDetailPart
     List<CardBase> stack = [];
     int front;
     readonly List<Card> shown = [];
-    Vector2? pressedAt;
     // Set while this part turns the stack itself, so the details it asks for keep the stack
     bool turning;
 
@@ -72,6 +71,19 @@ public partial class HololiveInspectedCard : Control, ICardDetailPart
         if(Engine.IsEditorHint()) return;
         MouseFilter = MouseFilterEnum.Stop;
         Resized += Layout;
+        // However slow or late the move: nothing else here takes a press
+        var gestures = new GestureDetector
+        {
+            Swipes = true,
+            HorizontalSwipes = true,
+            VerticalSwipes = false,
+            ScrollsParent = false,
+            SwipeDistance = SwipeDistance,
+            SwipeMaxTime = float.PositiveInfinity,
+            LongPressTime = float.PositiveInfinity,
+        };
+        gestures.Swiped += OnSwiped;
+        AddChild(gestures);
     }
 
     // The part and the details scene holding it (its parent, unless a container sizes it) take the card's size, from
@@ -183,35 +195,12 @@ public partial class HololiveInspectedCard : Control, ICardDetailPart
         }
     }
 
-    private CardDetailsView? DetailsView()
-    {
-        for(var node = GetParent(); node is not null; node = node.GetParent())
-        {
-            if(node is CardDetailsView view) return view;
-        }
-        return null;
-    }
+    private CardDetailsView? DetailsView() => TreeDependencies.FindAncestor<Node, CardDetailsView>(this, node => node.GetParent());
 
-    public override void _GuiInput(InputEvent e)
+    private void OnSwiped(GestureDetector.SwipeDirection direction)
     {
-        var (pressed, position) = e switch
-        {
-            InputEventMouseButton { ButtonIndex: MouseButton.Left } button => (button.Pressed, button.Position),
-            InputEventScreenTouch touch => (touch.Pressed, touch.Position),
-            _ => ((bool?)null, Vector2.Zero),
-        };
-        if(pressed is null) return;
-        if(pressed == true)
-        {
-            pressedAt = position;
-            return;
-        }
-        if(pressedAt is not { } start) return;
-        pressedAt = null;
-        var moved = position.X - start.X;
-        if(Math.Abs(moved) < SwipeDistance || stack.Count < 2) return;
-        Turn(moved < 0 ? 1 : -1);
-        AcceptEvent();
+        if(stack.Count < 2) return;
+        Turn(direction == GestureDetector.SwipeDirection.Left ? 1 : -1);
     }
 
     // The next card (or the previous one) to the front; the details show it

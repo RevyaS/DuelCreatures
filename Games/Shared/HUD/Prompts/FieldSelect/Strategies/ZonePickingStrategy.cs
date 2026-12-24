@@ -7,7 +7,7 @@ using ArC.CardGames.Setup;
 /// Zones picked with a tap each, numbered; a tap on a picked one drops it, then OK. Exactly one: the tap answers, unless
 /// <paramref name="confirmsOne"/>. One at most: a tap on another zone moves the pick.
 /// </summary>
-public sealed class ZonePickingStrategy(Choosing<ICardSpace> question, string prompt, bool confirmsOne) : PickingStrategy<ICardSpace>(question)
+public sealed class ZonePickingStrategy(Choosing<ICardSpace> question, string prompt, bool confirmsOne = false) : PickingStrategy<ICardSpace>(question)
 {
     public override string Prompt => prompt;
     public override IReadOnlyList<ICardSpace> Spaces => Question.Offered;
