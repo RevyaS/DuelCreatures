@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using ArC.CardGames.Components;
@@ -7,7 +8,7 @@ using Godot;
 /// <summary>
 /// YuGiOh's card details: fills the card's values (%Level, %Attack, %Defense, %CardType), and in a game what it's
 /// equipped to or with (%Equipped). Skills read as printed, keywords
-/// linked (PrintedTextInterpreter, SkillListPart); one with no text written reads its name when it can be used. A Set
+/// linked (PrintedTextInterpreter, SkillListPart), with <see cref="Icons"/>; one with no text written reads its name when it can be used. A Set
 /// card is activated with the details' Activate command and a spell from the hand by dropping it on a zone
 /// (YuGiOhMainPhaseStrategy).
 /// </summary>
@@ -26,6 +27,11 @@ public partial class YuGiOhCardDetails : CardDetailsView
     [Export] public string EquippedToFormat { get; set; } = "Equipped to {0}";
     /// <summary>A monster's line: {0} is the cards equipped to it.</summary>
     [Export] public string EquippedWithFormat { get; set; } = "Equipped with {0}";
+
+    /// <summary>The icons in skill texts (SkillTags.tres).</summary>
+    [Export] public SkillTags? Icons { get; set; }
+
+    protected override ITextIcons TextIcons => Icons ?? throw new InvalidOperationException($"{GetPath()}: set {nameof(Icons)} (SkillTags.tres)");
 
     protected override ISkillTextInterpreter SkillText => PrintedTextInterpreter.Instance;
 

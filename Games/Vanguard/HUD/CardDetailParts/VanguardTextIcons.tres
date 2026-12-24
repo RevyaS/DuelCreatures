@@ -1,21 +1,14 @@
-[gd_resource type="Resource" script_class="VanguardTextIcons" load_steps=27 format=3]
+[gd_resource type="Resource" script_class="VanguardTextIcons" load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://Games/Vanguard/HUD/CardDetailParts/VanguardTextIcons.cs" id="1_icons"]
 [ext_resource type="Script" path="res://Games/Shared/HUD/CardDetails/NumberBadge.cs" id="2_badge"]
 [ext_resource type="Script" path="res://Games/Shared/HUD/CardDetails/TextBanner.cs" id="3_banner"]
 [ext_resource type="Script" path="res://Games/Shared/HUD/CardDetails/DrawnText.cs" id="4_text"]
-[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/skill_act.svg" id="skill_act"]
-[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/skill_auto.svg" id="skill_auto"]
-[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/skill_cont.svg" id="skill_cont"]
+[ext_resource type="Resource" path="res://Games/Shared/HUD/CardDetails/SkillTags.tres" id="5_tags"]
 [ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/counter_blast.svg" id="counter_blast"]
 [ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/counter_charge.svg" id="counter_charge"]
 [ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/soul_blast.svg" id="soul_blast"]
 [ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/soul_charge.svg" id="soul_charge"]
-
-[sub_resource type="Resource" id="Text_tag"]
-script = ExtResource("4_text")
-Size = 0.625
-Boldness = 0.06
 
 [sub_resource type="Resource" id="Text_blast"]
 script = ExtResource("4_text")
@@ -41,24 +34,6 @@ Size = 0.65
 [sub_resource type="Resource" id="Text_number"]
 script = ExtResource("4_text")
 Size = 0.52
-
-[sub_resource type="Texture2D" id="Banner_skill_act"]
-script = ExtResource("3_banner")
-Text = "ACT"
-Background = ExtResource("skill_act")
-Writing = SubResource("Text_tag")
-
-[sub_resource type="Texture2D" id="Banner_skill_auto"]
-script = ExtResource("3_banner")
-Text = "AUTO"
-Background = ExtResource("skill_auto")
-Writing = SubResource("Text_tag")
-
-[sub_resource type="Texture2D" id="Banner_skill_cont"]
-script = ExtResource("3_banner")
-Text = "CONT"
-Background = ExtResource("skill_cont")
-Writing = SubResource("Text_tag")
 
 [sub_resource type="Texture2D" id="Banner_counter_blast"]
 script = ExtResource("3_banner")
@@ -114,9 +89,7 @@ LongNumber = SubResource("Text_number")
 
 [resource]
 script = ExtResource("1_icons")
-Act = SubResource("Banner_skill_act")
-Auto = SubResource("Banner_skill_auto")
-Cont = SubResource("Banner_skill_cont")
+Tags = ExtResource("5_tags")
 CounterBlast = SubResource("Banner_counter_blast")
 CounterCharge = SubResource("Banner_counter_charge")
 SoulBlast = SubResource("Banner_soul_blast")

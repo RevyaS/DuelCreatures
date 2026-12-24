@@ -10,11 +10,11 @@ public sealed class VanguardTextIconsTests : ComponentTestBase
     [TestCase]
     public void CostsAndKindsOfSkillsAreIcons()
     {
-        Reads("[ACT][VC/RC][CB3] Gain +5k power", "<skill_act>[VC/RC]<counter_blast>(counter 3) Gain +5k power");
-        Reads("[AUTO][VC/RC][CB5 & SB8] On hit", "<skill_auto>[VC/RC][<counter_blast>(counter 5) & <soul_blast>(soul 8)] On hit");
-        Reads("[Auto][RC] When placed, [Counter charge 1]", "<skill_auto>[RC] When placed, <counter_charge>(counter 1)");
+        Reads("[ACT][VC/RC][CB3] Gain +5k power", "<act>[VC/RC]<counter_blast>(counter 3) Gain +5k power");
+        Reads("[AUTO][VC/RC][CB5 & SB8] On hit", "<auto>[VC/RC][<counter_blast>(counter 5) & <soul_blast>(soul 8)] On hit");
+        Reads("[Auto][RC] When placed, [Counter charge 1]", "<auto>[RC] When placed, <counter_charge>(counter 1)");
         Reads("Soul Charge 1/Counter Charge 1", "<soul_charge>(soul 1)/<counter_charge>(counter 1)");
-        Reads("[CONT] Counter Charge All", "<skill_cont> <counter_charge> All");
+        Reads("[CONT] Counter Charge All", "<cont> <counter_charge> All");
         Reads("[Soul blast a 'Bahr']", "[<soul_blast> a 'Bahr']");
         Reads("Soul Charge 12", "<soul_charge>(soul 12)");
         Reads("Activate this in RC, 1 critical", "Activate this in RC, 1 critical");

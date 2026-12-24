@@ -33,6 +33,8 @@ Beside [Shared.md](Shared.md):
 
 ## Reading
 
+- **Skill texts** in the card details show ACT, AUTO, CONT and QUICK as coloured tags, and how often an effect can be used:
+  1/Turn, 1/Turn by name, 1 Effect/Turn by name and 1/Chain each have their own colours.
 - **Equipped cards:** the details say what a card is equipped to, and what a monster is equipped with.
 - **Link Monsters** show their arrows around the card.
 

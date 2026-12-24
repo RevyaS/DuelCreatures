@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dju3p5i0pjsxd"
-path="res://.godot/imported/skill_cont.svg-e5334fd66f4b713e236a57ee5bbb8283.ctex"
+uid="uid://bqhpojvtbpie4"
+path="res://.godot/imported/once_per_chain.svg-f5b87d2ac86a4dd2c794af8fbd54b830.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Vanguard/Skills/skill_cont.svg"
-dest_files=["res://.godot/imported/skill_cont.svg-e5334fd66f4b713e236a57ee5bbb8283.ctex"]
+source_file="res://Assets/SkillTags/once_per_chain.svg"
+dest_files=["res://.godot/imported/once_per_chain.svg-f5b87d2ac86a4dd2c794af8fbd54b830.ctex"]
 
 [params]
 

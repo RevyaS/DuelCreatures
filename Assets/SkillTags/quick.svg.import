@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c6fel7hsuvc4s"
-path="res://.godot/imported/skill_act.svg-61abab95f8aebc36dcfd03bf58772083.ctex"
+uid="uid://c0qpqhfd37ji"
+path="res://.godot/imported/quick.svg-e77c44e7ac3f1d34ae155b9b1fa880a8.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Vanguard/Skills/skill_act.svg"
-dest_files=["res://.godot/imported/skill_act.svg-61abab95f8aebc36dcfd03bf58772083.ctex"]
+source_file="res://Assets/SkillTags/quick.svg"
+dest_files=["res://.godot/imported/quick.svg-e77c44e7ac3f1d34ae155b9b1fa880a8.ctex"]
 
 [params]
 

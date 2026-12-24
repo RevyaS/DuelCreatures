@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bggwruqlg2m0w"
-path="res://.godot/imported/skill_auto.svg-7a9a97b299837360fb55c654c986f674.ctex"
+path="res://.godot/imported/auto.svg-89bd8f1d2a5a89e731dad0565cb952a7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Vanguard/Skills/skill_auto.svg"
-dest_files=["res://.godot/imported/skill_auto.svg-7a9a97b299837360fb55c654c986f674.ctex"]
+source_file="res://Assets/SkillTags/auto.svg"
+dest_files=["res://.godot/imported/auto.svg-89bd8f1d2a5a89e731dad0565cb952a7.ctex"]
 
 [params]
 

@@ -1,0 +1,82 @@
+[gd_resource type="Resource" script_class="SkillTags" load_steps=22 format=3]
+
+[ext_resource type="Script" path="res://Games/Shared/HUD/CardDetails/SkillTags.cs" id="1_tags"]
+[ext_resource type="Script" path="res://Games/Shared/HUD/CardDetails/TextBanner.cs" id="2_banner"]
+[ext_resource type="Script" path="res://Games/Shared/HUD/CardDetails/DrawnText.cs" id="3_text"]
+[ext_resource type="Texture2D" path="res://Assets/SkillTags/act.svg" id="act"]
+[ext_resource type="Texture2D" path="res://Assets/SkillTags/auto.svg" id="auto"]
+[ext_resource type="Texture2D" path="res://Assets/SkillTags/cont.svg" id="cont"]
+[ext_resource type="Texture2D" path="res://Assets/SkillTags/quick.svg" id="quick"]
+[ext_resource type="Texture2D" path="res://Assets/SkillTags/once_per_turn.svg" id="once_per_turn"]
+[ext_resource type="Texture2D" path="res://Assets/SkillTags/once_per_turn_by_name.svg" id="once_per_turn_by_name"]
+[ext_resource type="Texture2D" path="res://Assets/SkillTags/one_effect_per_turn_by_name.svg" id="one_effect_per_turn_by_name"]
+[ext_resource type="Texture2D" path="res://Assets/SkillTags/once_per_chain.svg" id="once_per_chain"]
+
+[sub_resource type="Resource" id="Text_kind"]
+script = ExtResource("3_text")
+Size = 0.625
+Boldness = 0.06
+
+[sub_resource type="Resource" id="Text_limit"]
+script = ExtResource("3_text")
+Size = 0.6
+Boldness = 0.05
+
+[sub_resource type="Texture2D" id="Banner_act"]
+script = ExtResource("2_banner")
+Text = "ACT"
+Background = ExtResource("act")
+Writing = SubResource("Text_kind")
+
+[sub_resource type="Texture2D" id="Banner_auto"]
+script = ExtResource("2_banner")
+Text = "AUTO"
+Background = ExtResource("auto")
+Writing = SubResource("Text_kind")
+
+[sub_resource type="Texture2D" id="Banner_cont"]
+script = ExtResource("2_banner")
+Text = "CONT"
+Background = ExtResource("cont")
+Writing = SubResource("Text_kind")
+
+[sub_resource type="Texture2D" id="Banner_quick"]
+script = ExtResource("2_banner")
+Text = "QUICK"
+Background = ExtResource("quick")
+Writing = SubResource("Text_kind")
+
+[sub_resource type="Texture2D" id="Banner_once_per_turn"]
+script = ExtResource("2_banner")
+Text = "1/Turn"
+Background = ExtResource("once_per_turn")
+Writing = SubResource("Text_limit")
+
+[sub_resource type="Texture2D" id="Banner_once_per_turn_by_name"]
+script = ExtResource("2_banner")
+Text = "1/Turn by name"
+Background = ExtResource("once_per_turn_by_name")
+Writing = SubResource("Text_limit")
+
+[sub_resource type="Texture2D" id="Banner_one_effect_per_turn_by_name"]
+script = ExtResource("2_banner")
+Text = "1 Effect/Turn by name"
+Background = ExtResource("one_effect_per_turn_by_name")
+Writing = SubResource("Text_limit")
+
+[sub_resource type="Texture2D" id="Banner_once_per_chain"]
+script = ExtResource("2_banner")
+Text = "1/Chain"
+Background = ExtResource("once_per_chain")
+Writing = SubResource("Text_limit")
+
+[resource]
+script = ExtResource("1_tags")
+Act = SubResource("Banner_act")
+Auto = SubResource("Banner_auto")
+Cont = SubResource("Banner_cont")
+Quick = SubResource("Banner_quick")
+OncePerTurn = SubResource("Banner_once_per_turn")
+OncePerTurnByName = SubResource("Banner_once_per_turn_by_name")
+OneEffectPerTurnByName = SubResource("Banner_one_effect_per_turn_by_name")
+OncePerChain = SubResource("Banner_once_per_chain")
