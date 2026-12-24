@@ -26,6 +26,7 @@ What the player can do and what they see, in every game. A game's own file adds 
   how many were looked at.
 - The player's own skill stays pinned while it's used, and the opponent's while it asks the player something. Prompts collapse with a swipe down (to see the board) and return
   with a swipe up or a tap.
+- The board says which turn of the game it is, counting both players' turns, from the first turn on.
 - Only what ArC allows is offered. Next Phase / Confirm show only while offered; the hint says what is asked.
 - **Game start:** the board loads, a coin flip; where the winner chooses (all but Vanguard) they pick Go First / Go
   Second while the loser waits; "Going First/Second" shows ~3s at the bottom, fades, then the draw.

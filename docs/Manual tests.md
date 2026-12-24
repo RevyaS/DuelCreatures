@@ -52,7 +52,7 @@ Vanguard's: `VanguardDebugBoard.tscn` (F6) starts in an attack; `OpponentAttacks
 - [ ] Vanguard: the status bars at the top and bottom follow the game; the trigger/sentinel button opens the counts and a tap elsewhere closes them;
   the hands, the hint and the guardian circle still have room (the field moved to the middle), also on your phone's screen.
 - [ ] YuGiOh: Normal Summon, Set, activating from the field and from the hand, life points counting.
-- [ ] Vanguard: the phase under the guardian circle isn't too slow, and the hint under it is readable and covers no unit; Next Phase (the hexagon) is easy to press and covers nothing.
+- [ ] Vanguard: the phase above the guardian circle isn't too slow, the turn and the hint under the circle are readable and cover no unit; Next Phase (the hexagon) is easy to press and covers nothing.
 - [ ] The yellow borders in the hand and on the field lie inside the card and the zone, in every game.
 - [ ] Card selection prompts: the grades at the top aren't cut off, also when scrolling; the prompts still fit the screen.
 - [ ] Vanguard: power and shield, the guard and trigger prompts, the circles' art, the deck builder (tap, long press, swipe).

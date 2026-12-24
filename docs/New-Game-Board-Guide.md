@@ -10,7 +10,7 @@ What you write per game, and what is shared:
 | ArC | the game: zones as properties, moves through `Move`/`PublishMoved`, in-place changes through `Turn`, move reasons, rules (`Can…`/`Validate…`), a `…SessionBuilder` | `CardsMovedEvent`, `CardTurnedEvent`, `PlayAreaBase.ZonesByName`, `EventBus.Settled`, `PhaseStarted` |
 | Look | a style resource (card scene, art folder, sleeves), face parts, move timings and sounds, which move reason animates how | `CardGameStyle`, `CardStyles`, `Card` + `CardFaceText`/`CardFacePanel`, `PresentationConfig`, `Presenter`, `CardFlightLayer`, `SfxBus`/`SfxPlayer` |
 | Board | a play area scene, a board scene, a small board script | zone scenes, `ArcDriver` (moves, clicks, desync check; `BoardBinder` binds, `ShownZones` looks up, `MoveRules` picks animations), `DropChoicesOverlay` |
-| Extras | game-specific extensions (stats, shields, battle lines, life points) | `PhaseLabel`, `ZoneLinesLayer`, `IBindable`/`DependOn` |
+| Extras | game-specific extensions (stats, shields, battle lines, life points) | `PhaseLabel`, `TurnNumberLabel`, `ZoneLinesLayer`, `IBindable`/`DependOn` |
 | Details | a details scene from parts, maybe a stat part or two | `CardDetailsView` + parts, `IActivationGate`, `CardDetailsOverlay` |
 | Input | input context, phase and question strategies, input provider, HUD scene | `InputProvider`, `GameInput`, `QuestionStrategy`, `InputBoard`, `InputScope`, gestures, `InputViews`, `Prompts` |
 | Session | the session scene script | `SessionLoop` |
@@ -247,7 +247,7 @@ These are scripts placed in the scenes. Binding finds them; nothing wires them b
 |------|-------|-----------|---------|
 | Zone extension | Child of a zone view | `IBindable<TZone>` | `GuardianShields` |
 | Play area component | Anywhere in the play area scene | `IBindable<TPlayArea>` | `LifePoints` (see "Placing things in a play area") |
-| Session component | Anywhere under the board or HUD | `IBindable<GameSession>` or `IBindable<MySession>` | `PhaseLabel`, `PhaseBanner`, `BattleLines` |
+| Session component | Anywhere under the board or HUD | `IBindable<GameSession>` or `IBindable<MySession>` | `PhaseLabel`, `TurnNumberLabel`, `PhaseBanner`, `BattleLines` |
 
 - Values with no event of their own (stats with continuous effects, life points) use `SettledReading.Of(eventBus,
   presentation, read, show)`: it reads each time the game settles and shows in step with the animations. Say only what to
@@ -261,6 +261,7 @@ These are scripts placed in the scenes. Binding finds them; nothing wires them b
   the opponent's (a bot's too), from ArC's `AttackRequest` until the `Battle` is published, once over; a direct attack points at
   the defender's hand. Derive it only for what your attacks have besides: `ReadIntro` (what shows first: Vanguard's powers), `SupportersOf` (Vanguard's booster), `Aim` (Vanguard's arrows) or `Strike` (YuGiOh's
   lunge). Other lines between zones: derive `ZoneLinesLayer`; `Target(view)` marks a zone until `Clear()`.
+- `TurnNumberLabel` shows which turn it is: one on the board, or one in each play area with `OnlyOnItsAreasTurn`.
 - `PhaseLabel.OnlyOnItsAreasTurn` inside a play area shows the phase only on the side whose turn it is.
 - A phase reads as its type's name in words, without the game's name (`PhaseNames`). The game's name comes from its session:
   `MyGameSession`'s `MyMainPhase` is "Main Phase".

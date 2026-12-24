@@ -27,8 +27,8 @@ Beside [Shared.md](Shared.md):
   Soul Charge with their amount in a circle.
 - Long press a vanguard: its soul. Drive and damage checks and the opponent's guards pause briefly to be read.
 - In the damage zone only the last card shows its grade and the rest of its stats.
-- The phase shows under the guardian circle, blue in your turn and red in the opponent's; a new phase's name slides in and the game
-  waits for it. The hint is under it. Next Phase and Confirm share a place, left of the
+- The phase shows above the guardian circle, blue in your turn and red in the opponent's; a new phase's name slides in and the game
+  waits for it. Which turn it is shows under the circle, with the hint under that. Next Phase and Confirm share a place, left of the
   guardian circle.
 - **Status bars:** the opponent's (red) at the top edge, yours (blue) at the bottom: deck, a trigger/sentinel button, Soul Blast and
   Counter Blast available, and damage as 6 cells: yellow up to 3, then orange, dark orange and red. Tap the button for the triggers and sentinels seen so

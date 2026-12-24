@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://0yvuui1e7l76" path="res://Games/YuGiOh/YuGiOhBoardView.cs" id="1_phugy"]
 [ext_resource type="Script" path="res://Games/YuGiOh/Board/YuGiOhBattleLines.cs" id="20_lines"]
+[ext_resource type="Script" path="res://Games/Shared/HUD/TurnNumberLabel.cs" id="30_turn"]
 [ext_resource type="PackedScene" uid="uid://bj6jrhfey56is" path="res://Games/Shared/Vfx/AttackIndicator.tscn" id="21_indicator"]
 [ext_resource type="PackedScene" uid="uid://bbkqq03vdp4mq" path="res://Games/YuGiOh/Board/YuGiOhPlayAreaComponent.tscn" id="1_xeqle"]
 [ext_resource type="PackedScene" path="res://Games/Shared/Board/Zones/ZoneView.tscn" id="2_hand"]
@@ -67,6 +68,15 @@ CardScale = 0.19
 unique_name_in_owner = true
 layout_mode = 2
 CardScale = 0.19
+
+[node name="TurnNumber" type="Label" parent="Board/MarginContainer"]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 40
+text = "Turn 1"
+horizontal_alignment = 1
+script = ExtResource("30_turn")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="Board"]
 layout_mode = 2
