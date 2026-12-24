@@ -73,7 +73,7 @@ public partial class VanguardGuardView : InputView
         var offered = guardians.Cast<CardBase>().Concat(interceptingUnits).ToList();
         var selection = new CardSelection<CardBase>(offered, 0, offered.Count);
         var powers = board.Powers;
-        void PreviewShield() => powers.PreviewShield(target, selection.Picks.Cast<VanguardCard>().Sum(card => card.Guard));
+        void PreviewShield() => powers.Preview(target, selection.Picks.Cast<VanguardCard>().Sum(card => card.Guard));
         try
         {
             ShowAttacker(attacker, board);
@@ -95,7 +95,7 @@ public partial class VanguardGuardView : InputView
 
             if(await buttons.NextPress() == PromptButton.Cancel)
             {
-                powers.PreviewShield(target, 0);
+                powers.Preview(target, 0);
                 return ([], []);
             }
             var picked = selection.Picks;

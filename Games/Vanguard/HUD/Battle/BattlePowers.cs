@@ -15,7 +15,7 @@ using Godot;
 /// The powers of the battle being fought: a <see cref="BadgeScene"/> (PowerBadge) on the attacker and on each unit it
 /// attacks. The battle lines say when they come (<see cref="Read"/>) and leave (<see cref="Clear"/>); in between they follow
 /// the powers (guards, triggers), and a unit that is hit counts down to 0. Only this changes the numbers: a prompt
-/// asks for a preview (<see cref="PreviewShield"/>). Over the board, full size.
+/// asks for a preview (<see cref="Preview"/>). Over the board, full size.
 /// </summary>
 public partial class BattlePowers : Control, IBindable<VanguardGameSession>
 {
@@ -67,13 +67,14 @@ public partial class BattlePowers : Control, IBindable<VanguardGameSession>
     }
 
     /// <summary>
-    /// Shows <paramref name="circle"/>'s unit with <paramref name="shield"/> more, the guards picked for it. It stands until the
-    /// guard step is over: the picks are called one by one, and the game's own numbers would count up again with each.
+    /// Shows <paramref name="circle"/>'s unit with <paramref name="more"/> power than it has: the guards or the trigger picked
+    /// for it. Nothing happens for a unit outside the battle. It stands until the game's own numbers come: at its next change,
+    /// or once the guard step is over, as the guards are called one by one and the power would count up again with each.
     /// </summary>
-    public void PreviewShield(UnitCircle circle, int shield)
+    public void Preview(UnitCircle circle, int more)
     {
         previewed.Add(circle);
-        BadgeOf(circle)?.ChangeTo(circle.GetOverallPower() + shield);
+        BadgeOf(circle)?.ChangeTo(circle.GetOverallPower() + more);
     }
 
     /// <summary>The badge on <paramref name="circle"/>'s unit; null while it isn't in the battle shown.</summary>

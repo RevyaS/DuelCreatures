@@ -16,8 +16,8 @@ Beside [Shared.md](Shared.md):
   shown) and the front rear-guards that can intercept. The guarded unit's POW previews the picked shields. **Guard** answers,
   **No Guard** passes; nothing moves until then. When several units are attacked, the screen asks for each in turn ("1 of 2"),
   without the cards already used.
-- **Triggers:** the trigger screen, with the battle and the revealed trigger on top. Tap a unit to pick it (the battle
-  previews the effect), another to move the pick, OK.
+- **Triggers:** the trigger screen, with the battle and the revealed trigger on top. Tap a unit to pick it, another to
+  move the pick, OK. While a trigger's power is given, the POW of a picked unit in the battle previews it.
 - **Skill targets:** the field selection screen, the opponent's cards turned to face you.
 - **Counter blast / charge:** the card selection screen with the damage; picked cards show how they'll face; OK when
   exactly enough.

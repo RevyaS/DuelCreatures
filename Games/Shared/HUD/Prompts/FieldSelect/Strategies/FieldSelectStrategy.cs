@@ -2,14 +2,14 @@ using System.Collections.Generic;
 using ArC.CardGames.Components;
 
 /// <summary>
-/// One way to answer a question on the <see cref="FieldSelectView"/>: what it offers on the enlarged field, and what a
-/// gesture does to the answer. The screen opens, shows the count, the row and the buttons as the strategy says, asks for
+/// One way to answer a question with a <see cref="FieldPicker"/>: what it offers on the field, and what a
+/// gesture does to the answer. The picker shows the count, the row and the buttons as the strategy says, asks for
 /// one gesture at a time, and answers with <see cref="Answer"/> on OK, or with nothing on Cancel.
 /// </summary>
 public abstract class FieldSelectStrategy<TAnswer>
 {
     public abstract string Prompt { get; }
-    /// <summary>The spaces asked about: their play areas are enlarged.</summary>
+    /// <summary>The spaces asked about: a screen that enlarges the field shows their play areas.</summary>
     public abstract IReadOnlyList<ICardSpace> Spaces { get; }
     public abstract bool CanCancel { get; }
 

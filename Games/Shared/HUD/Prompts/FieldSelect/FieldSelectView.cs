@@ -8,8 +8,8 @@ using Godot;
 
 /// <summary>
 /// Field selection: the play areas holding the offered spaces are enlarged into %FieldFocus (the real board, scaled) and
-/// the spaces are picked there; %CardRow is only for placing cards. How each kind of question is answered is a
-/// <see cref="FieldSelectStrategy{TAnswer}"/>, asked one gesture at a time. How the field fits is set on %FieldFocus.
+/// the spaces are picked there (<see cref="FieldPicker"/>); %CardRow is only for placing cards. How each kind of
+/// question is answered is a <see cref="FieldSelectStrategy{TAnswer}"/>. How the field fits is set on %FieldFocus.
 /// Give it the board with <see cref="Attach"/>.
 /// </summary>
 [Tool]
@@ -18,16 +18,9 @@ public partial class FieldSelectView : InputView
     /// <summary>The region shown on a space while a row card is dragged over it.</summary>
     [Export] public string PlaceText { get; set; } = "Place";
     /// <summary>
-    /// A single pick is numbered instead of answering: a tap on another space moves it, OK answers (e.g. a trigger's
-    /// unit, so its would-be numbers can be read first). Off: the tap answers.
+    /// A single pick is numbered instead of answering: a tap on another space moves it, OK answers. Off: the tap answers.
     /// </summary>
     [Export] public bool ConfirmSinglePick { get; set; }
-    /// <summary>
-    /// The play areas holding the spaces are enlarged into %FieldFocus. Off: the board stays as it is and the spaces are
-    /// picked on it, the screen's layout leaving it visible around its prompt (e.g. the trigger screen: the opponent's
-    /// board above, the player's below, the attack still drawn).
-    /// </summary>
-    [Export] public bool EnlargesField { get; set; } = true;
 
     [ExportGroup("Field")]
     /// <summary>The top area's share of the height (skill banner, details, header), against <see cref="FieldShare"/>.</summary>
@@ -48,11 +41,9 @@ public partial class FieldSelectView : InputView
         if(GetNodeOrNull<FieldFocus>("%FieldFocus") is { } focus) focus.SizeFlagsStretchRatio = FieldShare;
     }
 
-    PromptHeader header = null!;
     // Null in the editor
     EnlargedField enlarged = null!;
-    SelectionGrid cardRow = null!;
-    PromptButtons buttons = null!;
+    FieldPicker picker = null!;
     DropChoice place = null!;
 
     InputBoard? input;
@@ -70,10 +61,9 @@ public partial class FieldSelectView : InputView
         base._Ready();
         ApplyLayout();
         if(Engine.IsEditorHint()) return;
-        header = GetNode<PromptHeader>("%Header");
         enlarged = new(this, GetNode<FieldFocus>("%FieldFocus"));
-        cardRow = GetNode<SelectionGrid>("%CardRow");
-        buttons = GetNode<PromptButtons>("%Buttons");
+        var cardRow = GetNode<SelectionGrid>("%CardRow");
+        picker = new(GetNode<PromptHeader>("%Header"), GetNode<PromptButtons>("%Buttons"), cardRow);
         place = new DropChoice(PlaceText);
         cardRow.CardPressed += card => CardPressed?.Invoke(card.Card);
     }
@@ -111,70 +101,27 @@ public partial class FieldSelectView : InputView
     public Task<IReadOnlyList<TCard>> PickCardsOnField<TCard>(Choosing<TCard> question, IReadOnlyList<CardBase>? row = null) where TCard : CardBase
         => Ask(new FieldCardPickingStrategy<TCard>(question, row, ConfirmSinglePick, Driver, DropHoverTint));
 
-    // Asks strategy one gesture at a time, until OK, Cancel or the pick that answers
     private async Task<IReadOnlyList<TAnswer>> Ask<TAnswer>(FieldSelectStrategy<TAnswer> strategy)
     {
-        await Open(strategy.Prompt, strategy.Spaces, withRow: strategy.Row is not null);
+        UpdatePrompt(strategy.Prompt);
         try
         {
-            buttons.ShowsOk = !strategy.AnswersOnPick;
-            buttons.CanCancel = strategy.CanCancel;
-            while(true)
-            {
-                if(strategy.ShowsCount) header.ShowCount(strategy.Answer.Count, strategy.Maximum);
-                buttons.CanConfirm = strategy.CanConfirm;
-                if(strategy.Row is { } row)
-                {
-                    foreach(var item in cardRow.Show(row)) item.Draggable = strategy.CanDragRow;
-                }
-
-                using var scope = Input.Scope();
-                strategy.Offer(scope);
-                var (gesture, button) = await Next(scope, strategy.OfferDrops());
-                if(button == PromptButton.Ok) return strategy.Answer.ToList();
-                if(button == PromptButton.Cancel) return [];
-                strategy.Take(gesture!);
-                if(strategy.AnswersOnPick && strategy.Answer.Count > 0) return strategy.Answer.ToList();
-            }
+            picker.Show(strategy);
+            Enlarge(strategy.Spaces);
+            // Laid out first: the field rect is where the screen's layout puts it
+            await enlarged.Fit();
+            return await picker.Pick(strategy, Input);
         }
         finally
         {
-            strategy.End();
-            Shut();
-        }
-    }
-
-    // The next gesture the scope or the drops allow, or a press of OK / Cancel, whichever comes first
-    private async Task<(IGesture? Gesture, PromptButton? Button)> Next(InputScope scope, IReadOnlyList<CardOnCardDrop> drops)
-    {
-        foreach(var drop in drops) drop.Register();
-        try
-        {
-            var button = buttons.NextPress();
-            var first = await Task.WhenAny([ scope.Next(), button, ..drops.Select(drop => drop.Dropped) ]);
-            return first == button ? (null, await button) : (await (Task<IGesture>)first, null);
-        }
-        finally
-        {
-            foreach(var drop in drops) drop.Dispose();
+            enlarged.Clear();
+            Close();
         }
     }
     #endregion
 
-    #region Screen
-    // Opens the screen and enlarges the play areas holding spaces (the whole board for spaces outside them)
-    private async Task Open(string hint, IReadOnlyList<ICardSpace> spaces, bool withRow)
-    {
-        UpdatePrompt(hint);
-        header.Hint = hint;
-        header.HideCount();
-        cardRow.Clear();
-        cardRow.Visible = withRow;
-        if(EnlargesField) Enlarge(spaces);
-        // Laid out first: the field rect is where the screen's layout puts it
-        await enlarged.Fit();
-    }
-
+    #region Enlarging
+    // The play areas holding spaces (the whole board for spaces outside them)
     private void Enlarge(IReadOnlyList<ICardSpace> spaces)
     {
         // A space outside every play area (e.g. YuGiOh's Extra Monster Zones, between both sides) adds only its own view,
@@ -189,14 +136,6 @@ public partial class FieldSelectView : InputView
         }
         if(areas.Contains(BoardRoot)) areas = [ BoardRoot ];
         enlarged.Show(BoardRoot, areas, spaces.Select(space => Driver.ViewOf(space)).OfType<Control>().ToList(), areas.OfType<PlayAreaView>().ToList());
-    }
-
-    private void Shut()
-    {
-        enlarged.Clear();
-        header.HideCount();
-        cardRow.Clear();
-        Close();
     }
     #endregion
 }

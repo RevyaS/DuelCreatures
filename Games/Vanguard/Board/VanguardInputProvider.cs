@@ -34,7 +34,6 @@ public partial class VanguardInputProvider : InputProvider<VanguardGameSession, 
     {
         base._Ready();
         TriggerSelect = GetNode<VanguardTriggerSelectView>($"%{nameof(TriggerSelect)}");
-        TriggerSelect.CardPressed += card => CardDetails.Show(new CardDetail(card));
         GuardView = GetNode<VanguardGuardView>($"%{nameof(GuardView)}");
         GuardView.CardPressed += card => CardDetails.Show(new CardDetail(card));
         if(CardTags is null) throw new InvalidOperationException($"{GetPath()}: set {nameof(CardTags)} (VanguardCardTags.tres)");
@@ -45,7 +44,7 @@ public partial class VanguardInputProvider : InputProvider<VanguardGameSession, 
     {
         Input = new(this, TriggerSelect, GuardView, CardTags);
         guard = new(Input);
-        TriggerSelect.Attach(InputBoard, driver, Board);
+        TriggerSelect.Attach(InputBoard, Board.Powers);
         GuardView.Attach(Board, driver, PlayArea);
         driver.LongPressed += OnLongPressed;
     }

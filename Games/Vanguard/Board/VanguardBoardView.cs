@@ -11,7 +11,7 @@ public partial class VanguardBoardView : BoardView<VanguardGameSession, Vanguard
 {
     VanguardGameSession IProvide<VanguardGameSession>.Value() => Session;
 
-    /// <summary>The powers of the battle being fought, which the guard screen previews its shields on.</summary>
+    /// <summary>The powers of the battle being fought, which the guard and trigger screens preview on.</summary>
     public BattlePowers Powers => GetNode<BattlePowers>($"%Battle{nameof(Powers)}");
 
     protected override GamePresentation Presentation { get; } = new VanguardPresentation();
