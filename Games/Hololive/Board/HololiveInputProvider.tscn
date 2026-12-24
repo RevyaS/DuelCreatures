@@ -99,11 +99,13 @@ LiftTime = 0.15
 CardScale = 0.65
 
 [node name="FieldSelect" parent="HUD/Prompts" index="1"]
-FieldZoom = 1.35
-FixedZoomCenter = true
 TopShare = 1.56
-FieldMarginTop = 25.0
 CardDetails = ExtResource("10_aaads")
+
+[node name="FieldFocus" parent="HUD/Prompts/FieldSelect/Layout" index="1"]
+Zoom = 1.35
+FixedZoomCenter = true
+MarginTop = 25.0
 
 [node name="CardSelect" parent="HUD/Prompts" index="2" instance=ExtResource("10_8t5nu")]
 unique_name_in_owner = true
@@ -145,3 +147,5 @@ offset_top = 902.0
 offset_right = 480.0
 offset_bottom = 1490.0
 CardScale = 1.0
+
+[editable path="HUD/Prompts/FieldSelect"]

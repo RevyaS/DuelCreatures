@@ -24,9 +24,6 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_screen")
-FieldMarginTop = 60.0
-FieldMarginBottom = 16.0
-FieldMarginSides = 30.0
 
 [node name="Layout" type="VBoxContainer" parent="."]
 layout_mode = 1
@@ -112,6 +109,9 @@ custom_minimum_size = Vector2(0, 810)
 layout_mode = 2
 mouse_filter = 2
 script = ExtResource("8_focus")
+MarginTop = 60.0
+MarginBottom = 16.0
+MarginSides = 30.0
 
 [node name="Bottom" type="PanelContainer" parent="Layout"]
 layout_mode = 2

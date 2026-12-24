@@ -136,8 +136,10 @@ public abstract partial class InputView : Control, ICollapsiblePrompt
         SetCurrentPrompt(null, "");
     }
 
-    /// <summary>The layer collapsed (the board shows) or expanded again, while this screen is up.</summary>
-    protected virtual void OnCollapsedChanged(bool collapsed) {}
+    /// <summary>The layer collapsed (true: the board shows) or expanded again.</summary>
+    public event Action<bool>? CollapsedChanged;
+
+    private void OnCollapsedChanged(bool collapsed) => CollapsedChanged?.Invoke(collapsed);
 
     private static void SetCurrentPrompt(InputView? screen, string question)
     {

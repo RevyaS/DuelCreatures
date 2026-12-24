@@ -17,17 +17,8 @@ using Godot;
 /// VanguardGuardView.tscn.
 /// </summary>
 [Tool]
-public partial class VanguardGuardView : InputView, IFieldFit
+public partial class VanguardGuardView : InputView
 {
-    /// <summary>Room kept around the circles in the field's part of the screen.</summary>
-    [ExportGroup("Field")]
-    [Export] public float FieldMarginTop { get; set { field = value; Refit(); } } = 24;
-    [Export] public float FieldMarginBottom { get; set { field = value; Refit(); } } = 24;
-    [Export] public float FieldMarginSides { get; set { field = value; Refit(); } } = 24;
-    float IFieldFit.FieldZoom => 1;
-    Vector2? IFieldFit.ZoomCenter => null;
-    bool IFieldFit.ShowFitRect => false;
-
     CardSlot attackerBox = null!;
     Control attackerPowerSpace = null!;
     PowerBadge attackerPower = null!;
@@ -130,11 +121,4 @@ public partial class VanguardGuardView : InputView, IFieldFit
     }
 
     private void PlaceAttackerPower() => attackerPower.PlaceOn(new(Vector2.Zero, attackerPowerSpace.Size));
-
-    private void Refit()
-    {
-        if(IsNodeReady()) enlarged?.Refit();
-    }
-
-    protected override void OnCollapsedChanged(bool collapsed) => enlarged?.OnCollapsedChanged(collapsed);
 }

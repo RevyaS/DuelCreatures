@@ -96,13 +96,6 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 1
 ChainCardScale = 0.35
-FieldZoom = 1.0
-FixedZoomCenter = false
-FieldZoomCenter = Vector2(0.5, 0.5)
-FieldMarginTop = 0.0
-FieldMarginBottom = 0.0
-FieldMarginSides = 0.0
-ShowFitRect = false
 CardScale = 0.35
 
 [node name="CardPrompt" parent="HUD/Prompts" index="4" instance=ExtResource("16_hfqub")]

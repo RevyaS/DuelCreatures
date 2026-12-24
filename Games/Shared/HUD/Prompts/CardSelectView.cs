@@ -41,8 +41,6 @@ public partial class CardSelectView : InputView
     /// <summary>The board a layout with a %FieldFocus enlarges (once the game is shown).</summary>
     public void Attach(Control boardRoot) => enlarged?.Show(boardRoot, [ boardRoot ]);
 
-    protected override void OnCollapsedChanged(bool collapsed) => enlarged?.OnCollapsedChanged(collapsed);
-
     /// <summary>The picks answering <paramref name="request"/>, in picking order; none when cancelled.</summary>
     public async System.Threading.Tasks.Task<IReadOnlyList<CardBase>> ChooseCards(CardSelectRequest request)
     {

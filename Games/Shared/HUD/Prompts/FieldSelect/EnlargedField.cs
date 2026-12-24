@@ -5,8 +5,8 @@ using Godot;
 
 /// <summary>
 /// The part of the board an input view enlarges into its %FieldFocus: fitted while the screen is up (and again whenever
-/// the field rect moves), put back while the screen is hidden or its layer collapsed. The screen says what to show
-/// (<see cref="Show"/>) and passes its layer's collapsing on (<see cref="OnCollapsedChanged"/>).
+/// the field rect or its fit changes), put back while the screen is hidden or its layer collapsed. The screen only says
+/// what to show (<see cref="Show"/>).
 /// </summary>
 public sealed class EnlargedField
 {
@@ -22,6 +22,8 @@ public sealed class EnlargedField
         this.screen = screen;
         this.focus = focus;
         focus.ItemRectChanged += Refit;
+        focus.FitChanged += Refit;
+        screen.CollapsedChanged += OnCollapsedChanged;
         screen.VisibilityChanged += () => { if(screen.Visible) Refit(); else Release(); };
     }
 
@@ -46,7 +48,6 @@ public sealed class EnlargedField
     public async Task Fit()
     {
         if(!screen.IsInsideTree()) return;
-        focus.Redraw();
         await screen.ToSignal(screen.GetTree(), SceneTree.SignalName.ProcessFrame);
         if(shown is not { } now || !GodotObject.IsInstanceValid(screen) || !screen.Visible || screen.IsCollapsed) return;
         foreach(var area in now.Turned) area.FaceViewer(true);
@@ -56,8 +57,8 @@ public sealed class EnlargedField
     /// <summary><see cref="Fit"/>, not waited for.</summary>
     public async void Refit() => await Fit();
 
-    /// <summary>Collapsed, the board shows as it is; back up, it's enlarged again once the layer is back in place.</summary>
-    public async void OnCollapsedChanged(bool collapsed)
+    // Collapsed, the board shows as it is; back up, it's enlarged again once the layer is back in place
+    private async void OnCollapsedChanged(bool collapsed)
     {
         if(collapsed)
         {

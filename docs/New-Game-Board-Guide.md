@@ -331,6 +331,8 @@ and %CardDetails. The game adds:
 - the board, as the first child, so everything else draws over it;
 - %CardSelect (`CardSelectView.tscn` or `CardSelectSheet.tscn`), %SwipeUp and %CardPrompt (`CardPromptView.tscn`) under `HUD/Prompts`;
 - its details scene under %CardDetails, and the same scene as `CardDetails` on each input view (also %FieldSelect).
+- how far a screen enlarges the board (zoom, margins): on that screen's %FieldFocus. For one game, turn on Editable Children on
+  its instance of the screen and change it there (Hololive's %FieldSelect).
 
 The base script does the rest: showing the game, card details and zone lists
 on taps, the pinned skill, who goes first (the coin flip and ArC's `GoFirstQuestion`), and every question ArC asks. The game says only

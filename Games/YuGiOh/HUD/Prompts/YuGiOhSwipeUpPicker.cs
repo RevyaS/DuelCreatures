@@ -10,11 +10,11 @@ using Godot;
 /// YuGiOh's swipe-up picker: the shared one (effects, options, "activate?"), plus the chain being responded to, shown
 /// in the prompt band above the row (%ChainSection's %Chain, a SelectionGrid, only to read): a tap on a link shows the
 /// effect it activated, without answering; %ChainTargets names what each link targets. Its top is see-through: the board shows behind it, and <see cref="ShowField"/>
-/// enlarges the play areas worth reading (e.g. the opponent's field while responding) into %FieldFocus, fitted by the
-/// Field exports. Give it the board with <see cref="Attach"/>.
+/// enlarges the play areas worth reading (e.g. the opponent's field while responding) into %FieldFocus, fitted as
+/// set there. Give it the board with <see cref="Attach"/>.
 /// </summary>
 [Tool]
-public partial class YuGiOhSwipeUpPicker : SwipeUpPicker, IFieldFit
+public partial class YuGiOhSwipeUpPicker : SwipeUpPicker
 {
     float chainCardScale;
 
@@ -38,24 +38,6 @@ public partial class YuGiOhSwipeUpPicker : SwipeUpPicker, IFieldFit
     [Export] public string TargetsFormat { get; set; } = "{0}. {1} targets {2}";
     /// <summary>What a face-down target reads as.</summary>
     [Export] public string FaceDownText { get; set; } = "a face-down card";
-
-    /// <summary>1 fits the shown play areas into %FieldFocus; more zooms in on <see cref="FieldZoomCenter"/>.</summary>
-    [ExportGroup("Field")]
-    [Export(PropertyHint.Range, "1.0, 3.0, 0.05, or_greater")]
-    public float FieldZoom { get; set { field = value; Refit(); } } = 1f;
-    /// <summary>Off: a zoom above 1 centres on the middle of the shown play areas. On: on <see cref="FieldZoomCenter"/>.</summary>
-    [Export] public bool FixedZoomCenter { get; set { field = value; Refit(); } }
-    /// <summary>Where a zoom above 1 is centred when <see cref="FixedZoomCenter"/>: 0,0 the play areas' top left, 1,1 their bottom right.</summary>
-    [Export] public Vector2 FieldZoomCenter { get; set { field = value; Refit(); } } = new(0.5f, 0.5f);
-    Vector2? IFieldFit.ZoomCenter => FixedZoomCenter ? FieldZoomCenter : null;
-    /// <summary>Space kept free at the top of the field rect (outlined in the editor).</summary>
-    [Export] public float FieldMarginTop { get; set { field = value; Refit(); } }
-    /// <summary>Space kept free at the bottom of the field rect.</summary>
-    [Export] public float FieldMarginBottom { get; set { field = value; Refit(); } }
-    /// <summary>Space kept free left and right of the field rect.</summary>
-    [Export] public float FieldMarginSides { get; set { field = value; Refit(); } }
-    /// <summary>Outlines the fitted rect while the game runs too (tune the Field values in the Remote inspector, it refits at once).</summary>
-    [Export] public bool ShowFitRect { get; set { field = value; Refit(); } }
 
     Control chainSection = null!;
     SelectionGrid chain = null!;
@@ -127,15 +109,5 @@ public partial class YuGiOhSwipeUpPicker : SwipeUpPicker, IFieldFit
     {
         var names = link.Targets.Select(target => target.TargetedCard).OfType<CardBase>().Select(card => card.IsFaceUp ? card.Name : FaceDownText).ToList();
         return names.Count == 0 ? null : string.Format(TargetsFormat, link.Number, link.Activation.Card.Name, string.Join(", ", names));
-    }
-
-    protected override void OnCollapsedChanged(bool collapsed) => enlarged.OnCollapsedChanged(collapsed);
-
-    // The field follows the exports, in the editor too (looked up each time: fields reset after a C# rebuild)
-    private void Refit()
-    {
-        if(!IsInsideTree()) return;
-        GetNodeOrNull<FieldFocus>("%FieldFocus")?.Redraw();
-        enlarged?.Refit();
     }
 }
