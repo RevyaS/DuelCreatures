@@ -19,6 +19,8 @@ public partial class SkillListPart : VBoxContainer, ICardDetailPart
     [Export] public bool IncludeAttacks { get; set; } = true;
     [Export] public int FontSize { get; set { field = value; RenderSample(); } } = 32;
     [Export] public Color KeywordColor { get; set { field = value; RenderSample(); } } = new(1f, 0.85f, 0.2f);
+    /// <summary>How high the icons in the text are (the game's ITextIcons), as a ratio of the font size.</summary>
+    [Export] public float IconScale { get; set { field = value; RenderSample(); } } = 1.2f;
     /// <summary>A row's background: a skill that can be picked, the picked one (darker), and one only to read.</summary>
     [Export] public Color PickableColor { get; set { field = value; RenderSample(); } } = new(1f, 1f, 1f, 0.08f);
     [Export] public Color PickedColor { get; set { field = value; RenderSample(); } } = new(0f, 0f, 0f, 0.55f);
@@ -151,7 +153,7 @@ public partial class SkillListPart : VBoxContainer, ICardDetailPart
         rows.AddChild(panel);
 
         var row = new Row(skill!, panel, style, pickable && skill is not null, [], buttonLabel);
-        CardTextWriter.Write(label, text, KeywordColor, row.Keywords);
+        CardTextWriter.Write(label, text, KeywordColor, row.Keywords, this.DependOn<ITextIcons>(NoTextIcons.Instance), Mathf.RoundToInt(FontSize * IconScale));
         label.MetaClicked += meta => OnKeyword(row, meta);
         // A tap on a keyword opens it and doesn't pick the row
         label.MetaHoverStarted += _ => row.OverKeyword = true;

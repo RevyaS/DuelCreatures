@@ -8,6 +8,8 @@ public partial class GrantedSkillsPart : RichTextLabel, ICardDetailPart
 {
     [Export] public string Title { get; set { field = value; RenderSample(); } } = "Granted:";
     [Export] public Color TextColor { get; set { field = value; RenderSample(); } } = new(0.55f, 0.85f, 1f);
+    /// <summary>How high the icons in the text are (the game's ITextIcons), as a ratio of the font size.</summary>
+    [Export] public float IconScale { get; set { field = value; RenderSample(); } } = 1.2f;
 
     /// <summary>Editor only: the skills shown there.</summary>
     [ExportGroup("Editor preview")]
@@ -35,7 +37,7 @@ public partial class GrantedSkillsPart : RichTextLabel, ICardDetailPart
         PushColor(TextColor);
         AddText(Title);
         Newline();
-        AddText(skills);
+        CardTextWriter.WriteWords(this, skills, this.DependOn<ITextIcons>(NoTextIcons.Instance), Mathf.RoundToInt(GetThemeFontSize("normal_font_size") * IconScale));
         Pop();
     }
 }

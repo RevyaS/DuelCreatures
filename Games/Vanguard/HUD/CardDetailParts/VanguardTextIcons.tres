@@ -1,0 +1,68 @@
+[gd_resource type="Resource" script_class="VanguardTextIcons" load_steps=31 format=3]
+
+[ext_resource type="Script" path="res://Games/Vanguard/HUD/CardDetailParts/VanguardTextIcons.cs" id="1_icons"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/skill_act.svg" id="skill_act"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/skill_auto.svg" id="skill_auto"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/skill_cont.svg" id="skill_cont"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/counter_blast.svg" id="counter_blast"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/counter_charge.svg" id="counter_charge"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/soul_blast.svg" id="soul_blast"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/soul_charge.svg" id="soul_charge"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/counter_1.svg" id="counter_1"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/counter_2.svg" id="counter_2"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/counter_3.svg" id="counter_3"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/counter_4.svg" id="counter_4"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/counter_5.svg" id="counter_5"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/counter_6.svg" id="counter_6"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/counter_7.svg" id="counter_7"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/counter_8.svg" id="counter_8"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/counter_9.svg" id="counter_9"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/counter_10.svg" id="counter_10"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/counter_15.svg" id="counter_15"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/soul_1.svg" id="soul_1"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/soul_2.svg" id="soul_2"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/soul_3.svg" id="soul_3"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/soul_4.svg" id="soul_4"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/soul_5.svg" id="soul_5"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/soul_6.svg" id="soul_6"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/soul_7.svg" id="soul_7"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/soul_8.svg" id="soul_8"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/soul_9.svg" id="soul_9"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/soul_10.svg" id="soul_10"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/soul_15.svg" id="soul_15"]
+
+[resource]
+script = ExtResource("1_icons")
+Act = ExtResource("skill_act")
+Auto = ExtResource("skill_auto")
+Cont = ExtResource("skill_cont")
+CounterBlast = ExtResource("counter_blast")
+CounterCharge = ExtResource("counter_charge")
+SoulBlast = ExtResource("soul_blast")
+SoulCharge = ExtResource("soul_charge")
+CounterAmounts = Dictionary[int, Texture2D]({
+1: ExtResource("counter_1"),
+2: ExtResource("counter_2"),
+3: ExtResource("counter_3"),
+4: ExtResource("counter_4"),
+5: ExtResource("counter_5"),
+6: ExtResource("counter_6"),
+7: ExtResource("counter_7"),
+8: ExtResource("counter_8"),
+9: ExtResource("counter_9"),
+10: ExtResource("counter_10"),
+15: ExtResource("counter_15")
+})
+SoulAmounts = Dictionary[int, Texture2D]({
+1: ExtResource("soul_1"),
+2: ExtResource("soul_2"),
+3: ExtResource("soul_3"),
+4: ExtResource("soul_4"),
+5: ExtResource("soul_5"),
+6: ExtResource("soul_6"),
+7: ExtResource("soul_7"),
+8: ExtResource("soul_8"),
+9: ExtResource("soul_9"),
+10: ExtResource("soul_10"),
+15: ExtResource("soul_15")
+})

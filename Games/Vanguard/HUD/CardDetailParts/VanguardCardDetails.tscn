@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://Games/Vanguard/HUD/CardDetailParts/VanguardCardDetails.cs" id="1_root"]
 [ext_resource type="PackedScene" uid="uid://bd1411oyw560d" path="res://addons/rev_godot_core/Scenes/LabelValueContainer.tscn" id="2_value"]
@@ -7,11 +7,13 @@
 [ext_resource type="Script" path="res://Games/Shared/HUD/CardDetails/GrantedSkillsPart.cs" id="11_granted"]
 [ext_resource type="Script" path="res://Games/Shared/HUD/CardDetails/CardCommandsPart.cs" id="20_commands"]
 [ext_resource type="Script" path="res://addons/rev_godot_core/Components/DragScrollContainer.cs" id="21_scroll"]
+[ext_resource type="Resource" path="res://Games/Vanguard/HUD/CardDetailParts/VanguardTextIcons.tres" id="22_icons"]
 
 [node name="VanguardCardDetails" type="PanelContainer"]
 offset_right = 900.0
 offset_bottom = 125.0
 script = ExtResource("1_root")
+Icons = ExtResource("22_icons")
 
 [node name="ColorRect" type="ColorRect" parent="."]
 layout_mode = 2

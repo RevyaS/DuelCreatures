@@ -1,15 +1,21 @@
+using System;
 using ArC.CardGames.Vanguard;
 using Godot;
 
 /// <summary>
 /// Vanguard's card details: fills a unit's values (%Grade, %Power, %Critical, %Guard, %UnitType, %SkillIcon). Skills
-/// read as printed, keywords linked (PrintedTextInterpreter, SkillListPart).
+/// read as printed, keywords linked (PrintedTextInterpreter, SkillListPart), with <see cref="Icons"/>.
 /// </summary>
 public partial class VanguardCardDetails : CardDetailsView
 {
     [Export] public string NormalUnitLabel { get; set; } = "Normal Unit";
     /// <summary>A trigger unit's text; {0} is the trigger ("Critical").</summary>
     [Export] public string TriggerUnitFormat { get; set; } = "Trigger Unit: {0}";
+
+    /// <summary>The icons in skill texts (VanguardTextIcons.tres).</summary>
+    [Export] public VanguardTextIcons? Icons { get; set; }
+
+    protected override ITextIcons TextIcons => Icons ?? throw new InvalidOperationException($"{GetPath()}: set {nameof(Icons)} (VanguardTextIcons.tres)");
 
     protected override ISkillTextInterpreter SkillText => PrintedTextInterpreter.Instance;
 

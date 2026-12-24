@@ -22,6 +22,8 @@ Beside [Shared.md](Shared.md):
 - **Counter blast / charge:** the card selection screen with the damage; picked cards show how they'll face; OK when
   exactly enough.
 - **Superior call:** pick the cards, then place them on circles.
+- **Skill texts** in the card details show icons for ACT, AUTO and CONT, and for Counter Blast, Soul Blast, Counter Charge and
+  Soul Charge with their amount in a circle.
 - Long press a vanguard: its soul. Drive and damage checks and the opponent's guards pause briefly to be read.
 - In the damage zone only the last card shows its grade and the rest of its stats.
 - The phase shows under the guardian circle, blue in your turn and red in the opponent's; a new phase's name slides in and the game

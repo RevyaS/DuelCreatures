@@ -11,10 +11,15 @@ using Godot;
 /// (<see cref="SkillText"/>) to the skill parts.
 /// </summary>
 public partial class CardDetailsView : Control, IProvide<ISkillTextInterpreter>, IProvide<ISkillButtons>, ISkillButtons,
-    IProvide<IDetailActions>, IDetailActions
+    IProvide<IDetailActions>, IDetailActions, IProvide<ITextIcons>
 {
     /// <summary>How this game's skills read; kinds of skills ("Ignition Skill") unless the game says.</summary>
     protected virtual ISkillTextInterpreter SkillText => SkillKindInterpreter.Instance;
+
+    /// <summary>The icons in this game's skill texts; none unless the game says.</summary>
+    protected virtual ITextIcons TextIcons => NoTextIcons.Instance;
+
+    ITextIcons IProvide<ITextIcons>.Value() => TextIcons;
 
     /// <summary>
     /// Null: the details fill whatever rect they're given (an input view's DetailsSpace). Else they keep their own
