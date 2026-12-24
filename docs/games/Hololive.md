@@ -19,8 +19,9 @@ Beside [Shared.md](Shared.md):
   the details follow the front card. Below: arts (cost, name, damage, effect), skills as printed, tags and baton pass cost.
 - **On the stage:** a member shows its HP and its damage on a badge; new damage drops onto the badge, then it counts up. A
   rested back member lies sideways without widening the line: there is room for two, and with more the cards overlap.
-- **Around the stage,** partly off the screen: life and the cheer deck at the left; the holo power, the deck and the archive
-  at the right. A tap on the archive's corner opens its list.
+- **Between the two sides:** the phase, blue in your turn and red in the opponent's, beside the turn number.
+- **Around the stage,** partly off the screen: life and the cheer deck at the left; the deck and the archive at the right,
+  under the holo power, which shows whole. A tap on the archive's corner opens its list.
 - **The status bars,** the opponent's at the top of the screen and yours at the bottom: the counts of the deck, cheer deck,
   archive, holo power and life. The archive's opens its list; the cheer deck's opens the cheers seen so far by colour: those
   on the members and in the archive.

@@ -33,8 +33,8 @@ public sealed class HololiveBoardLayoutTests : ComponentTestBase
     {
         var input = await Input();
         var board = input.Descendants<HololiveBoardView>().Single();
-        // As they are at their tallest, in either player's turn
-        foreach(var label in board.Descendants<PhaseLabel>()) label.Visible = true;
+        // As they are at their widest
+        board.Descendants<PhaseLabel>().Single().Text = "Performance Phase";
         board.Descendants<BoardButtonView>().Single().Visible = true;
         board.Descendants<TurnNumberLabel>().Single().Text = "Turn 20";
         foreach(var name in new[] { "%PlayerStatus", "%OpponentStatus" }) FillWithTheMost(input.GetNode(name));
@@ -42,7 +42,7 @@ public sealed class HololiveBoardLayoutTests : ComponentTestBase
 
         var row = new[] { board.GetNode<Control>("%OppHand"), board.GetNode<Control>("%Player2Area"), board.GetNode<Control>("%Player1Area"), board.GetNode<Control>("%PlayerHand"),
             input.GetNode("%PlayerStatus").GetNode<Control>("%Parts"), input.GetNode("%OpponentStatus").GetNode<Control>("%Parts"),
-            board.Descendants<TurnNumberLabel>().Single(), board.Descendants<BoardButtonView>().Single() };
+            board.Descendants<PhaseLabel>().Single(), board.Descendants<TurnNumberLabel>().Single(), board.Descendants<BoardButtonView>().Single() };
         foreach(var one in row)
         {
             Check(Screen.Grow(1).Encloses(OnScreen(one)), $"{one.GetPath()} {OnScreen(one)} is off the screen");
@@ -61,6 +61,10 @@ public sealed class HololiveBoardLayoutTests : ComponentTestBase
         Rect2 Seen(string pile) => TiltedBounds(area.GetNode<Control>(pile)).Intersection(Screen);
         var hand = OnScreen(board.GetNode<Control>("%PlayerHand"));
         Check(!Seen("%Archive").Intersects(hand), $"the archive {Seen("%Archive")} reaches the hand {hand}");
+        var holoPower = OnScreen(area.GetNode<Control>("%HoloPower"));
+        Check(Screen.Encloses(holoPower), $"the holo power {holoPower} is partly off the screen");
+        foreach(var zone in new[] { "%Collab", "%Center", "%Oshi", "%Back" })
+            Check(!holoPower.Intersects(OnScreen(area.GetNode<Control>(zone))), $"the holo power {holoPower} covers {zone} {OnScreen(area.GetNode<Control>(zone))}");
         Check(Seen("%Deck").Position.Y >= Seen("%HoloPower").End.Y, $"the deck {Seen("%Deck")} reaches the holo power {Seen("%HoloPower")}");
     }
 

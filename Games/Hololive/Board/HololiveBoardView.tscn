@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://Games/Shared/Board/Zones/ZoneView.tscn" id="1_w0l1d"]
 [ext_resource type="Script" path="res://Games/Shared/Board/BattleLines.cs" id="20_lines"]
 [ext_resource type="Script" path="res://Games/Shared/HUD/TurnNumberLabel.cs" id="30_turn"]
+[ext_resource type="Script" uid="uid://b3srrk0amiv8t" path="res://Games/Shared/HUD/PhaseLabel.cs" id="31_phase"]
 [ext_resource type="PackedScene" uid="uid://bj6jrhfey56is" path="res://Games/Shared/Vfx/AttackIndicator.tscn" id="21_indicator"]
 [ext_resource type="PackedScene" path="res://Games/Shared/Audio/SfxPlayer.tscn" id="sfx_player"]
 
@@ -17,7 +18,7 @@ script = ExtResource("1_qf8pf")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="."]
 layout_mode = 2
-theme_override_constants/separation = 80
+theme_override_constants/separation = 100
 
 [node name="VBoxContainer" type="VBoxContainer" parent="VBoxContainer"]
 layout_mode = 2
@@ -63,13 +64,25 @@ TargetColor = Color(1, 0.85, 0.2, 0.35)
 CardScale = 0.275
 Alignment = 1
 
-[node name="TurnNumber" type="Label" parent="."]
+[node name="Turn" type="HBoxContainer" parent="."]
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-theme_override_font_sizes/font_size = 40
+mouse_filter = 2
+theme_override_constants/separation = 28
+
+[node name="PhaseLabel" type="Label" parent="Turn"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 44
+text = "Main Phase"
+script = ExtResource("31_phase")
+PlayerColor = Color(0.45, 0.85, 1, 1)
+OpponentColor = Color(1, 0.5, 0.5, 1)
+
+[node name="TurnNumber" type="Label" parent="Turn"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
 text = "Turn 1"
-horizontal_alignment = 1
 script = ExtResource("30_turn")
 
 [node name="BattleLines" type="Control" parent="."]
