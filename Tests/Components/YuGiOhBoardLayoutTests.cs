@@ -112,10 +112,12 @@ public sealed class YuGiOhBoardLayoutTests : ComponentTestBase
     {
         var board = await Board();
         var phase = board.Descendants<PhaseLabel>().Single();
+        var height = board.GetNode<Control>("%ExtraMonsterZone1").GetParent<Control>().Size.Y;
         foreach(var name in Phases)
         {
             phase.Text = name;
             await LaidOut();
+            Same(height, board.GetNode<Control>("%ExtraMonsterZone1").GetParent<Control>().Size.Y, $"the row's height during {name}");
             var row = board.Descendants<BoardButtonView>().Cast<Control>()
                 .Append(phase).Append(board.Descendants<TurnNumberLabel>().Single())
                 .Append(board.GetNode<Control>("%ExtraMonsterZone1")).Append(board.GetNode<Control>("%ExtraMonsterZone2")).ToList();
