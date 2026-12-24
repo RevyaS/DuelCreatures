@@ -294,7 +294,7 @@ public partial class CardSlot : CardArea, IShowsSeveralZones, ITakesGestures, IB
         {
             AddCard(ZonePresentation.CreateNode(top));
             Stats?.Clear();
-            if(lastStats is { } last && last.Card.IsSame(top.Card)) _ = ShowStats(last.Card, last.Stats, null);
+            if(lastStats is { } last && last.Card.IsSame(top.Card)) ShowStats(last.Card, last.Stats, null).ReportErrors();
         }
         if(Stats is { } overlay) overlay.Visible = top.IsFaceUp;
         Container.ChangeOrientation(snapshot.Orientation ?? Orientation.VERTICAL);

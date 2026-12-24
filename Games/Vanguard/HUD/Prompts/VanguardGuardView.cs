@@ -116,8 +116,8 @@ public partial class VanguardGuardView : InputView
     {
         var unit = attacker.InPlay ?? throw new InvalidOperationException($"No unit attacks from {attacker}");
         attackerBox.Bind(attacker);
-        _ = attackerBox.ShowStats(unit.Card, CardStatsInPlay.StatsOf(unit, board.FieldStats), null);
-        _ = attackerPower.Enter(attacker.GetOverallPower(), animate: false);
+        attackerBox.ShowStats(unit.Card, CardStatsInPlay.StatsOf(unit, board.FieldStats), null).ReportErrors();
+        attackerPower.Enter(attacker.GetOverallPower(), animate: false).ReportErrors();
     }
 
     private void PlaceAttackerPower() => attackerPower.PlaceOn(new(Vector2.Zero, attackerPowerSpace.Size));

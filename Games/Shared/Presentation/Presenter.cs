@@ -158,7 +158,7 @@ public static class PresentationContextExtensions
     {
         if(context is null)
         {
-            _ = play();
+            play().ReportErrors();
             return;
         }
         context.Presenter.Enqueue(context.Side, play);
