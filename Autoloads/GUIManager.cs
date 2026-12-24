@@ -8,7 +8,7 @@ public partial class GUIManager : Node
 {
     public static GUIManager Get(Node node) => node.GetTree().Root.GetNode<GUIManager>(nameof(GUIManager));
 
-    public void PlayVanguardGame(VanguardDeckBuilder playerDeck, OpponentType opponentType)
+    public void PlayVanguardGame(VanguardDeckBuilder playerDeck, VanguardOpponentType opponentType)
     {
         ChangeScene<VanguardSession>("res://Games/Vanguard/Board/VanguardSession.tscn", session => session.Initialize(playerDeck, opponentType));
     }

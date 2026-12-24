@@ -8,22 +8,13 @@ using ArC.CardGames.Vanguard;
 using ArC.CardGames.Vanguard.Bots;
 using static ArC.CardGames.Vanguard.Cards.VanguardCardsFactory;
 
-public enum OpponentType
-{
-    RULE_BOT_ROYAL_PALADIN_TRIAL_DECK,
-    RULE_BOT_KAGERO_TRIAL_DECK,
-    RULE_BOT_OTT_TRIAL_DECK,
-    RULE_BOT_NOVA_GRAPPLER_TRIAL_DECK,
-    AI
-}
-
 /// <summary>A Vanguard game against a trial deck bot or the AI (see GameSessionScreen).</summary>
 public partial class VanguardSession : GameSessionScreen<VanguardGameSession, VanguardServices, VanguardPlayArea, VanguardBoardView, VanguardInputProvider, VanguardCard>
 {
-    OpponentType Opponent;
+    VanguardOpponentType Opponent;
     VanguardDeckBuilder PlayerDeck = null!;
 
-    public void Initialize(VanguardDeckBuilder playerDeck, OpponentType opponent)
+    public void Initialize(VanguardDeckBuilder playerDeck, VanguardOpponentType opponent)
     {
         PlayerDeck = playerDeck;
         Opponent = opponent;
@@ -31,18 +22,9 @@ public partial class VanguardSession : GameSessionScreen<VanguardGameSession, Va
 
     protected override SessionSetup<VanguardGameSession, VanguardServices> Build(Func<VanguardServices, IPlayerInput> player)
     {
-        VanguardPlayerProfile opponentProfile = Opponent switch
-        {
-            OpponentType.RULE_BOT_ROYAL_PALADIN_TRIAL_DECK => new(RoyalPaladinTrialDeckBot.Deck),
-            OpponentType.RULE_BOT_KAGERO_TRIAL_DECK => new(KageroTrialDeckBot.Deck),
-            OpponentType.RULE_BOT_OTT_TRIAL_DECK => new(OracleThinkTankTrialDeckBot.Deck),
-            OpponentType.RULE_BOT_NOVA_GRAPPLER_TRIAL_DECK => new(NovaGrapplerTrialDeckBot.Deck),
-            OpponentType.AI => new(VanguardDeckFactory.RoyalPaladinTrialDeck),
-            _ => throw new NotSupportedException("Invalid Opponent")
-        };
         return new VanguardSessionBuilder()
             .Player1(new(PlayerDeck), player)
-            .Player2(opponentProfile, services => VanguardOpponents.Create(Opponent, Difficulty, services))
+            .Player2(VanguardOpponents.ProfileOf(Opponent), services => VanguardOpponents.Create(Opponent, Difficulty, services))
             .WithLogger(new GodotLogger { Enabled = true })
             .Build();
     }
@@ -50,10 +32,18 @@ public partial class VanguardSession : GameSessionScreen<VanguardGameSession, Va
     // A lost game's tickets count the damage dealt to the opponent
     protected override int DamageDealt(VanguardGameSession session, VanguardServices services) => services.DataQuery.GetPlayerDamage(session.Game.Player2);
 
-    protected override void PlayNextGame() => GUIManager.Get(this).PlayVanguardGame(SessionHelper.CopyDeck(PlayerDeck), SessionHelper.SelectRandomOpponent());
+    protected override void PlayNextGame() => GUIManager.Get(this).PlayVanguardGame(CopyOf(PlayerDeck), VanguardOpponents.Random());
+
+    // Fresh copies of the deck's cards, so the next game doesn't reuse this one's card instances (and their state)
+    private static VanguardDeckBuilder CopyOf(VanguardDeckBuilder deck)
+    {
+        var copy = VanguardDeckBuilder.Create().SetStartingVanguard(deck.StartingVanguard with { });
+        foreach(var card in deck.MainDeck.GetCards()) copy.AddCards((VanguardCard)card);
+        return copy;
+    }
 
     protected override IEnumerable<ChoiceDialog.Choice> DeckChoices() => DataManager.Get(this).Decks.Choices()
-        .Select(deck => new ChoiceDialog.Choice(deck.Label, () => GUIManager.Get(this).PlayVanguardGame(deck.Build(), SessionHelper.SelectRandomOpponent()), !deck.Playable));
+        .Select(deck => new ChoiceDialog.Choice(deck.Label, () => GUIManager.Get(this).PlayVanguardGame(deck.Build(), VanguardOpponents.Random()), !deck.Playable));
 
     // A test position: uncomment to set one up. BoardEditor also works in the middle of a game: the board shows each change, no skill triggers
     protected override async Task OnGameStarted(VanguardGameSession session)

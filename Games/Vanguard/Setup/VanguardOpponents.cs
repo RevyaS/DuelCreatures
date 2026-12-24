@@ -1,22 +1,54 @@
 using System;
+using System.Linq;
 using ArC.CardGames.Bots;
 using ArC.CardGames.Setup;
 using ArC.CardGames.Vanguard;
 using ArC.CardGames.Vanguard.Bots;
+using ArC.Common.Utils;
 
-// How player 2 is played for each opponent type, given the game's services (VanguardSessionBuilder.Player2).
-// The session builder creates it once, the first time the game asks: bots and the AI keep their state for the whole game.
+/// <summary>The Vanguard opponents: bots playing their own deck, which the main screen offers, and the AI.</summary>
+public enum VanguardOpponentType
+{
+    RULE_BOT_ROYAL_PALADIN_TRIAL_DECK,
+    RULE_BOT_KAGERO_TRIAL_DECK,
+    RULE_BOT_OTT_TRIAL_DECK,
+    RULE_BOT_NOVA_GRAPPLER_TRIAL_DECK,
+    AI
+}
+
+/// <summary>
+/// Which deck player 2 plays and how, for each <see cref="VanguardOpponentType"/>, given the game's services
+/// (VanguardSessionBuilder.Player2). The session builder creates the player once, the first time the game asks: bots and
+/// the AI keep their state for the whole game.
+/// </summary>
 public static class VanguardOpponents
 {
     const string AIModelPath = "res://Scripts/VanguardAI/CurrentAI.onnx";
 
-    public static IPlayerInput Create(OpponentType opponent, BotDifficulty difficulty, VanguardServices services) => opponent switch
+    // Not the AI: it's off (CreateAI)
+    static readonly VanguardOpponentType[] bots = [ ..Enum.GetValues<VanguardOpponentType>().Where(opponent => opponent != VanguardOpponentType.AI) ];
+
+    /// <summary>One of the bots.</summary>
+    public static VanguardOpponentType Random() => RNGUtils.SelectRandom(bots);
+
+    /// <summary>The profile <paramref name="opponent"/> plays with.</summary>
+    public static VanguardPlayerProfile ProfileOf(VanguardOpponentType opponent) => opponent switch
     {
-        OpponentType.RULE_BOT_ROYAL_PALADIN_TRIAL_DECK => new RoyalPaladinTrialDeckBot(services.Game.Player2, services.DataQuery, difficulty),
-        OpponentType.RULE_BOT_KAGERO_TRIAL_DECK => new KageroTrialDeckBot(services.Game.Player2, services.DataQuery, difficulty),
-        OpponentType.RULE_BOT_OTT_TRIAL_DECK => new OracleThinkTankTrialDeckBot(services.Game.Player2, services.DataQuery, difficulty),
-        OpponentType.RULE_BOT_NOVA_GRAPPLER_TRIAL_DECK => new NovaGrapplerTrialDeckBot(services.Game.Player2, services.DataQuery, difficulty),
-        OpponentType.AI => CreateAI(services),
+        VanguardOpponentType.RULE_BOT_ROYAL_PALADIN_TRIAL_DECK => new(RoyalPaladinTrialDeckBot.Deck),
+        VanguardOpponentType.RULE_BOT_KAGERO_TRIAL_DECK => new(KageroTrialDeckBot.Deck),
+        VanguardOpponentType.RULE_BOT_OTT_TRIAL_DECK => new(OracleThinkTankTrialDeckBot.Deck),
+        VanguardOpponentType.RULE_BOT_NOVA_GRAPPLER_TRIAL_DECK => new(NovaGrapplerTrialDeckBot.Deck),
+        VanguardOpponentType.AI => new(VanguardDeckFactory.RoyalPaladinTrialDeck),
+        _ => throw new NotSupportedException($"{opponent} is not a supported opponent"),
+    };
+
+    public static IPlayerInput Create(VanguardOpponentType opponent, BotDifficulty difficulty, VanguardServices services) => opponent switch
+    {
+        VanguardOpponentType.RULE_BOT_ROYAL_PALADIN_TRIAL_DECK => new RoyalPaladinTrialDeckBot(services.Game.Player2, services.DataQuery, difficulty),
+        VanguardOpponentType.RULE_BOT_KAGERO_TRIAL_DECK => new KageroTrialDeckBot(services.Game.Player2, services.DataQuery, difficulty),
+        VanguardOpponentType.RULE_BOT_OTT_TRIAL_DECK => new OracleThinkTankTrialDeckBot(services.Game.Player2, services.DataQuery, difficulty),
+        VanguardOpponentType.RULE_BOT_NOVA_GRAPPLER_TRIAL_DECK => new NovaGrapplerTrialDeckBot(services.Game.Player2, services.DataQuery, difficulty),
+        VanguardOpponentType.AI => CreateAI(services),
         _ => throw new NotSupportedException($"{opponent} is not a supported opponent"),
     };
 

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 
 /// <summary>Vanguard's tab: the profile's decks, or the trial decks when no profile is loaded.</summary>
-public partial class VanguardTab : PickingGameTab<DeckChoice, OpponentType>
+public partial class VanguardTab : PickingGameTab<DeckChoice, VanguardOpponentType>
 {
     DataManager data = null!;
 
@@ -18,6 +18,6 @@ public partial class VanguardTab : PickingGameTab<DeckChoice, OpponentType>
     }
 
     protected override IEnumerable<DeckChoice> Decks() => data.Decks.Choices();
-    protected override OpponentType RandomOpponent() => SessionHelper.SelectRandomOpponent();
-    protected override void Play(DeckChoice deck, OpponentType opponent) => GUIManager.Get(this).PlayVanguardGame(deck.Build(), opponent);
+    protected override VanguardOpponentType RandomOpponent() => VanguardOpponents.Random();
+    protected override void Play(DeckChoice deck, VanguardOpponentType opponent) => GUIManager.Get(this).PlayVanguardGame(deck.Build(), opponent);
 }
