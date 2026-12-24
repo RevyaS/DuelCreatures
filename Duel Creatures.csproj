@@ -32,5 +32,7 @@
   </ItemGroup>
   <ItemGroup Condition=" '$(Configuration)' != 'Debug' ">
     <Compile Remove="Tests/**" />
+    <!-- Written by gdUnit4 when it runs the tests -->
+    <Compile Remove="gdunit4_testadapter_v5/**" />
   </ItemGroup>
 </Project>
