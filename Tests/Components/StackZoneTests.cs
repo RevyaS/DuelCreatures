@@ -73,16 +73,28 @@ public sealed class StackZoneTests : ComponentTestBase
         Shows(view, c[0], 2);
     }
 
-    // HideCards: the top shows its back, and that's no desync
+    // A hidden pile: the top shows its back, and that's no desync
     [TestCase]
     public async Task HiddenStaysHidden()
     {
         var c = NewCards(2);
-        var view = await View(c, view => view.HideCards = true);
+        var view = await View(c, view => view.SetHidden(true));
         Check(view.Displayed.Top is { IsFaceUp: false }, "the top card is face up");
         view.Apply(new ZoneCardTurned(c[1], Of([.. c])), null);
         Check(view.Displayed.Top is { IsFaceUp: false }, "it was flipped up");
         Check(ZoneDesync.Describe(view, Of([.. c])) is null, "hidden cards count as a desync");
+    }
+
+    // AlwaysShowCards: the top shows its front, though the game hides it and it's face down
+    [TestCase]
+    public async Task AlwaysShowsCards()
+    {
+        var c = NewCards(1);
+        await FaceDown(c[0]);
+        var view = await View(c, view => view.SetHidden(true));
+        view.AlwaysShowCards = true;
+        Check(view.Displayed.Top is { IsFaceUp: true }, "the top card is face down");
+        Check(ZoneDesync.Describe(view) is null, ZoneDesync.Describe(view) ?? "");
     }
 
     // The count only shows when asked for

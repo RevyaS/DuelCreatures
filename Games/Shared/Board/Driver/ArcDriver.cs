@@ -140,9 +140,33 @@ public sealed class ArcDriver : IDisposable
     {
         if(card is not null && !view.Inspectable && MaySee(view, card, side)) CardInspected?.Invoke(view, card);
         Clicked?.Invoke(view, card);
-        // Hidden cards (a deck, an Extra Deck) are only listed to their owner
-        if(view.Inspectable && view.Space is not null && (!view.HideCards || side == BoardSide.Player)) ZoneInspected?.Invoke(view);
+        if(Lists(view, side)) ZoneInspected?.Invoke(view);
     }
+
+    /// <summary>
+    /// What a look at <paramref name="point"/> (global) shows, without clicking anything: the topmost card its viewer may see
+    /// there, or a view that lists its cards (then no card); null when there is nothing to see.
+    /// </summary>
+    public (IZoneView View, CardBase? Card)? SeenAt(Vector2 point)
+    {
+        (IZoneView View, CardBase? Card)? seen = null;
+        foreach(var (view, side) in shown.ByZone.Values.Select(entry => (entry.View, entry.Side)))
+        {
+            // The later in the tree is drawn over the others
+            if(!UnderPointer.Contains((Control)view, point) || (seen is { } other && !((Node)view).IsGreaterThan((Node)other.View))) continue;
+            if(view.Inspectable)
+            {
+                if(Lists(view, side)) seen = (view, null);
+                continue;
+            }
+            var card = view is ICardsUnderPointer cards ? cards.CardAt(point) : view.Displayed.Top?.Card;
+            if(card is not null && MaySee(view, card, side)) seen = (view, card);
+        }
+        return seen;
+    }
+
+    // Hidden cards (a deck, an Extra Deck) are only listed to their owner
+    private static bool Lists(IZoneView view, BoardSide side) => view.Inspectable && view.Space is not null && (!view.HideCards || side == BoardSide.Player);
 
     // A face-up card, or the player's own card outside a hidden pile or hand (e.g. their Set cards)
     private static bool MaySee(IZoneView view, CardBase card, BoardSide side)

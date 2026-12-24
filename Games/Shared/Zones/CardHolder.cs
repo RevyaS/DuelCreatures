@@ -13,9 +13,6 @@ public abstract partial class CardHolder : PanelContainer, ICardLocation
     CardLine? cards;
     protected CardLine Cards => cards ??= GetNode<CardLine>("%Cards");
 
-    /// <summary>Every card shows its back, whatever its own facing (the card line's setting).</summary>
-    public bool HideCards => Cards.HideCards;
-
     /// <summary>How many cards it has room for (the card line's setting); null without a limit.</summary>
     public int? Capacity => Cards.MaxCards == 0 ? null : Cards.MaxCards;
 

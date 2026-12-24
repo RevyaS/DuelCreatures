@@ -16,6 +16,18 @@ public partial class ZoneView : CardHolder, IZoneView, IBindable<GroupSpace>, IC
 {
     public ICardSpace? Space { get; private set; }
 
+    /// <summary>To debug: its cards show their fronts, also those the game hides (a deck, the opponent's hand) or turned face down.</summary>
+    [Export] public bool AlwaysShowCards { get; set { field = value; Resync(); } }
+
+    bool hidden;
+    public bool HideCards => hidden && !AlwaysShowCards;
+
+    public void SetHidden(bool hidden)
+    {
+        this.hidden = hidden;
+        Resync();
+    }
+
     /// <summary>Pressing a card lists the whole zone (ArcDriver.ZoneInspected).</summary>
     [Export] public bool Inspectable { get; set; }
 
@@ -69,7 +81,7 @@ public partial class ZoneView : CardHolder, IZoneView, IBindable<GroupSpace>, IC
     public void Bind(GroupSpace space)
     {
         Space = space;
-        Render(ZoneSnapshot.Of(space).Cards);
+        Render(ZoneSnapshot.Of(space).Cards.Select(AsShown));
     }
 
     public void Resync()
@@ -91,9 +103,11 @@ public partial class ZoneView : CardHolder, IZoneView, IBindable<GroupSpace>, IC
         .Select(node => new CardSnapshot(node.CurrentCard, node.IsFront ? Facing.UP : Facing.DOWN, Cards.OrientationOf(node)))
         .ToList(), null);
 
-    public ZoneSnapshot VisiblePart(ZoneSnapshot zone) => HideCards
-        ? zone with { Cards = zone.Cards.Select(card => card with { Facing = Facing.DOWN }).ToList() }
-        : zone;
+    public ZoneSnapshot VisiblePart(ZoneSnapshot zone) => zone with { Cards = zone.Cards.Select(AsShown).ToList() };
+
+    // How a card shows here: hidden ones show their backs, AlwaysShowCards every front
+    private CardSnapshot AsShown(CardSnapshot card)
+        => AlwaysShowCards ? card with { Facing = Facing.UP } : HideCards ? card with { Facing = Facing.DOWN } : card;
 
     public int? ShownTotal => null;
 
@@ -104,10 +118,10 @@ public partial class ZoneView : CardHolder, IZoneView, IBindable<GroupSpace>, IC
             case ZoneCardsArrived arrived:
                 foreach(var arriving in arrived.Cards)
                 {
-                    var card = ZonePresentation.Find(change.After, arriving);
+                    var card = AsShown(ZonePresentation.Find(change.After, arriving));
                     // At its place in the zone (a bloomed member takes the place of the one it bloomed from), not always last
                     var index = change.After.Cards.TakeWhile(other => !other.Card.IsSame(arriving)).Count();
-                    presentation.PresentArrival(arriving, arrived.Move, this, arrived.From, () => Place(card, index), !HideCards && card.IsFaceUp);
+                    presentation.PresentArrival(arriving, arrived.Move, this, arrived.From, () => Place(card, index), card.IsFaceUp);
                 }
                 break;
 
@@ -123,11 +137,11 @@ public partial class ZoneView : CardHolder, IZoneView, IBindable<GroupSpace>, IC
                 break;
 
             case ZoneCardTurned turned:
-                var after = ZonePresentation.Find(change.After, turned.Card);
+                var after = AsShown(ZonePresentation.Find(change.After, turned.Card));
                 presentation.Present(async () =>
                 {
                     var node = FindCardNode(turned.Card) ?? throw new InvalidOperationException($"{GetPath()} doesn't show {turned.Card.Name}, which was turned");
-                    if(!HideCards) await ZonePresentation.Flip(presentation, node, after.IsFaceUp);
+                    await ZonePresentation.Flip(presentation, node, after.IsFaceUp);
                     Cards.Turn(node, after.Orientation);
                 });
                 break;

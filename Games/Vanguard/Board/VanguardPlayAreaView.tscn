@@ -255,7 +255,6 @@ FacesOwner = true
 [node name="Deck" parent="Sections/MarginContainer/HBoxContainer/Right/Control/Verticals/DeckTurn" instance=ExtResource("9_q3sux")]
 unique_name_in_owner = true
 layout_mode = 2
-HideCards = true
 Inspectable = false
 HighlightColor = Color(1, 0.85, 0.2, 1)
 HighlightWidth = 4.0
@@ -272,7 +271,6 @@ FacesOwner = true
 [node name="DropZone" parent="Sections/MarginContainer/HBoxContainer/Right/Control/Verticals/DropZoneTurn" instance=ExtResource("9_q3sux")]
 unique_name_in_owner = true
 layout_mode = 2
-HideCards = false
 Inspectable = true
 HighlightColor = Color(1, 0.85, 0.2, 1)
 HighlightWidth = 4.0

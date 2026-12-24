@@ -17,6 +17,9 @@ public abstract partial class BotSessionScreen<TSession, TServices, TPlayArea, T
     where TInputProvider : InputProvider<TSession, TPlayArea, TBoardView>
     where TCard : CardBase
 {
+    /// <summary>Both hands show their cards, to check what a bot does with its hand; off shows the board as in a real game.</summary>
+    [Export] public bool ShowHands { get; set; } = true;
+
     protected TInputProvider InputProviderComponent { get; private set; } = null!;
 
     public override async void _Ready()
@@ -32,6 +35,10 @@ public abstract partial class BotSessionScreen<TSession, TServices, TPlayArea, T
     private async Task Play(TSession session)
     {
         await session.StartGame();
+        if(ShowHands)
+        {
+            foreach(var hand in new[] { "%PlayerHand", "%OppHand" }) InputProviderComponent.Board.GetNode<ZoneView>(hand).AlwaysShowCards = true;
+        }
         // After StartGame: the game's board and decks exist from here on
         InputProviderComponent.Show(session, BoardSleeves.Defaults<TCard>());
 

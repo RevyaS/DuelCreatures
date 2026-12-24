@@ -232,15 +232,6 @@ public sealed class CardLineTests : ComponentTestBase
         Fails<InvalidOperationException>(() => line.RemoveCard(NewCards(1)[0]), "removing a card it doesn't hold");
     }
 
-    // HideCards shows every back
-    [TestCase]
-    public async Task HidesCards()
-    {
-        var line = await Line(600, line => line.HideCards = true);
-        await Fill(line, 3);
-        Check(line.GetNonEmptyCards().All(node => !node.IsFront), "a card shows its front");
-    }
-
     // ShowCount counts the cards
     [TestCase]
     public async Task CountsCards()

@@ -49,6 +49,7 @@ public partial class AnimationStage : Control
             views[zone] = (IZoneView)GetNode($"%{zone}");
             contents[zone] = [];
         }
+        views[StageZone.Deck].SetHidden(true);
         Flights = GetNode<CardFlightLayer>("%CardFlights");
         lineRoom = GetNode<Control>("%LineRoom");
         coin = GetNode<CoinFlip>("%CoinFlip");
@@ -72,7 +73,7 @@ public partial class AnimationStage : Control
             contents[zone].Clear();
             if(CardStyles.For(cards[0]).DefaultSleeve is { } sleeve) view.UseSleeve(sleeve);
         }
-        ((ZoneView)views[StageZone.Hand]).GetNode<CardLine>("%Cards").HideCards = HidesHand;
+        views[StageZone.Hand].SetHidden(HidesHand);
         PutNow(StageZone.Deck, cards.TakeLast(DeckSize).ToList());
     }
 

@@ -159,6 +159,8 @@ public sealed class BoardBinder(ShownZones shown, Action<IZoneView, BoardSide> c
         }
         if(!alreadyBound && !Bindings.TryBind(view, zone, path, name, report)) return;
         shown.Add(zone, new(zoneView, side, shared));
+        // The opponent's hand is hidden, the player's own isn't; a deck is hidden from both
+        if(side == BoardSide.Opponent ? zone is IPrivateZone : zone is IHiddenZone) zoneView.SetHidden(true);
         connect(zoneView, side);
 
         // Its extensions: the nodes under it that show its zone

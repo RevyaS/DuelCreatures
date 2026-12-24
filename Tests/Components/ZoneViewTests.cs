@@ -112,16 +112,28 @@ public sealed class ZoneViewTests : ComponentTestBase
         Check(ZoneDesync.Describe(view, Of(c[0], c[1])) is null, "it wasn't turned back");
     }
 
-    // HideCards: cards stay face down, also when flipped up
+    // A hidden zone: cards stay face down, also when flipped up
     [TestCase]
     public async Task HiddenStaysHidden()
     {
         var c = NewCards(2);
-        var view = await View(Zone([ c[0] ]), line => line.HideCards = true);
+        var view = await View(Zone([ c[0] ]), setUpView: view => view.SetHidden(true));
         view.Apply(new ZoneCardsArrived([ c[1] ], null, Move, Of(c[0], c[1])), null);
         view.Apply(new ZoneCardTurned(c[0], Of(c[0], c[1])), null);
         Check(view.Displayed.Cards.All(card => !card.IsFaceUp), "a card is face up");
         Check(ZoneDesync.Describe(view, Of(c[0], c[1])) is null, "hidden cards count as a desync");
+    }
+
+    // AlwaysShowCards: a hidden hand shows its cards, also those arriving later
+    [TestCase]
+    public async Task AlwaysShowsCards()
+    {
+        var c = NewCards(2);
+        var view = await View(Zone([ c[0] ]), setUpView: view => view.SetHidden(true));
+        view.AlwaysShowCards = true;
+        view.Apply(new ZoneCardsArrived([ c[1] ], null, Move, Of(c[0], c[1])), null);
+        Check(view.Displayed.Cards.All(card => card.IsFaceUp), "a card is face down");
+        Check(!view.HideCards, "it still counts as hidden");
     }
 
     // A card leaving that it doesn't show is an error

@@ -5,17 +5,22 @@ using Godot;
 /// <summary>
 /// Looking at cards without answering anything: a tapped card shows its <paramref name="details"/>, a tapped listing zone
 /// lists its cards on the <paramref name="list"/>. A tap that answers what <paramref name="input"/> asks isn't also a look.
+/// While details show, a press on another card shows that one's instead, and does nothing else on the board.
 /// </summary>
 public sealed class CardInspector(CardList list, CardDetailsOverlay details, InputBoard input)
 {
     // The zone whose cards the list is showing
     ICardSpace? listedZone;
 
+    ArcDriver? driver;
+
     /// <summary>Follows the taps on the board <paramref name="driver"/> shows, and on the list.</summary>
     public void Follow(ArcDriver driver)
     {
-        driver.ZoneInspected += view => { if(view.Space is { } zone) List(((Node)view).Name, zone); };
-        driver.CardInspected += OnCardInspected;
+        this.driver = driver;
+        details.Look = LookAt;
+        driver.ZoneInspected += List;
+        driver.CardInspected += (view, card) => Inspect(view, card);
         list.CardPressed += OnListedCardPressed;
     }
 
@@ -28,16 +33,36 @@ public sealed class CardInspector(CardList list, CardDetailsOverlay details, Inp
         list.Show(title, cards);
     }
 
-    private void OnCardInspected(IZoneView view, CardBase card)
+    private void List(IZoneView view)
     {
-        if(view.Space is { } zone && input.Takes(new CardClicked(card, zone))) return;
-        details.Show(new CardDetail(card, view.Space, []));
+        if(view.Space is { } zone) List(((Node)view).Name, zone);
     }
 
-    private void OnListedCardPressed(Card node)
+    // A press at point while details show; whether it shows others in their place
+    private bool LookAt(Vector2 point)
+    {
+        // The list covers the board
+        if(list.IsShowing) return list.CardAt(point) is { } listed && InspectListed(listed);
+        if(driver?.SeenAt(point) is not var (view, card)) return false;
+        if(card is not null) return Inspect(view, card);
+        List(view);
+        return false;
+    }
+
+    private bool Inspect(IZoneView view, CardBase card)
+    {
+        if(view.Space is { } zone && input.Takes(new CardClicked(card, zone))) return false;
+        details.Show(new CardDetail(card, view.Space, []));
+        return true;
+    }
+
+    private void OnListedCardPressed(Card node) => InspectListed(node);
+
+    private bool InspectListed(Card node)
     {
         // While the list offers cards to pick (cards draggable), the pick shows what each card stands for instead
-        if(list.CardsDraggable) return;
-        if(node.CurrentCard is { } card) details.Show(new CardDetail(card, listedZone, []));
+        if(list.CardsDraggable || node.CurrentCard is not { } card) return false;
+        details.Show(new CardDetail(card, listedZone, []));
+        return true;
     }
 }

@@ -14,8 +14,14 @@ public interface IZoneView : ICardLocation
     /// <summary>The zone it shows; null until bound.</summary>
     ICardSpace? Space { get; }
 
-    /// <summary>Its cards are face-down, whatever their own facing (a deck, the opponent's hand); only its owner may look at them.</summary>
+    /// <summary>Its cards show their backs, whatever their own facing (a deck, the opponent's hand); only its owner may look at them.</summary>
     bool HideCards => false;
+
+    /// <summary>
+    /// Whether the game hides its cards from the player: ArcDriver says so when it binds the zone, from ArC's IHiddenZone
+    /// and IPrivateZone. A view may still show them, to debug (AlwaysShowCards on ZoneView and StackZone).
+    /// </summary>
+    void SetHidden(bool hidden) => throw new NotSupportedException($"{GetType().Name} can't hide its cards");
 
     /// <summary>Pressing it lists its cards, instead of showing the pressed card's details.</summary>
     bool Inspectable => false;

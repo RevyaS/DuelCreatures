@@ -101,7 +101,6 @@ CardHighlightColor = Color(1, 0.85, 0.2, 1)
 TargetColor = Color(1, 0.85, 0.2, 0.35)
 
 [node name="Cards" parent="Opp Hand/OppHand" index="0"]
-HideCards = true
 Alignment = 1
 ShowBackground = false
 

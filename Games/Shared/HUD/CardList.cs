@@ -147,6 +147,9 @@ public partial class CardList : Control, ICardDropTarget, ICollapsiblePrompt
     /// <summary>The card nodes shown, in the order they were given to <see cref="Show"/>.</summary>
     public IReadOnlyList<Card> ShownCards => CardListPanel.ShownCards;
 
+    /// <summary>The card node shown at <paramref name="point"/> (global), if any.</summary>
+    public Card? CardAt(Vector2 point) => IsShowing && UnderPointer.Contains(CardListPanel, point) ? UnderPointer.Find(ShownCards, point) : null;
+
     public event Action<Card>? CardPressed;
     public event Action<Card>? CardDroppedOutside;
     public event Action? OnClosed;

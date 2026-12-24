@@ -3,7 +3,8 @@ using System.Linq;
 using Godot;
 
 /// <summary>
-/// A full-screen layer showing the first CardDetailsView under it over the board, closed by a press outside the details.
+/// A full-screen layer showing the first CardDetailsView under it over the board, closed by a press outside the details,
+/// or showing the card pressed there instead (<see cref="Look"/>). They slide in from the left as they open.
 /// While an input view is up, the details go into its DetailsSpace, presses go through to the screen, and they close
 /// with it; collapsing the screen or bringing it back closes them too. With <see cref="ClosesOnPressOutside"/> off (a
 /// board that leaves the details their own space, e.g. YuGiOh's), they stay until hidden or replaced.
@@ -12,6 +13,20 @@ public partial class CardDetailsOverlay : Control
 {
     /// <summary>Over the board, a press outside the details closes them (and is taken). Off: presses reach the board.</summary>
     [Export] public bool ClosesOnPressOutside { get; set; } = true;
+
+    [ExportGroup("Slide in")]
+    /// <summary>Seconds the details take to slide in from the left as they open; 0: they're just there.</summary>
+    [Export(PropertyHint.Range, "0, 1, 0.01, or_greater")] public float SlideTime { get; set; } = 0.2f;
+    [Export] public Tween.TransitionType SlideTransition { get; set; } = Tween.TransitionType.Cubic;
+    [Export] public Tween.EaseType SlideEase { get; set; } = Tween.EaseType.Out;
+
+    /// <summary>
+    /// Asked on a press outside the details, with where it was (global): shows what's there in these details and returns
+    /// true, or returns false and they close. The press itself reaches nothing under them.
+    /// </summary>
+    public Func<Vector2, bool>? Look { get; set; }
+
+    Tween? sliding;
 
     CardDetailsView details = null!;
     // Where the scene puts the details (anchors, then offsets: left, top, right, bottom)
@@ -65,10 +80,32 @@ public partial class CardDetailsOverlay : Control
 
     public void Show(CardDetail detail)
     {
+        // Another card's details take the place of those shown, where they are
+        var opens = !IsVisibleInTree() || !details.Visible || details.Current is null;
+        EndSlide();
         details.Show(detail);
         Place(DetailsSpace.Showing());
         Show();
         MoveToFront();
+        if(opens) SlideIn();
+    }
+
+    // The whole layer moves: the details' own edges may still be set while they slide (FitToText)
+    private void SlideIn()
+    {
+        if(SlideTime <= 0) return;
+        // Just out of sight, with what they draw outside themselves
+        var width = details.OwnBounds is { } bounds ? Mathf.Max(details.Size.X, bounds.End.X) : details.Size.X;
+        Position = new(-Mathf.Max(0, details.Position.X + width * details.Scale.X), 0);
+        sliding = CreateTween();
+        sliding.TweenProperty(this, "position:x", 0f, SlideTime).SetTrans(SlideTransition).SetEase(SlideEase);
+    }
+
+    private void EndSlide()
+    {
+        sliding?.Kill();
+        sliding = null;
+        Position = Vector2.Zero;
     }
 
     // Into the input view's details space, or where the scene puts them with no screen up
@@ -145,12 +182,15 @@ public partial class CardDetailsOverlay : Control
         }
     }
 
-    // Presses on the details reach them; a press anywhere else closes the overlay
+    // It takes the presses beside itself too, while it slides in
+    public override bool _HasPoint(Vector2 point) => new Rect2(-Position, Size).HasPoint(point);
+
+    // Presses on the details reach them; a press anywhere else shows the card there, or closes them
     public override void _GuiInput(InputEvent e)
     {
-        if(e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left })
+        if(e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } press)
         {
-            Hide();
+            if(Look?.Invoke(GetGlobalTransform() * press.Position) != true) Hide();
             AcceptEvent();
         }
     }

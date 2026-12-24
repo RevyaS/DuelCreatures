@@ -58,10 +58,6 @@ public partial class CardLine : PanelContainer, ICardLocation
     [Export]
     public bool ShowBackground { get; set { field = value; Render(); } } = true;
 
-    /// <summary>Every card shows its back, whatever its facing in the game (e.g. a stock, an opponent's hand).</summary>
-    [Export]
-    public bool HideCards { get; set { field = value; Render(); } } = false;
-
     // The height it keeps when empty: a card at CardScale, plus this (the margins around the card row)
     [Export]
     public float EmptyHeightPadding { get; set { field = value; Render(); } } = 4;
@@ -188,7 +184,6 @@ public partial class CardLine : PanelContainer, ICardLocation
     // and on every render
     private void ApplyCardState(Card card)
     {
-        if(HideCards) card.IsFront = false;
         SlotOf(card).Draggable = Draggable && CanDragCard?.Invoke(card) != false;
         card.Outline = OutlineCard?.Invoke(card);
         DecorateCard?.Invoke(card);

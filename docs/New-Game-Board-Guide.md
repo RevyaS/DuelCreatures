@@ -153,12 +153,15 @@ Copy `Games/YuGiOh/Board/YuGiOhPlayAreaComponent.tscn` or `Games/Vanguard/Board/
 | One card, never sideways (trigger zone, spell & trap zone) | `CardSlot` | Sideways is a loud error, on purpose (`AllowsSideways` off) |
 | One card that can lie sideways (unit circle, monster zone) | `CardBox` | A `CardSlot` in a square, so resting doesn't change the layout |
 | A row of cards (hand, damage zone, back stage, life, stock) | `ZoneView` | Cards may rest; `Inspectable` lists it on press. A hand usually goes on the board, not in the area |
-| A pile (deck, drop zone, graveyard) | `StackZone` | `HideCards` for a deck, `ShowCount`, `Inspectable` |
+| A pile (deck, drop zone, graveyard) | `StackZone` | `ShowCount`, `Inspectable` |
 
 - **A `ZoneView`'s layout is on its `Cards` child** (turn on *Editable Children*): `CardScale`, `Spacing`, `Alignment`,
-  `HideCards`, `ShowCount`, `MaxCards`. `MaxCards` 0 takes any number, overlapping them to fit the zone's width, so give
+  `ShowCount`, `MaxCards`. `MaxCards` 0 takes any number, overlapping them to fit the zone's width, so give
   the zone a width. A number always keeps the room of that many; a zone still holding more when a phase starts is
   reported as an error, so set it only when the game's rules have that limit.
+- **ArC says which zones are hidden**: an `IHiddenZone` (a deck, a stock) shows its backs to both players, an `IPrivateZone`
+  (a hand) only to the opponent. Nothing to set in the scene. To debug, tick `AlwaysShowCards` on the `ZoneView` or
+  `StackZone`; the bot sessions (`DebugBoardRunner`) show both hands unless `ShowHands` is off.
 - **Only ArC changes a zone's cards.** A prompt shows cards that aren't there yet with `Preview` (`ZoneView`, `CardSlot`),
   until `Resync`.
   For cards that aren't in an ArC zone use `CardDisplay` (`Games/Shared/Zones/`): the same row, showing what `Show` is given.
@@ -304,8 +307,9 @@ Copy `Games/YuGiOh/HUD/CardDetails/` or `Games/Vanguard/HUD/CardDetailParts/`.
   keep the height fixed. The card's values (grade, ATK, HP, ...) are plain `LabelValueContainer`s with unique names,
   filled by the game's details script in `ShowValues` with `SetValue` (null hides one); a value that needs no label of its own is a plain `Label`, filled with the same `SetValue`.
 - Put it in the input provider scene under %CardDetails, the `CardDetailsOverlay` that `InputProviderBase.tscn` brings
-  (it uses the first `CardDetailsView` under it). Over the board it closes on a press outside (Vanguard); untick
-  `ClosesOnPressOutside` when the layout leaves the details a space of their own (YuGiOh).
+  (it uses the first `CardDetailsView` under it). Over the board, a press outside shows the card pressed there
+  instead, or closes them; untick `ClosesOnPressOutside` when the layout leaves the details a space of their own. How they
+  slide in: `SlideTime`, `SlideTransition`, `SlideEase`.
   With no activation gate above it, skills show as text (the deck builder).
 
 ## 7. Input

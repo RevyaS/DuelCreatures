@@ -5,7 +5,7 @@ using Godot;
 
 /// <summary>
 /// A pile showing its top card and, with ShowCount, how many it holds (a deck, a graveyard, a drop zone, the soul).
-/// With HideCards (a deck) the top card shows its back. It only changes through its ArC zone. Cards a presenter holds elsewhere (e.g. guards still shown in
+/// The top card shows its back when the game hides the zone (a deck). It only changes through its ArC zone. Cards a presenter holds elsewhere (e.g. guards still shown in
 /// the guard zone) aren't shown here until they are let go.
 /// </summary>
 [Tool]
@@ -16,8 +16,17 @@ public partial class StackZone : CardVerticalStack, IZoneView, IBindable<GroupSp
 
     public ICardSpace? Space { get; private set; }
 
-    /// <summary>Its cards are face-down, whatever their own facing (a deck).</summary>
-    [Export] public bool HideCards { get; set; }
+    /// <summary>To debug: its cards show their fronts, also those the game hides (a deck, the opponent's hand) or turned face down.</summary>
+    [Export] public bool AlwaysShowCards { get; set { field = value; Resync(); } }
+
+    bool hidden;
+    public bool HideCards => hidden && !AlwaysShowCards;
+
+    public void SetHidden(bool hidden)
+    {
+        this.hidden = hidden;
+        Resync();
+    }
 
     /// <summary>Pressing it lists the whole zone (ArcDriver.ZoneInspected).</summary>
     [Export] public bool Inspectable { get; set; }
@@ -125,8 +134,12 @@ public partial class StackZone : CardVerticalStack, IZoneView, IBindable<GroupSp
     {
         var top = zone.Cards.LastOrDefault(card => !IsHeld(card.Card));
         if(top.Card is null) return ZoneSnapshot.Empty;
-        return new([ HideCards ? top with { Facing = Facing.DOWN } : top ], null);
+        return new([ AsShown(top) ], null);
     }
+
+    // How a card shows here: hidden ones show their backs, AlwaysShowCards every front
+    private CardSnapshot AsShown(CardSnapshot card)
+        => AlwaysShowCards ? card with { Facing = Facing.UP } : HideCards ? card with { Facing = Facing.DOWN } : card;
 
     public int? ShownTotal => ShowCount ? CountValue : null;
 
@@ -143,8 +156,8 @@ public partial class StackZone : CardVerticalStack, IZoneView, IBindable<GroupSp
                 }
                 foreach(var card in arriving)
                 {
-                    var snapshot = ZonePresentation.Find(change.After, card);
-                    presentation.PresentArrival(card, arrived.Move, this, arrived.From, () => Render(change.After), !HideCards && snapshot.IsFaceUp);
+                    var snapshot = AsShown(ZonePresentation.Find(change.After, card));
+                    presentation.PresentArrival(card, arrived.Move, this, arrived.From, () => Render(change.After), snapshot.IsFaceUp);
                 }
                 break;
 
@@ -157,10 +170,10 @@ public partial class StackZone : CardVerticalStack, IZoneView, IBindable<GroupSp
                 break;
 
             case ZoneCardTurned turned:
-                var after = ZonePresentation.Find(change.After, turned.Card);
+                var after = AsShown(ZonePresentation.Find(change.After, turned.Card));
                 presentation.Present(async () =>
                 {
-                    if(!HideCards && FindCardNode(turned.Card) is { } node)
+                    if(FindCardNode(turned.Card) is { } node)
                     {
                         await ZonePresentation.Flip(presentation, node, after.IsFaceUp);
                     }
