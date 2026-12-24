@@ -1,6 +1,6 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
-/Assets/
+/Assets/Cards
 # Written by gdUnit4 when it runs the tests in Godot
 /gdunit4_testadapter_v5/
