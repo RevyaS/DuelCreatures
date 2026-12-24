@@ -27,12 +27,14 @@ public sealed class VanguardPresentation : GamePresentation
 
     /// <summary>The scene of a grade (res:// path).</summary>
     public const string GradeBadge = "res://Games/Vanguard/Cards/GradeBadge.tscn";
+    public const string CriticalBadge = "res://Games/Vanguard/Cards/CriticalBadge.tscn";
 
     public override IReadOnlyList<FieldStat> FieldStats { get; } =
     [
-        FieldStat.Badge(card => (card as VanguardCard)?.Grade, GradeBadge).At(StatPlace.TopLeft, overflow: 0.5f),
+        FieldStat.Badge(card => (card as VanguardCard)?.Grade, GradeBadge).At(StatPlace.FooterTopLeft, overflow: 0.5f),
         FieldStat.Of(VanguardStats.Power),
-        FieldStat.Of(VanguardStats.Critical),
+        // Nearly every unit has 1: only more is worth showing
+        FieldStat.Badge(VanguardStats.Critical, CriticalBadge, from: 2).At(StatPlace.FooterBottomLeft, overflow: 0.5f),
     ];
 
     public override IReadOnlyDictionary<CardMove, Transition> Moves { get; } = new Dictionary<CardMove, Transition>

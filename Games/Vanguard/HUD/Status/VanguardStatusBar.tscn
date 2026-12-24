@@ -4,6 +4,8 @@
 [ext_resource type="Script" path="res://Games/Vanguard/HUD/Status/DamageGauge.cs" id="2_gauge"]
 [ext_resource type="Script" path="res://Games/Shared/Components/CountingLabel.cs" id="3_count"]
 [ext_resource type="FontFile" path="res://Assets/Fonts/Commet.res" id="4_font"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/GUI/fight@icon_deck.png" id="5_deck"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/GUI/fight@trigger_button_icon.png" id="6_trigger"]
 [ext_resource type="Texture2D" path="res://Assets/Vanguard/Triggers/Critical.png" id="t0"]
 [ext_resource type="Texture2D" path="res://Assets/Vanguard/Triggers/Draw.png" id="t1"]
 [ext_resource type="Texture2D" path="res://Assets/Vanguard/Triggers/Stand.png" id="t2"]
@@ -88,24 +90,39 @@ theme_override_constants/separation = 8
 
 [node name="DeckPart" type="PanelContainer" parent="Parts"]
 layout_mode = 2
-custom_minimum_size = Vector2(180, 0)
+custom_minimum_size = Vector2(150, 0)
 mouse_filter = 2
 
-[node name="Deck" type="Label" parent="Parts/DeckPart"]
+[node name="Row" type="HBoxContainer" parent="Parts/DeckPart"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Parts/DeckPart/Row"]
+custom_minimum_size = Vector2(24, 0)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("5_deck")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Deck" type="Label" parent="Parts/DeckPart/Row"]
 unique_name_in_owner = true
 layout_mode = 2
 horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("3_count")
 Value = 50
-Format = "DECK {0}"
 
 [node name="SeenButton" type="Button" parent="Parts"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
 focus_mode = 0
-text = "TRIGGER"
+icon = ExtResource("6_trigger")
+icon_alignment = 1
+expand_icon = true
 
 [node name="SoulBlastPart" type="PanelContainer" parent="Parts"]
 layout_mode = 2

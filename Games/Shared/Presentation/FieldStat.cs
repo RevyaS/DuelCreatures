@@ -4,8 +4,11 @@ using System.Linq;
 using ArC.CardGames.Components;
 using ArC.CardGames.Stats;
 
-/// <summary>Where a stat shows on the slot of a card in play (<see cref="CardStatsOverlay"/>), as seen on the screen.</summary>
-public enum StatPlace { Footer, TopLeft, TopRight, CenterRight, BottomRight }
+/// <summary>
+/// Where a stat shows on the slot of a card in play (<see cref="CardStatsOverlay"/>), as seen on the screen: in the footer, at the
+/// footer's own corners, or at the slot's.
+/// </summary>
+public enum StatPlace { Footer, FooterTopLeft, FooterBottomLeft, TopLeft, TopRight, CenterRight, BottomRight }
 
 /// <summary>What a slot shows of one stat of its card in play (<see cref="CardStatsOverlay"/>).</summary>
 public abstract record StatReading
@@ -55,8 +58,9 @@ public sealed record FieldStat(Func<CardInPlay, IEnumerable<StatReading>> Read)
     /// <summary>A picture for the card (res:// path); null: it has none.</summary>
     public static FieldStat Icon(Func<CardBase, string?> path) => new(card => path(card.Card) is { } found ? [ new StatReading.Icon(found) ] : []);
 
-    /// <summary>One of ArC's stats, shown by a badge scene.</summary>
-    public static FieldStat Badge(Stat<int> stat, string scene) => new(card => card.Stats.Has(stat) ? [ new StatReading.Badge(scene, StatService.ValueOf(card, stat)) ] : []);
+    /// <summary>One of ArC's stats, shown by a badge scene, only while it's at least <paramref name="from"/>.</summary>
+    public static FieldStat Badge(Stat<int> stat, string scene, int from = int.MinValue) => new(card
+        => card.Stats.Has(stat) && StatService.ValueOf(card, stat) is var value && value >= from ? [ new StatReading.Badge(scene, value) ] : []);
 
     /// <summary>A printed number, shown by a badge scene; null: the card has none.</summary>
     public static FieldStat Badge(Func<CardBase, int?> number, string scene) => new(card => number(card.Card) is { } value ? [ new StatReading.Badge(scene, value) ] : []);

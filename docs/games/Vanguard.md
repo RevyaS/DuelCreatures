@@ -20,6 +20,6 @@ Beside [Shared.md](Shared.md):
 - Long press a vanguard: its soul. Drive and damage checks and the opponent's guards pause briefly to be read.
 - The phase shows in the turn player's play area, the hint under yours. Next Phase and Confirm share a place, left of the
   guardian circle.
-- **Status bars:** the opponent's (red) at the top edge, yours (blue) at the bottom: deck, TRIGGER, Soul Blast and Counter Blast
-  available, and damage as 6 cells, coloured by how much damage there is. Tap TRIGGER for the triggers and sentinels seen so
+- **Status bars:** the opponent's (red) at the top edge, yours (blue) at the bottom: deck, a trigger/sentinel button, Soul Blast and
+  Counter Blast available, and damage as 6 cells: yellow up to 3, then orange, dark orange and red. Tap the button for the triggers and sentinels seen so
   far (circles, soul, damage and drop zone; never a hand or deck); tap anywhere else to close it.

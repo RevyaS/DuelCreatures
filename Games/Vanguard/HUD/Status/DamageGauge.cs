@@ -12,10 +12,16 @@ public partial class DamageGauge : Control
     /// <summary>How many cells are filled.</summary>
     [Export(PropertyHint.Range, "0,6,1,or_greater")] public int Damage { get; set { field = value; QueueRedraw(); } }
 
-    /// <summary>The filled cells' colour at 1 damage, at 2, and so on; one cell is drawn per colour.</summary>
+    /// <summary>The top of the filled cells at 1 damage, at 2, and so on; one cell is drawn per colour.</summary>
     [Export] public Color[] FillColors { get; set { field = value; UpdateMinimumSize(); QueueRedraw(); } } =
     [
-        new("29c7e8"), new("29c7e8"), new("35d07f"), new("ffd23c"), new("ff8a1f"), new("e81c0c"),
+        new("ffe600"), new("ffe600"), new("ffe600"), new("ffa000"), new("ff6400"), new("ff3800"),
+    ];
+
+    /// <summary>The bottom of the filled cells, which <see cref="FillColors"/> fade into.</summary>
+    [Export] public Color[] ShadeColors { get; set { field = value; QueueRedraw(); } } =
+    [
+        new("b87a00"), new("b87a00"), new("b87a00"), new("c04a00"), new("b02000"), new("9c0c00"),
     ];
 
     [Export] public Color EmptyColor { get; set { field = value; QueueRedraw(); } } = new("080f2a");
@@ -53,7 +59,10 @@ public partial class DamageGauge : Control
                 corner + new Vector2(top, 0), corner + new Vector2(top + width, 0),
                 corner + new Vector2(bottom + width, CellSize.Y), corner + new Vector2(bottom, CellSize.Y),
             ];
-            DrawColoredPolygon(cell, i < filled ? FillColors[filled - 1] : EmptyColor);
+            var color = filled - 1;
+            var light = i < filled ? FillColors[color] : EmptyColor;
+            var shade = i >= filled ? EmptyColor : color < ShadeColors.Length ? ShadeColors[color] : light;
+            DrawPolygon(cell, [light, light, shade, shade]);
             if(FrameWidth > 0) DrawPolyline([..cell, cell[0], cell[1]], FrameColor, FrameWidth, antialiased: true);
         }
     }

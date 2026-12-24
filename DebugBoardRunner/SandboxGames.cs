@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -119,9 +120,9 @@ public static class SandboxGames
                 {
                     await slot.ShowStats(card,
                     [
-                        new StatReading.Badge(VanguardPresentation.GradeBadge, unit.Grade) { Place = StatPlace.TopLeft, Overflow = 0.5f },
+                        new StatReading.Badge(VanguardPresentation.GradeBadge, unit.Grade) { Place = StatPlace.FooterTopLeft, Overflow = 0.5f },
                         new StatReading.Number(unit.Power + power, unit.Power),
-                        new StatReading.Number(unit.Critical + critical, unit.Critical),
+                        ..critical > 0 ? [ new StatReading.Badge(VanguardPresentation.CriticalBadge, unit.Critical + critical) { Place = StatPlace.FooterBottomLeft, Overflow = 0.5f } ] : Array.Empty<StatReading>(),
                     ], stage.Context);
                     await stage.Hold();
                 }

@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Games/Vanguard/Cards/CriticalBadge.cs" id="badge"]
+[ext_resource type="FontFile" path="res://Assets/Fonts/Commet.res" id="font"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Textures/CardTexture/fight@critical_icon.png" id="icon"]
+
+[node name="CriticalBadge" type="Control"]
+custom_minimum_size = Vector2(236, 128)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 236.0
+offset_bottom = 128.0
+mouse_filter = 2
+script = ExtResource("badge")
+
+[node name="Icon" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("icon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Number" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_right = 0.88
+anchor_bottom = 1.0
+theme_override_colors/font_color = Color(1, 0.86, 0.15, 1)
+theme_override_colors/font_outline_color = Color(0.25, 0.1, 0, 1)
+theme_override_fonts/font = ExtResource("font")
+horizontal_alignment = 1
+vertical_alignment = 1

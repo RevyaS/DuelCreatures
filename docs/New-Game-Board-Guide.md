@@ -253,6 +253,7 @@ These are scripts placed in the scenes. Binding finds them; nothing wires them b
   read and how to show it, and dispose it in `_ExitTree`. A plain number can go on a `CountingLabel` (`CountTo`).
 - A card's stats in play: list them in your presentation's `FieldStats` (`FieldStat.Of(MyStats.Power)`, also `Text`,
   `Icon` and `Badge`). They go in the footer, or at a corner with `.At(StatPlace.TopLeft, overflow: 0.5f)`: half of it outside.
+  For a look of its own, a game's slot scene has an inherited `CardStatsOverlay.tscn` (`VanguardStatsOverlay.tscn`).
   Every `CardBox`, or any slot scene with a `CardStatsOverlay` named `%Stats`, then shows them instead of the card, upright and
   coloured when raised or lowered. A face part that must stay on the card (Link arrows) returns false from `IsStat`.
 - Attack lines: put a `BattleLines` on the board, with its `IndicatorScene`. It draws every attack of any game, the player's and
@@ -446,6 +447,13 @@ Features and fixes to come, in no order yet. Take an item out once it's done; th
 - **P10. Play area themes.** A "playmat" behind the play area, an image or a plain colour; zones (the deck and damage zone too)
   and other parts can have their own effects, background image or colour.
 - **P11. More ways to show a card being activated.** YuGiOh has one; see also "Animations" in Debt: each game gets its own variation.
+- **P12. Icons in the card details' text.** Vanguard first: `[VC]`, `[RC]` and `[VC/RC]` as the circles' icons, `[CB2]` and `[SB1]`
+  as the Counter Blast and Soul Blast icons with their number (the user is looking for those two). Each game says which tag
+  is which icon; a tag without one stays text. The skill texts and the buttons that activate a skill are plain labels now,
+  which can't have pictures in them.
+- **P13. Vanguard art and sounds not used yet.** The phase shown big as it starts, the total power in a battle, the
+  boost arrow, clan icons, the sentinel's shield when guarding, and the sounds in `Assets/Vanguard/Sfx` for damage, guards, triggers, standing, turns and the
+  result. The draw and shuffle sounds point at files that aren't there: the shared ones should play.
 
 ---
 

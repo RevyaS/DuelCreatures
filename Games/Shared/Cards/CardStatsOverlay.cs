@@ -255,9 +255,13 @@ public partial class CardStatsOverlay : Control
         var outside = size * (shown.FirstOrDefault(stat => stat.Place == place)?.Overflow ?? 0);
         var (left, top) = (-outside.X, -outside.Y);
         var (right, bottom) = (Size.X - size.X + outside.X, Size.Y - size.Y + outside.Y);
+        // The footer's own corners: it's along the bottom, as high as its text
+        var footerTop = Size.Y - (PanelOf(StatPlace.Footer).Visible ? PanelOf(StatPlace.Footer).GetCombinedMinimumSize().Y : 0);
         panel.Size = size;
         panel.Position = place switch
         {
+            StatPlace.FooterTopLeft => new(left, footerTop + top),
+            StatPlace.FooterBottomLeft => new(left, bottom),
             StatPlace.Footer => new(0, Size.Y - size.Y),
             StatPlace.TopLeft => new(left, top),
             StatPlace.TopRight => new(right, top),
@@ -265,6 +269,7 @@ public partial class CardStatsOverlay : Control
             StatPlace.BottomRight => new(right, bottom),
             _ => throw new NotSupportedException($"Where is {place}?"),
         };
+        if(place == StatPlace.Footer) Put(StatPlace.FooterTopLeft);
     }
 
     // Upright on the screen: turned back by the quarters the board turned it

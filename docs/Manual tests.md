@@ -38,14 +38,14 @@ What the component tests can't judge, to look at in Godot. Tick or take out what
 
 - [ ] The stats around cards in play (Vanguard's circles, YuGiOh's monsters, Weiss Schwarz's stage, Hololive's center): readable when
   the card is upright, sideways and on the opponent's side; blue when raised, orange when lowered; none for face-down cards.
-  Their look is in `CardStatsOverlay.tscn`. Bottom: power and critical, ATK/DEF, power and soul, cheers. Corners: Vanguard's grade
-  (top left, half outside), Level/Rank (top right), Link rating (bottom right, half outside), Weiss Schwarz's level (top left),
+  Their look is in `CardStatsOverlay.tscn`. Bottom: power, ATK/DEF, power and soul, cheers. Corners: Vanguard's grade
+  and critical (the footer's top and bottom left, half outside; the critical only from 2), Level/Rank (top right), Link rating (bottom right, half outside), Weiss Schwarz's level (top left),
   Hololive's level (top left), HP (top right) and damage (right, half outside; new damage still drops onto it).
 - [ ] YuGiOh: an Xyz Summon's materials stay on the field until the monster takes them under it (they vanished before), also
   when the materials are Xyz monsters with materials of their own.
 - [ ] Vanguard: the attacked vanguard's power goes back once the battle is over. It couldn't be reproduced in the game's
   rules; if it still stays, note the attack and the guard.
-- [ ] Vanguard: the status bars at the top and bottom follow the game; TRIGGER opens the counts and a tap elsewhere closes them;
+- [ ] Vanguard: the status bars at the top and bottom follow the game; the trigger/sentinel button opens the counts and a tap elsewhere closes them;
   the hands, the hint and the guardian circle still have room (the field moved to the middle), also on your phone's screen.
 - [ ] YuGiOh: Normal Summon, Set, activating from the field and from the hand, life points counting.
 - [ ] Vanguard: power and shield, the guard and trigger prompts, the circles' art, the deck builder (tap, long press, swipe).

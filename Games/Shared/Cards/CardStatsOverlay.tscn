@@ -27,6 +27,28 @@ layout_mode = 2
 mouse_filter = 2
 alignment = 1
 
+[node name="FooterBottomLeft" type="PanelContainer" parent="Turned"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_back")
+
+[node name="Box" type="HBoxContainer" parent="Turned/FooterBottomLeft"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="FooterTopLeft" type="PanelContainer" parent="Turned"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_back")
+
+[node name="Box" type="HBoxContainer" parent="Turned/FooterTopLeft"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+
 [node name="TopLeft" type="PanelContainer" parent="Turned"]
 unique_name_in_owner = true
 layout_mode = 0

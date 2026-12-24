@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Games/Shared/Cards/CardStatsOverlay.tscn" id="base"]
+[ext_resource type="FontFile" path="res://Assets/Fonts/Commet.res" id="font"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Textures/CardTexture/fight@field_power_base_w0.png" id="power"]
+
+[sub_resource type="Theme" id="theme"]
+default_font = ExtResource("font")
+
+[sub_resource type="StyleBoxTexture" id="power_base"]
+content_margin_left = 20.0
+content_margin_top = 3.0
+content_margin_right = 14.0
+content_margin_bottom = 5.0
+texture = ExtResource("power")
+
+[node name="CardStatsOverlay" instance=ExtResource("base")]
+theme = SubResource("theme")
+FontSize = 0.18
+
+[node name="Footer" parent="Turned" index="0"]
+theme_override_styles/panel = SubResource("power_base")

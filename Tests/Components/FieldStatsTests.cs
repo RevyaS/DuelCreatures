@@ -7,6 +7,7 @@ using ArC.CardGames.Hololive;
 using ArC.CardGames.Hololive.Bots;
 using ArC.CardGames.Rules;
 using ArC.CardGames.Setup;
+using ArC.CardGames.Stats;
 using ArC.CardGames.Vanguard;
 using ArC.CardGames.Vanguard.Bots;
 using ArC.CardGames.WeissSchwarz;
@@ -26,13 +27,13 @@ public sealed class FieldStatsTests
     public async Task Vanguard() => await EveryCardHasStats(new VanguardSessionBuilder()
         .Player1(new(RoyalPaladinTrialDeckBot.Deck), services => new RoyalPaladinTrialDeckBot(services.Game.Player1, services.DataQuery, BotDifficulty.MASTER))
         .Player2(new(KageroTrialDeckBot.Deck), services => new KageroTrialDeckBot(services.Game.Player2, services.DataQuery, BotDifficulty.MASTER))
-        .Build().Session, session => [ session.Game.Board.Player1Area, session.Game.Board.Player2Area ], new VanguardPresentation(), _ => 3);
+        .Build().Session, session => [ session.Game.Board.Player1Area, session.Game.Board.Player2Area ], new VanguardPresentation(), card => StatService.ValueOf(card, VanguardStats.Critical) > 1 ? 3 : 2);
 
     [TestCase(Timeout = 60000)]
     public async Task YuGiOh() => await EveryCardHasStats(new YuGiOhSessionBuilder()
         .Player1(new(YuGiOhDeckFactory.ExosisterTacticalTryDeck), services => new ExosisterTacticalTryDeckBot(services.Game.Player1, services.DataQuery, BotDifficulty.MASTER))
         .Player2(new(YuGiOhDeckFactory.ExosisterTacticalTryDeck), services => new ExosisterTacticalTryDeckBot(services.Game.Player2, services.DataQuery, BotDifficulty.MASTER))
-        .Build().Session, session => [ session.Game.Board.Player1Area, session.Game.Board.Player2Area ], new YuGiOhPresentation(), card => card switch
+        .Build().Session, session => [ session.Game.Board.Player1Area, session.Game.Board.Player2Area ], new YuGiOhPresentation(), card => card.Card switch
         {
             YuGiOhLinkMonsterCard => 2,
             YuGiOhMonsterCard => 3,
@@ -43,15 +44,15 @@ public sealed class FieldStatsTests
     public async Task Hololive() => await EveryCardHasStats(new HololiveSessionBuilder()
         .Player1(TokinoSoraDeckBot.Profile(), services => new TokinoSoraDeckBot(services.Game.Player1, services.DataQuery, BotDifficulty.MASTER))
         .Player2(AZKiDeckBot.Profile(), services => new AZKiDeckBot(services.Game.Player2, services.DataQuery, BotDifficulty.MASTER))
-        .Build().Session, session => [ session.Game.Board.Player1Area, session.Game.Board.Player2Area ], new HololivePresentation(), card => card is HololiveMemberCard ? 3 : 0);
+        .Build().Session, session => [ session.Game.Board.Player1Area, session.Game.Board.Player2Area ], new HololivePresentation(), card => card.Card is HololiveMemberCard ? 3 : 0);
 
     [TestCase(Timeout = 60000)]
     public async Task WeissSchwarz() => await EveryCardHasStats(new WeissSchwarzSessionBuilder()
         .Player1(new(NikkeTrialDeckBot.NikkeTrialDeck), services => new NikkeTrialDeckBot(services.Game.Player1, services.DataQuery, BotDifficulty.MASTER))
         .Player2(new(NikkeTrialDeckBot.NikkeTrialDeck), services => new NikkeTrialDeckBot(services.Game.Player2, services.DataQuery, BotDifficulty.MASTER))
-        .Build().Session, session => [ session.Game.Board.Player1Area, session.Game.Board.Player2Area ], new WeissSchwarzPresentation(), card => card is WeissSchwarzCharacterCard ? 3 : 0);
+        .Build().Session, session => [ session.Game.Board.Player1Area, session.Game.Board.Player2Area ], new WeissSchwarzPresentation(), card => card.Card is WeissSchwarzCharacterCard ? 3 : 0);
 
-    private static async Task EveryCardHasStats<TSession>(TSession session, System.Func<TSession, PlayAreaBase[]> areasOf, GamePresentation presentation, System.Func<CardBase, int> expected) where TSession : GameSession
+    private static async Task EveryCardHasStats<TSession>(TSession session, System.Func<TSession, PlayAreaBase[]> areasOf, GamePresentation presentation, System.Func<CardInPlay, int> expected) where TSession : GameSession
     {
         await session.StartGame();
         var areas = areasOf(session);
@@ -62,7 +63,7 @@ public sealed class FieldStatsTests
             foreach(var card in areas.SelectMany(area => area.CardsInPlay))
             {
                 var stats = CardStatsInPlay.StatsOf(card, presentation.FieldStats);
-                Same(expected(card.Card), stats.Count(stat => stat is not StatReading.Count), $"{card.Card.Name}'s stats [{string.Join(", ", stats)}]");
+                Same(expected(card), stats.Count(stat => stat is not StatReading.Count), $"{card.Card.Name}'s stats [{string.Join(", ", stats)}]");
                 if(stats.Count > 0) withStats++;
             }
         }
