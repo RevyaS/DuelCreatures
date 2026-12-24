@@ -6,11 +6,10 @@ using ArC.CardGames;
 using ArC.CardGames.Components;
 using ArC.CardGames.Vanguard;
 using Godot;
-using Orientation = ArC.CardGames.Components.Orientation;
 
 /// <summary>
-/// Guarding, from the top: the attacker as it stands on its circle (%Attacker) with its power (%AttackerPower) and, above 1,
-/// its critical (%AttackerCritical); the prompt; the player's own circles, enlarged into %FieldFocus, where the board's
+/// Guarding, from the top: the attacker in a box like its circle's (%Attacker), its stats upright in the footer, with its power
+/// in the battle (%AttackerPower) on it as on the board; the prompt; the player's own circles, enlarged into %FieldFocus, where the board's
 /// battle powers mark the units attacked; and one %Grid of what can guard: the hand cards that can be called to the
 /// guardian circle (Hand tag, their shield shown) and the front rear-guards that can intercept (Intercept tag).
 /// A tap picks one (numbered) and shows its details, again drops it; the power on the guarded unit previews the picked
@@ -29,9 +28,9 @@ public partial class VanguardGuardView : InputView, IFieldFit
     Vector2? IFieldFit.ZoomCenter => null;
     bool IFieldFit.ShowFitRect => false;
 
-    TappableCard attackerCard = null!;
+    CardSlot attackerBox = null!;
+    Control attackerPowerSpace = null!;
     PowerBadge attackerPower = null!;
-    CriticalBadge attackerCritical = null!;
     PromptHeader Prompt = null!;
     SelectionGrid grid = null!;
     PromptButtons buttons = null!;
@@ -48,15 +47,20 @@ public partial class VanguardGuardView : InputView, IFieldFit
     {
         base._Ready();
         if(Engine.IsEditorHint()) return;
-        attackerCard = GetNode<TappableCard>("%Attacker");
+        attackerBox = GetNode<CardSlot>("%Attacker");
+        attackerPowerSpace = GetNode<Control>("%AttackerPowerSpace");
         attackerPower = GetNode<PowerBadge>("%AttackerPower");
-        attackerCritical = GetNode<CriticalBadge>("%AttackerCritical");
         Prompt = GetNode<PromptHeader>($"%{nameof(Prompt)}");
         grid = GetNode<SelectionGrid>("%Grid");
         buttons = GetNode<PromptButtons>("%Buttons");
         enlarged = new(this, GetNode<FieldFocus>("%FieldFocus"));
         grid.CardPressed += card => CardPressed?.Invoke(card.Card);
-        attackerCard.Pressed += () => CardPressed?.Invoke(attackerCard.Card);
+        attackerBox.Clicked += (_, card) =>
+        {
+            if(card is not null) CardPressed?.Invoke(card);
+        };
+        attackerPowerSpace.Resized += PlaceAttackerPower;
+        PlaceAttackerPower();
     }
 
     /// <summary>The board whose <paramref name="own"/> circles this screen enlarges, and whose battle powers it previews on.</summary>
@@ -83,7 +87,7 @@ public partial class VanguardGuardView : InputView, IFieldFit
         void PreviewShield() => powers.BadgeOf(target)?.ChangeTo(defense + selection.Picks.Cast<VanguardCard>().Sum(card => card.Guard));
         try
         {
-            ShowAttacker(attacker);
+            ShowAttacker(attacker, board);
             Prompt.Hint = hint;
             Prompt.HideCount();
             buttons.ShowsOk = true;
@@ -118,15 +122,16 @@ public partial class VanguardGuardView : InputView, IFieldFit
         }
     }
 
-    private void ShowAttacker(UnitCircle attacker)
+    // The box shows the attacker's own circle, as the board does; nothing moves on it while this is asked
+    private void ShowAttacker(UnitCircle attacker, VanguardBoardView board)
     {
-        attackerCard.Sideways = attacker.Orientation == Orientation.HORIZONTAL;
-        attackerCard.Show(attacker.Card!);
+        var unit = attacker.InPlay ?? throw new InvalidOperationException($"No unit attacks from {attacker}");
+        attackerBox.Bind(attacker);
+        _ = attackerBox.ShowStats(unit.Card, CardStatsInPlay.StatsOf(unit, board.FieldStats), null);
         _ = attackerPower.Enter(attacker.GetOverallPower(), animate: false);
-        var critical = attacker.GetOverallCritical();
-        attackerCritical.Visible = critical > 1;
-        attackerCritical.Show(critical);
     }
+
+    private void PlaceAttackerPower() => attackerPower.PlaceOn(new(Vector2.Zero, attackerPowerSpace.Size));
 
     private void Refit()
     {

@@ -1,9 +1,8 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://Games/Vanguard/HUD/Prompts/VanguardGuardView.cs" id="1_screen"]
-[ext_resource type="PackedScene" path="res://Games/Shared/Cards/TappableCard.tscn" id="3_card"]
+[ext_resource type="PackedScene" path="res://Games/Vanguard/Board/Zones/UnitCircleZone.tscn" id="3_box"]
 [ext_resource type="PackedScene" path="res://Games/Vanguard/HUD/Battle/PowerBadge.tscn" id="3_power"]
-[ext_resource type="PackedScene" path="res://Games/Vanguard/Cards/CriticalBadge.tscn" id="3_critical"]
 [ext_resource type="Script" path="res://Games/Shared/HUD/Prompts/FieldSelect/FieldFocus.cs" id="8_focus"]
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/DetailsSpace.tscn" id="4_space"]
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/PromptHeader.tscn" id="5_header"]
@@ -75,24 +74,21 @@ mouse_filter = 2
 theme_override_constants/separation = 24
 alignment = 1
 
-[node name="Attacker" parent="Layout/SwipeArea/Margin/Content/SkillSpace/Battle" instance=ExtResource("3_card")]
+[node name="Attacker" parent="Layout/SwipeArea/Margin/Content/SkillSpace/Battle" instance=ExtResource("3_box")]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 8
-CardScale = 0.38
-RoomForSideways = true
+CardScale = 0.55
 
-[node name="AttackerPower" parent="Layout/SwipeArea/Margin/Content/SkillSpace/Battle" instance=ExtResource("3_power")]
+[node name="AttackerPowerSpace" type="Control" parent="Layout/SwipeArea/Margin/Content/SkillSpace/Battle/Attacker"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_vertical = 8
+mouse_filter = 2
+
+[node name="AttackerPower" parent="Layout/SwipeArea/Margin/Content/SkillSpace/Battle/Attacker/AttackerPowerSpace" instance=ExtResource("3_power")]
+unique_name_in_owner = true
+layout_mode = 0
 Opponent = true
-
-[node name="AttackerCritical" parent="Layout/SwipeArea/Margin/Content/SkillSpace/Battle" instance=ExtResource("3_critical")]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(148, 80)
-layout_mode = 2
-size_flags_vertical = 8
 
 [node name="DetailsSpace" parent="Layout/SwipeArea/Margin/Content/SkillSpace" instance=ExtResource("4_space")]
 unique_name_in_owner = true

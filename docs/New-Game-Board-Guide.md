@@ -266,6 +266,9 @@ These are scripts placed in the scenes. Binding finds them; nothing wires them b
 
 ## 5. Watch it before playing it
 
+To look at one situation without playing up to it, set it up in `DebugBoardRunner/VanguardDebugBoard.cs` (`SetUp`, with ArC's
+`BoardEditor`) and run its scene with F6; copy it for another game.
+
 Copy `DebugBoardRunner/VanguardBotSession.tscn/.cs`: two bots play on your board with F6. The scene is the game's input
 provider scene as %InputProviderComponent; the script derives from `BotSessionScreen<…>` and only builds the game with a
 bot on each side (`Build`).

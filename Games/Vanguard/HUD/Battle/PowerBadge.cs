@@ -3,7 +3,8 @@ using Godot;
 
 /// <summary>
 /// A unit's power in the battle being fought, in the POW hexagon (%Frame) of its player's colour, with the number (%Value)
-/// under the word. It only shows what it's given; its scene has the look and the size.
+/// under the word. It only shows what it's given, on the unit's box (<see cref="PlaceOn"/>): in the middle of its right side,
+/// sticking out a little. Its scene has the look.
 /// </summary>
 [Tool]
 public partial class PowerBadge : Control
@@ -13,6 +14,16 @@ public partial class PowerBadge : Control
     [Export] public Color NumberColor { get; set { field = value; Render(); } } = Colors.White;
     /// <summary>The number's colour once the unit is beaten.</summary>
     [Export] public Color BeatenColor { get; set { field = value; Render(); } } = new(1f, 0.15f, 0.12f);
+
+    /// <summary>Its width, as a ratio of the box's; its height follows from the frame.</summary>
+    [ExportGroup("Size")]
+    [Export(PropertyHint.Range, "0.1,1,0.01")] public float BoxWidth { get; set; } = 0.5f;
+    /// <summary>How much of its width sticks out of the box, on the right.</summary>
+    [Export(PropertyHint.Range, "0,1,0.01")] public float Overhang { get; set; } = 0.25f;
+    /// <summary>The number's font size, as a ratio of the badge's width.</summary>
+    [Export(PropertyHint.Range, "0.05,1,0.01")] public float NumberSize { get; set { field = value; Render(); } } = 0.33f;
+    /// <summary>The number's outline, as a ratio of its font size.</summary>
+    [Export(PropertyHint.Range, "0,0.6,0.01")] public float OutlineSize { get; set { field = value; Render(); } } = 0.27f;
 
     /// <summary>Seconds it takes to pop in; it starts at <see cref="PopScale"/> of its size.</summary>
     [ExportGroup("Animation")]
@@ -33,7 +44,20 @@ public partial class PowerBadge : Control
     public bool Beaten { get; private set; }
     public int Power => Value.Value;
 
-    public override void _Ready() => Render();
+    public override void _Ready()
+    {
+        Resized += Render;
+        Render();
+    }
+
+    /// <summary>Sizes and places it on <paramref name="box"/>, the unit's box in its parent's coordinates.</summary>
+    public void PlaceOn(Rect2 box)
+    {
+        var frame = Frame.Texture.GetSize();
+        var width = box.Size.X * BoxWidth;
+        Size = new(width, width * frame.Y / frame.X);
+        Position = new(box.End.X - width * (1 - Overhang), box.GetCenter().Y - Size.Y / 2);
+    }
 
     /// <summary>Shows <paramref name="power"/> of a unit entering a battle, popping in when <paramref name="animate"/>.</summary>
     public async Task Enter(int power, bool animate)
@@ -78,6 +102,9 @@ public partial class PowerBadge : Control
     {
         if(!IsNodeReady()) return;
         Frame.Texture = Opponent ? OpponentFrame : PlayerFrame;
+        var fontSize = Mathf.Max(1, Mathf.RoundToInt(NumberSize * Size.X));
+        Value.AddThemeFontSizeOverride("font_size", fontSize);
+        Value.AddThemeConstantOverride("outline_size", Mathf.RoundToInt(OutlineSize * fontSize));
         Value.AddThemeColorOverride("font_color", Beaten ? BeatenColor : NumberColor);
     }
 }

@@ -17,8 +17,6 @@ using Godot;
 public partial class BattlePowers : Control, IBindable<GameSession>
 {
     [Export] public PackedScene BadgeScene { get; set; } = null!;
-    /// <summary>Where a badge's middle goes on its unit's circle, as seen on screen: 0,0 its top left, 1,1 its bottom right.</summary>
-    [Export] public Vector2 Place { get; set; } = new(0.5f, 0.4f);
 
     readonly List<IDisposable> subscriptions = [];
     readonly Dictionary<UnitCircle, PowerBadge> badges = new(ReferenceEqualityComparer.Instance);
@@ -95,8 +93,7 @@ public partial class BattlePowers : Control, IBindable<GameSession>
         AddChild(badge);
         // As seen on screen: the opponent's zones are turned around
         var toLocal = GetGlobalTransform().AffineInverse() * view.GetGlobalTransform();
-        var room = toLocal * new Rect2(Vector2.Zero, view.Size);
-        badge.Position = room.Position + room.Size * Place - badge.Size / 2;
+        badge.PlaceOn(toLocal * new Rect2(Vector2.Zero, view.Size));
         badges[circle] = badge;
         return badge;
     }
