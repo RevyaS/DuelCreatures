@@ -53,15 +53,15 @@ public abstract partial class GameSessionScreen<TSession, TServices, TPlayArea, 
     /// <summary>The damage the player dealt, for the tickets of a lost game; none unless the game counts it.</summary>
     protected virtual int DamageDealt(TSession session, TServices services) => 0;
 
-    /// <summary>Right after the game started (its board and decks exist; who goes first may not be decided yet), before it is shown: e.g. setting up a test position.</summary>
-    protected virtual void OnGameStarted(TSession session) {}
+    /// <summary>Right after the game started (its board and decks exist; who goes first may not be decided yet), before it is shown: e.g. setting up a test position with a <c>BoardEditor</c>.</summary>
+    protected virtual Task OnGameStarted(TSession session) => Task.CompletedTask;
 
     private async Task Play(TSession session, TServices services)
     {
         // Its board and decks exist once StartGame returns; it is done once the starting player is decided (the coin
         // flip's winner may be asked, the player on the turn order intro)
         var started = session.StartGame();
-        OnGameStarted(session);
+        await OnGameStarted(session);
         InputProviderComponent.Show(session, DataManager.Get(this).Sleeves.ForBoard<TCard>());
         await InputProviderComponent.ShowTurnOrder(started);
 

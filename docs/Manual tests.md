@@ -1,0 +1,52 @@
+# Manual tests
+
+What the component tests can't judge, to look at in Godot. Tick or take out what's done.
+
+## First
+
+- [ ] Open the project in Godot, let the scan finish, then build.
+- [ ] `bash Tests/run-component-tests.sh`: everything passes.
+- [ ] No `covers` error under Debugger > Errors when each game opens (F5).
+
+## Card details (every game)
+
+- [ ] They slide in from the left as they open.
+- [ ] A tap on another card shows that one's at once, and does nothing else on the board.
+- [ ] A tap on a pile opens its card list; a tap on nothing closes the details.
+- [ ] Hololive: the slide looks right with cards stacked behind.
+
+## Attack lines
+
+- [ ] Vanguard: a line from the attacker and one from the booster, with the target sound.
+- [ ] YuGiOh: the line, the lunge, and a direct attack pointing at the hand.
+- [ ] Hololive: a line when an art is used.
+- [ ] The lines go once the battle is over.
+
+## Sounds
+
+- [ ] Vanguard: Next Phase sounds once per press.
+- [ ] YuGiOh: a warning says the activation and negate sounds have no file (until they do).
+- [ ] Leaving the board in the middle of a game gives no error.
+
+## Previews in the editor
+
+- [ ] The "Editor preview" values of the card details, dice, coin, turn order, prompt header and stat display change what's shown.
+- [ ] A zone's highlight preview, on and off.
+- [ ] Building with a scene open gives no error.
+
+## Each game
+
+- [ ] YuGiOh: an Xyz Summon's materials stay on the field until the monster takes them under it (they vanished before), also
+  when the materials are Xyz monsters with materials of their own.
+- [ ] Vanguard: the attacked vanguard's power goes back once the battle is over. It couldn't be reproduced in the game's
+  rules; if it still stays, note the attack and the guard.
+- [ ] YuGiOh: Normal Summon, Set, activating from the field and from the hand, life points counting.
+- [ ] Vanguard: power and shield, the guard and trigger prompts, the circles' art, the deck builder (tap, long press, swipe).
+- [ ] Hololive: HP, damage, cheers, and the setup (tap an empty back stage).
+- [ ] Weiss Schwarz: the phase reads "Main Phase", without the game's name.
+- [ ] Every game: the right tickets once it's over.
+
+## Others
+
+- [ ] Card art still shows after moving some files to a subfolder; check an Android export too.
+- [ ] `AnimationSandbox.tscn` (F6): play each game's effects.

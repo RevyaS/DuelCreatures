@@ -135,6 +135,12 @@ public sealed class YuGiOhEffects(YuGiOhPresentation look, Presenter presenter)
         }
     }
 
+    /// <summary>Takes away <paramref name="material"/>, if it's still shown (<see cref="KeepShowing"/>).</summary>
+    public void DropMaterial(CardBase material)
+    {
+        if(shownMaterials.Remove(material, out var copy) && GodotObject.IsInstanceValid(copy)) copy.QueueFree();
+    }
+
     /// <summary>Takes away every material still shown (<see cref="KeepShowing"/>), returning them.</summary>
     public IReadOnlyList<CardBase> DropMaterials()
     {

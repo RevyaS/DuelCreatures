@@ -394,7 +394,7 @@ protected override void PlayNextGame() => GUIManager.Get(this).PlayMyGame(player
 protected override IEnumerable<ChoiceDialog.Choice> DeckChoices() => …;   // each starts a game
 ```
 
-Optional: `DamageDealt` (the tickets of a lost game), `OnGameStarted` (a test position). Add a `PlayMyGame` to
+Optional: `DamageDealt` (the tickets of a lost game), `OnGameStarted` (a test position, with ArC's `BoardEditor`). Add a `PlayMyGame` to
 `GUIManager` that opens the session scene and calls its `Initialize`.
 
 **Its tab in the main screen** (`Screens/GameTabs/`): a scene inheriting `GameTab.tscn`, with a button per opponent under
@@ -426,11 +426,10 @@ Features and fixes to come, in no order yet. Take an item out once it's done; th
 
 ### Fixes
 
-- **P2. Cards in a transition zone disappear.** Xyz materials wait in one (ArC's `Transit`) until the summon is done, and
-  meanwhile vanish from the field. They should stay shown until they have moved.
 - **P3. What sticks out of a card is cut off.** Vanguard's grade is a box that overlaps the card's edge; in the card
   selection prompt the top of the cards disappears.
-- **P5. The attacked vanguard's power keeps the guard's power after the attack.** It should go back once the battle is over.
+- **P5. The attacked vanguard's power keeps the guard's power after the attack.** Not found any more: the power read for the
+  board goes back once the battle is over (`UnitPowerTests`). Take it out once it's seen right in a game.
 - **P6. The yellow glow (what can be picked) is outside the card** in the hand and in a `CardBox`. It should be inside.
 
 ### Features

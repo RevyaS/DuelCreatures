@@ -80,7 +80,7 @@ public sealed class YuGiOhActivations : IDisposable
             OnNegated(negated.Run);
             return Task.CompletedTask;
         }));
-        // Nothing shown above the board outlives a settled game: whatever wasn't gathered or let go is taken away (and named)
+        // Nothing shown above the board outlives a settled game with no summon going on: whatever wasn't gathered or let go is taken away (and named)
         events.Settled += OnSettled;
         subscriptions.Add(new Disposable(() => events.Settled -= OnSettled));
         subscriptions.Add(events.Subscribe<CardsMovedEvent>(moved =>
@@ -135,6 +135,15 @@ public sealed class YuGiOhActivations : IDisposable
                 context.Present(() => effects.KeepShowing(material, view, context));
             }
         }
+        // Materials that go elsewhere instead (the summon was negated): their move is shown like any other
+        if(moved.From is Transit && driver.Shows(moved.To))
+        {
+            foreach(var material in moved.Cards)
+            {
+                gathering.RemoveAll(card => card.IsSame(material));
+                driver.ContextFor(BoardSide.Both).Present(() => effects.DropMaterial(material));
+            }
+        }
         // The monster itself arriving (every move of the summon has its reason, the materials' too)
         if(moved.Reason is ArC.CardGames.Actions.PlayUnitRequest { Mechanic: XyzSummonMechanic } summon && moved.Cards.Any(card => card.IsSame(summon.Card)))
         {
@@ -147,6 +156,8 @@ public sealed class YuGiOhActivations : IDisposable
 
     private Task OnSettled()
     {
+        // The game also settles in the middle of a summon: its materials are still on their way to the monster
+        if(session.Actions.OpenTransits.Count > 0) return Task.CompletedTask;
         driver.ContextFor(BoardSide.Both).Present(() =>
         {
             foreach(var material in effects.DropMaterials())

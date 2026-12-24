@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
+using ArC.CardGames.Debugging;
 using ArC.CardGames.Setup;
 using ArC.CardGames.Vanguard;
 using ArC.CardGames.Vanguard.Bots;
@@ -53,13 +55,16 @@ public partial class VanguardSession : GameSessionScreen<VanguardGameSession, Va
     protected override IEnumerable<ChoiceDialog.Choice> DeckChoices() => DataManager.Get(this).Decks.Choices()
         .Select(deck => new ChoiceDialog.Choice(deck.Label, () => GUIManager.Get(this).PlayVanguardGame(deck.Build(), SessionHelper.SelectRandomOpponent()), !deck.Playable));
 
-    // A test position: uncomment to set one up
-    protected override void OnGameStarted(VanguardGameSession session)
+    // A test position: uncomment to set one up. BoardEditor also works in the middle of a game: the board shows each change, no skill triggers
+    protected override async Task OnGameStarted(VanguardGameSession session)
     {
             #region DEBUG
-            // session.Game.Board.Player1Area.Vanguard.Assign(RoyalPaladin.KingOfKnightsAlfred);
+            var debug = new BoardEditor(session.Game.Board);
+            var (player1, player2) = (session.Game.Board.Player1Area, session.Game.Board.Player2Area);
+
+            // await debug.Put(RoyalPaladin.KingOfKnightsAlfred, player1.Vanguard);
     
-            // session.Game.Board.Player1Area.Deck.AddCardsOnTop([
+            // await debug.Put([
             //     RoyalPaladin.ArdentJewelKnightPolli,
             //     RoyalPaladin.ArdentJewelKnightPolli,
             //     RoyalPaladin.ArdentJewelKnightPolli,
@@ -88,38 +93,38 @@ public partial class VanguardSession : GameSessionScreen<VanguardGameSession, Va
             //     RoyalPaladin.ArdentJewelKnightPolli,
             //     RoyalPaladin.ArdentJewelKnightPolli,
             //     RoyalPaladin.ArdentJewelKnightPolli,
-            // ]);
-            // session.Game.Board.Player1Area.Vanguard.Assign(NovaGrappler.KingOfSword);
-            // session.Game.Board.Player1Area.Hand.AddCard(NovaGrappler.MrInvincible);
-            // session.Game.Board.Player1Area.Hand.AddCard(NovaGrappler.MrInvincible);
-            // session.Game.Board.Player1Area.FrontLeft.Assign(NovaGrappler.NGMPrototype);
-            // session.Game.Board.Player1Area.FrontRight.Assign(NovaGrappler.NGMPrototype);
-            // session.Game.Board.Player1Area.FrontRight.Assign(RoyalPaladin.KnightOfRoseMorgana);
-            // session.Game.Board.Player2Area.Vanguard.Assign(RoyalPaladin.KnightOfTheHarpTristan);
-            // session.Game.Board.Player2Area.BackLeft.Assign(RoyalPaladin.LittleSageMarron);
-            // session.Game.Board.Player2Area.BackRight.Assign(RoyalPaladin.LittleSageMarron);
-            // session.Game.Board.Player2Area.FrontRight.Assign(RoyalPaladin.KnightOfTheHarpTristan);
+            // ], player1.Deck);
+            // await debug.Put(NovaGrappler.KingOfSword, player1.Vanguard);
+            // await debug.Put(NovaGrappler.MrInvincible, player1.Hand);
+            // await debug.Put(NovaGrappler.MrInvincible, player1.Hand);
+            // await debug.Put(NovaGrappler.NGMPrototype, player1.FrontLeft);
+            // await debug.Put(NovaGrappler.NGMPrototype, player1.FrontRight);
+            // await debug.Put(RoyalPaladin.KnightOfRoseMorgana, player1.FrontRight);
+            // await debug.Put(RoyalPaladin.KnightOfTheHarpTristan, player2.Vanguard);
+            // await debug.Put(RoyalPaladin.LittleSageMarron, player2.BackLeft);
+            // await debug.Put(RoyalPaladin.LittleSageMarron, player2.BackRight);
+            // await debug.Put(RoyalPaladin.KnightOfTheHarpTristan, player2.FrontRight);
     
-            // session.Game.Board.Player1Area.Soul.AddCardsOnTop([
+            // await debug.Put([
             //     RoyalPaladin.BlasterBlade
-            // ]);
-            // session.Game.Board.Player1Area.DamageZone.AddCardsOnTop([
-            //     RoyalPaladin.SailorGuardianMichiru,
+            // ], player1.Soul);
+            // await debug.Put([
             //     RoyalPaladin.BlasterBlade,
-            // ]);
-            // session.Game.Board.Player1Area.DamageZone.AddCard(Kagero.BerserkDragon);
-            // session.Game.Board.Player1Area.DamageZone.AddCard(Kagero.BerserkDragon);
-            // session.Game.Board.Player1Area.DamageZone.AddCard(Kagero.BerserkDragon);
-            // session.Game.Board.Player1Area.DamageZone.AddCard(Kagero.BerserkDragon);
-            // session.Game.Board.Player2Area.DamageZone.AddCard(Kagero.BerserkDragon);
-            // session.Game.Board.Player2Area.DamageZone.AddCard(Kagero.BerserkDragon);
-            // session.Game.Board.Player2Area.DamageZone.AddCard(Kagero.BerserkDragon);
-            // session.Game.Board.Player2Area.DamageZone.AddCard(Kagero.BerserkDragon);
-            // session.Game.Board.Player1Area.Hand.AddCard(Kagero.BerserkDragon);
-            // session.Game.Board.Player1Area.Hand.AddCard(Kagero.WyvernStrikeTejas);
-            // session.Game.Board.Player1Area.Hand.AddCard(Kagero.DemonicDragonMadonnaJoka);
-            // session.Game.Board.Player1Area.Hand.AddCard(RoyalPaladin.Wingal);
-            // session.Game.Board.Player2Area.FrontLeft.Assign(RoyalPaladin.KnightOfSilenceGallatin);
+            // ], player1.DamageZone);
+            // await debug.Put(Kagero.BerserkDragon, player1.DamageZone);
+            // await debug.Put(Kagero.BerserkDragon, player1.DamageZone);
+            // await debug.Put(Kagero.BerserkDragon, player1.DamageZone);
+            // await debug.Put(Kagero.BerserkDragon, player1.DamageZone);
+            // await debug.Put(Kagero.BerserkDragon, player2.DamageZone);
+            // await debug.Put(Kagero.BerserkDragon, player2.DamageZone);
+            // await debug.Put(Kagero.BerserkDragon, player2.DamageZone);
+            // await debug.Put(Kagero.BerserkDragon, player2.DamageZone);
+            // await debug.Put(Kagero.BerserkDragon, player1.Hand);
+            // await debug.Put(Kagero.WyvernStrikeTejas, player1.Hand);
+            // await debug.Put(Kagero.DemonicDragonMadonnaJoka, player1.Hand);
+            // await debug.Put(RoyalPaladin.Wingal, player1.Hand);
+            // await debug.Put(RoyalPaladin.KnightOfSilenceGallatin, player2.FrontLeft);
+            await Task.CompletedTask;
             #endregion
     }
 }
