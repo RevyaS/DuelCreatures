@@ -43,6 +43,18 @@ public partial class CardLine : PanelContainer, ICardLocation
     [Export]
     public bool ShowCount { get; set { field = value; Render(); } }
 
+    /// <summary>Where the count is: in the middle, or in the top right corner.</summary>
+    [Export]
+    public CountPlace CountPlace { get; set { field = value; Render(); } }
+
+    /// <summary>The count's text height.</summary>
+    [Export(PropertyHint.Range, "8, 200, 1, or_greater")]
+    public int CountFontSize { get; set { field = value; Render(); } } = 60;
+
+    /// <summary>The count's own turn in degrees, on top of the line's: e.g. 90 in a line turned -90, so the number reads upright.</summary>
+    [Export(PropertyHint.Range, "-180, 180, 90")]
+    public float CountRotation { get; set { field = value; Render(); } }
+
     // Size of every card in the line; the line's height (and width, unless it overlaps) follows
     [Export(PropertyHint.Range, "0.05, 2.0, 0.01, or_greater")]
     public float CardScale { get; set { field = value; Render(); } } = SizeConstants.DefaultCardScale;
@@ -109,6 +121,8 @@ public partial class CardLine : PanelContainer, ICardLocation
     public override void _Notification(int what)
     {
         if(what == NotificationResized && MaxCards == 0) Render();
+        // After the container laid it out, which fills the line with it and resets its rotation
+        if(what == NotificationSortChildren && IsNodeReady()) CountPlacing.Put(CardCount, this, CountPlace, CountRotation, drop: 0);
     }
 
     /// <summary>Adds <paramref name="card"/> at <paramref name="index"/>, the cards from there on moving one place right; after the others without an index.</summary>
@@ -222,6 +236,8 @@ public partial class CardLine : PanelContainer, ICardLocation
 
         CardCount.Visible = ShowCount;
         CardCount.Text = slots.Count(slot => slot.HasCard).ToString();
+        CardCount.AddThemeFontSizeOverride("font_size", CountFontSize);
+        QueueSort();
 
         // After the containers are updated, since separation can depend on their sizes
         Container.RemoveThemeConstantOverride("separation");

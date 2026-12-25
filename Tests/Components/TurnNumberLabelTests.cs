@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
 
-/// <summary>Which turn it is, on Weiss Schwarz's board: beside the phase, on the side of whoever is playing, clear of the Next Phase button.</summary>
+/// <summary>Which turn it is and whose, on Weiss Schwarz's board: both players' turns are counted, the phase in the colour of whoever is playing.</summary>
 [TestSuite]
 [RequireGodotRuntime]
 public sealed class TurnNumberLabelTests : ComponentTestBase
@@ -11,7 +11,7 @@ public sealed class TurnNumberLabelTests : ComponentTestBase
     const int MostFrames = 3000;
 
     [TestCase(Timeout = 60000)]
-    public async Task ItCountsBothPlayersTurns_OnTheSideOfWhoeverPlays()
+    public async Task ItCountsBothPlayersTurns_ThePhaseInTheirColours()
     {
         Engine.TimeScale = 8;
         try
@@ -19,34 +19,27 @@ public sealed class TurnNumberLabelTests : ComponentTestBase
             Stage.Size = new(1080, 2160);
             var game = GD.Load<PackedScene>("res://DebugBoardRunner/WeissSchwarzBotSession.tscn").Instantiate<Control>();
             Stage.AddChild(game);
-            var labels = game.Descendants<TurnNumberLabel>().ToList();
-            Same(2, labels.Count, "one label for each player");
-            Check(labels.All(label => label.Text == ""), "a turn shows before the first one");
+            var turn = game.Descendants<TurnNumberLabel>().Single();
+            var phase = game.Descendants<PhaseLabel>().Single();
+            Same("", turn.Text, "the turn before the first one");
 
-            var first = await Playing("Turn 1");
-            var second = await Playing("Turn 2");
-            Check(first != second, "the second turn shows on the first player's side");
-            Check(await Playing("Turn 3") == first, "the third turn isn't shown on the first player's side");
+            var first = await PhaseColorIn("Turn 1");
+            Check(first == phase.PlayerColor || first == phase.OpponentColor, $"the phase is in neither player's colour: {first}");
+            Check(await PhaseColorIn("Turn 2") != first, "the second turn is in the first player's colour");
+            Same(first, await PhaseColorIn("Turn 3"), "the third turn's colour");
 
-            var button = game.GetNode<Control>("%InputProviderComponent").Descendants<Button>().Single(next => next.Name == "NextPhase");
-            foreach(var label in game.Descendants<Label>().Where(label => label is TurnNumberLabel or PhaseLabel))
-                Check(!button.GetGlobalRect().Intersects(label.GetGlobalRect()), $"{label.Name} {label.GetGlobalRect()} is under Next Phase {button.GetGlobalRect()}");
-
-            async Task<TurnNumberLabel> Playing(string turn)
+            async Task<Color> PhaseColorIn(string wanted)
             {
-                for(int i = 0; i < MostFrames; i++)
-                {
-                    var shown = labels.Where(label => label.Visible && label.Text != "").ToList();
-                    if(shown.Any(label => label.Text == turn))
-                    {
-                        await LaidOut();
-                        return labels.Single(label => label.Visible && label.Text == turn);
-                    }
-                    await Stage.ToSignal(Stage.GetTree(), SceneTree.SignalName.ProcessFrame);
-                }
-                Check(false, $"waited too long for {turn}");
-                return null!;
+                for(int i = 0; i < MostFrames && turn.Text != wanted; i++) await Frame();
+                Same(wanted, turn.Text, "the turn waited for");
+                // The turn's first phase comes right after it
+                var before = phase.Text;
+                for(int i = 0; i < MostFrames && phase.Text == before && turn.Text == wanted; i++) await Frame();
+                Same(wanted, turn.Text, "the turn once its phase shows");
+                return phase.GetThemeColor("font_color");
             }
+
+            async Task Frame() => await Stage.ToSignal(Stage.GetTree(), SceneTree.SignalName.ProcessFrame);
         }
         finally
         {

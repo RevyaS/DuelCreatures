@@ -154,7 +154,7 @@ The colours of what can be clicked are every zone's `ZoneLook.tres`; give a zone
 | One card, never sideways (trigger zone, spell & trap zone) | `CardSlot` | Sideways is a loud error, on purpose (`AllowsSideways` off) |
 | One card that can lie sideways (unit circle, monster zone) | `CardBox` | A `CardSlot` in a square, so resting doesn't change the layout |
 | A row of cards (hand, damage zone, back stage, life, stock) | `ZoneView` | Cards may rest; `Inspectable` lists it on press. A hand usually goes on the board, not in the area |
-| A pile (deck, drop zone, graveyard) | `StackZone` | `ShowCount`, `Inspectable` |
+| A pile (deck, drop zone, graveyard) | `StackZone` | `ShowCount` (`CountPlace`: the middle or the top right corner), `Inspectable` |
 
 - **A `ZoneView`'s layout is on its `Cards` child** (turn on *Editable Children*): `CardScale`, `Spacing`, `Alignment`,
   `ShowCount`, `MaxCards`. `MaxCards` 0 takes any number, overlapping them to fit the zone's width, so give
@@ -262,8 +262,8 @@ These are scripts placed in the scenes. Binding finds them; nothing wires them b
   the opponent's (a bot's too), from ArC's `AttackRequest` until the `Battle` is published, once over; a direct attack points at
   the defender's hand. Derive it only for what your attacks have besides: `ReadIntro` (what shows first: Vanguard's powers), `SupportersOf` (Vanguard's booster), `Aim` (Vanguard's arrows) or `Strike` (YuGiOh's
   lunge). Other lines between zones: derive `ZoneLinesLayer`; `Target(view)` marks a zone until `Clear()`.
-- `TurnNumberLabel` shows which turn it is: one on the board, or one in each play area with `OnlyOnItsAreasTurn`.
-- `PhaseLabel.OnlyOnItsAreasTurn` inside a play area shows the phase only on the side whose turn it is.
+- `TurnNumberLabel` shows which turn it is, one on the board.
+- `PhaseLabel` shows the phase, one on the board, in `PlayerColor` or `OpponentColor` by whose turn it is.
 - A phase reads as its type's name in words, without the game's name (`PhaseNames`). The game's name comes from its session:
   `MyGameSession`'s `MyMainPhase` is "Main Phase".
 

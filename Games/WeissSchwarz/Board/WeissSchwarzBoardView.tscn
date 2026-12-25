@@ -1,8 +1,10 @@
-[gd_scene load_steps=6 format=3 uid="uid://kkh5qys4xfc5"]
+[gd_scene format=3 uid="uid://kkh5qys4xfc5"]
 
 [ext_resource type="Script" uid="uid://c0ldvjyev372r" path="res://Games/WeissSchwarz/Board/WeissSchwarzBoardView.cs" id="1_51cog"]
 [ext_resource type="PackedScene" uid="uid://njtpqo6sg638" path="res://Games/WeissSchwarz/Board/WeissSchwarzPlayAreaView.tscn" id="1_g5vtm"]
 [ext_resource type="Script" uid="uid://wpkwmk8pl57r" path="res://Games/Shared/Input/BoardButtonView.cs" id="2_btqkx"]
+[ext_resource type="Script" uid="uid://b3srrk0amiv8t" path="res://Games/Shared/HUD/PhaseLabel.cs" id="31_phase"]
+[ext_resource type="Script" path="res://Games/Shared/HUD/TurnNumberLabel.cs" id="30_turn"]
 [ext_resource type="PackedScene" path="res://Games/Shared/Board/Zones/ZoneView.tscn" id="2_fl5wp"]
 [ext_resource type="PackedScene" path="res://Games/Shared/Audio/SfxPlayer.tscn" id="sfx_player"]
 
@@ -18,7 +20,7 @@ metadata/_edit_vertical_guides_ = [281.0]
 [node name="VBoxContainer" type="VBoxContainer" parent="."]
 layout_mode = 2
 size_flags_vertical = 0
-theme_override_constants/separation = 20
+theme_override_constants/separation = 100
 
 [node name="VBoxContainer" type="VBoxContainer" parent="VBoxContainer"]
 layout_mode = 2
@@ -34,60 +36,32 @@ TargetColor = Color(1, 0.85, 0.2, 0.35)
 Alignment = 1
 
 [node name="Control" type="Control" parent="VBoxContainer/VBoxContainer"]
-custom_minimum_size = Vector2(0, 562)
+custom_minimum_size = Vector2(0, 556)
 layout_mode = 2
 
 [node name="Player2Area" parent="VBoxContainer/VBoxContainer/Control" instance=ExtResource("1_g5vtm")]
 unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -531.0
-offset_top = -277.5
-offset_right = 531.0
-offset_bottom = 277.5
+anchors_preset = 15
+anchor_bottom = 1.0
 grow_vertical = 2
 rotation = 3.1415927
-pivot_offset = Vector2(531, 281)
+pivot_offset = Vector2(540, 278)
 
 [node name="VBoxContainer2" type="VBoxContainer" parent="VBoxContainer"]
 layout_mode = 2
 theme_override_constants/separation = 20
 
 [node name="Control" type="Control" parent="VBoxContainer/VBoxContainer2"]
-custom_minimum_size = Vector2(0, 562)
+custom_minimum_size = Vector2(0, 556)
 layout_mode = 2
 
 [node name="Player1Area" parent="VBoxContainer/VBoxContainer2/Control" instance=ExtResource("1_g5vtm")]
 unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -525.0
-offset_top = -277.5
-offset_right = 503.0
-offset_bottom = 277.5
+anchors_preset = 15
+anchor_bottom = 1.0
 grow_vertical = 2
-pivot_offset = Vector2(514, 277.5)
-size_flags_horizontal = 4
-
-[node name="NextPhase" type="Button" parent="VBoxContainer/VBoxContainer2/Control"]
-unique_name_in_owner = true
-layout_mode = 1
-offset_left = 10.0
-offset_top = -28.0
-offset_right = 264.0
-offset_bottom = 37.0
-theme_override_font_sizes/font_size = 40
-text = "Next Phase"
-script = ExtResource("2_btqkx")
-HideWhenUnavailable = true
 
 [node name="PlayerHand" parent="VBoxContainer/VBoxContainer2" instance=ExtResource("2_fl5wp")]
 unique_name_in_owner = true
@@ -97,6 +71,37 @@ TargetColor = Color(1, 0.85, 0.2, 0.35)
 
 [node name="Cards" parent="VBoxContainer/VBoxContainer2/PlayerHand" index="0"]
 Alignment = 1
+
+[node name="Turn" type="HBoxContainer" parent="."]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 28
+
+[node name="PhaseLabel" type="Label" parent="Turn"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 44
+text = "Attack Phase"
+script = ExtResource("31_phase")
+PlayerColor = Color(0.45, 0.85, 1, 1)
+OpponentColor = Color(1, 0.5, 0.5, 1)
+
+[node name="TurnNumber" type="Label" parent="Turn"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "Turn 1"
+script = ExtResource("30_turn")
+
+[node name="NextPhase" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 40
+text = "Next Phase"
+script = ExtResource("2_btqkx")
+HideWhenUnavailable = true
 
 [node name="SfxPlayer" parent="." instance=ExtResource("sfx_player")]
 unique_name_in_owner = true

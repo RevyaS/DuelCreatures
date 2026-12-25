@@ -2,6 +2,9 @@
 
 Beside [Shared.md](Shared.md):
 
+- **The board:** the phase, blue in your turn and red in the opponent's, and the turn number are between the two sides.
+  The stock is partly off the screen. The stock, the deck and the waiting room show their counts in their top right corner;
+  the waiting room also says how many climaxes it holds (**CX**).
 - **Main:** drag a character from the hand onto a stage position (**Play**); drag a stage character onto another position
   (**Move**, they swap); events and [ACT] skills from the details.
 - **Climax:** drag a climax onto the climax zone (**Play**), or Next Phase.
