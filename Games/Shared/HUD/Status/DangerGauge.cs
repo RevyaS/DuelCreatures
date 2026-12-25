@@ -2,17 +2,17 @@ using System;
 using Godot;
 
 /// <summary>
-/// Damage as slanted cells in a row, one filled per damage. Every filled cell has the colour of how much damage there is,
-/// so the danger shows at a glance. Drawn, so it's sharp at any size; it only shows what it's given.
+/// How close a player is to losing (their damage, their level), as slanted cells in a row. Every filled cell has the colour
+/// of how many are filled, so the danger shows at a glance. Drawn, so it's sharp at any size; it only shows what it's given.
 /// </summary>
 [Tool]
 [GlobalClass]
-public partial class DamageGauge : Control
+public partial class DangerGauge : Control
 {
     /// <summary>How many cells are filled.</summary>
-    [Export(PropertyHint.Range, "0,6,1,or_greater")] public int Damage { get; set { field = value; QueueRedraw(); } }
+    [Export(PropertyHint.Range, "0,6,1,or_greater")] public int Value { get; set { field = value; QueueRedraw(); } }
 
-    /// <summary>The top of the filled cells at 1 damage, at 2, and so on; one cell is drawn per colour.</summary>
+    /// <summary>The top of the filled cells when 1 is filled, when 2 are, and so on; one cell is drawn per colour.</summary>
     [Export] public Color[] FillColors { get; set { field = value; UpdateMinimumSize(); QueueRedraw(); } } =
     [
         new("ffe600"), new("ffe600"), new("ffe600"), new("ffa000"), new("ff6400"), new("ff3800"),
@@ -48,7 +48,7 @@ public partial class DamageGauge : Control
     public override void _Draw()
     {
         var origin = (Size - _GetMinimumSize()) / 2;
-        var filled = Math.Clamp(Damage, 0, FillColors.Length);
+        var filled = Math.Clamp(Value, 0, FillColors.Length);
         for(int i = 0; i < FillColors.Length; i++)
         {
             var corner = origin + new Vector2(i * Step, 0);

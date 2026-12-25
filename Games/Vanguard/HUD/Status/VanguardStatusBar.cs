@@ -45,7 +45,7 @@ public partial class VanguardStatusBar : Control, IBindable<VanguardPlayArea>
         GetNode<CountingLabel>("%Deck").CountTo(status.Deck);
         GetNode<CountingLabel>("%SoulBlast").CountTo(status.SoulBlast);
         GetNode<CountingLabel>("%CounterBlast").CountTo(status.CounterBlast);
-        GetNode<DamageGauge>("%Damage").Damage = status.Damage;
+        GetNode<DangerGauge>("%Damage").Value = status.Damage;
         GetNode<CountingLabel>("%Critical").Value = status.Seen.Critical;
         GetNode<CountingLabel>("%Draw").Value = status.Seen.Draw;
         GetNode<CountingLabel>("%Stand").Value = status.Seen.Stand;
@@ -57,8 +57,8 @@ public partial class VanguardStatusBar : Control, IBindable<VanguardPlayArea>
     {
         if(!IsNodeReady()) return;
         if((Opponent ? OpponentBox : PlayerBox) is { } box) StatusBarParts.Dress(GetNode("%Parts"), box);
-        var gauge = GetNode<DamageGauge>("%Damage");
+        var gauge = GetNode<DangerGauge>("%Damage");
         gauge.Mirrored = Opponent;
-        if(Engine.IsEditorHint()) gauge.Damage = SampleDamage;
+        if(Engine.IsEditorHint()) gauge.Value = SampleDamage;
     }
 }

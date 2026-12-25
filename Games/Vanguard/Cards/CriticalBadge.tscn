@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://Games/Vanguard/Cards/CriticalBadge.cs" id="badge"]
+[ext_resource type="Script" path="res://Games/Shared/Cards/StatNumberBadge.cs" id="badge"]
 [ext_resource type="FontFile" path="res://Assets/Fonts/Commet.res" id="font"]
 [ext_resource type="Texture2D" path="res://Assets/Vanguard/Textures/CardTexture/fight@critical_icon.png" id="icon"]
 

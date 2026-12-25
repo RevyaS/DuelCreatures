@@ -120,9 +120,9 @@ public static class SandboxGames
                 {
                     await slot.ShowStats(card,
                     [
-                        new StatReading.Badge(VanguardPresentation.GradeBadge, unit.Grade) { Place = StatPlace.FooterTopLeft, Overflow = 0.5f },
+                        new StatReading.Badge(VanguardPresentation.GradeBadge, unit.Grade) { Place = StatPlace.FooterTopLeft, Overflow = new(0.5f, 0.5f) },
                         new StatReading.Number(unit.Power + power, unit.Power),
-                        ..critical > 0 ? [ new StatReading.Badge(VanguardPresentation.CriticalBadge, unit.Critical + critical) { Place = StatPlace.FooterBottomLeft, Overflow = 0.5f } ] : Array.Empty<StatReading>(),
+                        ..critical > 0 ? [ new StatReading.Badge(VanguardPresentation.CriticalBadge, unit.Critical + critical) { Place = StatPlace.FooterBottomLeft, Overflow = new(0.5f, 0.5f) } ] : Array.Empty<StatReading>(),
                     ], stage.Context);
                     await stage.Hold();
                 }

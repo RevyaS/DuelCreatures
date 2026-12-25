@@ -133,7 +133,7 @@ public partial class CardStatsOverlay : Control
     [
         new StatReading.Number(15000, 10000),
         new StatReading.Number(1, 2),
-        ..places.Where(place => place != StatPlace.Footer).Select(place => new StatReading.Text("3") { Place = place, Overflow = SampleOverflow }),
+        ..places.Where(place => place != StatPlace.Footer).Select(place => new StatReading.Text("3") { Place = place, Overflow = Vector2.One * SampleOverflow }),
     ];
 
     private void Render(StatPlace place, List<StatReading> shown, bool animate)
@@ -252,7 +252,7 @@ public partial class CardStatsOverlay : Control
         var size = panel.GetCombinedMinimumSize();
         if(place == StatPlace.Footer) size.X = Size.X;
         var shown = Engine.IsEditorHint() ? Sample() : stats;
-        var outside = size * (shown.FirstOrDefault(stat => stat.Place == place)?.Overflow ?? 0);
+        var outside = size * (shown.FirstOrDefault(stat => stat.Place == place)?.Overflow ?? Vector2.Zero);
         var (left, top) = (-outside.X, -outside.Y);
         var (right, bottom) = (Size.X - size.X + outside.X, Size.Y - size.Y + outside.Y);
         // The footer's own corners: it's along the bottom, as high as its text

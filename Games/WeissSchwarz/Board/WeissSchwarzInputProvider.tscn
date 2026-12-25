@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/CardArrangeView.tscn" id="23_arrange"]
 [ext_resource type="Resource" path="res://Games/WeissSchwarz/HUD/Prompts/WeissSchwarzCardTags.tres" id="24_tags"]
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/CardPromptView.tscn" id="39_prompt"]
+[ext_resource type="PackedScene" path="res://Games/WeissSchwarz/HUD/Status/WeissSchwarzStatusBar.tscn" id="93_status"]
 
 [node name="WeissSchwarzInputProvider" instance=ExtResource("0_base")]
 script = ExtResource("1_script")
@@ -25,20 +26,36 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Control" type="Control" parent="VBoxContainer"]
-custom_minimum_size = Vector2(0, 480)
+custom_minimum_size = Vector2(0, 458)
 layout_mode = 2
 
 [node name="WeissSchwarzBoardView" parent="VBoxContainer" instance=ExtResource("1_6xhtf")]
 layout_mode = 2
 
-[node name="AimLine" parent="." index="2"]
+[node name="OpponentStatus" parent="." index="1" instance=ExtResource("93_status")]
+unique_name_in_owner = true
+layout_mode = 1
+Opponent = true
+
+[node name="PlayerStatus" parent="." index="2" instance=ExtResource("93_status")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -76.0
+offset_bottom = 0.0
+grow_vertical = 0
+
+[node name="AimLine" parent="." index="4"]
 ChoicesScene = ExtResource("22_choices")
 
 [node name="Controls" type="VBoxContainer" parent="HUD" index="0"]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_bottom = 45.0
+offset_top = 80.0
+offset_bottom = 125.0
 grow_horizontal = 2
 mouse_filter = 2
 alignment = 2
@@ -77,7 +94,7 @@ visible = false
 layout_mode = 1
 CardDetails = ExtResource("9_ilble")
 
-[node name="CardDetails" parent="." index="4"]
+[node name="CardDetails" parent="." index="6"]
 visible = true
 
 [node name="WeissSchwarzCardDetails" parent="CardDetails" index="0" instance=ExtResource("9_ilble")]
@@ -86,6 +103,7 @@ anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -487.5
+offset_top = 78.0
 offset_right = 487.5
-offset_bottom = 479.0
+offset_bottom = 460.0
 grow_horizontal = 2

@@ -254,8 +254,8 @@ public sealed class CardSlotTests : ComponentTestBase
         await view.ShowStats(card,
         [
             new StatReading.Text("4") { Place = StatPlace.TopRight },
-            new StatReading.Text("2") { Place = StatPlace.BottomRight, Overflow = 0.5f },
-            new StatReading.Badge("res://Games/Hololive/Cards/DamageBadge.tscn", 30) { Place = StatPlace.CenterRight, Overflow = 0.5f },
+            new StatReading.Text("2") { Place = StatPlace.BottomRight, Overflow = new(0.5f, 0.5f) },
+            new StatReading.Badge("res://Games/Hololive/Cards/DamageBadge.tscn", 30) { Place = StatPlace.CenterRight, Overflow = new(0.5f, 0.5f) },
         ], null);
         await LaidOut();
         var stats = view.GetNode("%Stats");

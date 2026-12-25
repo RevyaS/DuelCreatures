@@ -21,7 +21,14 @@ public partial class WeissSchwarzInputProvider : InputProvider<WeissSchwarzGameS
     // Made once the game is shown
     WeissSchwarzInput Input = null!;
 
-    protected override void OnShown(ArcDriver driver, WeissSchwarzGameSession session) => Input = new(this, CardTags);
+    protected override void OnShown(ArcDriver driver, WeissSchwarzGameSession session)
+    {
+        Input = new(this, CardTags);
+        // Each player's status bar, at their edge of the screen
+        var (player, opponent) = Board.AreasOf(session);
+        GetNode<WeissSchwarzStatusBar>("%PlayerStatus").Follow(player);
+        GetNode<WeissSchwarzStatusBar>("%OpponentStatus").Follow(opponent);
+    }
 
     protected override IEnumerable<IQuestionStrategy> QuestionStrategies() =>
     [

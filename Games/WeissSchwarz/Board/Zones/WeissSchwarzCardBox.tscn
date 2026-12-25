@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Games/Shared/Board/Zones/CardBox.tscn" id="base"]
+
+[sub_resource type="StyleBoxFlat" id="footer"]
+content_margin_left = 88.0
+bg_color = Color(0, 0, 0, 0.6)
+
+[node name="WeissSchwarzCardBox" instance=ExtResource("base")]
+
+[node name="Stats" parent="." index="2"]
+CornerIconSize = 0.17
+Spacing = 0.005
+
+[node name="Footer" parent="Stats/Turned" index="0"]
+theme_override_styles/panel = SubResource("footer")
+
+[editable path="Stats"]

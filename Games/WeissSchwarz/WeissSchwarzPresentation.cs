@@ -16,11 +16,16 @@ public sealed class WeissSchwarzPresentation : GamePresentation
     public float TriggerRevealHold { get; init; } = 0.4f;
     public BoardSide TriggerReveal { get; init; } = BoardSide.Both;
 
+    const string LevelBadge = "res://Games/WeissSchwarz/Cards/LevelBadge.tscn";
+    const string SoulIcon = "res://Assets/WeissSchwarz/Triggers/soul.png";
+
     public override IReadOnlyList<FieldStat> FieldStats { get; } =
     [
-        FieldStat.Text(card => (card as WeissSchwarzCharacterCard)?.Level is { } level ? $"{level}" : null).At(StatPlace.TopLeft),
+        // Above the souls, both sticking out
+        FieldStat.Badge(card => (card as WeissSchwarzCharacterCard)?.Level, LevelBadge).At(StatPlace.FooterTopLeft, overflow: new Godot.Vector2(0.4f, 0.85f)),
         FieldStat.Of(WeissSchwarzStats.Power),
-        FieldStat.Of(WeissSchwarzStats.Soul),
+        // A picture for each soul
+        FieldStat.Icons(WeissSchwarzStats.Soul, SoulIcon).At(StatPlace.FooterBottomLeft, overflow: new Godot.Vector2(0, 0.4f)),
     ];
 
     public override IReadOnlyDictionary<CardMove, Transition> Moves { get; } = new Dictionary<CardMove, Transition>

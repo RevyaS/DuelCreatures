@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Games/Vanguard/HUD/Status/VanguardStatusBar.cs" id="1_bar"]
-[ext_resource type="Script" path="res://Games/Vanguard/HUD/Status/DamageGauge.cs" id="2_gauge"]
+[ext_resource type="Script" path="res://Games/Shared/HUD/Status/DangerGauge.cs" id="2_gauge"]
 [ext_resource type="Script" path="res://Games/Shared/Components/CountingLabel.cs" id="3_count"]
 [ext_resource type="FontFile" path="res://Assets/Fonts/Commet.res" id="4_font"]
 [ext_resource type="Texture2D" path="res://Assets/Vanguard/GUI/fight@icon_deck.png" id="5_deck"]

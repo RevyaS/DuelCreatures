@@ -38,7 +38,7 @@ public sealed partial class VanguardStatusBarTests : ComponentTestBase
         Same(area.Deck.Count, Number(bar, "Deck"), "the deck");
         Same(area.SoulBlastAvailable, Number(bar, "SoulBlast"), "Soul Blast");
         Same(area.CounterBlastAvailable, Number(bar, "CounterBlast"), "Counter Blast");
-        Same(area.Damage, bar.GetNode<DamageGauge>("%Damage").Damage, "the damage");
+        Same(area.Damage, bar.GetNode<DangerGauge>("%Damage").Value, "the damage");
         var dropped = area.DropZone.Cards.Concat(area.DamageZone.Cards).Concat(area.Soul.Cards).OfType<VanguardCard>();
         Check(Number(bar, "Critical") >= dropped.Count(card => card.Trigger == VanguardTrigger.CRITICAL), "a critical trigger seen isn't counted");
     }
