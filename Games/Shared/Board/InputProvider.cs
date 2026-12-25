@@ -98,6 +98,10 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
         {
             if(Board.SoundOf(pressed.Button) is { } cue) Presentation.PlaySfx(cue);
         });
+        foreach(var prompt in this.Descendants<PromptButtons>()) prompt.Pressed += button =>
+        {
+            if(Board.SoundOf(button) is { } cue) Presentation.PlaySfx(cue);
+        };
         // A skill activated from the details: they close, the skill goes on on the board
         InputBoard.Gestures.Subscribe<SkillActivated>(_ => CardDetails.Hide());
         Inspector = new(CardListComponent, CardDetails, InputBoard);

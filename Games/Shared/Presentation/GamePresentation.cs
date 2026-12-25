@@ -28,6 +28,9 @@ public abstract class GamePresentation
     /// <summary>The sound of each HUD button as the player presses it; buttons left out are silent.</summary>
     public virtual IReadOnlyDictionary<BoardButton, SfxCue> ButtonSounds { get; } = new Dictionary<BoardButton, SfxCue>();
 
+    /// <summary>The sound of a prompt's OK and Cancel, on every input screen; one left out is silent.</summary>
+    public virtual IReadOnlyDictionary<PromptButton, SfxCue> PromptSounds { get; } = new Dictionary<PromptButton, SfxCue>();
+
     /// <summary>What plays as the game's result shows; null: nothing.</summary>
     public virtual SfxCue? SoundOfResult(bool playerWins) => null;
 

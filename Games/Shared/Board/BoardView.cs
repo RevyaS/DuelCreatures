@@ -78,6 +78,9 @@ public abstract partial class BoardView<TSession, TPlayArea> : Control, IProvide
     /// <summary>The sound <paramref name="button"/> makes when pressed; null: none.</summary>
     public SfxCue? SoundOf(BoardButton button) => Presentation.ButtonSounds.TryGetValue(button, out var cue) ? cue : null;
 
+    /// <summary>The sound a prompt's <paramref name="button"/> makes when pressed; null: none.</summary>
+    public SfxCue? SoundOf(PromptButton button) => Presentation.PromptSounds.TryGetValue(button, out var cue) ? cue : null;
+
     /// <summary>What plays as the game's result shows; null: nothing.</summary>
     public SfxCue? SoundOfResult(bool playerWins) => Presentation.SoundOfResult(playerWins);
 

@@ -16,6 +16,8 @@ public partial class PromptButtons : Control
     Button Cancel => cancel ??= GetNode<Button>("%Cancel");
     Action? unfollow;
 
+    /// <summary>Either was pressed, before the question gets its answer (e.g. for their sounds).</summary>
+    public event Action<PromptButton>? Pressed;
     public event Action? Confirmed;
     public event Action? Cancelled;
 
@@ -27,11 +29,13 @@ public partial class PromptButtons : Control
         Cancel.Text = CancelText;
         Ok.Pressed += () =>
         {
+            Pressed?.Invoke(PromptButton.Ok);
             waiting?.TrySetResult(PromptButton.Ok);
             Confirmed?.Invoke();
         };
         Cancel.Pressed += () =>
         {
+            Pressed?.Invoke(PromptButton.Cancel);
             waiting?.TrySetResult(PromptButton.Cancel);
             Cancelled?.Invoke();
         };

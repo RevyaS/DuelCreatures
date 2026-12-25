@@ -59,21 +59,28 @@ public partial class PowerBadge : Control
         Position = new(box.End.X - width * (1 - Overhang), box.GetCenter().Y - Size.Y / 2);
     }
 
-    /// <summary>Shows <paramref name="power"/> of a unit entering a battle, popping in when <paramref name="animate"/>.</summary>
+    /// <summary>Shows <paramref name="power"/> of a unit entering a battle; when <paramref name="animate"/>, it pops in and counts up from 0.</summary>
     public async Task Enter(int power, bool animate)
     {
         Beaten = false;
-        Value.Value = power;
+        Value.Value = animate ? 0 : power;
         Render();
         Show();
-        if(!animate || PopTime <= 0) return;
+        if(!animate) return;
+        Value.CountTo(power);
+        PopIn();
+        await Seconds(Mathf.Max(PopTime, Value.CountTime));
+    }
+
+    private void PopIn()
+    {
+        if(PopTime <= 0) return;
         PivotOffset = Size / 2;
         Scale = Vector2.One * PopScale;
         Modulate = Modulate with { A = 0 };
         var tween = CreateTween().SetParallel();
         tween.TweenProperty(this, "scale", Vector2.One, PopTime).SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
         tween.TweenProperty(this, "modulate:a", 1f, PopTime);
-        await Seconds(PopTime);
     }
 
     /// <summary>Counts to a power that changed during the battle (a guard, a trigger).</summary>

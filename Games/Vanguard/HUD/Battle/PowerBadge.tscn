@@ -46,4 +46,4 @@ horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("counting")
 Value = 10000
-CountTime = 0.45
+CountTime = 0.6

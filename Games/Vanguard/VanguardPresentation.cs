@@ -55,7 +55,9 @@ public sealed class VanguardPresentation : GamePresentation
         [VanguardSfx.Call] = SfxPath + "call.ogg",
         [VanguardSfx.Target] = SfxPath + "target.ogg",
         [VanguardSfx.TurnChange] = SfxPath + "turn_change.ogg",
-        [VanguardSfx.AttackPhase] = SfxPath + "phase_battle.ogg",
+        [VanguardSfx.PhaseChange] = SfxPath + "phase_change.ogg",
+        [VanguardSfx.Select] = SfxPath + "select.ogg",
+        [VanguardSfx.Cancel] = SfxPath + "cancel.ogg",
         [VanguardSfx.PhaseChangeButton] = SfxPath + "button_next_phase.ogg",
         [VanguardSfx.PowerUp] = SfxPath + "power_up.ogg",
         [VanguardSfx.CriticalUp] = SfxPath + "trigger_critical.ogg",
@@ -66,9 +68,10 @@ public sealed class VanguardPresentation : GamePresentation
         [VanguardSfx.Retired] = SfxPath + "card_drop.ogg",
         [VanguardSfx.Guard] = SfxPath + "card_put.ogg",
         [VanguardSfx.Sentinel] = SfxPath + "sentinel.ogg",
-        [VanguardSfx.VanguardHit] = SfxPath + "damage_player.ogg",
+        [VanguardSfx.PowerCount] = SfxPath + "power_count.ogg",
         [VanguardSfx.AttackFailed] = SfxPath + "attack_fail.ogg",
         [VanguardSfx.DamageTaken] = SfxPath + "damage_added.ogg",
+        [VanguardSfx.CardChecked] = SfxPath + "card_turn.ogg",
         [VanguardSfx.TriggerRevealed] = SfxPath + "trigger_get.ogg",
         [VanguardSfx.DamageHealed] = SfxPath + "trigger_heal.ogg",
         [VanguardSfx.StandTrigger] = SfxPath + "trigger_stand.ogg",
@@ -80,6 +83,12 @@ public sealed class VanguardPresentation : GamePresentation
     public override IReadOnlyDictionary<BoardButton, SfxCue> ButtonSounds { get; } = new Dictionary<BoardButton, SfxCue>
     {
         [BoardButton.NextPhase] = VanguardSfx.PhaseChangeButton,
+    };
+
+    public override IReadOnlyDictionary<PromptButton, SfxCue> PromptSounds { get; } = new Dictionary<PromptButton, SfxCue>
+    {
+        [PromptButton.Ok] = VanguardSfx.Select,
+        [PromptButton.Cancel] = VanguardSfx.Cancel,
     };
 
     public override SfxCue? SoundOfResult(bool playerWins) => playerWins ? VanguardSfx.Victory : VanguardSfx.Defeat;
@@ -129,6 +138,7 @@ public sealed class VanguardPresentation : GamePresentation
         .Animate<HitRearGuardRequest>(VanguardMoves.ToDropZone)
         .Sound<HitRearGuardRequest>(VanguardSfx.Retired)
         .Animate<CheckTopCardRequest>(VanguardMoves.DeckToTriggerZone)
+        .Sound<CheckTopCardRequest>(VanguardSfx.CardChecked)
         .Animate<MoveFromRequest, TriggerZone, DamageZone>(VanguardMoves.TriggerToDamage)
         .Sound<MoveFromRequest, TriggerZone, DamageZone>(VanguardSfx.DamageTaken)
         .Animate<MoveFromRequest, DamageZone, DropZone>(VanguardMoves.ToDropZone)
@@ -145,7 +155,7 @@ public sealed class VanguardPresentation : GamePresentation
     public override BoardSounds Sounds(BoardSounds sounds) => sounds
         .Common()
         .On<TurnStartedEvent>(VanguardSfx.TurnChange)
-        .On<PhaseStartedEvent>(VanguardSfx.AttackPhase, started => started.Phase is VanguardAttackPhase)
+        .On<PhaseStartedEvent>(VanguardSfx.PhaseChange, started => started.Phase is VanguardAttackPhase)
         // The Stand Phase and skills; a stand trigger has its own
         .On<TurnRequest>(VanguardSfx.CardsStand, turned => turned.Orientation == Orientation.VERTICAL && !IsByTrigger(turned), turned => sounds.AreaOf(turned.Space))
         .On<TurnRequest>(VanguardSfx.StandTrigger, turned => turned.Orientation == Orientation.VERTICAL && IsByTrigger(turned), turned => sounds.AreaOf(turned.Space))
@@ -153,8 +163,7 @@ public sealed class VanguardPresentation : GamePresentation
         .On<FlipRequest>(VanguardSfx.DamageFlipped, flipped => flipped.Space is DamageZone, flipped => sounds.AreaOf(flipped.Space))
         .On<AttackRequest>(VanguardSfx.Target)
         .On<CallGuardianRequest>(VanguardSfx.Sentinel, called => called.Guardian.Has(VanguardKeyword.SENTINEL))
-        // A hit on a rear-guard is heard as it's retired
-        .On<AttackHitEvent>(VanguardSfx.VanguardHit, hit => hit.Target is Vanguard, hit => sounds.AreaOf(hit.Target))
+        // A hit is heard as the unit's power counts down (BattlePowers)
         .On<AttackMissedEvent>(VanguardSfx.AttackFailed, where: missed => missed.AttackerArea)
         .On<CheckTopCardRequest>(VanguardSfx.TriggerRevealed, check => check.Card is VanguardCard { Trigger: not VanguardTrigger.NONE }, check => sounds.AreaOf(check.Check.Zone!))
         .On<SkillUseStartedEvent>(VanguardSfx.SkillActivated, where: started => started.Run.PlayArea)
@@ -187,7 +196,10 @@ public static class VanguardSfx
     public static readonly SfxCue Call = new(nameof(Call));
     public static readonly SfxCue Target = new(nameof(Target));
     public static readonly SfxCue TurnChange = new(nameof(TurnChange));
-    public static readonly SfxCue AttackPhase = new(nameof(AttackPhase));
+    public static readonly SfxCue PhaseChange = new(nameof(PhaseChange));
+    /// <summary>A prompt's OK, and its Cancel.</summary>
+    public static readonly SfxCue Select = new(nameof(Select));
+    public static readonly SfxCue Cancel = new(nameof(Cancel));
     public static readonly SfxCue PhaseChangeButton = new(nameof(PhaseChangeButton));
     public static readonly SfxCue PowerUp = new(nameof(PowerUp));
     public static readonly SfxCue CriticalUp = new(nameof(CriticalUp));
@@ -199,10 +211,14 @@ public static class VanguardSfx
     public static readonly SfxCue Retired = new(nameof(Retired));
     public static readonly SfxCue Guard = new(nameof(Guard));
     public static readonly SfxCue Sentinel = new(nameof(Sentinel));
-    public static readonly SfxCue VanguardHit = new(nameof(VanguardHit));
+    /// <summary>The powers of a battle count up as they show, or down to 0 on a hit (BattlePowers).</summary>
+    public static readonly SfxCue PowerCount = new(nameof(PowerCount));
     public static readonly SfxCue AttackFailed = new(nameof(AttackFailed));
     /// <summary>A checked card arrives in the damage zone.</summary>
     public static readonly SfxCue DamageTaken = new(nameof(DamageTaken));
+    /// <summary>A drive or damage check turns a card up.</summary>
+    public static readonly SfxCue CardChecked = new(nameof(CardChecked));
+    /// <summary>The checked card is a trigger.</summary>
     public static readonly SfxCue TriggerRevealed = new(nameof(TriggerRevealed));
     public static readonly SfxCue DamageHealed = new(nameof(DamageHealed));
     public static readonly SfxCue StandTrigger = new(nameof(StandTrigger));

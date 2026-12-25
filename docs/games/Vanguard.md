@@ -8,7 +8,7 @@ Beside [Shared.md](Shared.md):
 - **Attack:** drag from a front-row unit to a target. Boost: drag from the back-row unit over the unit in front (the line
   reaches it first), then to the target. Targets show three arrows.
 - **A battle:** once an attack has its target, the attacker's total power shows on the right of its box (POW: blue yours, red the opponent's),
-  then the power of each unit attacked. Three arrows fly from the attacker, coming apart, and the game goes on when the last one is
+  then the power of each unit attacked, each counting up from 0. Three arrows fly from the attacker, coming apart, and the game goes on when the last one is
   there. The powers follow guards (as each is called) and triggers. A unit that is hit counts down to a red 0; one that isn't keeps its power. They
   leave as the battle ends.
 - **Guard:** the guard screen, after the arrows. From the top: the attacker in its box as on the board (resting, its stats
@@ -30,9 +30,9 @@ Beside [Shared.md](Shared.md):
 - The phase shows above the guardian circle, blue in your turn and red in the opponent's; a new phase's name slides in and the game
   waits for it. Which turn it is shows under the circle, with the hint under that. Next Phase and Confirm share a place, left of the
   guardian circle.
-- **Sounds:** a new turn, the attack phase, units standing, rides, calls, rear-guards swapping, skills, damage turned face up or down,
-  guards (a sentinel has one more), attack targets, a hit on a vanguard, an attack that fails, damage taken, a rear-guard
-  retired, a revealed trigger, then what it gives (power, critical, a stand, a heal, a draw), and winning or losing.
+- **Sounds:** a new turn, the attack phase, a prompt's OK and Cancel, units standing, rides, calls, rear-guards swapping, skills, damage turned face up or down,
+  guards (a sentinel has one more), attack targets, a battle's powers counting up and a hit unit's counting down, an attack that fails, damage
+  taken, a rear-guard retired, each checked card, a revealed trigger, then what it gives (power, critical, a stand, a heal, a draw), and winning or losing.
 - **Status bars:** the opponent's (red) at the top edge, yours (blue) at the bottom: deck, a trigger/sentinel button, Soul Blast and
   Counter Blast available, and damage as 6 cells: yellow up to 3, then orange, dark orange and red. Tap the button for the triggers and sentinels seen so
   far (circles, soul, damage and drop zone; never a hand or deck); tap anywhere else to close it.

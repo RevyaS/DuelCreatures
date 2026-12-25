@@ -124,7 +124,7 @@ registers it and applies it. Override what the game has:
   `Assets/Sfx/Shared/`); a game may map them to its own files in its `SfxStreams`.
 - Sounds of the game's events, all in one list: override `Sounds(BoardSounds)` (default `sounds.Common()`: draw,
   shuffle) with `sounds.Common().On<TEvent>(cue, when, where)`, as `VanguardPresentation` does. Only
-  the player's own aim plays sounds from its code; a HUD button's sound goes in `ButtonSounds`.
+  the player's own aim plays sounds from its code; a HUD button's sound goes in `ButtonSounds`, a prompt's OK and Cancel in `PromptSounds`.
   A sound without a file is reported once, as a warning.
 - `ShowMoves(MoveRules moves)`: `moves.Animate<Called>(Moves.ToUnitCircle)
   .Sound<Called>(Sfx.Call)` for each move reason, and `.Hold<CheckTopCardRequest>(seconds, sides)` for moves to read

@@ -58,10 +58,26 @@ public sealed class VanguardSoundsTests : ComponentTestBase
         {
             if(moved.To is DamageZone) Expect(VanguardSfx.DamageTaken);
             if(moved is { From: DamageZone, To: DropZone }) Expect(VanguardSfx.DamageHealed);
+            if(moved.Reason is CheckTopCardRequest) Expect(VanguardSfx.CardChecked);
             if(moved is { To: TriggerZone } && moved.Cards.Cast<VanguardCard>().Any(card => card.Trigger != VanguardTrigger.NONE)) Expect(VanguardSfx.TriggerRevealed);
             if(moved is { From: RearGuard, To: DropZone, Reason: HitRearGuardRequest }) Expect(VanguardSfx.Retired);
         });
+        // The attacker's power, then the attacked units' together, then each one hit
+        session.EventBus.Subscribe<AttackRequest>(_ => { Expect(VanguardSfx.PowerCount); Expect(VanguardSfx.PowerCount); });
+        session.EventBus.Subscribe<AttackHitEvent>(_ => Expect(VanguardSfx.PowerCount));
+        session.EventBus.Subscribe<PhaseStartedEvent>(started => { if(started.Phase is VanguardAttackPhase) Expect(VanguardSfx.PhaseChange); });
         session.EventBus.Subscribe<AttackMissedEvent>(_ => Expect(VanguardSfx.AttackFailed));
+
+        // Every prompt's OK and Cancel, on every screen
+        var prompts = provider.Descendants<PromptButtons>().ToList();
+        Check(prompts.Count > 0, "no prompts to press");
+        foreach(var prompt in prompts)
+        {
+            prompt.GetNode<Button>("%Ok").EmitSignal(BaseButton.SignalName.Pressed);
+            Expect(VanguardSfx.Select);
+            prompt.GetNode<Button>("%Cancel").EmitSignal(BaseButton.SignalName.Pressed);
+            Expect(VanguardSfx.Cancel);
+        }
 
         for(int phase = 0; phase < MostPhases && !session.IsGameOver(); phase++)
         {
