@@ -1,6 +1,9 @@
 using System.Collections.Generic;
+using ArC.CardGames;
 using ArC.CardGames.Actions;
 using ArC.CardGames.Components;
+using ArC.CardGames.Premade;
+using ArC.CardGames.Rules;
 using ArC.CardGames.YuGiOh;
 using Godot;
 
@@ -77,7 +80,49 @@ public sealed class YuGiOhPresentation : GamePresentation
     {
         [YuGiOhSfx.Activation] = SfxPath + "activation.ogg",
         [YuGiOhSfx.Negated] = SfxPath + "negated.ogg",
+        [YuGiOhSfx.PlayerTurn] = SfxPath + "SE_NEXT_TURN_PLAYER.wav",
+        [YuGiOhSfx.OpponentTurn] = SfxPath + "SE_NEXT_TURN_RIVAL.wav",
+        // The files of the other phases sound the same
+        [YuGiOhSfx.PlayerPhase] = SfxPath + "SE_PHASE_MAIN1.wav",
+        [YuGiOhSfx.OpponentPhase] = SfxPath + "SE_PHASE_OPP_MAIN1.wav",
+        [YuGiOhSfx.TributeSummon] = SfxPath + "SE_SUMMON_ADVANCE.wav",
+        [YuGiOhSfx.Materials] = SfxPath + "SE_SUMMON_EYZ_MATERIAL.wav",
+        [YuGiOhSfx.XyzSummon] = SfxPath + "SE_SMN_XYZ_04.wav",
+        [YuGiOhSfx.LinkSummon] = SfxPath + "SE_SMN_LINK_05.wav",
+        [YuGiOhSfx.Decide] = SfxPath + "SE_MENU_DECIDE.wav",
+        [YuGiOhSfx.Cancel] = SfxPath + "SE_MENU_CANCEL.wav",
     };
+
+    public override IReadOnlyDictionary<SfxCue, float> SfxBalance { get; } = new Dictionary<SfxCue, float>
+    {
+        // Recorded much louder than the phases and prompts
+        [YuGiOhSfx.Materials] = 0.6f,
+        [YuGiOhSfx.XyzSummon] = 0.6f,
+        [YuGiOhSfx.LinkSummon] = 0.6f,
+    };
+
+    public override IReadOnlyDictionary<PromptButton, SfxCue> PromptSounds { get; } = new Dictionary<PromptButton, SfxCue>
+    {
+        [PromptButton.Ok] = YuGiOhSfx.Decide,
+        [PromptButton.Cancel] = YuGiOhSfx.Cancel,
+    };
+
+    /// <summary>
+    /// The sounds of the game's events. An activation, a negation and an Xyz Summon's materials sound from their animations
+    /// (<see cref="YuGiOhEffects"/>).
+    /// </summary>
+    public override BoardSounds Sounds(BoardSounds sounds) => sounds
+        .Common()
+        .On<TurnStartedEvent>(YuGiOhSfx.PlayerTurn, YuGiOhSfx.OpponentTurn, started => started.TurnPlayer)
+        // Not the Draw Phase: the turn sounds as it starts
+        .On<PhaseStartedEvent>(YuGiOhSfx.PlayerPhase, YuGiOhSfx.OpponentPhase, started => started.TurnPlayer,
+            started => started.Phase is StandbyPhase or YuGiOhMainPhase or YuGiOhBattlePhase or YuGiOhEndPhase)
+        .On<LinkMaterialRequest>(YuGiOhSfx.Materials)
+        // Summons are raised once the monster is on its zone, so they sound as it lands
+        .On<PlayUnitRequest>(YuGiOhSfx.TributeSummon, play => play is { Mechanic: NormalSummon, Card: YuGiOhNormalMonsterCard monster }
+            && YuGiOhGameRules.TributesNeeded(monster) > 0)
+        .On<PlayUnitRequest>(YuGiOhSfx.XyzSummon, play => play.Mechanic is XyzSummonMechanic)
+        .On<PlayUnitRequest>(YuGiOhSfx.LinkSummon, play => play.Mechanic is LinkSummon);
 
     public override MoveRules ShowMoves(MoveRules moves) => moves
         // A spell played from the hand: shown activated on the way to its zone
@@ -97,4 +142,18 @@ public static class YuGiOhSfx
     public static readonly SfxCue Activation = new(nameof(Activation));
     /// <summary>A card's activation or effect is negated (as it greys out).</summary>
     public static readonly SfxCue Negated = new(nameof(Negated));
+    public static readonly SfxCue PlayerTurn = new(nameof(PlayerTurn));
+    public static readonly SfxCue OpponentTurn = new(nameof(OpponentTurn));
+    public static readonly SfxCue PlayerPhase = new(nameof(PlayerPhase));
+    public static readonly SfxCue OpponentPhase = new(nameof(OpponentPhase));
+    /// <summary>A monster Normal Summoned with Tributes lands on its zone.</summary>
+    public static readonly SfxCue TributeSummon = new(nameof(TributeSummon));
+    /// <summary>Materials are used: gathered under an Xyz Monster, or sent away for a Link Monster.</summary>
+    public static readonly SfxCue Materials = new(nameof(Materials));
+    /// <summary>The Xyz Monster lands on its zone.</summary>
+    public static readonly SfxCue XyzSummon = new(nameof(XyzSummon));
+    public static readonly SfxCue LinkSummon = new(nameof(LinkSummon));
+    /// <summary>A prompt's OK, and its Cancel.</summary>
+    public static readonly SfxCue Decide = new(nameof(Decide));
+    public static readonly SfxCue Cancel = new(nameof(Cancel));
 }

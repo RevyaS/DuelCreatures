@@ -123,6 +123,7 @@ public sealed class YuGiOhEffects(YuGiOhPresentation look, Presenter presenter)
         foreach(var material in materials) shownMaterials.Remove(material);
         try
         {
+            if(gathered.Count > 0) flight.Context.PlaySfx(YuGiOhSfx.Materials);
             await Task.WhenAll(gathered.Select(copy => flight.Layer.Travel(copy, copy.GetGlobalTransform(), Above, look.XyzGather)));
 
             // Down together: the materials follow the monster to its zone, then go

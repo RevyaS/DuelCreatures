@@ -464,6 +464,8 @@ Features and fixes to come, in no order yet. Take an item out once it's done; th
 - **P13. Vanguard art and sounds not used yet,** in `Assets/Vanguard/Unused` (move a file out of there once it is used): the
   boost arrow and others; sounds for a guard that holds, a heal trigger that heals nothing, a power going down, restraint,
   the last attack, cut-ins, emotes and a timer. The sentinel's shield could also show when guarding.
+- **P14. YuGiOh sounds still missing.** An activation and a negation have no file yet (`YuGiOhPresentation.SfxStreams`). Normal, Special,
+  Fusion and Flip Summons, Sets, attacks, life points and destroyed cards are silent. The files are in `Assets/YuGiOh/Sfx`, most by code name.
 
 ---
 

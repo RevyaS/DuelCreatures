@@ -146,7 +146,9 @@ public sealed class YuGiOhActivations : IDisposable
         // The monster itself arriving (every move of the summon has its reason, the materials' too)
         if(moved.Reason is PlayUnitRequest { Mechanic: XyzSummonMechanic } summon && moved.Cards.Any(card => card.IsSame(summon.Card)))
         {
-            summonMaterials.Enqueue(gathering.ToList());
+            // In step with the board, just before the monster's flight: an earlier settling still to be shown empties the queue
+            var materials = gathering.ToList();
+            driver.ContextFor(BoardSide.Both).Present(() => summonMaterials.Enqueue(materials));
             gathering.Clear();
         }
     }

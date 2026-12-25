@@ -64,5 +64,7 @@ Beside [Shared.md](Shared.md):
   its zone and lands on it.
 - **Xyz Summon:** the monster rises above its zone, the materials gather under it, then it lands fast with them.
 - **Negated:** the card greys out where it is, with a sound.
+- **Sounds:** a new turn and each phase after the Draw Phase (yours and the opponent's differ), a prompt's OK and Cancel, a
+  Tribute Summon, the materials of an Xyz or Link Summon and then its monster landing.
 - **Attack:** the line is drawn, the attacker turns to its target drawing back, pauses, dashes, goes back; the line stays
   until the battle ends.

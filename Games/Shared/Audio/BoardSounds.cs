@@ -7,6 +7,7 @@ using ArC.CardGames.Actions;
 using ArC.CardGames.Components;
 using ArC.CardGames.Rules;
 using ArC.CardGames.Flow;
+using ArC.CardGames.Setup;
 
 /// <summary>
 /// Which sounds the game's events play, one list per game. Each is played in step with the board (ArC runs ahead of
@@ -25,15 +26,17 @@ public sealed class BoardSounds : IDisposable
     readonly SfxBus sfx;
     readonly PlayAreaBase playerArea;
     readonly PlayAreaBase opponentArea;
+    readonly Func<PlayerProfile, BoardSide> sideOf;
     readonly List<IDisposable> subscriptions = [];
 
-    public BoardSounds(EventBus eventBus, Presenter presenter, SfxBus sfx, PlayAreaBase playerArea, PlayAreaBase opponentArea)
+    public BoardSounds(EventBus eventBus, Presenter presenter, SfxBus sfx, PlayAreaBase playerArea, PlayAreaBase opponentArea, Func<PlayerProfile, BoardSide> sideOf)
     {
         this.eventBus = eventBus;
         this.presenter = presenter;
         this.sfx = sfx;
         this.playerArea = playerArea;
         this.opponentArea = opponentArea;
+        this.sideOf = sideOf;
     }
 
     /// <summary>
@@ -46,6 +49,23 @@ public sealed class BoardSounds : IDisposable
         subscriptions.Add(eventBus.Subscribe<TEvent>(happened =>
         {
             if(when is null || when(happened)) Play(cue, where?.Invoke(happened));
+            return Task.CompletedTask;
+        }));
+        return this;
+    }
+
+    /// <summary>
+    /// Plays <paramref name="player"/> for every <typeparamref name="TEvent"/> of the player on this screen and
+    /// <paramref name="opponent"/> for the other's, <paramref name="by"/> telling whose it is.
+    /// </summary>
+    public BoardSounds On<TEvent>(SfxCue player, SfxCue opponent, Func<TEvent, PlayerProfile> by, Func<TEvent, bool>? when = null)
+        where TEvent : IGameEvent
+    {
+        subscriptions.Add(eventBus.Subscribe<TEvent>(happened =>
+        {
+            if(when is not null && !when(happened)) return Task.CompletedTask;
+            var side = sideOf(by(happened));
+            Play(side == BoardSide.Player ? player : opponent, side);
             return Task.CompletedTask;
         }));
         return this;
@@ -67,9 +87,10 @@ public sealed class BoardSounds : IDisposable
 
     private void Play(SfxCue cue, PlayAreaBase? area)
     {
-        var side = area is null ? BoardSide.Both : area.IsSame(playerArea) ? BoardSide.Player : BoardSide.Opponent;
-        presenter.Enqueue(side, () => sfx.Play(cue, side));
+        Play(cue, area is null ? BoardSide.Both : area.IsSame(playerArea) ? BoardSide.Player : BoardSide.Opponent);
     }
+
+    private void Play(SfxCue cue, BoardSide side) => presenter.Enqueue(side, () => sfx.Play(cue, side));
 
     public void Dispose()
     {

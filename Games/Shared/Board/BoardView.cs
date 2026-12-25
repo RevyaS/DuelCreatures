@@ -109,7 +109,7 @@ public abstract partial class BoardView<TSession, TPlayArea> : Control, IProvide
         driver.BindBoard(this, board, area => HiddenZones(area));
         Presentation.ShowMoves(driver.Moves);
         Configure(driver, session);
-        sounds = new BoardSounds(session.EventBus, presenter, Sfx, board.Player1Area, board.Player2Area);
+        sounds = new BoardSounds(session.EventBus, presenter, Sfx, board.Player1Area, board.Player2Area, session.SideOf);
         Sounds(sounds, session);
         driver.UseSleeves(sleeves, new[] { board.Player1Area, board.Player2Area }.SelectMany(SecondDeckZones));
         driver.Start();
