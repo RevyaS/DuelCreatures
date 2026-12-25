@@ -1,9 +1,9 @@
-using System.Collections.Generic;
+using ArC.CardGames.YuGiOh;
 
-/// <summary>YuGiOh's tab: the fixed decks (no YuGiOh decks in the profile yet).</summary>
-public partial class YuGiOhTab : PickingGameTab<YuGiOhDeckChoice, YuGiOhOpponentType>
+/// <summary>YuGiOh's tab: the trial decks and the profile's.</summary>
+public partial class YuGiOhTab : PickingGameTab<YuGiOhDeckBuilder, YuGiOhOpponentType>
 {
-    protected override IEnumerable<YuGiOhDeckChoice> Decks() => YuGiOhDeckChoice.All;
+    protected override DeckGame<YuGiOhDeckBuilder> Game => Data.Decks.YuGiOh;
     protected override YuGiOhOpponentType RandomOpponent() => YuGiOhOpponents.Random();
-    protected override void Play(YuGiOhDeckChoice deck, YuGiOhOpponentType opponent) => GUIManager.Get(this).PlayYuGiOhGame(deck.Build(), opponent);
+    protected override void Play(DeckChoice<YuGiOhDeckBuilder> deck, YuGiOhOpponentType opponent) => GUIManager.Get(this).PlayYuGiOhGame(deck.Build(), opponent);
 }

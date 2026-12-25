@@ -1,6 +1,7 @@
 using System;
 using ArC.CardGames.Hololive;
 using ArC.CardGames.Vanguard;
+using ArC.CardGames.WeissSchwarz;
 using ArC.CardGames.YuGiOh;
 using Godot;
 
@@ -18,9 +19,14 @@ public partial class GUIManager : Node
         ChangeScene<YuGiOhSession>("res://Games/YuGiOh/YuGiOhSession.tscn", session => session.Initialize(playerDeck, opponent));
     }
 
-    public void PlayHololiveGame(HololiveDeckChoice playerDeck, HololiveOpponentType opponent)
+    public void PlayHololiveGame(DeckChoice<HololiveDeckBuilder> playerDeck, HololiveOpponentType opponent)
     {
         ChangeScene<HololiveSession>("res://Games/Hololive/Board/HololiveSession.tscn", session => session.Initialize(playerDeck, opponent));
+    }
+
+    public void PlayWeissSchwarzGame(DeckChoice<WeissSchwarzDeckBuilder> playerDeck, WeissSchwarzOpponentType opponent)
+    {
+        ChangeScene<WeissSchwarzSession>("res://Games/WeissSchwarz/Board/WeissSchwarzSession.tscn", session => session.Initialize(playerDeck, opponent));
     }
 
     public void OpenMainScreen()
@@ -29,9 +35,9 @@ public partial class GUIManager : Node
     }
 
     /// <summary>A null index makes the deck a new one in the profile when saved.</summary>
-    public void OpenDeckBuilder(DeckInfo deck, int? deckIndex)
+    public void OpenDeckBuilder(DeckGame game, DeckInfo deck, int? deckIndex)
     {
-        ChangeScene<VanguardDeckBuilderScreen>("res://Screens/DeckBuilder/VanguardDeckBuilderScreen.tscn", screen => screen.Initialize(deck, deckIndex));
+        ChangeScene<DeckBuilderScreen>("res://Screens/DeckBuilder/DeckBuilderScreen.tscn", screen => screen.Initialize(game, deck, deckIndex));
     }
 
     public void OpenGacha()

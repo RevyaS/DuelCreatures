@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Screens/GameTabs/GameTab.tscn" id="1_base"]
+[ext_resource type="Script" path="res://Screens/GameTabs/WeissSchwarzTab.cs" id="2_tab"]
+
+[node name="WeissSchwarzTab" instance=ExtResource("1_base")]
+script = ExtResource("2_tab")
+
+[node name="NikkeTrialDeckBot" type="Button" parent="VBoxContainer/Opponent" index="2"]
+layout_mode = 2
+toggle_mode = true
+text = "NIKKE Trial Deck Bot"

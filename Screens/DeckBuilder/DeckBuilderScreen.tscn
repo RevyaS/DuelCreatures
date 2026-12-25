@@ -1,0 +1,231 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Screens/DeckBuilder/DeckBuilderScreen.cs" id="s"]
+[ext_resource type="Script" path="res://Screens/DeckBuilder/DeckCardStrip.cs" id="strip"]
+[ext_resource type="Script" path="res://Screens/DeckBuilder/ScrollMomentum.cs" id="m"]
+[ext_resource type="Script" path="res://addons/rev_godot_core/Components/GestureDetector.cs" id="g"]
+[ext_resource type="Script" path="res://addons/rev_godot_core/Components/DragScrollContainer.cs" id="d"]
+[ext_resource type="PackedScene" path="res://Screens/DeckBuilder/DeckCardView.tscn" id="view"]
+[ext_resource type="PackedScene" path="res://Screens/DeckBuilder/DeckOverview.tscn" id="over"]
+[ext_resource type="Theme" uid="uid://ddhncwhruw31s" path="res://Resources/Themes/GUITheme.tres" id="theme"]
+
+[node name="DeckBuilder" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("s")
+
+[node name="Content" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = -16.0
+theme_override_constants/separation = 14
+
+[node name="Header" type="HBoxContainer" parent="Content"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="BackButton" type="Button" parent="Content/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 110)
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "Back"
+
+[node name="DeckName" type="Button" parent="Content/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 110)
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+size_flags_horizontal = 3
+flat = true
+text_overrun_behavior = 3
+text = "Deck name"
+
+[node name="SaveButton" type="Button" parent="Content/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(170, 110)
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "Save"
+
+[node name="Info" type="HBoxContainer" parent="Content"]
+layout_mode = 2
+
+[node name="Sections" type="Label" parent="Content/Info"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 36
+text = "Main deck 40/40-60    Extra Deck 15/15"
+
+[node name="ProblemsButton" type="Button" parent="Content/Info"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+text = "2 to fix"
+
+[node name="DeckPanel" type="PanelContainer" parent="Content"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.62
+
+[node name="Row" type="HBoxContainer" parent="Content/DeckPanel"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="LeadSlot" type="CenterContainer" parent="Content/DeckPanel/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="DeckScroll" type="ScrollContainer" parent="Content/DeckPanel/Row"]
+custom_minimum_size = Vector2(0, 200)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 3
+vertical_scroll_mode = 0
+
+[node name="Momentum" type="Node" parent="Content/DeckPanel/Row/DeckScroll"]
+script = ExtResource("m")
+
+[node name="DeckCards" type="Container" parent="Content/DeckPanel/Row/DeckScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("strip")
+CardScale = 0.3
+
+[node name="Gestures" type="Node" parent="Content/DeckPanel/Row/DeckScroll/DeckCards"]
+script = ExtResource("g")
+
+[node name="StatusLabel" type="Label" parent="Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 45)
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "Swipe up to add"
+horizontal_alignment = 1
+text_overrun_behavior = 3
+
+[node name="SearchBar" type="LineEdit" parent="Content"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 100)
+layout_mode = 2
+theme_override_font_sizes/font_size = 38
+placeholder_text = "Search card name"
+clear_button_enabled = true
+
+[node name="ChipScroll" type="ScrollContainer" parent="Content"]
+layout_mode = 2
+horizontal_scroll_mode = 3
+vertical_scroll_mode = 0
+script = ExtResource("d")
+
+[node name="Momentum" type="Node" parent="Content/ChipScroll"]
+script = ExtResource("m")
+
+[node name="Chips" type="HBoxContainer" parent="Content/ChipScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="PoolScroll" type="ScrollContainer" parent="Content"]
+custom_minimum_size = Vector2(0, 200)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 3
+vertical_scroll_mode = 0
+
+[node name="Momentum" type="Node" parent="Content/PoolScroll"]
+script = ExtResource("m")
+
+[node name="Pool" type="Container" parent="Content/PoolScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("strip")
+
+[node name="Gestures" type="Node" parent="Content/PoolScroll/Pool"]
+script = ExtResource("g")
+
+[node name="Toolbar" type="HBoxContainer" parent="Content"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="UndoButton" type="Button" parent="Content/Toolbar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+size_flags_horizontal = 3
+text = "Undo"
+
+[node name="SearchButton" type="Button" parent="Content/Toolbar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+size_flags_horizontal = 3
+text = "Search"
+
+[node name="OwnedButton" type="Button" parent="Content/Toolbar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+size_flags_horizontal = 3
+text = "Owned"
+
+[node name="OverviewButton" type="Button" parent="Content/Toolbar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+size_flags_horizontal = 3
+text = "Overview"
+
+[node name="Overview" parent="." instance=ExtResource("over")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
+[node name="CardView" parent="." instance=ExtResource("view")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
+[node name="RenameDialog" type="ConfirmationDialog" parent="."]
+unique_name_in_owner = true
+title = "Deck Name"
+visible = false
+min_size = Vector2i(900, 300)
+theme = ExtResource("theme")
+
+[node name="NameEdit" type="LineEdit" parent="RenameDialog"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(700, 0)
+theme_override_font_sizes/font_size = 40
+
+[node name="UnsavedDialog" type="ConfirmationDialog" parent="."]
+unique_name_in_owner = true
+title = "Unsaved Changes"
+visible = false
+min_size = Vector2i(1000, 300)
+theme = ExtResource("theme")
+ok_button_text = "Save"
+cancel_button_text = "Stay"
+dialog_text = "The deck has changes that aren't saved."

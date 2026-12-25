@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using ArC.CardGames.Setup;
 using ArC.CardGames.YuGiOh;
 using ArC.CardGames.YuGiOh.Bots;
@@ -36,14 +35,4 @@ public static class YuGiOhOpponents
         YuGiOhOpponentType.CyberDragonTacticalTryDeckBot => new CyberDragonTacticalTryDeckBot(services.Game.Player2, services.DataQuery, difficulty),
         _ => throw new NotSupportedException($"{opponent} is not a supported opponent"),
     };
-}
-
-/// <summary>A deck the player can pick for a YuGiOh game: its name, and a fresh copy each game.</summary>
-public sealed record YuGiOhDeckChoice(string Label, Func<YuGiOhDeckBuilder> Build) : IDeckChoice
-{
-    public static IReadOnlyList<YuGiOhDeckChoice> All { get; } =
-    [
-        new("Exosister Tactical Try Deck", () => YuGiOhDeckFactory.ExosisterTacticalTryDeck),
-        new("Cyber Dragon Tactical Try Deck", () => YuGiOhDeckFactory.CyberDragonTacticalTryDeck),
-    ];
 }

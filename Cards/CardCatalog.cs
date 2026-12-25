@@ -29,7 +29,7 @@ public class CardCatalog
 
     public VanguardDeckBuilder BuildDeck(DeckInfo deck)
     {
-        string firstVanguardId = deck.FirstVanguardId ?? throw new InvalidOperationException($"{deck.Name} has no starting vanguard");
+        string firstVanguardId = deck.LeadId ?? throw new InvalidOperationException($"{deck.Name} has no starting vanguard");
         var builder = VanguardDeckBuilder.Create().SetStartingVanguard(Create(firstVanguardId));
         foreach(var (cardId, count) in deck.Cards)
         {

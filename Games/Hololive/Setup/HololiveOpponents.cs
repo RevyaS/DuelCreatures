@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using ArC.CardGames.Hololive;
 using ArC.CardGames.Hololive.Bots;
 using ArC.CardGames.Setup;
@@ -39,15 +38,4 @@ public static class HololiveOpponents
         HololiveOpponentType.AZKiDeckBot => new AZKiDeckBot(services.Game.Player2, services.DataQuery, difficulty),
         _ => throw new NotSupportedException($"{opponent} is not a supported opponent"),
     };
-}
-
-/// <summary>A deck the player can pick for a Hololive game: its name, and a fresh copy each game.</summary>
-public sealed record HololiveDeckChoice(string Label, Func<HololiveDeckBuilder> Build) : IDeckChoice
-{
-    public static IReadOnlyList<HololiveDeckChoice> All { get; } =
-    [
-        new("Todoroki Hajime (hSD05)", () => HololiveDeckFactory.TodorokiHajime_SD05),
-        new("Tokino Sora (hSD01)", () => HololiveDeckFactory.TokinoSora_SD01),
-        new("AZKi (hSD01)", () => HololiveDeckFactory.AZKi_SD01),
-    ];
 }

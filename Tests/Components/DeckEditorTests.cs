@@ -1,0 +1,169 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using ArC.CardGames.Hololive;
+using ArC.CardGames.Setup;
+using ArC.CardGames.Vanguard;
+using ArC.CardGames.YuGiOh;
+using GdUnit4;
+using static ComponentTestBase;
+
+/// <summary>Editing a deck of any game within the rules of building one, and playing what was saved.</summary>
+[TestSuite]
+[RequireGodotRuntime]
+public sealed class DeckEditorTests
+{
+    // The clan with the most cards: enough of them for a whole deck
+    static readonly string[] ids = CardRegistry.Game.Clans.Select(clan => CardRegistry.Game.GetIds(clan).ToArray()).MaxBy(cards => cards.Length)!;
+    static readonly CardCatalog catalog = new(CardPoolType.ORIGINAL, new CardPool { Cards = CardRegistry.Game.Ids.Select(id => CardData.From(id, CardRegistry.Game.Create(id))).ToList() });
+    static string OfGrade(int grade, int nth = 0) => ids.Where(id => catalog.GetData(id).Grade == grade).ElementAt(nth);
+
+    static readonly YuGiOhDecks yugioh = new();
+    static readonly HololiveDecks hololive = new();
+    static readonly WeissSchwarzDecks weiss = new();
+
+    static DeckEditor Vanguard(int owned)
+        => new(new DeckInfo { Name = "Test", ClanId = CardRegistry.GetClan(ids[0]).Id }, new VanguardDecks(() => catalog, () => ids.ToDictionary(id => id, _ => owned)));
+    static DeckEditor Empty(DeckGame game) => new(new DeckInfo { Name = "Test" }, game);
+    static bool Changed(DeckEdit? edit) => edit is { Changed: true };
+
+    [TestCase]
+    public void TakesTheCopiesOwnedUpToFour()
+    {
+        foreach(var (owned, taken) in new[] { (0, 0), (2, 2), (9, VanguardDeckFormat.CopyLimit) })
+        {
+            var editor = Vanguard(owned);
+            for(int i = 0; i < taken; i++) Check(Changed(editor.Add(ids[0])), $"copy {i + 1} of {owned} owned was refused");
+            Check(!editor.CanAdd(ids[0]) && !Changed(editor.Add(ids[0])), $"with {owned} owned it took more than {taken}");
+            Same(taken, editor.Deck.GetCount(ids[0]), $"copies with {owned} owned");
+            Same(taken > 0, editor.Dirty, "changed");
+        }
+    }
+
+    [TestCase]
+    public void KeepsRoomForTheStarter()
+    {
+        var editor = Vanguard(4);
+        foreach(var id in ids.Where(id => id != OfGrade(0))) if(editor.CanAdd(id)) editor.Fill(id);
+        Same(49, editor.Deck.CardCount, "cards without a starter");
+        Check(Changed(editor.SetLead(OfGrade(0))), "the starter had no room");
+        Same(50, editor.Deck.CardCount, "cards with it");
+    }
+
+    [TestCase]
+    public void TheStarterIsAGradeZeroTakenFromTheDeckWhenNoOtherIsFree()
+    {
+        var editor = Vanguard(1);
+        var starter = OfGrade(0);
+        Check(editor.SetLead(OfGrade(1)) is { Changed: false }, "a grade 1 became the starter");
+        Check(!editor.Dirty, "a refusal counts as a change");
+
+        editor.Add(starter);
+        Check(Changed(editor.SetLead(starter)), "its only copy, in the deck, couldn't be the starter");
+        Same(0, editor.Deck.Cards.Count, "copies left in the deck");
+        Check(editor.SetLead(starter) is null, "it was set twice");
+
+        editor.MarkSaved();
+        Check(editor.Remove(starter) is null && !editor.Dirty, "removing a copy took the starter");
+        Check(Changed(editor.RemoveLead()) && editor.Deck.LeadId is null, "the starter stayed");
+    }
+
+    [TestCase]
+    public void RenamesToAnotherNameOnly()
+    {
+        var editor = Vanguard(1);
+        Check(editor.Rename("  ") is null && editor.Rename(" Test ") is null && !editor.Dirty, "no name, or the same, changed it");
+        Check(Changed(editor.Rename(" New ")), "it wasn't renamed");
+        Same("New", editor.Deck.Name, "the name");
+    }
+
+    [TestCase]
+    public void UndoTakesBackOneChangeAtATime()
+    {
+        var editor = Empty(yugioh);
+        var card = yugioh.PoolOf(editor.Deck).First();
+        editor.Fill(card);
+        Same(YuGiOhConstants.MaxCopiesPerCard, editor.Deck.GetCount(card), "copies after filling");
+        editor.Remove(card);
+        editor.Undo();
+        Same(YuGiOhConstants.MaxCopiesPerCard, editor.Deck.GetCount(card), "copies after undoing the removal");
+        editor.Undo();
+        Same(0, editor.Deck.GetCount(card), "copies after undoing the filling");
+        Check(!editor.Dirty && !editor.CanUndo && editor.Undo() is null, "there is still something to undo or save");
+    }
+
+    [TestCase]
+    public void AYuGiOhCardGoesInTheDeckItBelongsTo()
+    {
+        var editor = Empty(yugioh);
+        var extra = yugioh.PoolOf(editor.Deck).Where(id => yugioh.CardOf(id) is YuGiOhExtraDeckMonsterCard).ToList();
+        foreach(var id in extra) editor.Fill(id);
+        Same(15, yugioh.CountIn(editor.Deck, YuGiOhDeckFormat.ExtraDeck), "cards in the Extra Deck");
+        Same(0, yugioh.CountIn(editor.Deck, YuGiOhDeckFormat.MainDeck), "cards in the Main Deck");
+    }
+
+    [TestCase]
+    public void HololiveHasOneOshiAndTwentyCheersOfAnyKind()
+    {
+        var editor = Empty(hololive);
+        var oshis = hololive.PoolOf(editor.Deck).Where(id => hololive.CardOf(id) is HololiveOshiCard).ToList();
+        editor.Add(oshis[0]);
+        editor.Add(oshis[1]);
+        Same(oshis[1], editor.Deck.LeadId, "the Oshi");
+        Same(0, editor.Deck.Cards.Count, "Oshis in the main deck");
+        Same(1, editor.MostCopies(oshis[0]), "Oshis a deck may have");
+
+        var cheer = hololive.PoolOf(editor.Deck).First(id => hololive.CardOf(id) is CheerCard);
+        editor.Fill(cheer);
+        Same(20, editor.Deck.GetCount(cheer), "copies of one cheer");
+    }
+
+    [TestCase]
+    public void CardsThatNoLongerExistAreTakenOut()
+    {
+        var card = weiss.PoolOf(new DeckInfo()).First();
+        var editor = new DeckEditor(new DeckInfo { Name = "Old", Cards = new() { [card] = 2, ["Gone.Card"] = 3 } }, weiss);
+        Same(1, editor.Missing.Count, "cards missing");
+        Same(2, editor.Deck.CardCount, "cards left");
+        Check(editor.Dirty, "taking them out isn't something to save");
+    }
+
+    [TestCase]
+    public void TrialDecksCanBeCopiedAndPlayed()
+    {
+        Play(yugioh);
+        Play(hololive);
+        Play(weiss);
+
+        var vanguard = new VanguardDecks(() => catalog, () => null);
+        foreach(var (name, deck) in PlayerProfiles.InitialDecks) PlaySaved(vanguard, DeckInfo.From(name, deck));
+
+        static void Play<TBuilder>(DeckGame<TBuilder> game) where TBuilder : DeckBuilder
+        {
+            var copies = game.NewDecks().Skip(1).Select(start => start.Create()).ToList();
+            Same(game.TrialDecks.Count, copies.Count, $"{game.Format.Name} trial decks");
+            foreach(var copy in copies) PlaySaved(game, copy);
+        }
+
+        static void PlaySaved<TBuilder>(DeckGame<TBuilder> game, DeckInfo deck) where TBuilder : DeckBuilder
+        {
+            Same("", string.Join("; ", game.Problems(deck)), $"what's wrong with {deck.Name}");
+            Same("", string.Join("; ", game.Build(deck).Problems()), $"what ArC says is wrong with {deck.Name}");
+        }
+    }
+
+    [TestCase]
+    public void EveryCardHasACategoryAndASection()
+    {
+        foreach(DeckGame game in new DeckGame[] { yugioh, hololive, weiss })
+        {
+            var cards = game.PoolOf(new DeckInfo()).Select(game.CardOf).ToList();
+            Check(cards.Count > 0, $"{game.Format.Name} has no cards");
+            foreach(var card in cards)
+            {
+                game.CategoryOf(card);
+                Check(game.Format.Sections.Any(section => ReferenceEquals(section, game.SectionOf(card))), $"{card.Name} is in no section");
+            }
+        }
+    }
+}

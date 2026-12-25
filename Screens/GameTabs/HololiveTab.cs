@@ -1,9 +1,9 @@
-using System.Collections.Generic;
+using ArC.CardGames.Hololive;
 
-/// <summary>Hololive's tab: the fixed decks (no Hololive decks in the profile yet).</summary>
-public partial class HololiveTab : PickingGameTab<HololiveDeckChoice, HololiveOpponentType>
+/// <summary>Hololive's tab: the trial decks and the profile's.</summary>
+public partial class HololiveTab : PickingGameTab<HololiveDeckBuilder, HololiveOpponentType>
 {
-    protected override IEnumerable<HololiveDeckChoice> Decks() => HololiveDeckChoice.All;
+    protected override DeckGame<HololiveDeckBuilder> Game => Data.Decks.Hololive;
     protected override HololiveOpponentType RandomOpponent() => HololiveOpponents.Random();
-    protected override void Play(HololiveDeckChoice deck, HololiveOpponentType opponent) => GUIManager.Get(this).PlayHololiveGame(deck, opponent);
+    protected override void Play(DeckChoice<HololiveDeckBuilder> deck, HololiveOpponentType opponent) => GUIManager.Get(this).PlayHololiveGame(deck, opponent);
 }

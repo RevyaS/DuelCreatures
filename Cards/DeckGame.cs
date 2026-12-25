@@ -1,0 +1,136 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using ArC.CardGames;
+using ArC.CardGames.Components;
+using ArC.CardGames.Setup;
+using DuelCreatures.Data;
+
+/// <summary>A kind of card the deck builder counts and filters by, e.g. Grade 1; <paramref name="Most"/>: how many a deck may have, when it's limited.</summary>
+public sealed record DeckCategory(string Name, Func<CardBase, bool> Includes, int? Most = null);
+
+/// <summary>A deck to start editing from: an empty one, or a copy of a trial deck.</summary>
+public sealed record NewDeck(string Label, Func<DeckInfo> Create);
+
+/// <summary>
+/// What building a deck of one game takes: its cards, the parts of its decks and how its cards are grouped. The rules come
+/// from ArC's <see cref="DeckFormat"/>; a game adds only what ArC doesn't know (e.g. the cards a player owns).
+/// </summary>
+public abstract class DeckGame
+{
+    /// <summary>The game's look; its id is also what the profile keeps the game's decks under.</summary>
+    public abstract CardGameStyle Style { get; }
+    public abstract DeckFormat Format { get; }
+
+    /// <summary>The kinds of cards, in the order a deck is sorted. A card belongs to the first that includes it; later ones may overlap (e.g. triggers).</summary>
+    public abstract IReadOnlyList<DeckCategory> Categories { get; }
+
+    /// <summary>The section of the one card with a place of its own (Vanguard's starter, Hololive's Oshi); null when the game has none.</summary>
+    public virtual DeckSection? LeadSection => null;
+    /// <summary>What that card is called.</summary>
+    public virtual string LeadName => "";
+    /// <summary>Which cards it can be, in words.</summary>
+    public virtual string LeadRule => "";
+    public virtual bool CanLead(CardBase card) => false;
+
+    /// <summary>The section a card goes in when it's added.</summary>
+    public abstract DeckSection SectionOf(CardBase card);
+
+    /// <summary>Orders the cards of one category, before their names.</summary>
+    public virtual int RankOf(CardBase card) => 0;
+
+    public abstract bool Contains(string cardId);
+    public abstract CardBase CardOf(string cardId);
+
+    /// <summary>The cards that may go in this deck.</summary>
+    public abstract IEnumerable<string> PoolOf(DeckInfo deck);
+
+    /// <summary>The copies the player has; null when the game's cards don't have to be collected.</summary>
+    public virtual int? Owned(string cardId) => null;
+    public virtual bool CountsOwned => false;
+
+    public abstract IEnumerable<NewDeck> NewDecks();
+
+    /// <summary>The game's decks in the profile.</summary>
+    public virtual List<DeckInfo> DecksIn(Profile profile)
+    {
+        if(!profile.GameDecks.TryGetValue(Style.Id, out var decks)) profile.GameDecks[Style.Id] = decks = [];
+        return decks;
+    }
+
+    /// <summary>Why the deck can't be played, empty when it can.</summary>
+    public virtual List<string> Problems(DeckInfo deck)
+    {
+        List<string> problems = [ ..Format.Check([ ..PartsOf(deck) ]).Select(problem => problem.Description) ];
+        foreach(var (cardId, count) in deck.GetAllCards())
+        {
+            if(!Contains(cardId)) problems.Add($"{cardId} is not in the card pool");
+            else if(Owned(cardId) is { } owned && count > owned) problems.Add($"{count} copies of {CardOf(cardId).Name}, only {owned} owned");
+        }
+        return problems;
+    }
+
+    /// <summary>How many cards of the deck are in <paramref name="section"/>.</summary>
+    public int CountIn(DeckInfo deck, DeckSection section) => PartsOf(deck).Where(part => part.Section.IsSame(section)).Sum(part => part.Cards.Count);
+
+    /// <summary>Card ids as a deck lists them: by category, then rank, then name.</summary>
+    public IEnumerable<string> Sort(IEnumerable<string> cardIds) => cardIds
+        .Select(id => (Id: id, Card: CardOf(id)))
+        .OrderBy(card => IndexOf(CategoryOf(card.Card)))
+        .ThenBy(card => RankOf(card.Card))
+        .ThenBy(card => card.Card.Name.ToString(), StringComparer.OrdinalIgnoreCase)
+        .Select(card => card.Id);
+
+    public DeckCategory CategoryOf(CardBase card) => Categories.FirstOrDefault(category => category.Includes(card))
+        ?? throw new InvalidOperationException($"{GetType().Name} has no category for {card.Name}");
+
+    private int IndexOf(DeckCategory category) => Categories.TakeWhile(other => !ReferenceEquals(other, category)).Count();
+
+    private IEnumerable<DeckPart> PartsOf(DeckInfo deck)
+    {
+        if(LeadSection is { } lead) yield return new(lead, deck.LeadId is { } id && Contains(id) ? [ CardOf(id) ] : []);
+        foreach(var (cardId, count) in deck.Cards.Where(card => Contains(card.Key)))
+        {
+            var card = CardOf(cardId);
+            yield return new(SectionOf(card), Enumerable.Repeat(card, count).ToList());
+        }
+    }
+}
+
+/// <summary>A <see cref="DeckGame"/> that makes ArC's deck out of a saved one, to play it.</summary>
+public abstract class DeckGame<TBuilder> : DeckGame where TBuilder : DeckBuilder
+{
+    /// <summary>The decks everyone can play, a fresh copy each time.</summary>
+    public abstract IReadOnlyList<(string Name, Func<TBuilder> Build)> TrialDecks { get; }
+
+    /// <summary>The deck to play a game with; fails when it isn't playable (<see cref="DeckGame.Problems"/>).</summary>
+    public abstract TBuilder Build(DeckInfo deck);
+}
+
+/// <summary>A game whose cards all come from its ArC card factory and don't have to be collected.</summary>
+public abstract class FactoryDeckGame<TCard, TBuilder>(Type cardFactory) : DeckGame<TBuilder>
+    where TCard : CardBase
+    where TBuilder : DeckBuilder
+{
+    protected FactoryCards<TCard> Cards { get; } = new(cardFactory);
+
+    public override CardGameStyle Style => CardStyles.For<TCard>();
+    public override bool Contains(string cardId) => Cards.Contains(cardId);
+    public override CardBase CardOf(string cardId) => Cards.Get(cardId);
+    public override IEnumerable<string> PoolOf(DeckInfo deck) => Cards.Ids;
+
+    /// <summary>Every card of <paramref name="deck"/> but the one with a place of its own.</summary>
+    protected abstract IEnumerable<CardBase> CardsOf(TBuilder deck);
+    protected virtual CardBase? LeadOf(TBuilder deck) => null;
+
+    public override IEnumerable<NewDeck> NewDecks() => TrialDecks
+        .Select(trial => new NewDeck($"Copy of {trial.Name}", () => Save(trial.Name, trial.Build())))
+        .Prepend(new("Empty deck", () => new DeckInfo { Name = "New Deck" }));
+
+    private DeckInfo Save(string name, TBuilder deck) => new()
+    {
+        Name = name,
+        LeadId = LeadOf(deck) is { } lead ? Cards.IdOf(lead) : null,
+        Cards = CardsOf(deck).GroupBy(Cards.IdOf).ToDictionary(copies => copies.Key, copies => copies.Count()),
+    };
+}

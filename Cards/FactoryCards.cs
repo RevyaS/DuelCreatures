@@ -1,0 +1,49 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using ArC.CardGames.Components;
+
+/// <summary>
+/// Every card of a game's card factory, by an id made of where it is in the factory (e.g. "CyberDragons.CyberDragonCore",
+/// "Members.AZKi.AZKi_HSDO1_009"): saved decks refer to cards by it. Tokens are left out, and a card the factory has twice
+/// counts once.
+/// </summary>
+public sealed class FactoryCards<TCard>(Type factory) where TCard : CardBase
+{
+    readonly Lazy<IReadOnlyDictionary<string, TCard>> cards = new(() => Find(factory, "")
+        .Where(found => found.Card is not IToken)
+        .DistinctBy(found => found.Card.Name.ToString())
+        .ToDictionary(found => found.Id, found => found.Card));
+
+    public IEnumerable<string> Ids => cards.Value.Keys;
+
+    public bool Contains(string id) => cards.Value.ContainsKey(id);
+
+    /// <summary>The factory's card, to read; a game gets copies of it.</summary>
+    public TCard Get(string id) => cards.Value.TryGetValue(id, out var card)
+        ? card
+        : throw new KeyNotFoundException($"No card with id {id} in {factory.Name}");
+
+    /// <summary>The id of a factory card, found by name since cards don't carry it.</summary>
+    public string IdOf(CardBase card) => cards.Value.FirstOrDefault(found => found.Value.Name.ToString() == card.Name.ToString()).Key
+        ?? throw new KeyNotFoundException($"{card.Name} is not in {factory.Name}");
+
+    // Some factories hold their cards in properties, others in fields
+    private static IEnumerable<(string Id, TCard Card)> Find(Type type, string path)
+    {
+        const BindingFlags All = BindingFlags.Public | BindingFlags.Static;
+        foreach(var property in type.GetProperties(All).Where(property => typeof(TCard).IsAssignableFrom(property.PropertyType) && property.GetIndexParameters().Length == 0))
+        {
+            yield return (path + property.Name, (TCard)property.GetValue(null)!);
+        }
+        foreach(var field in type.GetFields(All).Where(field => typeof(TCard).IsAssignableFrom(field.FieldType)))
+        {
+            yield return (path + field.Name, (TCard)field.GetValue(null)!);
+        }
+        foreach(var nested in type.GetNestedTypes())
+        {
+            foreach(var found in Find(nested, $"{path}{nested.Name}.")) yield return found;
+        }
+    }
+}

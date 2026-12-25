@@ -12,6 +12,7 @@ public class Profile
     /// <summary>Card id (see <see cref="CardRegistry"/>) to the amount of copies owned.</summary>
     [Key(2)]
     public Dictionary<string, int> OwnedCards { get; set; } = new();
+    /// <summary>The Vanguard decks; the other games' are in <see cref="GameDecks"/>.</summary>
     [Key(3)]
     public List<DeckInfo> Decks { get; set; } = new();
     [Key(4)]
@@ -22,6 +23,9 @@ public class Profile
     /// <summary>Game id (CardGameStyle.Id) to the resource path of the sleeve picked for that game.</summary>
     [Key(6)]
     public Dictionary<string, string> Sleeves { get; set; } = new();
+    /// <summary>Game id (CardGameStyle.Id) to the player's decks of that game, for every game but Vanguard.</summary>
+    [Key(7)]
+    public Dictionary<string, List<DeckInfo>> GameDecks { get; set; } = new();
 
     public void AddCards(string cardId, int count = 1)
     {

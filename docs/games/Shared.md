@@ -28,6 +28,12 @@ What the player can do and what they see, in every game. A game's own file adds 
   with a swipe up or a tap.
 - The board says which turn of the game it is, counting both players' turns, from the first turn on.
 - Only what ArC allows is offered. Next Phase / Confirm show only while offered; the hint says what is asked.
+- **Deck builder** (Edit Decks, for the game of the open tab): the deck on top, the cards to pick from under it; both scroll
+  sideways and glide. Swipe a card up to add a copy, down to remove one; hold it to add all that fit; tap it for its details,
+  where swiping sideways shows the next card. The chips count the deck's kinds of cards; tap one to see only those, in both
+  lists. Vanguard's starter and Hololive's Oshi have their own place: tap it empty to pick one. Undo takes back any change.
+  "n to fix" says what keeps the deck from being played; an unfinished deck can be saved, not played. Only Vanguard's cards
+  have to be owned. The phone's back button closes what's open, then leaves, asking first when there are changes.
 - **Game start:** the board loads, a coin flip; where the winner chooses (all but Vanguard) they pick Go First / Go
   Second while the loser waits; "Going First/Second" shows ~3s at the bottom, fades, then the draw.
 - **Mulligan** (Vanguard, Weiss Schwarz): the hand on the card selection screen, tap the cards to redraw, OK. The header

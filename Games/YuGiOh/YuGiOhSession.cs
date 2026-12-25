@@ -26,6 +26,6 @@ public partial class YuGiOhSession : GameSessionScreen<YuGiOhGameSession, YuGiOh
 
     protected override void PlayNextGame() => GUIManager.Get(this).PlayYuGiOhGame(playerDeck, YuGiOhOpponents.Random());
 
-    protected override IEnumerable<ChoiceDialog.Choice> DeckChoices() => YuGiOhDeckChoice.All
-        .Select(deck => new ChoiceDialog.Choice(deck.Label, () => GUIManager.Get(this).PlayYuGiOhGame(deck.Build(), YuGiOhOpponents.Random()), false));
+    protected override IEnumerable<ChoiceDialog.Choice> DeckChoices() => DataManager.Get(this).Decks.Choices(DataManager.Get(this).Decks.YuGiOh)
+        .Select(deck => new ChoiceDialog.Choice(deck.Label, () => GUIManager.Get(this).PlayYuGiOhGame(deck.Build(), YuGiOhOpponents.Random()), !deck.Playable));
 }

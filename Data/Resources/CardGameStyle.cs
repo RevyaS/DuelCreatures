@@ -19,6 +19,9 @@ public partial class CardGameStyle : Resource
     /// <summary>The scene a card is shown with in game (its root a Card, e.g. with stats on it); none: the base card, art only.</summary>
     [Export] public PackedScene? CardScene { get; set; }
 
+    /// <summary>The scene a card's details are shown with (its root a CardDetailsView): the one on the game's board, also used by the deck builder.</summary>
+    [Export] public PackedScene? CardDetailsScene { get; set; }
+
     /// <summary>
     /// The folder holding the game's card art, one image per card: its name without spaces and punctuation, as a .png. It may
     /// be divided into folders in any way (<see cref="CardArtIndex"/>).

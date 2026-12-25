@@ -414,9 +414,14 @@ Optional: `DamageDealt` (the tickets of a lost game), `OnGameStarted` (a test po
 `GUIManager` that opens the session scene and calls its `Initialize`.
 
 **Its tab in the main screen** (`Screens/GameTabs/`): a scene inheriting `GameTab.tscn`, with a button per opponent under
-`%Opponent` named like its opponent enum value, and a script deriving from `PickingGameTab<TDeck, TOpponent>` that says
-which decks it lists, a random opponent, and how to play (`YuGiOhTab` is the shortest). Add it under `%TabContainer` in
+`%Opponent` named like its opponent enum value, and a script deriving from `PickingGameTab<TBuilder, TOpponent>` that says
+which game's decks it lists, a random opponent, and how to play (`YuGiOhTab` is the shortest). Add it under `%TabContainer` in
 `MainScreen.tscn`; the node's name is the tab's title.
+
+**Its decks** (`<Game>Decks`, in the game's `Setup/`): a `FactoryDeckGame` that says ArC's `DeckFormat`, the kinds of cards
+(`Categories`), which section a card goes in, the trial decks, and how a saved deck becomes ArC's. Add it to `PlayerDecks`, and
+the game's details scene to its style (`CardDetailsScene`): the deck builder then works for it. Look at it with
+`DebugBoardRunner/DeckBuilderDebug.tscn`, without a profile.
 
 ## What fails loudly
 

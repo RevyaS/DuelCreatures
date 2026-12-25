@@ -1,14 +1,14 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
+using ArC.CardGames.Setup;
 using Godot;
 
 /// <summary>
-/// A game's tab where the player picks a deck, then an opponent. Its scene inherits GameTab.tscn and adds a button per
-/// opponent under %Opponent, named like its <typeparamref name="TOpponent"/>; the Random button is already there.
+/// A game's tab where the player picks one of the game's decks (PlayerDecks.Choices), then an opponent. Its scene inherits
+/// GameTab.tscn and adds a button per opponent under %Opponent, named like its <typeparamref name="TOpponent"/>; the Random button is already there.
 /// </summary>
-public abstract partial class PickingGameTab<TDeck, TOpponent> : GameTab
-    where TDeck : class, IDeckChoice
+public abstract partial class PickingGameTab<TBuilder, TOpponent> : GameTab
+    where TBuilder : DeckBuilder
     where TOpponent : struct, Enum
 {
     const string RandomButton = "Random";
@@ -16,12 +16,17 @@ public abstract partial class PickingGameTab<TDeck, TOpponent> : GameTab
     VBoxContainer Deck = null!, Opponent = null!;
 
     // What's picked: no deck at first; no opponent means a random one
-    TDeck? deck;
+    DeckChoice<TBuilder>? deck;
     TOpponent? opponent;
 
-    protected abstract IEnumerable<TDeck> Decks();
+    /// <summary>The player's decks and data.</summary>
+    protected DataManager Data { get; private set; } = null!;
+
+    protected abstract DeckGame<TBuilder> Game { get; }
+    public override DeckGame DeckGame => Game;
+
     protected abstract TOpponent RandomOpponent();
-    protected abstract void Play(TDeck deck, TOpponent opponent);
+    protected abstract void Play(DeckChoice<TBuilder> deck, TOpponent opponent);
 
     public override bool CanPlay => deck is not null;
 
@@ -30,10 +35,17 @@ public abstract partial class PickingGameTab<TDeck, TOpponent> : GameTab
 
     public override void _Ready()
     {
+        Data = DataManager.Get(this);
+        Data.Profiles.Changed += ListDecks;
         Deck = GetNode<VBoxContainer>($"%{nameof(Deck)}");
         Opponent = GetNode<VBoxContainer>($"%{nameof(Opponent)}");
         SetUpOpponents();
         ListDecks();
+    }
+
+    public override void _ExitTree()
+    {
+        Data.Profiles.Changed -= ListDecks;
     }
 
     private void SetUpOpponents()
@@ -60,8 +72,8 @@ public abstract partial class PickingGameTab<TDeck, TOpponent> : GameTab
             : throw new NotSupportedException($"{button.GetPath()}: name the button like a {typeof(TOpponent).Name}, or {RandomButton}");
     }
 
-    /// <summary>Lists the decks again (e.g. another profile's), with none picked.</summary>
-    protected void ListDecks()
+    // Lists the decks again (e.g. another profile's), with none picked
+    private void ListDecks()
     {
         foreach(var button in Deck.Descendants<Button>().ToList())
         {
@@ -71,7 +83,7 @@ public abstract partial class PickingGameTab<TDeck, TOpponent> : GameTab
 
         deck = null;
         var group = new ButtonGroup();
-        foreach(var choice in Decks())
+        foreach(var choice in Data.Decks.Choices(Game))
         {
             var button = new Button
             {

@@ -11,5 +11,8 @@ public abstract partial class GameTab : PanelContainer
 
     public abstract void Play();
 
+    /// <summary>How the tab's game builds decks, for the deck builder.</summary>
+    public abstract DeckGame DeckGame { get; }
+
     protected void NotifyChanged() => Changed?.Invoke();
 }

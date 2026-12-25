@@ -60,9 +60,9 @@ public sealed class PlayerProfiles(RevDataManager files)
     {
         var profile = Read(slot);
         // Decks saved before decks had a clan
-        foreach(var deck in profile.Decks.Where(deck => deck.ClanId is null && deck.FirstVanguardId is not null))
+        foreach(var deck in profile.Decks.Where(deck => deck.ClanId is null && deck.LeadId is not null))
         {
-            deck.Clan = CardRegistry.GetClan(deck.FirstVanguardId!);
+            deck.Clan = CardRegistry.GetClan(deck.LeadId!);
         }
         Use(slot, profile);
     }

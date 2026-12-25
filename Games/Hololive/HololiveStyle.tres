@@ -1,15 +1,17 @@
-[gd_resource type="Resource" script_class="CardGameStyle" load_steps=6 format=3 uid="uid://dpoisjvd52v41"]
+[gd_resource type="Resource" script_class="CardGameStyle" format=3 uid="uid://dpoisjvd52v41"]
 
 [ext_resource type="PackedScene" uid="uid://b1one43wkf42s" path="res://Games/Hololive/Cards/HololiveCard.tscn" id="1_ksy1h"]
 [ext_resource type="Resource" uid="uid://x3nso1wwmbrm" path="res://Games/Hololive/Sleeves/HolomemDefaultSleeve.tres" id="2_ksy1h"]
 [ext_resource type="Resource" uid="uid://omupu1twa4v2" path="res://Games/Hololive/Sleeves/CheerDefaultSleeve.tres" id="5_cheer"]
 [ext_resource type="Script" uid="uid://md5r1ftbx525" path="res://Data/Resources/SleeveInfo.cs" id="3_w5wev"]
 [ext_resource type="Script" uid="uid://b8mwkjkvfrkb6" path="res://Data/Resources/CardGameStyle.cs" id="4_s8inh"]
+[ext_resource type="PackedScene" path="res://Games/Hololive/HUD/CardDetails/HololiveCardDetails.tscn" id="9_details"]
 
 [resource]
 script = ExtResource("4_s8inh")
 Id = "Hololive"
 CardScene = ExtResource("1_ksy1h")
+CardDetailsScene = ExtResource("9_details")
 ArtFolder = "res://Assets/Cards/Hololive"
 DefaultSleeve = ExtResource("2_ksy1h")
 SecondDeckSleeve = ExtResource("5_cheer")

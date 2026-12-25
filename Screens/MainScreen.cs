@@ -1,6 +1,5 @@
 using System;
 using System.Linq;
-using ArC.CardGames.Vanguard;
 using Godot;
 
 /// <summary>
@@ -65,7 +64,7 @@ public partial class MainScreen : Control
         var profile = DataManager.Profiles.Current;
         ProfileLabel.Text = profile is null
             ? "No Profile"
-            : $"{profile.Name} - {profile.Decks.Count} decks, {profile.OwnedCards.Values.Sum()} cards";
+            : $"{profile.Name} - {profile.Decks.Count + profile.GameDecks.Values.Sum(decks => decks.Count)} decks, {profile.OwnedCards.Values.Sum()} cards";
         LoadProfile.Disabled = !DataManager.Profiles.Slots().Any(slot => slot.IsOccupied);
         EditDecks.Disabled = profile is null;
         Gacha.Disabled = profile is null;
@@ -118,31 +117,26 @@ public partial class MainScreen : Control
     #endregion
 
     #region Deck editing
+    // The decks of the open tab's game
     private void EditDecksPressed()
     {
-        if(!CheckCardPool()) return;
+        var game = OpenTab.DeckGame;
+        if(!DataManager.Decks.CanBuild(game) && !CheckCardPool()) return;
 
-        var guiManager = GUIManager.Get(this);
-        var decks = DataManager.Profiles.Loaded.Decks;
-        var choices = decks
-            .Select((deck, index) => new ChoiceDialog.Choice(DataManager.Decks.Describe(deck), () => guiManager.OpenDeckBuilder(deck, index)))
-            .Append(new ChoiceDialog.Choice("+ New Deck", ShowClanChoice));
-        ChoiceDialog.Show(this, "Edit Deck", choices);
+        var choices = DataManager.Decks.Of(game)
+            .Select((deck, index) => new ChoiceDialog.Choice(DataManager.Decks.Describe(game, deck), () => GUIManager.Get(this).OpenDeckBuilder(game, deck, index)))
+            .Append(new ChoiceDialog.Choice("+ New Deck", () => ShowNewDecks(game)));
+        ChoiceDialog.Show(this, $"Edit {game.Format.Name} Deck", choices);
     }
+
+    private void ShowNewDecks(DeckGame game)
+        => ChoiceDialog.Show(this, $"New {game.Format.Name} Deck", game.NewDecks()
+            .Select(start => new ChoiceDialog.Choice(start.Label, () => GUIManager.Get(this).OpenDeckBuilder(game, start.Create(), null))));
 
     private void GachaPressed()
     {
         if(!CheckCardPool()) return;
         GUIManager.Get(this).OpenGacha();
-    }
-
-    private void ShowClanChoice()
-    {
-        var guiManager = GUIManager.Get(this);
-        var clans = CardRegistry.Game.Clans.Where(clan => DataManager.CardPools.Cards.GetCards(clan).Any());
-        var choices = clans.Select(clan => new ChoiceDialog.Choice(clan.DisplayName, () =>
-            guiManager.OpenDeckBuilder(new DeckInfo { Name = $"{clan.DisplayName} Deck", Clan = clan }, null)));
-        ChoiceDialog.Show(this, "New Deck Clan", choices);
     }
 
     // Tells the player when the card pool, which decks and packs are made from, isn't generated yet

@@ -47,6 +47,29 @@ public sealed class ProfileSavingTests
     }
 
     [TestCase]
+    public void KeepsEachGamesDecks()
+    {
+        var profile = new Profile { Name = "Decks" };
+        new YuGiOhDecks().DecksIn(profile).Add(new DeckInfo { Name = "Mine", Cards = new() { ["Generic.MaxxC"] = 3 } });
+        MessagePackData.Save(Path, profile);
+        var deck = new YuGiOhDecks().DecksIn(MessagePackData.Load<Profile>(Path))[0];
+        Same("Mine", deck.Name, "the deck's name");
+        Same(3, deck.Cards["Generic.MaxxC"], "its copies");
+    }
+
+    [TestCase]
+    public void AProfileFromBeforeOtherGamesHadDecksHasNone()
+    {
+        // What it held then: fewer values than now
+        var data = MessagePackSerializer.Serialize(new object[] { "Old", DateTime.UtcNow });
+        Directory.CreateDirectory(ProjectSettings.GlobalizePath(Folder));
+        File.WriteAllBytes(ProjectSettings.GlobalizePath(Path), data);
+        var profile = MessagePackData.Load<Profile>(Path);
+        Same("Old", profile.Name, "the name");
+        Same(0, new YuGiOhDecks().DecksIn(profile).Count, "its YuGiOh decks");
+    }
+
+    [TestCase]
     public void ADamagedProfileIsNoProfile()
     {
         var files = new RevDataManager();

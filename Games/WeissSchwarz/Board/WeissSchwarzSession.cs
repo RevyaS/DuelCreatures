@@ -1,20 +1,31 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using ArC.CardGames.Setup;
 using ArC.CardGames.WeissSchwarz;
-using ArC.CardGames.WeissSchwarz.Bots;
 
-/// <summary>A Weiss Schwarz game: the NIKKE trial deck against the NIKKE trial deck bot (see GameSessionScreen).</summary>
+/// <summary>A Weiss Schwarz game against a bot (see GameSessionScreen).</summary>
 public partial class WeissSchwarzSession : GameSessionScreen<WeissSchwarzGameSession, WeissSchwarzServices, WeissSchwarzPlayArea, WeissSchwarzBoardView, WeissSchwarzInputProvider, WeissSchwarzCard>
 {
+    // Set by the main screen before the scene enters the tree; the defaults are for running the scene alone (F6)
+    DeckChoice<WeissSchwarzDeckBuilder> playerDeck = new("NIKKE Trial Deck", () => WeissSchwarzDeckFactory.NIKKETrialDeck);
+    WeissSchwarzOpponentType opponent = WeissSchwarzOpponents.Random();
+
+    public void Initialize(DeckChoice<WeissSchwarzDeckBuilder> playerDeck, WeissSchwarzOpponentType opponent)
+    {
+        this.playerDeck = playerDeck;
+        this.opponent = opponent;
+    }
+
     protected override SessionSetup<WeissSchwarzGameSession, WeissSchwarzServices> Build(Func<WeissSchwarzServices, IPlayerInput> player)
         => new WeissSchwarzSessionBuilder()
-            .Player1(new(WeissSchwarzDeckFactory.NIKKETrialDeck), player)
-            .Player2(new(NikkeTrialDeckBot.NikkeTrialDeck), services => new NikkeTrialDeckBot(services.Game.Player2, services.DataQuery, Difficulty))
+            .Player1(new(playerDeck.Build()), player)
+            .Player2(new(WeissSchwarzOpponents.DeckOf(opponent)), services => WeissSchwarzOpponents.Create(opponent, Difficulty, services))
             .WithLogger(new GodotLogger())
             .Build();
 
-    protected override void PlayNextGame() => GetTree().ReloadCurrentScene();
+    protected override void PlayNextGame() => GUIManager.Get(this).PlayWeissSchwarzGame(playerDeck, WeissSchwarzOpponents.Random());
 
-    protected override IEnumerable<ChoiceDialog.Choice> DeckChoices() => [];
+    protected override IEnumerable<ChoiceDialog.Choice> DeckChoices() => DataManager.Get(this).Decks.Choices(DataManager.Get(this).Decks.WeissSchwarz)
+        .Select(deck => new ChoiceDialog.Choice(deck.Label, () => GUIManager.Get(this).PlayWeissSchwarzGame(deck, WeissSchwarzOpponents.Random()), !deck.Playable));
 }

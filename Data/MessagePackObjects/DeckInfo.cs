@@ -3,17 +3,18 @@ using System.Linq;
 using ArC.CardGames.Vanguard;
 using MessagePack;
 
-/// <summary>A deck as card ids (see <see cref="CardRegistry"/>), the first vanguard is not part of <see cref="Cards"/>.</summary>
+/// <summary>A deck of any game as card ids (its DeckGame knows the cards); the card that leads it is not part of <see cref="Cards"/>.</summary>
 [MessagePackObject]
 public class DeckInfo
 {
     [Key(0)]
     public string Name { get; set; } = null!;
-    /// <summary>Null while a new deck has no starter yet.</summary>
+    /// <summary>The one card with a place of its own: Vanguard's starter, Hololive's Oshi. Null while the deck has none yet, and in games without one.</summary>
     [Key(1)]
-    public string? FirstVanguardId { get; set; }
+    public string? LeadId { get; set; }
     [Key(2)]
     public Dictionary<string, int> Cards { get; set; } = new();
+    /// <summary>Vanguard's decks only.</summary>
     [Key(3)]
     public string ClanId { get; set; } = null!;
 
@@ -25,22 +26,25 @@ public class DeckInfo
     }
 
     [IgnoreMember]
-    public int CardCount => Cards.Values.Sum() + (FirstVanguardId is null ? 0 : 1);
+    public int CardCount => Cards.Values.Sum() + (LeadId is null ? 0 : 1);
 
-    /// <summary>The copies of every card, the first vanguard included.</summary>
+    /// <summary>The copies of every card, the one that leads included.</summary>
     public Dictionary<string, int> GetAllCards()
     {
         var all = new Dictionary<string, int>(Cards);
-        if(FirstVanguardId is not null) all[FirstVanguardId] = all.GetValueOrDefault(FirstVanguardId) + 1;
+        if(LeadId is not null) all[LeadId] = all.GetValueOrDefault(LeadId) + 1;
         return all;
     }
 
-    public int GetCount(string cardId) => Cards.GetValueOrDefault(cardId) + (FirstVanguardId == cardId ? 1 : 0);
+    public int GetCount(string cardId) => Cards.GetValueOrDefault(cardId) + (LeadId == cardId ? 1 : 0);
+
+    public bool HasSameContent(DeckInfo other) => Name == other.Name && LeadId == other.LeadId && ClanId == other.ClanId
+        && Cards.Count == other.Cards.Count && Cards.All(card => other.Cards.GetValueOrDefault(card.Key) == card.Value);
 
     public DeckInfo Clone() => new()
     {
         Name = Name,
-        FirstVanguardId = FirstVanguardId,
+        LeadId = LeadId,
         Cards = new(Cards),
         ClanId = ClanId
     };
@@ -51,7 +55,7 @@ public class DeckInfo
         return new()
         {
             Name = name,
-            FirstVanguardId = firstVanguardId,
+            LeadId = firstVanguardId,
             ClanId = CardRegistry.GetClan(firstVanguardId).Id,
             Cards = deck.MainDeck.GetCards()
                 .GroupBy(CardRegistry.Game.GetId)

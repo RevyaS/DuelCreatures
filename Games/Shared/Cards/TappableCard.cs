@@ -8,7 +8,8 @@ using static SceneHelper;
 /// <summary>
 /// One card of any game outside the board, at <see cref="CardScale"/>, that reports presses on it: tap, long press, swipe
 /// and drag. Which of them it listens to and how is set on its %Gestures. What's shown over the card goes in %Overlays,
-/// designed once at a card's full size (300x420) and scaled with the card; a %Badge there shows <see cref="BadgeText"/>.
+/// designed once at a card's full size (300x420) and scaled with the card; a %Badge there shows <see cref="BadgeText"/>,
+/// and a %NameWithoutArt label the card's name while its art isn't in the project.
 /// <para>
 /// Each look is a scene: TappableCard (the card alone), BadgedCard (a count on its corner, flicks up and down).
 /// SelectableCard and CardChoiceOption hold one. In the editor a blank card shows how the settings look.
@@ -108,6 +109,11 @@ public partial class TappableCard : Control
         card = shown;
         cardNode = ArtOnly ? CardScenes.CreateBase(shown) : CardScenes.Create(shown);
         AddUnderOverlays(cardNode);
+        if(GetNodeOrNull<Label>("%NameWithoutArt") is { } name && name.Owner.IsSame(this))
+        {
+            name.Text = shown.Name.ToString();
+            name.Visible = cardNode.Texture is null;
+        }
         Render();
     }
 

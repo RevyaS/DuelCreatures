@@ -8,10 +8,10 @@ using ArC.CardGames.Setup;
 public partial class HololiveSession : GameSessionScreen<HololiveGameSession, HololiveServices, HololivePlayArea, HololiveBoardView, HololiveInputProvider, HololiveCard>
 {
     // Set by the main screen before the scene enters the tree; the defaults are for running the scene alone (F6)
-    HololiveDeckChoice playerDeck = HololiveDeckChoice.All[0];
+    DeckChoice<HololiveDeckBuilder> playerDeck = new("Todoroki Hajime (hSD05)", () => HololiveDeckFactory.TodorokiHajime_SD05);
     HololiveOpponentType opponent = HololiveOpponents.Random();
 
-    public void Initialize(HololiveDeckChoice playerDeck, HololiveOpponentType opponent)
+    public void Initialize(DeckChoice<HololiveDeckBuilder> playerDeck, HololiveOpponentType opponent)
     {
         this.playerDeck = playerDeck;
         this.opponent = opponent;
@@ -27,6 +27,6 @@ public partial class HololiveSession : GameSessionScreen<HololiveGameSession, Ho
     // The same deck again, against a random opponent
     protected override void PlayNextGame() => GUIManager.Get(this).PlayHololiveGame(playerDeck, HololiveOpponents.Random());
 
-    protected override IEnumerable<ChoiceDialog.Choice> DeckChoices() => HololiveDeckChoice.All
-        .Select(deck => new ChoiceDialog.Choice(deck.Label, () => GUIManager.Get(this).PlayHololiveGame(deck, HololiveOpponents.Random()), false));
+    protected override IEnumerable<ChoiceDialog.Choice> DeckChoices() => DataManager.Get(this).Decks.Choices(DataManager.Get(this).Decks.Hololive)
+        .Select(deck => new ChoiceDialog.Choice(deck.Label, () => GUIManager.Get(this).PlayHololiveGame(deck, HololiveOpponents.Random()), !deck.Playable));
 }
