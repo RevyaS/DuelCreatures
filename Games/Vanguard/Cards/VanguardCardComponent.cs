@@ -17,7 +17,7 @@ public partial class VanguardCardComponent : Card
     GradeBadge GradeBadge = null!;
     public override VanguardCard CurrentCard => (VanguardCard)base.CurrentCard;
 
-    private const string TriggerTexturePath = "res://Assets/Vanguard/Triggers/";
+    private const string TriggerTexturePath = "res://Assets/Vanguard/Cards/Triggers/";
 
     private VanguardTrigger Trigger { get; set; } = VanguardTrigger.NONE;
 

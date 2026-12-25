@@ -449,7 +449,7 @@ Features and fixes to come, in no order yet. Take an item out once it's done; th
 - **P11. More ways to show a card being activated.** YuGiOh has one; see also "Animations" in Debt: each game gets its own variation.
 - **P12. The circles as icons in Vanguard's skill texts:** `[VC]`, `[RC]` and `[VC/RC]` (`VanguardTextIcons`), and icons on the
   buttons that activate a skill, which are plain labels.
-- **P13. Vanguard art and sounds not used yet.** The boost arrow, clan icons, the sentinel's shield when guarding, and the sounds in `Assets/Vanguard/Sfx` for damage, guards, triggers, standing, turns and the
+- **P13. Vanguard art and sounds not used yet.** The art in `Assets/Vanguard/Unused` (move a file out of there once it is used): the boost arrow, clan icons and others; the sentinel's shield when guarding, and the sounds in `Assets/Vanguard/Sfx` for damage, guards, triggers, standing, turns and the
   result. The draw and shuffle sounds point at files that aren't there: the shared ones should play.
 
 ---

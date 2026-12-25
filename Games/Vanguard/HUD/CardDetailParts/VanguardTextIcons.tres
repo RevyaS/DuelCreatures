@@ -5,10 +5,10 @@
 [ext_resource type="Script" path="res://Games/Shared/HUD/CardDetails/TextBanner.cs" id="3_banner"]
 [ext_resource type="Script" path="res://Games/Shared/HUD/CardDetails/DrawnText.cs" id="4_text"]
 [ext_resource type="Resource" path="res://Games/Shared/HUD/CardDetails/SkillTags.tres" id="5_tags"]
-[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/counter_blast.svg" id="counter_blast"]
-[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/counter_charge.svg" id="counter_charge"]
-[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/soul_blast.svg" id="soul_blast"]
-[ext_resource type="Texture2D" path="res://Assets/Vanguard/Skills/soul_charge.svg" id="soul_charge"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/SkillIcons/counter_blast.svg" id="counter_blast"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/SkillIcons/counter_charge.svg" id="counter_charge"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/SkillIcons/soul_blast.svg" id="soul_blast"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/SkillIcons/soul_charge.svg" id="soul_charge"]
 
 [sub_resource type="Resource" id="Text_blast"]
 script = ExtResource("4_text")

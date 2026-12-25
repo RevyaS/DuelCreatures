@@ -2,11 +2,11 @@
 
 [ext_resource type="Script" path="res://Games/Vanguard/Cards/GradeBadge.cs" id="badge"]
 [ext_resource type="FontFile" path="res://Assets/Fonts/Commet.res" id="font"]
-[ext_resource type="Texture2D" path="res://Assets/Vanguard/Grades/grade_0.svg" id="frame0"]
-[ext_resource type="Texture2D" path="res://Assets/Vanguard/Grades/grade_1.svg" id="frame1"]
-[ext_resource type="Texture2D" path="res://Assets/Vanguard/Grades/grade_2.svg" id="frame2"]
-[ext_resource type="Texture2D" path="res://Assets/Vanguard/Grades/grade_3.svg" id="frame3"]
-[ext_resource type="Texture2D" path="res://Assets/Vanguard/Grades/grade_4.svg" id="frame4"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Cards/Grades/grade_0.svg" id="frame0"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Cards/Grades/grade_1.svg" id="frame1"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Cards/Grades/grade_2.svg" id="frame2"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Cards/Grades/grade_3.svg" id="frame3"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Cards/Grades/grade_4.svg" id="frame4"]
 
 [node name="GradeBadge" type="Control"]
 custom_minimum_size = Vector2(234, 210)

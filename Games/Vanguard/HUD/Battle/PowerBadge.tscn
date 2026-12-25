@@ -3,8 +3,8 @@
 [ext_resource type="Script" path="res://Games/Vanguard/HUD/Battle/PowerBadge.cs" id="badge"]
 [ext_resource type="Script" path="res://Games/Shared/Components/CountingLabel.cs" id="counting"]
 [ext_resource type="FontFile" path="res://Assets/Fonts/Commet.res" id="font"]
-[ext_resource type="Texture2D" path="res://Assets/Vanguard/Textures/FieldTexture/fight@total_power_p1_base.png" id="blue"]
-[ext_resource type="Texture2D" path="res://Assets/Vanguard/Textures/FieldTexture/fight@total_power_p2_base.png" id="red"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Battle/fight@total_power_p1_base.png" id="blue"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Battle/fight@total_power_p2_base.png" id="red"]
 
 [node name="PowerBadge" type="Control"]
 layout_mode = 3

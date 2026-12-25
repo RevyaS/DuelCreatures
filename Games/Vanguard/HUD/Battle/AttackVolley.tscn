@@ -1,9 +1,9 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Games/Vanguard/HUD/Battle/AttackVolley.cs" id="volley"]
-[ext_resource type="Texture2D" path="res://Assets/Vanguard/GUI/attack_arrow_front.svg" id="front"]
-[ext_resource type="Texture2D" path="res://Assets/Vanguard/GUI/attack_arrow_middle.svg" id="middle"]
-[ext_resource type="Texture2D" path="res://Assets/Vanguard/GUI/attack_arrow_back.svg" id="back"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Battle/attack_arrow_front.svg" id="front"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Battle/attack_arrow_middle.svg" id="middle"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Battle/attack_arrow_back.svg" id="back"]
 
 [node name="AttackVolley" type="Node2D"]
 script = ExtResource("volley")

@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://Games/Shared/Cards/CardStatsOverlay.tscn" id="base"]
 [ext_resource type="FontFile" path="res://Assets/Fonts/Commet.res" id="font"]
-[ext_resource type="Texture2D" path="res://Assets/Vanguard/Textures/CardTexture/fight@field_power_base_w0.png" id="power"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Cards/fight@field_power_base_w0.png" id="power"]
 
 [sub_resource type="Theme" id="theme"]
 default_font = ExtResource("font")

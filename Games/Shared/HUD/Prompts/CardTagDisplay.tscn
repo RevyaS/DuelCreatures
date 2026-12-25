@@ -1,7 +1,7 @@
 [gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://Games/Shared/HUD/Prompts/CardTagDisplay.cs" id="1_tag"]
-[ext_resource type="Texture2D" uid="uid://w0dykqumdm82" path="res://Assets/Vanguard/Textures/CardTexture/LocationIndicator/fight@abilitymenu_zone_damage.png" id="2_qj7jx"]
+[ext_resource type="Texture2D" uid="uid://w0dykqumdm82" path="res://Assets/Vanguard/CardTags/fight@abilitymenu_zone_damage.png" id="2_qj7jx"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_qj7jx"]
 

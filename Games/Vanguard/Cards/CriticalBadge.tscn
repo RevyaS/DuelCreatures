@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://Games/Shared/Cards/StatNumberBadge.cs" id="badge"]
 [ext_resource type="FontFile" path="res://Assets/Fonts/Commet.res" id="font"]
-[ext_resource type="Texture2D" path="res://Assets/Vanguard/Textures/CardTexture/fight@critical_icon.png" id="icon"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Cards/fight@critical_icon.png" id="icon"]
 
 [node name="CriticalBadge" type="Control"]
 custom_minimum_size = Vector2(236, 128)

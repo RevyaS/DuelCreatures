@@ -1,7 +1,7 @@
 [gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" uid="uid://wpkwmk8pl57r" path="res://Games/Shared/Input/BoardButtonView.cs" id="1_button"]
-[ext_resource type="Texture2D" path="res://Assets/Vanguard/GUI/next_phase_button.svg" id="2_frame"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/HUD/next_phase_button.svg" id="2_frame"]
 [ext_resource type="FontFile" path="res://Assets/Fonts/Commet.res" id="3_font"]
 
 [sub_resource type="StyleBoxTexture" id="normal"]
