@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3 uid="uid://bh76ehwp1yh6a"]
+[gd_scene load_steps=13 format=3 uid="uid://bh76ehwp1yh6a"]
 
 [ext_resource type="Script" uid="uid://n4g7n340i4pp" path="res://Games/YuGiOh/HUD/CardDetails/YuGiOhCardDetails.cs" id="1_root"]
 [ext_resource type="PackedScene" uid="uid://bd1411oyw560d" path="res://addons/rev_godot_core/Scenes/LabelValueContainer.tscn" id="2_value"]
@@ -10,6 +10,9 @@
 [ext_resource type="Resource" path="res://Games/Shared/HUD/CardDetails/SkillTags.tres" id="22_icons"]
 
 [ext_resource type="Script" path="res://Games/Shared/HUD/CardDetails/CardAttachmentsPart.cs" id="23_attached"]
+[ext_resource type="Texture2D" path="res://Assets/YuGiOh/Attributes/DARK-JP.svg" id="24_attribute"]
+[ext_resource type="Texture2D" path="res://Assets/YuGiOh/Properties/Quick-Play.svg" id="25_property"]
+[ext_resource type="Texture2D" path="res://Assets/YuGiOh/Monster/Star.svg" id="26_star"]
 
 [node name="YuGiOhCardDetails" type="PanelContainer"]
 offset_right = 900.0
@@ -44,6 +47,15 @@ script = ExtResource("3_name")
 layout_mode = 2
 theme_override_constants/separation = 16
 
+[node name="Star" type="TextureRect" parent="MarginContainer/Content/StatsList"]
+unique_name_in_owner = true
+texture_filter = 4
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+texture = ExtResource("26_star")
+expand_mode = 1
+stretch_mode = 5
+
 [node name="Level" parent="MarginContainer/Content/StatsList" instance=ExtResource("2_value")]
 unique_name_in_owner = true
 layout_mode = 2
@@ -71,6 +83,15 @@ Value = "800"
 [node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/Content"]
 layout_mode = 2
 
+[node name="AttributeIcon" type="TextureRect" parent="MarginContainer/Content/HBoxContainer"]
+unique_name_in_owner = true
+texture_filter = 4
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+texture = ExtResource("24_attribute")
+expand_mode = 1
+stretch_mode = 5
+
 [node name="Attribute" parent="MarginContainer/Content/HBoxContainer" instance=ExtResource("2_value")]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(300, 0)
@@ -81,6 +102,15 @@ Value = "Light"
 
 [node name="VSeparator" type="VSeparator" parent="MarginContainer/Content/HBoxContainer"]
 layout_mode = 2
+
+[node name="PropertyIcon" type="TextureRect" parent="MarginContainer/Content/HBoxContainer"]
+unique_name_in_owner = true
+texture_filter = 4
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+texture = ExtResource("25_property")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="CardType" parent="MarginContainer/Content/HBoxContainer" instance=ExtResource("2_value")]
 unique_name_in_owner = true

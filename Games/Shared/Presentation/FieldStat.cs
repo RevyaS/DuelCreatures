@@ -23,7 +23,11 @@ public abstract record StatReading
     public Vector2 Overflow { get; init; }
 
     /// <summary>A number with every effect on it, coloured when it isn't the <paramref name="Printed"/> one.</summary>
-    public sealed record Number(int Value, int Printed, string Prefix = "") : StatReading;
+    public sealed record Number(int Value, int Printed, string Prefix = "") : StatReading
+    {
+        /// <summary>A picture (res:// path) before it, as high as the text, e.g. a star; null: none.</summary>
+        public string? Icon { get; init; }
+    }
 
     /// <summary>Something printed that effects don't change.</summary>
     public sealed record Text(string Value) : StatReading;
@@ -55,6 +59,10 @@ public sealed record FieldStat(Func<CardInPlay, IEnumerable<StatReading>> Read)
     public static FieldStat Of(Stat<int> stat, string prefix = "") => new(card => card.Stats.Has(stat)
         ? [ new StatReading.Number(StatService.ValueOf(card, stat), card.Stats.Printed(stat), prefix) ]
         : []);
+
+    /// <summary>One of ArC's stats, with every effect on it, after a picture (res:// path).</summary>
+    public static FieldStat WithIcon(Stat<int> stat, string path) => new(card
+        => Of(stat).Read(card).Select(reading => reading is StatReading.Number number ? number with { Icon = path } : reading));
 
     /// <summary>A text the card prints; null: it has none.</summary>
     public static FieldStat Text(Func<CardBase, string?> text) => new(card => text(card.Card) is { } value ? [ new StatReading.Text(value) ] : []);

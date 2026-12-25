@@ -4,16 +4,15 @@ using ArC.CardGames.YuGiOh;
 using Godot;
 
 /// <summary>
-/// A YuGiOh card: its frame colour by kind, and on a monster its Level (or an Xyz monster's Rank), ATK and DEF, in the
-/// scene's face texts (%Level, %Attack, %Defense), and a Link Monster's arrows (%LinkArrows); spells and traps hide them.
+/// A YuGiOh card: its frame colour by kind, its Attribute or that it's a spell or a trap (%Attribute), and on a monster its Level
+/// (or an Xyz monster's Rank) after its star (%Star), ATK and DEF, in the scene's face texts (%Level, %Attack, %Defense), and a
+/// Link Monster's arrows (%LinkArrows). A spell or trap has its property instead (%Property), unless it's a Normal one.
 /// </summary>
 [Tool]
 public partial class YuGiOhCardComponent : Card
 {
-    /// <summary>Before an Xyz monster's Rank, instead of the Level text's prefix.</summary>
-    [Export] public string RankPrefix { get; set; } = "☆";
-
     CardFaceText Level = null!, Attack = null!, Defense = null!;
+    CardFaceIcon Attribute = null!, Property = null!, Star = null!;
     LinkArrows LinkArrows = null!;
 
     protected override void FindNodes()
@@ -22,6 +21,9 @@ public partial class YuGiOhCardComponent : Card
         Level = GetNode<CardFaceText>($"%{nameof(Level)}");
         Attack = GetNode<CardFaceText>($"%{nameof(Attack)}");
         Defense = GetNode<CardFaceText>($"%{nameof(Defense)}");
+        Attribute = GetNode<CardFaceIcon>($"%{nameof(Attribute)}");
+        Property = GetNode<CardFaceIcon>($"%{nameof(Property)}");
+        Star = GetNode<CardFaceIcon>($"%{nameof(Star)}");
         LinkArrows = GetNode<LinkArrows>($"%{nameof(LinkArrows)}");
     }
 
@@ -45,10 +47,13 @@ public partial class YuGiOhCardComponent : Card
     {
         switch(card)
         {
-            case YuGiOhXYZMonsterCard xyz: Level.Show(xyz.Rank, RankPrefix); break;
+            case YuGiOhXYZMonsterCard xyz: Level.Show(xyz.Rank); break;
             case YuGiOhNormalMonsterCard monster: Level.Show(monster.Level); break;
             default: Level.Show((string?)null); break;
         }
+        Star.Show(YuGiOhIcons.Load(YuGiOhIcons.StarOf(card)));
+        Attribute.Show(YuGiOhIcons.Load(YuGiOhIcons.AttributeOf(card)));
+        Property.Show(YuGiOhIcons.Load(YuGiOhIcons.PropertyOf(card)));
         var stats = card as YuGiOhMonsterCard;
         Attack.Show(stats?.Attack);
         // A Link Monster has no DEF

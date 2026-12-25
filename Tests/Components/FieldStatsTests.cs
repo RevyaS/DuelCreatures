@@ -18,6 +18,7 @@ using static ComponentTestBase;
 
 /// <summary>In a game between bots, every card in play has the stats its game's slots show.</summary>
 [TestSuite]
+[RequireGodotRuntime]
 public sealed class FieldStatsTests
 {
     const int MostPhases = 60;
@@ -34,9 +35,9 @@ public sealed class FieldStatsTests
         .Player2(new(YuGiOhDeckFactory.ExosisterTacticalTryDeck), services => new ExosisterTacticalTryDeckBot(services.Game.Player2, services.DataQuery, BotDifficulty.MASTER))
         .Build().Session, session => [ session.Game.Board.Player1Area, session.Game.Board.Player2Area ], new YuGiOhPresentation(), card => card.Card switch
         {
-            YuGiOhLinkMonsterCard => 2,
-            YuGiOhMonsterCard => 3,
-            _ => 0,
+            YuGiOhLinkMonsterCard => 2 + Icons(card.Card),
+            YuGiOhMonsterCard => 3 + Icons(card.Card),
+            _ => Icons(card.Card),
         });
 
     [TestCase(Timeout = 60000)]
@@ -50,6 +51,9 @@ public sealed class FieldStatsTests
         .Player1(new(NikkeTrialDeckBot.NikkeTrialDeck), services => new NikkeTrialDeckBot(services.Game.Player1, services.DataQuery, BotDifficulty.MASTER))
         .Player2(new(NikkeTrialDeckBot.NikkeTrialDeck), services => new NikkeTrialDeckBot(services.Game.Player2, services.DataQuery, BotDifficulty.MASTER))
         .Build().Session, session => [ session.Game.Board.Player1Area, session.Game.Board.Player2Area ], new WeissSchwarzPresentation(), card => card.Card is WeissSchwarzCharacterCard ? 2 + StatService.ValueOf(card, WeissSchwarzStats.Soul) : 0);
+
+    // Its Attribute (or spell, or trap) and its property
+    private static int Icons(CardBase card) => new[] { YuGiOhIcons.AttributeOf(card), YuGiOhIcons.PropertyOf(card) }.Count(icon => icon is not null);
 
     private static async Task EveryCardHasStats<TSession>(TSession session, System.Func<TSession, PlayAreaBase[]> areasOf, GamePresentation presentation, System.Func<CardInPlay, int> expected) where TSession : GameSession
     {

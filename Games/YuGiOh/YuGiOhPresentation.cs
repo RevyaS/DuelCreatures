@@ -59,8 +59,10 @@ public sealed class YuGiOhPresentation : GamePresentation
 
     public override IReadOnlyList<FieldStat> FieldStats { get; } =
     [
-        FieldStat.Of(YuGiOhStats.Level, "★").At(StatPlace.TopRight),
-        FieldStat.Of(YuGiOhStats.Rank, "☆").At(StatPlace.TopRight),
+        FieldStat.Icon(YuGiOhIcons.AttributeOf).At(StatPlace.TopLeft),
+        FieldStat.Icon(YuGiOhIcons.PropertyOf).At(StatPlace.TopRight),
+        FieldStat.WithIcon(YuGiOhStats.Level, YuGiOhIcons.Level).At(StatPlace.TopRight),
+        FieldStat.WithIcon(YuGiOhStats.Rank, YuGiOhIcons.Rank).At(StatPlace.TopRight),
         FieldStat.Of(YuGiOhStats.Attack),
         // A Link Monster has no DEF
         FieldStat.Of(YuGiOhStats.Defense).Where(card => card is not YuGiOhLinkMonsterCard),

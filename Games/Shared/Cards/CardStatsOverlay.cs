@@ -161,14 +161,19 @@ public partial class CardStatsOverlay : Control
         Put(place);
     }
 
-    private static string KindOf(StatReading stat) => stat is StatReading.Badge badge ? badge.Scene : stat.GetType().Name;
+    private static string KindOf(StatReading stat) => stat switch
+    {
+        StatReading.Badge badge => badge.Scene,
+        StatReading.Number { Icon: not null } => "NumberWithIcon",
+        _ => stat.GetType().Name,
+    };
 
     private static Control NewPart(StatReading stat)
     {
         switch(stat)
         {
             case StatReading.Icon: return NewPicture();
-            case StatReading.Count:
+            case StatReading.Count or StatReading.Number { Icon: not null }:
                 var count = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center, MouseFilter = MouseFilterEnum.Ignore };
                 count.AddChild(NewPicture());
                 count.AddChild(NewLabel());
@@ -205,6 +210,12 @@ public partial class CardStatsOverlay : Control
     {
         switch(stat)
         {
+            case StatReading.Number { Icon: { } path } number:
+                var star = part.GetChild<TextureRect>(0);
+                Draw(star, stat, path);
+                star.CustomMinimumSize = Vector2.One * TextHeight(stat);
+                Write(part.GetChild<Label>(1), stat, $"{number.Prefix}{number.Value}");
+                break;
             case StatReading.Number number: Write((Label)part, stat, $"{number.Prefix}{number.Value}"); break;
             case StatReading.Text text: Write((Label)part, stat, text.Value); break;
             case StatReading.Icon icon: Draw((TextureRect)part, stat, icon.Path); break;
@@ -230,9 +241,11 @@ public partial class CardStatsOverlay : Control
         picture.Texture = ResourceLoader.Load<Texture2D>(path);
     }
 
+    private int TextHeight(StatReading stat) => Mathf.Max(1, Mathf.RoundToInt((stat.Place == StatPlace.Footer ? FontSize : CornerFontSize) * Size.Y));
+
     private void Write(Label label, StatReading stat, string text)
     {
-        var fontSize = Mathf.Max(1, Mathf.RoundToInt((stat.Place == StatPlace.Footer ? FontSize : CornerFontSize) * Size.Y));
+        var fontSize = TextHeight(stat);
         label.AddThemeFontSizeOverride("font_size", fontSize);
         label.AddThemeConstantOverride("outline_size", Mathf.RoundToInt(OutlineSize * fontSize));
         label.AddThemeColorOverride("font_outline_color", OutlineColor);

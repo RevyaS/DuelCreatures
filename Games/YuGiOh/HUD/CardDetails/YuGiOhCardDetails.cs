@@ -6,7 +6,7 @@ using ArC.CardGames.YuGiOh;
 using Godot;
 
 /// <summary>
-/// YuGiOh's card details: fills the card's values (%Level, %Attack, %Defense, %CardType), and in a game what it's
+/// YuGiOh's card details: fills the card's values (%Level, %Attack, %Defense, %CardType), their pictures (%Star, %AttributeIcon, %PropertyIcon), and in a game what it's
 /// equipped to or with (%Equipped). Skills read as printed, keywords
 /// linked (PrintedTextInterpreter, SkillListPart), with <see cref="Icons"/>; one with no text written reads its name when it can be used. A Set
 /// card is activated with the details' Activate command and a spell from the hand by dropping it on a zone
@@ -61,6 +61,9 @@ public partial class YuGiOhCardDetails : CardDetailsView
             case YuGiOhNormalMonsterCard normal: SetValue(level, normal.Level.ToString(), LevelLabel); break;
             default: SetValue(level, null); break;
         }
+        SetIcon("%Star", YuGiOhIcons.StarOf(card));
+        SetIcon("%AttributeIcon", YuGiOhIcons.AttributeOf(card));
+        SetIcon("%PropertyIcon", YuGiOhIcons.PropertyOf(card));
         SetValue(GetNode<LabelValueContainer>("%Attack"), monster?.Attack.ToString());
         SetValue(GetNode<LabelValueContainer>("%Defense"), monster?.Defense.ToString());
         SetValue(GetNode<LabelValueContainer>("%Attribute"), monster?.Attribute.ToString());
@@ -73,6 +76,13 @@ public partial class YuGiOhCardDetails : CardDetailsView
         });
         SetValue(GetNode<Label>("%Materials"), MaterialsOf(card) is { } materials ? string.Format(MaterialsFormat, materials) : null);
         SetValue(GetNode<Label>("%Equipped"), EquipsOf(card));
+    }
+
+    private void SetIcon(string name, string? path)
+    {
+        var icon = GetNode<TextureRect>(name);
+        icon.Visible = path is not null;
+        icon.Texture = YuGiOhIcons.Load(path);
     }
 
     // Null outside a game, and for a card with no equips

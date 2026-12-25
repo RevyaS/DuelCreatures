@@ -1,10 +1,14 @@
-[gd_scene load_steps=7 format=3 uid="uid://cyyv18sljb87o"]
+[gd_scene load_steps=11 format=3 uid="uid://cyyv18sljb87o"]
 
 [ext_resource type="PackedScene" uid="uid://b3rw6rjka7eon" path="res://Games/Shared/Cards/Card.tscn" id="1_card"]
 [ext_resource type="Script" path="res://Games/YuGiOh/Cards/YuGiOhCardComponent.cs" id="2_01b6i"]
 [ext_resource type="Script" uid="uid://h8fmiw4q5bli" path="res://Games/Shared/Cards/CardFaceText.cs" id="2_text"]
 [ext_resource type="Script" uid="uid://dlx0iriqbw2l0" path="res://Games/Shared/Cards/CardFacePanel.cs" id="5_panel"]
 [ext_resource type="Script" path="res://Games/YuGiOh/Cards/LinkArrows.cs" id="6_arrows"]
+[ext_resource type="Script" path="res://Games/Shared/Cards/CardFaceIcon.cs" id="7_icon"]
+[ext_resource type="Texture2D" path="res://Assets/YuGiOh/Attributes/DARK-JP.svg" id="8_attribute"]
+[ext_resource type="Texture2D" path="res://Assets/YuGiOh/Properties/Quick-Play.svg" id="9_property"]
+[ext_resource type="Texture2D" path="res://Assets/YuGiOh/Monster/Star.svg" id="10_star"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_face"]
 bg_color = Color(0, 0, 0, 0.6)
@@ -27,14 +31,30 @@ mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_face")
 script = ExtResource("5_panel")
 
-[node name="Level" type="Label" parent="Border/LevelPanel" index="0"]
+[node name="HBoxContainer" type="HBoxContainer" parent="Border/LevelPanel" index="0"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="Star" type="TextureRect" parent="Border/LevelPanel/HBoxContainer" index="0"]
+unique_name_in_owner = true
+texture_filter = 4
+custom_minimum_size = Vector2(120, 120)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("10_star")
+expand_mode = 1
+stretch_mode = 5
+script = ExtResource("7_icon")
+
+[node name="Level" type="Label" parent="Border/LevelPanel/HBoxContainer" index="1"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 144
-text = "★4"
+text = "4"
 horizontal_alignment = 1
 script = ExtResource("2_text")
-Prefix = "★"
 
 [node name="StatsPanel" type="PanelContainer" parent="Border" index="3"]
 layout_mode = 1
@@ -70,7 +90,39 @@ text = "1000"
 horizontal_alignment = 1
 script = ExtResource("2_text")
 
-[node name="LinkArrows" type="Control" parent="Border" index="4"]
+[node name="Attribute" type="TextureRect" parent="Border" index="4"]
+unique_name_in_owner = true
+texture_filter = 4
+layout_mode = 1
+offset_left = 12.0
+offset_top = 12.0
+offset_right = 172.0
+offset_bottom = 172.0
+mouse_filter = 2
+texture = ExtResource("8_attribute")
+expand_mode = 1
+stretch_mode = 5
+script = ExtResource("7_icon")
+
+[node name="Property" type="TextureRect" parent="Border" index="5"]
+unique_name_in_owner = true
+texture_filter = 4
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -172.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = 172.0
+grow_horizontal = 0
+mouse_filter = 2
+texture = ExtResource("9_property")
+expand_mode = 1
+stretch_mode = 5
+script = ExtResource("7_icon")
+
+[node name="LinkArrows" type="Control" parent="Border" index="6"]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15

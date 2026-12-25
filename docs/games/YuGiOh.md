@@ -6,6 +6,9 @@ Beside [Shared.md](Shared.md):
 
 - **The middle row:** Next Phase, an Extra Monster Zone, the phase over the turn number, the other Extra Monster Zone, End
   Phase. The phase is blue in your turn, red in the opponent's.
+- **On a card:** its Attribute at the top left (a spell or a trap has its own mark), its Level or Rank after its star at the top right; a
+  spell or trap has its property there instead (Quick-Play, Counter…), none when Normal. The same on the board while face up,
+  upright on both sides, and in the card's details.
 - **The monster and spell & trap zones** take most of the width; the Field Zone, at their left, is smaller.
 - **The piles** are tilted and partly off the screen: the Extra Deck at the left; the banished cards, the Graveyard and the
   Deck at the right, not touching each other. A tap on the corner that shows opens its list (not the Deck's).
