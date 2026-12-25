@@ -71,6 +71,8 @@ public abstract partial class GameSessionScreen<TSession, TServices, TPlayArea, 
         GD.Print(playerWins ? "You won" : "You lose", ". Result ", session.Actions.End.Result);
         GameOverDialog.Set(playerWins, GiveTickets(Rewards.TicketsFor(playerWins, DamageDealt(session, services))));
         HUD.Show();
+        var board = InputProviderComponent.Board;
+        if(board.SoundOfResult(playerWins) is { } cue) board.Sfx.Play(cue, BoardSide.Player);
     }
 
     // Saved to the profile in use; null when none is

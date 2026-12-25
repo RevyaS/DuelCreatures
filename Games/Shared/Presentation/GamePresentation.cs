@@ -28,6 +28,9 @@ public abstract class GamePresentation
     /// <summary>The sound of each HUD button as the player presses it; buttons left out are silent.</summary>
     public virtual IReadOnlyDictionary<BoardButton, SfxCue> ButtonSounds { get; } = new Dictionary<BoardButton, SfxCue>();
 
+    /// <summary>What plays as the game's result shows; null: nothing.</summary>
+    public virtual SfxCue? SoundOfResult(bool playerWins) => null;
+
     /// <summary>
     /// Which move reasons animate as which move, sound, or hold the board to be read (<c>moves.Animate</c>,
     /// <c>Sound</c>, <c>Hold</c>). Moves of reasons left out use <see cref="MoveRules"/>' defaults.

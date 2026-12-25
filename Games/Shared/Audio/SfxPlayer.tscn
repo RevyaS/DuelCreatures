@@ -12,3 +12,11 @@ script = ExtResource("1_sfx")
 [node name="Voice3" type="AudioStreamPlayer" parent="."]
 
 [node name="Voice4" type="AudioStreamPlayer" parent="."]
+
+[node name="Voice5" type="AudioStreamPlayer" parent="."]
+
+[node name="Voice6" type="AudioStreamPlayer" parent="."]
+
+[node name="Voice7" type="AudioStreamPlayer" parent="."]
+
+[node name="Voice8" type="AudioStreamPlayer" parent="."]

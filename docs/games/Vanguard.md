@@ -30,6 +30,9 @@ Beside [Shared.md](Shared.md):
 - The phase shows above the guardian circle, blue in your turn and red in the opponent's; a new phase's name slides in and the game
   waits for it. Which turn it is shows under the circle, with the hint under that. Next Phase and Confirm share a place, left of the
   guardian circle.
+- **Sounds:** a new turn, the attack phase, units standing, rides, calls, rear-guards swapping, skills, damage turned face up or down,
+  guards (a sentinel has one more), attack targets, a hit on a vanguard, an attack that fails, damage taken, a rear-guard
+  retired, a revealed trigger, then what it gives (power, critical, a stand, a heal, a draw), and winning or losing.
 - **Status bars:** the opponent's (red) at the top edge, yours (blue) at the bottom: deck, a trigger/sentinel button, Soul Blast and
   Counter Blast available, and damage as 6 cells: yellow up to 3, then orange, dark orange and red. Tap the button for the triggers and sentinels seen so
   far (circles, soul, damage and drop zone; never a hand or deck); tap anywhere else to close it.

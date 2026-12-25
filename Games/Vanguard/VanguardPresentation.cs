@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using ArC.CardGames.Components;
 using ArC.CardGames.Vanguard;
 using Godot;
+using Orientation = ArC.CardGames.Components.Orientation;
 
 /// <summary>
 /// Vanguard's presentation (see GamePresentation): its moves, sounds, volumes and holds. The shared settings (who gets
@@ -53,13 +54,26 @@ public sealed class VanguardPresentation : GamePresentation
         [VanguardSfx.Ride] = SfxPath + "ride.ogg",
         [VanguardSfx.Call] = SfxPath + "call.ogg",
         [VanguardSfx.Target] = SfxPath + "target.ogg",
-        [VanguardSfx.PhaseChange] = SfxPath + "phase_change.ogg",
+        [VanguardSfx.TurnChange] = SfxPath + "turn_change.ogg",
+        [VanguardSfx.AttackPhase] = SfxPath + "phase_battle.ogg",
         [VanguardSfx.PhaseChangeButton] = SfxPath + "button_next_phase.ogg",
         [VanguardSfx.PowerUp] = SfxPath + "power_up.ogg",
         [VanguardSfx.CriticalUp] = SfxPath + "trigger_critical.ogg",
-        [CommonSfx.Draw] = SfxPath + "card_draw.ogg",
-        [CommonSfx.Shuffle] = SfxPath + "deck_shuffle.ogg",
         [VanguardSfx.SkillActivated] = SfxPath + "skill.ogg",
+        [VanguardSfx.CardsStand] = SfxPath + "card_stand.ogg",
+        [VanguardSfx.CardMoved] = SfxPath + "card_move.ogg",
+        [VanguardSfx.DamageFlipped] = SfxPath + "card_turn.ogg",
+        [VanguardSfx.Retired] = SfxPath + "card_drop.ogg",
+        [VanguardSfx.Guard] = SfxPath + "card_put.ogg",
+        [VanguardSfx.Sentinel] = SfxPath + "sentinel.ogg",
+        [VanguardSfx.VanguardHit] = SfxPath + "damage_player.ogg",
+        [VanguardSfx.AttackFailed] = SfxPath + "attack_fail.ogg",
+        [VanguardSfx.DamageTaken] = SfxPath + "damage_added.ogg",
+        [VanguardSfx.TriggerRevealed] = SfxPath + "trigger_get.ogg",
+        [VanguardSfx.DamageHealed] = SfxPath + "trigger_heal.ogg",
+        [VanguardSfx.StandTrigger] = SfxPath + "trigger_stand.ogg",
+        [VanguardSfx.Victory] = SfxPath + "fight_victory.ogg",
+        [VanguardSfx.Defeat] = SfxPath + "fight_lose.ogg",
     };
 
     // Every use of Next Phase, whatever the phase
@@ -68,10 +82,14 @@ public sealed class VanguardPresentation : GamePresentation
         [BoardButton.NextPhase] = VanguardSfx.PhaseChangeButton,
     };
 
+    public override SfxCue? SoundOfResult(bool playerWins) => playerWins ? VanguardSfx.Victory : VanguardSfx.Defeat;
+
     // Sfx cue -> how loud it plays, as a ratio of its file's volume (0 silent, 1 as recorded, 2 twice as loud);
     // cues left out play at 1
     public override IReadOnlyDictionary<SfxCue, float> SfxBalance { get; } = new Dictionary<SfxCue, float>
     {
+        // Recorded about twice as loud as the rest
+        [VanguardSfx.Victory] = 0.5f,
     };
 
     // Cues that come in bursts (the opening draws, several power ups at once): how close together each may play
@@ -80,6 +98,11 @@ public sealed class VanguardPresentation : GamePresentation
         [CommonSfx.Draw] = new(Gap: 0.08f, MaxWaiting: 5),
         [VanguardSfx.PowerUp] = new(Gap: 0.2f, MaxWaiting: 2),
         [VanguardSfx.CriticalUp] = new(Gap: 0.2f, MaxWaiting: 2),
+        [VanguardSfx.DamageFlipped] = new(Gap: 0.1f, MaxWaiting: 2),
+        // Several cards at once make one sound
+        [VanguardSfx.CardsStand] = new(Gap: 0.2f, MaxWaiting: 0),
+        [VanguardSfx.CardMoved] = new(Gap: 0.2f, MaxWaiting: 0),
+        [VanguardSfx.Retired] = new(Gap: 0.2f, MaxWaiting: 0),
     };
 
     /// <summary>How each kind of Vanguard move looks and sounds.</summary>
@@ -94,15 +117,22 @@ public sealed class VanguardPresentation : GamePresentation
         .Sound<PlayUnitRequest, ICardSpace, RearGuard>(VanguardSfx.Call)
         .Animate<ForerunnerRequest>(VanguardMoves.ToUnitCircle)
         .Animate<SwapCardsRequest<VanguardCard>>(VanguardMoves.ToUnitCircle)
+        .Sound<SwapCardsRequest<VanguardCard>>(VanguardSfx.CardMoved)
         .Animate<RetireRequest>(VanguardMoves.ToDropZone)
+        .Sound<RetireRequest>(VanguardSfx.Retired)
         .Animate<CallGuardianRequest>(VanguardMoves.ToGuardZone)
+        .Sound<CallGuardianRequest>(VanguardSfx.Guard)
         .Animate<InterceptRequest>(VanguardMoves.ToGuardZone)
+        .Sound<InterceptRequest>(VanguardSfx.Guard)
         // After the battle the guardians go, and a hit rear-guard; a check reveals a card, then the check sends it on
         .Animate<ClearGuardiansRequest>(VanguardMoves.GuardToDropZone)
         .Animate<HitRearGuardRequest>(VanguardMoves.ToDropZone)
+        .Sound<HitRearGuardRequest>(VanguardSfx.Retired)
         .Animate<CheckTopCardRequest>(VanguardMoves.DeckToTriggerZone)
         .Animate<MoveFromRequest, TriggerZone, DamageZone>(VanguardMoves.TriggerToDamage)
+        .Sound<MoveFromRequest, TriggerZone, DamageZone>(VanguardSfx.DamageTaken)
         .Animate<MoveFromRequest, DamageZone, DropZone>(VanguardMoves.ToDropZone)
+        .Sound<MoveFromRequest, DamageZone, DropZone>(VanguardSfx.DamageHealed)
         // Held to be read: drive and damage checks, and the opponent's guards
         .Hold<CheckTopCardRequest>(CheckRevealHold, CheckReveal)
         .Hold<CallGuardianRequest>(GuardRevealHold, GuardReveal)
@@ -110,17 +140,30 @@ public sealed class VanguardPresentation : GamePresentation
 
     /// <summary>
     /// Every sound a Vanguard game makes on its own, by event (the player's buttons and the attack target sound from their input;
-    /// rides and calls from their moves, above).
+    /// what a card's own move sounds like (a ride, a call, damage, ...) from the moves, above).
     /// </summary>
     public override BoardSounds Sounds(BoardSounds sounds) => sounds
         .Common()
-        .On<PhaseStartedEvent>(VanguardSfx.PhaseChange, started => started.Phase is VanguardAttackPhase or EndPhase)
+        .On<TurnStartedEvent>(VanguardSfx.TurnChange)
+        .On<PhaseStartedEvent>(VanguardSfx.AttackPhase, started => started.Phase is VanguardAttackPhase)
+        // The Stand Phase and skills; a stand trigger has its own
+        .On<TurnRequest>(VanguardSfx.CardsStand, turned => turned.Orientation == Orientation.VERTICAL && !IsByTrigger(turned), turned => sounds.AreaOf(turned.Space))
+        .On<TurnRequest>(VanguardSfx.StandTrigger, turned => turned.Orientation == Orientation.VERTICAL && IsByTrigger(turned), turned => sounds.AreaOf(turned.Space))
+        // Counter Blast and Counter Charge
+        .On<FlipRequest>(VanguardSfx.DamageFlipped, flipped => flipped.Space is DamageZone, flipped => sounds.AreaOf(flipped.Space))
         .On<AttackRequest>(VanguardSfx.Target)
+        .On<CallGuardianRequest>(VanguardSfx.Sentinel, called => called.Guardian.Has(VanguardKeyword.SENTINEL))
+        // A hit on a rear-guard is heard as it's retired
+        .On<AttackHitEvent>(VanguardSfx.VanguardHit, hit => hit.Target is Vanguard, hit => sounds.AreaOf(hit.Target))
+        .On<AttackMissedEvent>(VanguardSfx.AttackFailed, where: missed => missed.AttackerArea)
+        .On<CheckTopCardRequest>(VanguardSfx.TriggerRevealed, check => check.Card is VanguardCard { Trigger: not VanguardTrigger.NONE }, check => sounds.AreaOf(check.Check.Zone!))
         .On<SkillUseStartedEvent>(VanguardSfx.SkillActivated, where: started => started.Run.PlayArea)
         // A power up, not a guard's shield or a boost (the battle shows those)
         .On<StatChangedEvent<int>>(VanguardSfx.PowerUp, changed => changed.Which.IsSame(VanguardStats.Power)
             && changed.New > changed.Old && changed.Cause is not (GuardShieldRequest or BoostRequest))
         .On<StatChangedEvent<int>>(VanguardSfx.CriticalUp, changed => changed.Which.IsSame(VanguardStats.Critical) && changed.New > changed.Old);
+
+    private static bool IsByTrigger(Request request) => request.By is Origin.ByProcedure { Procedure: TriggerCheck };
 
     // Drive checks into the hand, cards returned to the hand or deck: the shared hand and deck moves (MoveRules' defaults)
 
@@ -143,9 +186,26 @@ public static class VanguardSfx
     public static readonly SfxCue Ride = new(nameof(Ride));
     public static readonly SfxCue Call = new(nameof(Call));
     public static readonly SfxCue Target = new(nameof(Target));
-    public static readonly SfxCue PhaseChange = new(nameof(PhaseChange));
+    public static readonly SfxCue TurnChange = new(nameof(TurnChange));
+    public static readonly SfxCue AttackPhase = new(nameof(AttackPhase));
     public static readonly SfxCue PhaseChangeButton = new(nameof(PhaseChangeButton));
     public static readonly SfxCue PowerUp = new(nameof(PowerUp));
     public static readonly SfxCue CriticalUp = new(nameof(CriticalUp));
     public static readonly SfxCue SkillActivated = new(nameof(SkillActivated));
+    public static readonly SfxCue CardsStand = new(nameof(CardsStand));
+    /// <summary>Rear-guards swap places.</summary>
+    public static readonly SfxCue CardMoved = new(nameof(CardMoved));
+    public static readonly SfxCue DamageFlipped = new(nameof(DamageFlipped));
+    public static readonly SfxCue Retired = new(nameof(Retired));
+    public static readonly SfxCue Guard = new(nameof(Guard));
+    public static readonly SfxCue Sentinel = new(nameof(Sentinel));
+    public static readonly SfxCue VanguardHit = new(nameof(VanguardHit));
+    public static readonly SfxCue AttackFailed = new(nameof(AttackFailed));
+    /// <summary>A checked card arrives in the damage zone.</summary>
+    public static readonly SfxCue DamageTaken = new(nameof(DamageTaken));
+    public static readonly SfxCue TriggerRevealed = new(nameof(TriggerRevealed));
+    public static readonly SfxCue DamageHealed = new(nameof(DamageHealed));
+    public static readonly SfxCue StandTrigger = new(nameof(StandTrigger));
+    public static readonly SfxCue Victory = new(nameof(Victory));
+    public static readonly SfxCue Defeat = new(nameof(Defeat));
 }
