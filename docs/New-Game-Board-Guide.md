@@ -366,7 +366,7 @@ Then copy `Games/Vanguard/Input/` (or `Games/YuGiOh/Input/`) for the strategies:
    - `Drag`/`Drop` with `DropChoice`s (labelled regions on the zone; an empty list: doesn't take this card);
    - `Aim`, or `Aim(…, via, …)` for a boost (no line until a target is under the pointer; the target shows
 	 `SetTargeted`: a yellow block on a `CardSlot`, or the zone's own `%TargetMark`);
-     Only a `CardSlot` can be aimed from or swiped (`ITakesGestures`), and cards can't be dragged out of a pile (`IDragsCards`);
+	 Only a `CardSlot` can be aimed from or swiped (`ITakesGestures`), and cards can't be dragged out of a pile (`IDragsCards`);
    - `Swipe`, `LongPress`, `Cards`/`Zones` taps, `Numbered` for picks;
    - `Button(BoardButton.…)`;
    - `Activatable`/`Commands` for the card details and the bubble (`input.ShowBubble` on a `CardClicked`);
