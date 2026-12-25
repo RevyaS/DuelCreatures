@@ -2,8 +2,8 @@
 
 Beside [Shared.md](Shared.md):
 
-- **Mulligan:** "Redraw your hand?" over the hand, **Redraw | Keep**. Then place the center Debut and the back stage ones
-  on the field selection screen.
+- **Mulligan:** whether to shuffle the hand back and draw a new one, asked over the hand, **Redraw | Keep**. Then place
+  the center Debut and the back stage ones on the field selection screen.
 - **Cheer step:** drag the cheer from the row onto a member, or tap the member.
 - **Main**, by dragging:
   - from the hand: a Debut onto the back stage (**Place**); a member onto the member to bloom, back stage included

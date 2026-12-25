@@ -7,7 +7,7 @@ using Godot;
 /// <summary>Everything Hololive's strategies and prompts work with: what every game has (GameInput) and Hololive's own screens.</summary>
 public sealed class HololiveInput : GameInput<HololiveInputProvider, HololiveGameSession, HololivePlayArea, HololiveBoardView>
 {
-    /// <summary>A question about cards answered by its buttons (the provider's %CardPrompt), e.g. "Redraw your hand?".</summary>
+    /// <summary>A question about cards answered by its buttons (the provider's %CardPrompt), e.g. whether to redraw the hand.</summary>
     public CardPromptView CardPrompt { get; }
 
     public HololiveCardTags CardTags { get; }

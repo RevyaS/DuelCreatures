@@ -10,9 +10,9 @@ using ArC.CardGames.Hololive;
 /// </summary>
 public partial class HololiveInputProvider : InputProvider<HololiveGameSession, HololivePlayArea, HololiveBoardView>
 {
-    /// <summary>"Redraw your hand?": the answer that redraws (the card prompt screen's OK).</summary>
+    /// <summary>Redrawing the starting hand: the answer that redraws (the card prompt screen's OK).</summary>
     [Godot.Export] public string RedrawText { get; set; } = "Redraw";
-    /// <summary>"Redraw your hand?": the answer that keeps the hand (the card prompt screen's Cancel).</summary>
+    /// <summary>Redrawing the starting hand: the answer that keeps the hand (the card prompt screen's Cancel).</summary>
     [Godot.Export] public string KeepText { get; set; } = "Keep";
 
     /// <summary>The location tags on cards offered to pick (HololiveCardTags.tres).</summary>

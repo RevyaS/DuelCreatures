@@ -5,7 +5,7 @@ using ArC.CardGames.Components;
 using Godot;
 
 /// <summary>
-/// A question about cards, answered by its buttons (e.g. "Redraw your hand?" over the hand): the cards only to read in
+/// A question about cards, answered by its buttons (e.g. whether to redraw, over the hand): the cards only to read in
 /// the %Grid (a SelectionGrid; a tap shows the card's details), the question in the %Header, and OK and Cancel in
 /// %Buttons reading the two answers. Above, the asking skill (a ResolvingSkillDetails banner, if the layout has one).
 /// </summary>
