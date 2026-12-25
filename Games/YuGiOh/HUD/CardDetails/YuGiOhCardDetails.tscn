@@ -9,6 +9,8 @@
 [ext_resource type="Script" uid="uid://5ck3jukdyfsb" path="res://addons/rev_godot_core/Components/DragScrollContainer.cs" id="21_scroll"]
 [ext_resource type="Resource" path="res://Games/Shared/HUD/CardDetails/SkillTags.tres" id="22_icons"]
 
+[ext_resource type="Script" path="res://Games/Shared/HUD/CardDetails/CardAttachmentsPart.cs" id="23_attached"]
+
 [node name="YuGiOhCardDetails" type="PanelContainer"]
 offset_right = 900.0
 offset_bottom = 125.0
@@ -138,8 +140,18 @@ anchor_bottom = 1.0
 offset_top = 12.0
 offset_bottom = 12.0
 grow_horizontal = 2
+grow_vertical = 1
 mouse_filter = 2
 theme_override_constants/separation = 12
+
+[node name="Attachments" type="Button" parent="Outside/Actions"]
+visible = false
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "View materials"
+script = ExtResource("23_attached")
+ListTitle = "Materials"
 
 [node name="Commands" type="VBoxContainer" parent="Outside/Actions"]
 visible = false

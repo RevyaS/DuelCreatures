@@ -71,18 +71,28 @@ unique_name_in_owner = true
 layout_mode = 2
 CardScale = 0.198
 
-[node name="NextPhase" type="Button" parent="Board/MarginContainer"]
+[node name="NextPhasePlace" type="MarginContainer" parent="Board/MarginContainer"]
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/margin_left = 20
+
+[node name="NextPhase" type="Button" parent="Board/MarginContainer/NextPhasePlace"]
+layout_mode = 2
 theme_override_font_sizes/font_size = 40
 text = "Next Phase"
 script = ExtResource("32_button")
 
-[node name="SkipToEndPhase" type="Button" parent="Board/MarginContainer"]
+[node name="SkipToEndPhasePlace" type="MarginContainer" parent="Board/MarginContainer"]
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/margin_right = 20
+
+[node name="SkipToEndPhase" type="Button" parent="Board/MarginContainer/SkipToEndPhasePlace"]
+layout_mode = 2
 theme_override_font_sizes/font_size = 40
 text = "End Phase"
 script = ExtResource("32_button")

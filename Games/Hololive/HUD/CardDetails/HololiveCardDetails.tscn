@@ -9,6 +9,11 @@
 [ext_resource type="Script" uid="uid://cj0mg7cnaije" path="res://Games/Shared/HUD/CardDetails/GrantedSkillsPart.cs" id="11_4gx4j"]
 [ext_resource type="Script" uid="uid://cpfrud3a3drqc" path="res://Games/Shared/HUD/CardDetails/ActivationListPart.cs" id="12_nw1jm"]
 [ext_resource type="Script" path="res://Games/Hololive/HUD/CardDetails/HololiveArtsPart.cs" id="13_arts"]
+[ext_resource type="Script" path="res://Games/Shared/HUD/CardDetails/CardAttachmentsPart.cs" id="14_attached"]
+[ext_resource type="Texture2D" path="res://Assets/Hololive/Cheers/TCG-ColorArtIcon-White.png" id="20_white"]
+[ext_resource type="Texture2D" path="res://Assets/Hololive/Cheers/TCG-ColorArtIcon-Green.png" id="21_green"]
+[ext_resource type="Texture2D" path="res://Assets/Hololive/Cheers/TCG-ColorArtIcon-Red.png" id="22_red"]
+[ext_resource type="Texture2D" path="res://Assets/Hololive/Cheers/TCG-ColorArtIcon-Blue.png" id="23_blue"]
 
 [node name="HololiveCardDetails" type="PanelContainer"]
 offset_right = 491.0
@@ -115,6 +120,10 @@ theme_override_constants/separation = 7
 [node name="Arts" type="VBoxContainer" parent="MarginContainer/Content/SkillsScroll/SkillsList"]
 layout_mode = 2
 script = ExtResource("13_arts")
+WhiteCheer = ExtResource("20_white")
+GreenCheer = ExtResource("21_green")
+RedCheer = ExtResource("22_red")
+BlueCheer = ExtResource("23_blue")
 
 [node name="Skills" type="RichTextLabel" parent="MarginContainer/Content/SkillsScroll/SkillsList"]
 layout_mode = 2
@@ -136,3 +145,28 @@ script = ExtResource("11_4gx4j")
 [node name="ActivationSkills" type="VBoxContainer" parent="MarginContainer/Content/SkillsScroll/SkillsList"]
 layout_mode = 2
 script = ExtResource("12_nw1jm")
+
+[node name="Outside" type="Control" parent="."]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Actions" type="VBoxContainer" parent="Outside"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 12.0
+offset_bottom = 12.0
+grow_horizontal = 2
+grow_vertical = 1
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Attachments" type="Button" parent="Outside/Actions"]
+visible = false
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "View attachments"
+script = ExtResource("14_attached")

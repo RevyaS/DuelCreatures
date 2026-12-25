@@ -8,9 +8,8 @@ using Godot;
 using Effect = ArC.CardGames.Skills.Effect;
 
 /// <summary>
-/// Hololive's card details. The nodes for the card's values (%HP, %Level, %BatonPass, %Colors, %Tags) are optional, as a
-/// layout may show the card itself (an %Inspected HololiveInspectedCard, sized by <see cref="CardScale"/>). A support in
-/// the hand has its effect as a button there: pressing it plays the card.
+/// Hololive's card details: fills the card's values (%HP, %Level, %BatonPass, %Colors, %Tags; hidden on a card without
+/// them). A support in the hand has its effect as a button there: pressing it plays the card.
 /// </summary>
 public partial class HololiveCardDetails : CardDetailsView
 {
@@ -19,37 +18,26 @@ public partial class HololiveCardDetails : CardDetailsView
 
     protected override ISkillTextInterpreter SkillText => PrintedSkillText ? PrintedTextInterpreter.Instance : base.SkillText;
 
-    /// <summary>The size of the card shown big (%Inspected, if the layout has it), a ratio of the card component's own size.</summary>
-    [Export(PropertyHint.Range, "0.05, 2.0, 0.01, or_greater")]
-    public float CardScale { get; set { field = value; if(IsInsideTree()) ApplyCardScale(); } } = 0.7f;
-
-    public override void _Ready()
-    {
-        base._Ready();
-        ApplyCardScale();
-    }
-
-    // Shown big, the details keep the card's size (and the cards stacked behind it) wherever they go
-    public override Rect2? OwnBounds => GetNodeOrNull<HololiveInspectedCard>("%Inspected")?.Bounds;
-
-    private void ApplyCardScale()
-    {
-        if(GetNodeOrNull<HololiveInspectedCard>("%Inspected") is { } inspected) inspected.CardScale = CardScale;
-    }
-
     /// <summary>How cheers of any colour read in a cost.</summary>
     [Export] public string ColorlessText { get; set; } = "Colorless";
     /// <summary>A cost of no cheers.</summary>
     [Export] public string NoCostText { get; set; } = "None";
 
+    // The supports on a member, then the members it bloomed from, the latest first; its cheers show on the board
+    public override IEnumerable<CardBase> AttachedTo(CardInPlay card) => card.Card is not HololiveMemberCard ? [] :
+    [
+        ..card.Attached(HololiveAttachments.Supports).Cards,
+        ..card.Attached(HololiveAttachments.Stack).Cards.Reverse(),
+    ];
+
     protected override void ShowValues(CardDetail detail)
     {
         var unit = detail.Card as HololiveMemberCard;
-        if(GetNodeOrNull<LabelValueContainer>("%HP") is { } hp) SetValue(hp, unit?.HP.ToString());
-        if(GetNodeOrNull<LabelValueContainer>("%Level") is { } level) SetValue(level, unit?.Level.GetEnumName());
-        if(GetNodeOrNull<LabelValueContainer>("%BatonPass") is { } batonPass) SetValue(batonPass, unit is null ? null : CostText(unit.BatonPassCost));
-        if(GetNodeOrNull<Label>("%Colors") is { } colors) SetValue(colors, string.Join(',', unit?.Colors.Select(c => c.GetEnumName()) ?? []));
-        if(GetNodeOrNull<Label>("%Tags") is { } tags) SetValue(tags, string.Join(',', unit?.Tags.Select(c => $"#{c.GetEnumName()}") ?? []));
+        SetValue(GetNode<LabelValueContainer>("%HP"), unit?.HP.ToString());
+        SetValue(GetNode<LabelValueContainer>("%Level"), unit?.Level.GetEnumName());
+        SetValue(GetNode<LabelValueContainer>("%BatonPass"), unit is null ? null : CostText(unit.BatonPassCost));
+        SetValue(GetNode<Label>("%Colors"), unit is null ? null : string.Join(", ", unit.Colors.Select(c => c.GetEnumName())));
+        SetValue(GetNode<Label>("%Tags"), unit is null ? null : string.Join(", ", unit.Tags.Select(c => $"#{c.GetEnumName()}")));
     }
 
     public override bool HasButton(ISkill skill, CardDetail detail)

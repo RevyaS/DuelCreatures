@@ -8,7 +8,7 @@ Beside [Shared.md](Shared.md):
   Phase. The phase is blue in your turn, red in the opponent's.
 - **The monster and spell & trap zones** take most of the width; the Field Zone, at their left, is smaller.
 - **The piles** are tilted and partly off the screen: the Extra Deck at the left; the banished cards, the Graveyard and the
-  Deck at the right. A tap on the corner that shows opens its list (not the Deck's).
+  Deck at the right, not touching each other. A tap on the corner that shows opens its list (not the Deck's).
 - **The status bars**, the opponent's at the top of the screen and yours at the bottom: the Deck's count, Extra Deck,
   Graveyard, banished cards, and the life points. A tap on one of the three middle ones does what a tap on its pile does.
 - **Confirm** shows under your hand when there's something to confirm.
@@ -46,12 +46,13 @@ Beside [Shared.md](Shared.md):
 
 - **Skill texts** in the card details show ACT, AUTO, CONT and QUICK as coloured tags, and how often an effect can be used:
   1/Turn, 1/Turn by name, 1 Effect/Turn by name and 1/Chain each have their own colours.
+- **Xyz materials:** **View materials**, under an Xyz Monster's details, lists those attached to it; a tap on one shows its details.
 - **Equipped cards:** the details say what a card is equipped to, and what a monster is equipped with.
 - **Link Monsters** show their arrows around the card.
 
 ## Questions
 
-- **Yes | No about a card:** the board stays visible above the card prompt.
+- **Yes | No about a card:** the board stays visible above the card prompt; the question is on a dark band.
 - **A summon to pick** (e.g. "Normal Summon 1 'Cyberdark' monster"): its monsters on the card selection screen.
 - **Declare a card name:** the card selection screen, one card per name, with a filter to type in.
 - **Your skill being used** shows at the top until it's done; it can't be closed. A tapped card's details cover it meanwhile.

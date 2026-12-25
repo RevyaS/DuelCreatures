@@ -94,9 +94,8 @@ public partial class CardDetailsOverlay : Control
     private void SlideIn()
     {
         if(SlideTime <= 0) return;
-        // Just out of sight, with what they draw outside themselves
-        var width = details.OwnBounds is { } bounds ? Mathf.Max(details.Size.X, bounds.End.X) : details.Size.X;
-        Position = new(-Mathf.Max(0, details.Position.X + width * details.Scale.X), 0);
+        // Just out of sight
+        Position = new(-Mathf.Max(0, details.Position.X + details.Size.X), 0);
         sliding = CreateTween();
         sliding.TweenProperty(this, "position:x", 0f, SlideTime).SetTrans(SlideTransition).SetEase(SlideEase);
     }
@@ -115,7 +114,6 @@ public partial class CardDetailsOverlay : Control
         inView = space is not null;
         // Over the board, a press anywhere else closes them; on a screen, presses reach the screen
         MouseFilter = inView || !ClosesOnPressOutside ? MouseFilterEnum.Ignore : MouseFilterEnum.Stop;
-        details.Scale = Vector2.One;
         if(space is null)
         {
             SetEdges(details, homeAnchors, homeOffsets);
@@ -125,17 +123,6 @@ public partial class CardDetailsOverlay : Control
         var rect = space.GetGlobalRect();
         var topLeft = toLocal * rect.Position;
         var bottomRight = toLocal * rect.End;
-        if(details.OwnBounds is { } bounds && bounds.Size.X > 0 && bounds.Size.Y > 0)
-        {
-            // Their own size, centred in the space; shrunk to fit a smaller one, never enlarged (the text keeps its size)
-            var room = bottomRight - topLeft;
-            var scale = Mathf.Min(1, Mathf.Min(room.X / bounds.Size.X, room.Y / bounds.Size.Y));
-            var at = topLeft + (room - bounds.Size * scale) / 2 - bounds.Position * scale;
-            var size = details.Size;
-            SetEdges(details, [ 0, 0, 0, 0 ], [ at.X, at.Y, at.X + size.X, at.Y + size.Y ]);
-            details.Scale = Vector2.One * scale;
-            return;
-        }
         SetEdges(details, [ 0, 0, 0, 0 ], [ topLeft.X, topLeft.Y, bottomRight.X, bottomRight.Y ]);
         if(space.FitsText) FitToText(space, topLeft, bottomRight);
     }

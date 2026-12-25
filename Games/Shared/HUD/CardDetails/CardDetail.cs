@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
+using ArC.CardGames;
 using ArC.CardGames.Components;
 using ArC.CardGames.Rules;
 
@@ -24,6 +25,9 @@ public sealed record CardDetail(CardBase Card, ICardSpace? From, IReadOnlyList<I
     /// skill text shows only it, and nothing offers to activate anything.
     /// </summary>
     public string? FocusText { get; init; }
+
+    /// <summary>The card with its state in play, when it's shown where it is on the field; null anywhere else.</summary>
+    public CardInPlay? InPlay => (From as IFieldSpace)?.CardsInPlay.FirstOrDefault(inPlay => inPlay.Card.IsSame(Card));
 
     /// <summary>Whether one skill, or one part of one, is shown alone (<see cref="Focus"/> or <see cref="FocusText"/>).</summary>
     public bool IsFocused => Focus is not null || FocusText is not null;

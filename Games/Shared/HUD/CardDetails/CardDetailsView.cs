@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using ArC.CardGames.Components;
 using ArC.CardGames.Rules;
 using Godot;
 
@@ -11,7 +12,7 @@ using Godot;
 /// (<see cref="SkillText"/>) to the skill parts.
 /// </summary>
 public partial class CardDetailsView : Control, IProvide<ISkillTextInterpreter>, IProvide<ISkillButtons>, ISkillButtons,
-    IProvide<IDetailActions>, IDetailActions, IProvide<ITextIcons>
+    IProvide<IDetailActions>, IDetailActions, IProvide<ITextIcons>, IProvide<IAttachedToCard>, IAttachedToCard
 {
     /// <summary>How this game's skills read; kinds of skills ("Ignition Skill") unless the game says.</summary>
     protected virtual ISkillTextInterpreter SkillText => SkillKindInterpreter.Instance;
@@ -20,12 +21,6 @@ public partial class CardDetailsView : Control, IProvide<ISkillTextInterpreter>,
     protected virtual ITextIcons TextIcons => NoTextIcons.Instance;
 
     ITextIcons IProvide<ITextIcons>.Value() => TextIcons;
-
-    /// <summary>
-    /// Null: the details fill whatever rect they're given (an input view's DetailsSpace). Else they keep their own
-    /// size, drawn over this rect (relative to the view, e.g. with cards stacked outside it), and are scaled to fit.
-    /// </summary>
-    public virtual Rect2? OwnBounds => null;
 
     /// <summary>
     /// Whether <paramref name="skill"/> is activated with a button in these details, for the card where it is now
@@ -39,6 +34,11 @@ public partial class CardDetailsView : Control, IProvide<ISkillTextInterpreter>,
     public virtual IEnumerable<DetailAction> ActionsOf(CardDetail detail) => [];
 
     IDetailActions IProvide<IDetailActions>.Value() => this;
+
+    /// <summary>The attached cards a CardAttachmentsPart lists for <paramref name="card"/> (none unless the game says).</summary>
+    public virtual IEnumerable<CardBase> AttachedTo(CardInPlay card) => [];
+
+    IAttachedToCard IProvide<IAttachedToCard>.Value() => this;
 
     ISkillTextInterpreter IProvide<ISkillTextInterpreter>.Value() => SkillText;
 

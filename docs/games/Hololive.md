@@ -11,17 +11,20 @@ Beside [Shared.md](Shared.md):
     or use it from its details;
   - a back member onto the collab position (**Collab**) or the center (**Baton Pass**, then the cheers to archive).
   - Over the back stage, only the member under the finger is marked, so it's clear which one is meant.
-- **Performance** (no dragging): tap the center or collab, press an art in its details (one art = one attack). An art that
+- **Performance** (no dragging): tap the center or collab: a bubble pointing at it lists its arts (cost, name, damage, effect),
+  those it can't perform now greyed out. Press one (one art = one attack). A tap on the other performer moves the bubble, one on the
+  same card shows its details, where the arts can be pressed too, and one elsewhere closes it. An art that
   reaches several members asks which on the field selection screen; Cancel comes back.
 - **A member downed:** its life card goes as a cheer to a member (drag or tap, field selection screen). **An empty
   center:** drag a back member onto it (**Center**), or tap the member, on the board.
-- **Card details:** the card big, as in play, with what's attached stacked behind; swipe left or right to turn the stack,
-  the details follow the front card. Below: arts (cost, name, damage, effect), skills as printed, tags and baton pass cost.
+- **Card details:** a panel of text at the top: HP, level, colors, tags, baton pass cost, arts (cost, name, damage, effect), skills
+  as printed. Under it, for a member with any, **View attachments** lists its supports and the members it bloomed from, the
+  latest first; a tap on one shows its details. Its cheers aren't listed: they show on the member.
 - **On the stage:** the center shows its level above the footer, at the left. A member shows its HP and its damage on a badge; new damage drops onto the badge, then it counts up. A
   rested back member lies sideways without widening the line: there is room for two, and with more the cards overlap.
 - **Between the two sides:** the phase, blue in your turn and red in the opponent's, beside the turn number.
 - **Around the stage,** partly off the screen: life and the cheer deck at the left; the deck and the archive at the right,
-  under the holo power, which shows whole. A tap on the archive's corner opens its list.
+  under the holo power, which shows whole. Tilted piles next to each other don't touch. A tap on the archive's corner opens its list.
 - **The status bars,** the opponent's at the top of the screen and yours at the bottom: the counts of the deck, cheer deck,
   archive, holo power and life. The archive's opens its list; the cheer deck's opens the cheers seen so far by colour: those
   on the members and in the archive.

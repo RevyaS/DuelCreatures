@@ -6,7 +6,7 @@ using DuelCreatures.Data;
 using Godot;
 
 // Overlay above the board where card copies fly between zones, so the zones' own
-// containers never see the in-between positions. All timings come from PresentationConfig.
+// containers never see the in-between positions. All timings come from PresentationConfig, in SteadyTime.
 public partial class CardFlightLayer : Control
 {
     const string CardScenePath = "res://Games/Shared/Cards/Card.tscn";
@@ -35,7 +35,7 @@ public partial class CardFlightLayer : Control
             .SetTrans(transition.Ease.ToTransitionType())
             .SetEase(transition.Ease.ToEaseType());
 
-        await ToSignal(tween, Tween.SignalName.Finished);
+        await this.Play(tween);
     }
 
     // Turns a card over in place; the face swaps at the keyframe where ScaleX reaches 0
@@ -111,7 +111,7 @@ public partial class CardFlightLayer : Control
             }
         }
 
-        await ToSignal(tween, Tween.SignalName.Finished);
+        await this.Play(tween);
     }
 
     // Runs `apply` with a weight going 0 -> 1 over the transition (e.g. counting a number up)
@@ -126,7 +126,7 @@ public partial class CardFlightLayer : Control
             .SetTrans(transition.Ease.ToTransitionType())
             .SetEase(transition.Ease.ToEaseType());
 
-        await ToSignal(tween, Tween.SignalName.Finished);
+        await this.Play(tween);
     }
 
     /// <summary>A copy of <paramref name="card"/> shown at <paramref name="at"/> (global) above the board; the caller frees it.</summary>
@@ -180,7 +180,7 @@ public partial class CardFlightLayer : Control
                 tween.TweenCallback(Callable.From(() => onFrame(frameIndex)));
             }
         }
-        await ToSignal(tween, Tween.SignalName.Finished);
+        await this.Play(tween);
     }
 
     /// <summary>
@@ -195,10 +195,7 @@ public partial class CardFlightLayer : Control
             Place(copy, pose is null ? at : Posed(at, pose(weight)));
         });
 
-    public SignalAwaiter Wait(float seconds)
-    {
-        return ToSignal(GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
-    }
+    public Task Wait(float seconds) => SteadyTime.Wait(this, seconds);
 
     private async Task PlayAndFree(Card copy, Keyframes keyframes, float delay)
     {

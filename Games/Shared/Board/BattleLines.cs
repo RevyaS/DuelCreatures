@@ -32,8 +32,8 @@ public partial class BattleLines : ZoneLinesLayer, IBindable<GameSession>
     /// <summary>The lines from the supporters to the attacker.</summary>
     [Export] public float SupportSpeed { get; set; } = 1.6f;
     [Export] public float SupportTextureScale { get; set; } = 0.4f;
-    /// <summary>Seconds the board waits once an attack is drawn, so it can be seen (a bot's too).</summary>
-    [Export] public float AttackHold { get; set; } = 0.3f;
+    /// <summary>Seconds the board waits once an attack is drawn, so it can be seen (a bot's too), before anything else happens or is asked.</summary>
+    [Export] public float AttackHold { get; set; } = 0.5f;
 
     readonly List<IDisposable> subscriptions = [];
 
@@ -98,7 +98,7 @@ public partial class BattleLines : ZoneLinesLayer, IBindable<GameSession>
         foreach(var target in attack.Targets) Target(target);
         await Aim(attack);
         await Strike(attack);
-        if(AttackHold > 0) await ToSignal(GetTree().CreateTimer(AttackHold), SceneTreeTimer.SignalName.Timeout);
+        if(AttackHold > 0) await this.Wait(AttackHold);
     }
 
     /// <summary>

@@ -63,6 +63,22 @@ public abstract class ComponentTestBase
     protected static void FaceDown(CardBase card) => TestBoard.TurnFaceDown(card);
     #endregion
 
+    #region On the screen
+    /// <summary>The corners of a control on the screen, turned or not, in order.</summary>
+    protected static Vector2[] Outline(Control control)
+    {
+        var transform = control.GetGlobalTransform();
+        return [ transform * Vector2.Zero, transform * new Vector2(control.Size.X, 0), transform * control.Size, transform * new Vector2(0, control.Size.Y) ];
+    }
+
+    /// <summary>Checks that at least <paramref name="gap"/> pixels are between the two, however they're turned.</summary>
+    protected static void Apart(Control one, Control other, float gap)
+    {
+        var around = Geometry2D.OffsetPolygon(Outline(one), gap)[0];
+        Check(Geometry2D.IntersectPolygons(around, Outline(other)).Count == 0, $"{one.GetPath()} is less than {gap} from {other.GetPath()}");
+    }
+    #endregion
+
     #region Mouse
     /// <summary>Presses and lets go at <paramref name="at"/>, held for <paramref name="heldFor"/> seconds.</summary>
     protected async Task Tap(Vector2 at, float heldFor = 0)

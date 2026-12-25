@@ -34,5 +34,19 @@ public abstract class GameInput<TProvider, TSession, TPlayArea, TBoardView>(TPro
 
     public void ShowDetails(CardDetail detail) => Player.CardDetails.Show(detail);
 
+    /// <summary>
+    /// What <paramref name="card"/> can do where it is, in the bubble pointing at it (%CardBubble); the scope's
+    /// Activatable and Commands say what that is.
+    /// </summary>
+    public void ShowBubble(CardBase card, ICardSpace zone)
+    {
+        var node = ViewOf(zone).FindCardNode(card) ?? throw new System.InvalidOperationException($"{card.Name} isn't shown in {zone}");
+        Bubble.Show(new CardDetail(card, zone, []), node);
+    }
+
+    public void HideBubble() => Bubble.Hide();
+
+    CardBubble Bubble => Views.CardBubble ?? throw new System.InvalidOperationException($"{Player.GetPath()} has no %CardBubble: add the game's {nameof(CardBubble)} scene to its HUD");
+
     public IZoneView ViewOf(ICardSpace zone) => Board.ViewOf(zone);
 }

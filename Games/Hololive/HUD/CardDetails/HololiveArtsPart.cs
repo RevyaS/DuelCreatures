@@ -31,6 +31,9 @@ public partial class HololiveArtsPart : VBoxContainer, ICardDetailPart
     /// <summary>Space between the cost and the name.</summary>
     [Export] public int CostGap { get; set { field = value; RenderSample(); } } = 12;
 
+    /// <summary>Space around what a row says, inside its button.</summary>
+    [Export] public int RowPadding { get; set { field = value; RenderSample(); } }
+
     /// <summary>Editor only: the sample art's name and effect (its cost has a cheer of every colour).</summary>
     [ExportGroup("Editor preview")]
     [Export] public string SampleName { get; set { field = value; RenderSample(); } } = "Sample Art";
@@ -87,9 +90,12 @@ public partial class HololiveArtsPart : VBoxContainer, ICardDetailPart
         damage.AddThemeColorOverride("font_color", DamageColor);
         labels.AddChild(name);
         labels.AddChild(damage);
+        var padding = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
+        foreach(var side in new[] { "left", "top", "right", "bottom" }) padding.AddThemeConstantOverride($"margin_{side}", RowPadding);
+        row.AddChild(padding);
         if(string.IsNullOrEmpty(effectText))
         {
-            row.AddChild(labels);
+            padding.AddChild(labels);
             return row;
         }
         var lines = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
@@ -97,12 +103,12 @@ public partial class HololiveArtsPart : VBoxContainer, ICardDetailPart
         effect.AddThemeFontSizeOverride("font_size", TextFontSize);
         lines.AddChild(labels);
         lines.AddChild(effect);
-        row.AddChild(lines);
+        padding.AddChild(lines);
         return row;
     }
 
-    /// <summary>A cost as icons, one per cheer: white, green, red, blue, then colourless (also the baton pass's).</summary>
-    public Control Cost(CheerCost cost)
+    /// <summary>A cost as icons, one per cheer: white, green, red, blue, then colourless.</summary>
+    private Control Cost(CheerCost cost)
     {
         var icons = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore, SizeFlagsVertical = SizeFlags.ShrinkCenter };
         IEnumerable<(int Count, Texture2D? Icon, Color Color)> parts =

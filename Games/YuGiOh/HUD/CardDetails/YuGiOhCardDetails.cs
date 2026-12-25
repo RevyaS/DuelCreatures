@@ -47,6 +47,9 @@ public partial class YuGiOhCardDetails : CardDetailsView
         return summons.Select(summon => new DetailAction(new AlternativeSummonSkill(summon), summon.Text, AlternativeSummonLabel));
     }
 
+    // An Xyz Monster's materials
+    public override IEnumerable<CardBase> AttachedTo(CardInPlay card) => card.Attached(YuGiOhAttachments.Materials).Cards;
+
     protected override void ShowValues(CardDetail detail)
     {
         var card = detail.Card;

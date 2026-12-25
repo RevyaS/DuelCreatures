@@ -314,7 +314,8 @@ Copy `Games/YuGiOh/HUD/CardDetails/` or `Games/Vanguard/HUD/CardDetailParts/`.
 - A `CardDetailsView` subclass that sets the skill text interpreter, and optionally `HasButton` (which skills get an
   activation button where the card is now).
 - A scene built from parts: `CardNamePart`, `SkillTextPart`,
-  `GrantedSkillsPart`, `ActivationListPart`, `CardCommandsPart`; scroll the skills with a `DragScrollContainer` to
+  `GrantedSkillsPart`, `ActivationListPart`, `CardCommandsPart`, `CardAttachmentsPart` (a button listing what's attached to the
+  card: the game says what in `AttachedTo`); scroll the skills with a `DragScrollContainer` to
   keep the height fixed. The card's values (grade, ATK, HP, ...) are plain `LabelValueContainer`s with unique names,
   filled by the game's details script in `ShowValues` with `SetValue` (null hides one); a value that needs no label of its own is a plain `Label`, filled with the same `SetValue`.
 - Icons in the skill texts: `SkillTags.tres` has the tags games share (ACT, AUTO, CONT, QUICK, once per turn), given by the details'
@@ -336,6 +337,8 @@ and %CardDetails. The game adds:
 - the board, as the first child, so everything else draws over it;
 - %CardSelect (`CardSelectView.tscn` or `CardSelectSheet.tscn`), %SwipeUp and %CardPrompt (`CardPromptView.tscn`) under `HUD/Prompts`;
 - its details scene under %CardDetails, and the same scene as `CardDetails` on each input view (also %FieldSelect).
+- %CardBubble, under `HUD`, when a tap on a card offers what it can do there (e.g. its attacks): a scene inheriting
+  `Games/Shared/HUD/CardBubble.tscn` with detail parts in its %Panel (Hololive's arts, Weiss Schwarz's commands);
 - how far a screen enlarges the board (zoom, margins): on that screen's %FieldFocus. For one game, turn on Editable Children on
   its instance of the screen and change it there (Hololive's %FieldSelect).
 
@@ -366,7 +369,7 @@ Then copy `Games/Vanguard/Input/` (or `Games/YuGiOh/Input/`) for the strategies:
      Only a `CardSlot` can be aimed from or swiped (`ITakesGestures`), and cards can't be dragged out of a pile (`IDragsCards`);
    - `Swipe`, `LongPress`, `Cards`/`Zones` taps, `Numbered` for picks;
    - `Button(BoardButton.…)`;
-   - `Activatable`/`Commands` for the card details;
+   - `Activatable`/`Commands` for the card details and the bubble (`input.ShowBubble` on a `CardClicked`);
    - `Hint`.
 4. **Rules for a strategy:**
    - Return a request ArC offered (`offered.OfType<T>()`, `WhereOf`, `GetSingle`), not one you built: `Expect` throws. Each question offers new
@@ -391,6 +394,10 @@ Then copy `Games/Vanguard/Input/` (or `Games/YuGiOh/Input/`) for the strategies:
 	 `HideWhenUnavailable` to share a spot), and an `InputHintLabel` (Vanguard's is on the board,
 	 under the phase).
    - **Details:** the details scene (step 6).
+
+9. **Pacing:** a question waits until the board has shown what happened, and the game goes on only once its screen is gone
+   (`InputProvider`'s Pacing exports). An animation the board waits for is timed with `SteadyTime` (`Play` for a tween, `Wait`), not
+   by the tween's or a timer's own clock: the frame an answer comes in is slow, and would skip its start.
 
 ## 8. Session scene
 

@@ -6,7 +6,7 @@ using Godot;
 
 /// <summary>
 /// Picking one (use this skill, which skill first, which option): the choices are cards in the %Row, and swiping one up
-/// onto the %PickArea picks it; let go anywhere else, it goes back. A tap shows what a card stands for. Only Cancel
+/// onto the %PickArea (everything above the prompt, from edge to edge) picks it; let go anywhere else, it goes back. A tap shows what a card stands for. Only Cancel
 /// declines: a press elsewhere never does.
 /// </summary>
 [Tool]

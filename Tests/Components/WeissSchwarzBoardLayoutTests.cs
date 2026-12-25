@@ -37,6 +37,8 @@ public sealed class WeissSchwarzBoardLayoutTests : ComponentTestBase
         board.Descendants<BoardButtonView>().Single().Visible = true;
         await LaidOut();
 
+        var nextPhase = OnScreen(board.Descendants<BoardButtonView>().Single());
+        Check(nextPhase.End.X <= Screen.End.X - 16, $"Next Phase {nextPhase} touches the screen's edge");
         string[] zones = [ "Stock", "Climax", "Level", "CenterLeft", "CenterMiddle", "CenterRight", "BackLeft", "BackRight", "Clock", "Memory", "Deck", "WaitingRoom" ];
         var parts = Areas.SelectMany(area => zones.Select(zone => board.GetNode(area).GetNode<Control>($"%{zone}")))
             .Concat([ board.GetNode<Control>("%OppHand"), board.GetNode<Control>("%PlayerHand"), board.Descendants<PhaseLabel>().Single(),

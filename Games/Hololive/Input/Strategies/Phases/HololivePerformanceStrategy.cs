@@ -10,8 +10,8 @@ using ArC.CardGames.Rules;
 using ArC.CardGames.Setup;
 
 /// <summary>
-/// The performance step by touch, for the turn player: tap the center or the collab for its details and press an art
-/// there (each performance is one art, so the art is what declares the attack). Only the arts an offered performance
+/// The performance step by touch, for the turn player: tap the center or the collab and press an art in the bubble pointing
+/// at it, or in its details (each performance is one art, so the art is what declares the attack). Only the arts an offered performance
 /// uses can be pressed. An art that can reach one member is performed on it; one that can reach several asks which on
 /// the field selection screen (cancelling comes back here). Next Phase ends it.
 /// </summary>
@@ -19,7 +19,7 @@ public sealed class HololivePerformanceStrategy(HololiveInput input, ActionChoic
 {
     public static class Text
     {
-        public static string Perform = "Performance: tap your center or collab and press an art to perform it";
+        public static string Perform = "Performance: tap your center or collab and pick an art";
         public static string TargetWhich = "Pick the member to perform on";
     }
 
@@ -34,18 +34,22 @@ public sealed class HololivePerformanceStrategy(HololiveInput input, ActionChoic
 
     private async Task<Request?> Next()
     {
+        var performers = offered.OfType<AttackRequest<HololiveArt>>()
+            .Select(performance => input.PlayArea.FieldSpaceOf<PerformerPosition>(performance.Attacker))
+            .OfType<PerformerPosition>()
+            .Distinct(ReferenceEqualityComparer.Instance).Cast<ICardSpace>().ToList();
         IGesture gesture;
         using(var scope = input.Board.Scope()
             .Activatable((card, _, skill) => skill is HololiveArt art && Performances(card, art).Any())
             .Button(BoardButton.NextPhase)
             .Hint(Text.Perform)
             // The members that can still perform float; one that performed is set down
-            .Lift(offered.OfType<AttackRequest<HololiveArt>>()
-                .Select(performance => input.PlayArea.FieldSpaceOf<PerformerPosition>(performance.Attacker))
-                .OfType<PerformerPosition>()
-                .Distinct(ReferenceEqualityComparer.Instance).Cast<ICardSpace>()))
+            .Lift(performers))
         {
-            gesture = await scope.Next();
+            foreach(var performer in performers) scope.Cards(performer);
+            // A tap opens the bubble, or moves it to the other performer
+            while((gesture = await scope.Next()) is CardClicked tapped) input.ShowBubble(tapped.Card, tapped.Zone);
+            input.HideBubble();
         }
 
         switch(gesture)

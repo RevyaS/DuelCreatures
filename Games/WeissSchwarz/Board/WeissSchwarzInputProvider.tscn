@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://Games/Shared/Input/AimChoicesOverlay.tscn" id="22_choices"]
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/CardArrangeView.tscn" id="23_arrange"]
 [ext_resource type="Resource" path="res://Games/WeissSchwarz/HUD/Prompts/WeissSchwarzCardTags.tres" id="24_tags"]
+[ext_resource type="PackedScene" path="res://Games/WeissSchwarz/HUD/WeissSchwarzAttackBubble.tscn" id="25_bubble"]
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/CardPromptView.tscn" id="39_prompt"]
 [ext_resource type="PackedScene" path="res://Games/WeissSchwarz/HUD/Status/WeissSchwarzStatusBar.tscn" id="93_status"]
 
@@ -93,6 +94,11 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 1
 CardDetails = ExtResource("9_ilble")
+
+[node name="CardBubble" parent="HUD" index="1" instance=ExtResource("25_bubble")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
 
 [node name="CardDetails" parent="." index="6"]
 visible = true

@@ -17,8 +17,8 @@ public partial class CardPromptView : InputView
     PromptButtons buttons = null!;
 
     /// <summary>
-    /// The top (%SwipeArea) is see-through and lets presses reach the board, so the board shows above the prompt;
-    /// off, it's the layout's dark panel.
+    /// The top (%SwipeArea) is see-through and lets presses reach the board, so the board shows above the prompt, whose
+    /// question keeps the dark panel of its own; off, the top is the layout's dark panel.
     /// </summary>
     [Export] public bool SeeThroughTop { get; set; }
 

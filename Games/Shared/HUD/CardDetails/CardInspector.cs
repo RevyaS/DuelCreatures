@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using System.Linq;
+using ArC.CardGames;
 using ArC.CardGames.Components;
 using Godot;
 
@@ -7,7 +9,7 @@ using Godot;
 /// lists its cards on the <paramref name="list"/>. A tap that answers what <paramref name="input"/> asks isn't also a look.
 /// While details show, a press on another card shows that one's instead, and does nothing else on the board.
 /// </summary>
-public sealed class CardInspector(CardList list, CardDetailsOverlay details, InputBoard input)
+public sealed class CardInspector(CardList list, CardDetailsOverlay details, InputBoard input) : ICardLister
 {
     // The zone whose cards the list is showing
     ICardSpace? listedZone;
@@ -24,12 +26,30 @@ public sealed class CardInspector(CardList list, CardDetailsOverlay details, Inp
         list.CardPressed += OnListedCardPressed;
     }
 
+    /// <summary>
+    /// A press outside <paramref name="bubble"/> on the card it's open for shows that one's details; on another card,
+    /// does what a tap on it does.
+    /// </summary>
+    public void Follow(CardBubble bubble) => bubble.PressedOutside += (point, open) =>
+    {
+        if(driver?.SeenAt(point) is not var (view, card) || card is null) return;
+        if(card.IsSame(open.Card)) details.Show(open);
+        else if(!Inspect(view, card) && view.Space is { } zone) input.Gestures.Publish(new CardClicked(card, zone));
+    };
+
     /// <summary>Lists <paramref name="zone"/>'s cards, titled <paramref name="title"/>; nothing when it's empty.</summary>
     public void List(string title, ICardSpace zone)
     {
         var cards = ZoneSnapshot.Of(zone).Cards.Select(card => card.Card).ToList();
         if(cards.Count == 0) return;
         listedZone = zone;
+        list.Show(title, cards);
+    }
+
+    /// <summary>Lists <paramref name="cards"/>, which are in no zone of their own (e.g. attached to a card).</summary>
+    public void List(string title, IReadOnlyList<CardBase> cards)
+    {
+        listedZone = null;
         list.Show(title, cards);
     }
 

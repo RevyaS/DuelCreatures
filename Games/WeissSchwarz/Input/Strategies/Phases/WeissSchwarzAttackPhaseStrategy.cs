@@ -7,19 +7,26 @@ using ArC.CardGames.Actions;
 using ArC.CardGames.WeissSchwarz;
 
 /// <summary>
-/// The attack phase by touch, for the turn player: drag from a center character that can attack onto the position
-/// across from it. With a character there, the position splits into Side (above) and Front (below); empty, the whole
+/// The attack phase by touch, for the turn player: tap a center character that can attack and pick its attack in the
+/// bubble pointing at it (Direct, Side, Front), or drag from it onto the position across from it. With a character there, the position splits into Side (above) and Front (below); empty, the whole
 /// position is Direct. Only the attacks ArC offers show. Let go anywhere else, nothing happens. Next Phase ends it.
 /// </summary>
 public sealed class WeissSchwarzAttackPhaseStrategy(WeissSchwarzInput input, ActionChoice offered)
 {
     public static class Text
     {
-        public static string Attack = "Attack Phase: drag a center character onto the one across from it";
+        public static string Attack = "Attack Phase: tap a center character and pick its attack, or drag it onto the one across from it";
         public static readonly DropChoice Front = new("Front");
         public static readonly DropChoice Side = new("Side");
         public static readonly DropChoice Direct = new("Direct");
+        public static readonly CardCommand FrontAttack = new("Front attack");
+        public static readonly CardCommand SideAttack = new("Side attack");
+        public static readonly CardCommand DirectAttack = new("Direct attack");
     }
+
+    // The bubble's buttons, in order, and the attack each declares (the same as letting a drag go on that choice)
+    static readonly (CardCommand Command, DropChoice Choice)[] commands =
+        [ (Text.DirectAttack, Text.Direct), (Text.SideAttack, Text.Side), (Text.FrontAttack, Text.Front) ];
 
     public async Task<Request> Answer()
     {
@@ -29,10 +36,19 @@ public sealed class WeissSchwarzAttackPhaseStrategy(WeissSchwarzInput input, Act
             .ToList();
         // The characters that can still attack float; one that attacked is set down
         scope.Lift(attackers);
-        foreach(var attacker in attackers) scope.Aim(attacker, target => ChoicesOn(attacker, target));
+        foreach(var attacker in attackers) scope.Aim(attacker, target => ChoicesOn(attacker, target)).Cards(attacker);
+        scope.Commands((_, from) => attackers.FirstOrDefault(attacker => attacker.IsSame(from)) is { } attacker
+            ? commands.Where(entry => Attack(attacker, entry.Choice) is not null).Select(entry => entry.Command)
+            : []);
 
-        return await scope.Next() switch
+        IGesture gesture;
+        // A tap opens the bubble, or moves it to another attacker
+        while((gesture = await scope.Next()) is CardClicked tapped) input.ShowBubble(tapped.Card, tapped.Zone);
+        input.HideBubble();
+        return gesture switch
         {
+            CommandPressed { From: CenterStage attacker, Command: var command } => Attack(attacker, commands.Single(entry => ReferenceEquals(entry.Command, command)).Choice)
+                ?? throw new System.InvalidOperationException($"{attacker.InPlay} has no offered {command}. Offered: {offered}"),
             Aimed { From: CenterStage attacker, Choice: { } choice } => Attack(attacker, choice)
                 ?? throw new System.InvalidOperationException($"{attacker.InPlay} has no offered {choice} attack. Offered: {offered}"),
             ButtonPressed => offered.GetSingle<EndPhaseRequest>(),

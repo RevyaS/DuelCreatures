@@ -26,7 +26,7 @@ using Godot;
 /// The scene has %CardListComponent, %CardDetails (a CardDetailsOverlay), %CardFlights, %TurnOrderIntro, the input views
 /// (<see cref="InputViews"/>) and the game's board view anywhere under it.
 /// </summary>
-public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : Control, IPlayerInput, IProvide<IActivationGate>, IProvide<PresentationContext>
+public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : Control, IPlayerInput, IProvide<IActivationGate>, IProvide<ICardLister>, IProvide<PresentationContext>
     where TSession : GameSession
     where TPlayArea : PlayAreaBase
     where TBoardView : BoardView<TSession, TPlayArea>
@@ -35,6 +35,12 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
     [Export] public string ActivateSkillText { get; set; } = "Select Skill to Activate";
     [Export] public string YesText { get; set; } = "Yes";
     [Export] public string NoText { get; set; } = "No";
+
+    [ExportGroup("Pacing")]
+    /// <summary>Seconds what just happened stays in view before a question about it opens its screen.</summary>
+    [Export(PropertyHint.Range, "0, 2, 0.05, or_greater")] public float BeforePromptTime { get; set; } = 0.25f;
+    /// <summary>Seconds the board shows again after a screen closes, before what the answer leads to plays.</summary>
+    [Export(PropertyHint.Range, "0, 2, 0.05, or_greater")] public float AfterPromptTime { get; set; } = 0.15f;
 
     #region Ready
     public TBoardView Board { get; private set; } = null!;
@@ -61,6 +67,8 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
     /// <summary>What the card details may activate: nothing, unless the current scope puts its gate in (InputScope.Activatable).</summary>
     public ActivationGateSlot Activations { get; } = new();
     IActivationGate IProvide<IActivationGate>.Value() => Activations;
+    // The details' attached cards, on the card list
+    ICardLister IProvide<ICardLister>.Value() => Inspector;
 
     public override void _Ready()
     {
@@ -93,6 +101,7 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
         // A skill activated from the details: they close, the skill goes on on the board
         InputBoard.Gestures.Subscribe<SkillActivated>(_ => CardDetails.Hide());
         Inspector = new(CardListComponent, CardDetails, InputBoard);
+        if(Views.CardBubble is { } bubble) Inspector.Follow(bubble);
 
         // The board and the layout around it; the HUD and the prompts, beside it, set their own
         BoardMouse.LetThrough(this.GetChildren().First(child => child == Board || child.IsAncestorOf(Board)));
@@ -219,19 +228,41 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
     #region Asked
     /// <summary>
     /// How every question is answered: once the board has shown what happened, the player answers with the skill
-    /// asking (<paramref name="by"/>, either player's) pinned, the answer is checked, and the details read meanwhile close (they'd cover what the answer starts).
+    /// asking (<paramref name="by"/>, either player's) pinned, the answer is checked, and the details read meanwhile close
+    /// (they'd cover what the answer starts). The game only goes on once the screen is gone and the board is back in place.
+    /// <paramref name="interrupts"/>: asked in the middle of something, which is left in view a moment first.
     /// </summary>
-    private async Task<T> Ask<T>(QuestionSource? by, Func<Task<T>> answer, Func<T, T> check)
+    private async Task<T> Ask<T>(QuestionSource? by, Func<Task<T>> answer, Func<T, T> check, bool interrupts = true)
     {
         if(shown is null) throw new InvalidOperationException($"{Name} was asked something before the game was shown ({nameof(Show)})");
+        if(interrupts && !Presenter.IsIdle)
+        {
+            await Presenter.WhenIdle();
+            await this.Wait(BeforePromptTime);
+        }
         await Presenter.WhenIdle();
-        var answered = check(await ResolvingSkills.Asking(by, answer));
+
+        var opened = false;
+        void OnScreen() => opened |= InputView.Current is not null;
+        InputView.CurrentChanged += OnScreen;
+        T answered;
+        try
+        {
+            answered = check(await ResolvingSkills.Asking(by, answer));
+        }
+        finally
+        {
+            InputView.CurrentChanged -= OnScreen;
+        }
         CardDetails.Hide();
+        // Until the screen is gone and the board, which it may have enlarged, laid out again: cards fly from where they are
+        for(int i = 0; i < 2; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        if(opened) await this.Wait(AfterPromptTime);
         return answered;
     }
 
     public Task<Request> ChooseAction(ActionChoice choice)
-        => Ask(null, () => Act(choice, choice.Where), choice.Expect);
+        => Ask(null, () => Act(choice, choice.Where), choice.Expect, interrupts: choice.Where is OpenWindow);
 
     public Task<IReadOnlyList<T>> Choose<T>(Choosing<T> question) => Ask(question.AskedBy, () => router.Answer(question), question.Expect);
 

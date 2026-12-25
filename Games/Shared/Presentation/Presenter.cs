@@ -80,6 +80,9 @@ public class Presenter
         });
     }
 
+    /// <summary>Nothing is playing or waiting to.</summary>
+    public bool IsIdle => !running;
+
     public Task WhenIdle()
     {
         if(!running) return Task.CompletedTask;

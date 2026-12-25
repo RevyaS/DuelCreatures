@@ -142,7 +142,13 @@ theme_override_constants/separation = 12
 custom_minimum_size = Vector2(0, 80)
 layout_mode = 2
 theme_override_font_sizes/font_size = 36
-text = "Xyz Summon"
+text = "Side attack"
+
+[node name="Command2" type="Button" parent="Outside/Actions/Commands"]
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "Front attack"
 
 [node name="Activate" type="Button" parent="Outside/Actions"]
 unique_name_in_owner = true

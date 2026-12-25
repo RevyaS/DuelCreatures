@@ -40,6 +40,8 @@ public sealed class HololiveBoardLayoutTests : ComponentTestBase
         foreach(var name in new[] { "%PlayerStatus", "%OpponentStatus" }) FillWithTheMost(input.GetNode(name));
         await LaidOut();
 
+        var nextPhase = OnScreen(board.Descendants<BoardButtonView>().Single());
+        Check(nextPhase.End.X <= Screen.End.X - 16, $"Next Phase {nextPhase} touches the screen's edge");
         var row = new[] { board.GetNode<Control>("%OppHand"), board.GetNode<Control>("%Player2Area"), board.GetNode<Control>("%Player1Area"), board.GetNode<Control>("%PlayerHand"),
             input.GetNode("%PlayerStatus").GetNode<Control>("%Parts"), input.GetNode("%OpponentStatus").GetNode<Control>("%Parts"),
             board.Descendants<PhaseLabel>().Single(), board.Descendants<TurnNumberLabel>().Single(), board.Descendants<BoardButtonView>().Single() };
@@ -66,6 +68,8 @@ public sealed class HololiveBoardLayoutTests : ComponentTestBase
         foreach(var zone in new[] { "%Collab", "%Center", "%Oshi", "%Back" })
             Check(!holoPower.Intersects(OnScreen(area.GetNode<Control>(zone))), $"the holo power {holoPower} covers {zone} {OnScreen(area.GetNode<Control>(zone))}");
         Check(Seen("%Deck").Position.Y >= Seen("%HoloPower").End.Y, $"the deck {Seen("%Deck")} reaches the holo power {Seen("%HoloPower")}");
+        Apart(area.GetNode<Control>("%Deck"), area.GetNode<Control>("%Archive"), 6);
+        Apart(area.GetNode<Control>("%Life"), area.GetNode<Control>("%CheerDeck"), 6);
     }
 
     // What shows on the screen of a tilted control, as a box

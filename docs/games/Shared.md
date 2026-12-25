@@ -10,8 +10,10 @@ What the player can do and what they see, in every game. A game's own file adds 
   at the bottom, the others at the corners, where some stick out.
 - **Aiming:** the line and marker show only over a valid target; letting go elsewhere does nothing. Every attack (bots'
   too) stays drawn until the battle ends. Units that can still attack are lifted off the board.
-- **Picking one** skill, trigger, option or chain response: the **swipe-up picker**. Swipe the card up; only **Cancel**
-  declines.
+- **Picking one** skill, trigger, option or chain response: the **swipe-up picker**. Swipe the card up and let go anywhere above
+  the prompt, from edge to edge; only **Cancel** declines.
+- **In order:** what happened is shown before anything is asked about it (an attack is drawn at its target before the guard or
+  response prompt opens), and what an answer leads to plays only once the prompt is gone and the board is back in place.
 - **Picking cards:** on the field, the **field selection screen** (that part of the board enlarged); anywhere else, the
   **card selection screen**, each card tagged with where it is. Tap to pick (numbered), tap again to drop, **OK** once
   the picks fit (how many, and together: e.g. materials that make the summon), **Cancel** when optional. On the field,
@@ -27,7 +29,8 @@ What the player can do and what they see, in every game. A game's own file adds 
 - The player's own skill stays pinned while it's used, and the opponent's while it asks the player something. Prompts collapse with a swipe down (to see the board) and return
   with a swipe up or a tap.
 - The board says which turn of the game it is, counting both players' turns, from the first turn on.
-- Only what ArC allows is offered. Next Phase / Confirm show only while offered; the hint says what is asked.
+- Only what ArC allows is offered. Next Phase / Confirm show only while offered; the hint says what is asked. The buttons keep off the
+  screen's edges.
 - **Deck builder** (Edit Decks, for the game of the open tab): the deck on top, the cards to pick from under it; both scroll
   sideways and glide. Swipe a card up to add a copy, down to remove one; hold it to add all that fit; tap it for its details,
   where swiping sideways shows the next card. A game with several decks (YuGiOh's Extra Deck, Hololive's cheer deck) has a tab for

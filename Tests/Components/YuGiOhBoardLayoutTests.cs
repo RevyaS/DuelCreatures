@@ -130,4 +130,49 @@ public sealed class YuGiOhBoardLayoutTests : ComponentTestBase
             }
         }
     }
+
+    [TestCase(Timeout = 60000)]
+    public async Task TheTiltedPilesStandApart_AndThePhaseButtonsOffTheEdges()
+    {
+        var board = await Board();
+        foreach(var area in new[] { "%Player1Area", "%Player2Area" })
+        {
+            var piles = new[] { "%BanishZone", "%Graveyard", "%Deck" }.Select(name => board.GetNode(area).GetNode<Control>(name)).ToList();
+            Apart(piles[0], piles[1], 6);
+            Apart(piles[1], piles[2], 6);
+        }
+        foreach(var button in board.Descendants<BoardButtonView>())
+            Check(Screen.Grow(-16).Encloses(new Rect2(new(OnScreen(button).Position.X, 100), OnScreen(button).Size)), $"{button.Name} {OnScreen(button)} touches the screen's edge");
+    }
+
+    [TestCase(Timeout = 60000)]
+    public async Task EverythingAboveAChainsPromptTakesTheCard()
+    {
+        Stage.Size = Screen.Size;
+        var picker = GD.Load<PackedScene>("res://Games/YuGiOh/HUD/Prompts/YuGiOhSwipeUpPicker.tscn").Instantiate<YuGiOhSwipeUpPicker>();
+        Stage.AddChild(picker);
+        picker.Show();
+        await LaidOut();
+        var area = OnScreen(picker.GetNode<Control>("%PickArea"));
+        var prompt = OnScreen(picker.GetNode<Control>("%Prompt").GetParent<Control>());
+        Same(Vector2.Zero, area.Position, "where the drop area starts");
+        Near(Screen.Size.X, area.Size.X, "the drop area's width");
+        Near(prompt.Position.Y, area.End.Y, "where the drop area ends");
+        Near(Screen.Size.X, prompt.Size.X, "the prompt's width");
+    }
+
+    // However many of them show at once
+    [TestCase(Timeout = 60000)]
+    public async Task TheDetailsButtonsAreUnderThem_OffTheSkills()
+    {
+        var details = await Put<YuGiOhCardDetails>("res://Games/YuGiOh/HUD/CardDetails/YuGiOhCardDetails.tscn", 900, _ => {});
+        var actions = details.GetNode<Control>("Outside/Actions");
+        foreach(var action in actions.GetChildren().OfType<Control>())
+        {
+            action.Show();
+            await LaidOut();
+            Check(actions.GetGlobalRect().Position.Y >= details.GetGlobalRect().End.Y,
+                $"with {action.Name}, the buttons {actions.GetGlobalRect()} cover the details {details.GetGlobalRect()}");
+        }
+    }
 }
