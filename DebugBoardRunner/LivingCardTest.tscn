@@ -1,0 +1,137 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://DebugBoardRunner/LivingCardTest.cs" id="script"]
+[ext_resource type="Shader" path="res://Games/Shared/Vfx/LivingCard.gdshader" id="shader"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Unused/ToResearch/il1311001101m.png" id="art"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Unused/ToResearch/il1311001101x0.png" id="mask"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Unused/ToResearch/il1311001101x1.png" id="flow"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Unused/ToResearch/il1311001101x2.png" id="shine"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Unused/ToResearch/il1311001101x3.png" id="glow"]
+
+[node name="LivingCardTest" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("script")
+Art = ExtResource("art")
+Mask = ExtResource("mask")
+Flow = ExtResource("flow")
+ShinePattern = ExtResource("shine")
+GlowPattern = ExtResource("glow")
+Shader = ExtResource("shader")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.12, 0.14, 0.18, 1)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Grid" type="GridContainer" parent="Center"]
+layout_mode = 2
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 24
+columns = 2
+
+[node name="OriginalPanel" type="VBoxContainer" parent="Center/Grid"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Center/Grid/OriginalPanel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "Original"
+
+[node name="Original" type="TextureRect" parent="Center/Grid/OriginalPanel"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(520, 520)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="MaskOnlyPanel" type="VBoxContainer" parent="Center/Grid"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Center/Grid/MaskOnlyPanel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "Mask"
+
+[node name="MaskOnly" type="TextureRect" parent="Center/Grid/MaskOnlyPanel"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(520, 520)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SwayOnlyPanel" type="VBoxContainer" parent="Center/Grid"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Center/Grid/SwayOnlyPanel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "Red: sway"
+
+[node name="SwayOnly" type="TextureRect" parent="Center/Grid/SwayOnlyPanel"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(520, 520)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ShineOnlyPanel" type="VBoxContainer" parent="Center/Grid"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Center/Grid/ShineOnlyPanel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "Green: shine"
+
+[node name="ShineOnly" type="TextureRect" parent="Center/Grid/ShineOnlyPanel"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(520, 520)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="GlowOnlyPanel" type="VBoxContainer" parent="Center/Grid"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Center/Grid/GlowOnlyPanel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "Blue: glow"
+
+[node name="GlowOnly" type="TextureRect" parent="Center/Grid/GlowOnlyPanel"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(520, 520)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TogetherPanel" type="VBoxContainer" parent="Center/Grid"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Center/Grid/TogetherPanel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "All together"
+
+[node name="Together" type="TextureRect" parent="Center/Grid/TogetherPanel"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(520, 520)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5

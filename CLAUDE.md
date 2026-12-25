@@ -34,7 +34,8 @@ dotnet test ../ArC/ArC.CardGames.Tests -nologo
 - No Godot executable here: the user runs scenes in the editor. Say what you built and didn't run, and which scene to
   look at. Debug scenes (F6): `DebugBoardRunner/*BotSession.tscn` (bot vs bot on the real board), `VanguardDebugBoard.tscn`
   (one situation, set up with `BoardEditor`: use it instead of playing a game up to it), `ZoneCheck.tscn`,
-  `AnimationSandbox.tscn` (every animation, without a game), `DeckBuilderDebug.tscn` (the deck builder, any game).
+  `AnimationSandbox.tscn` (every animation, without a game), `DeckBuilderDebug.tscn` (the deck builder, any game),
+  `LivingCardTest.tscn` (moving card art; `docs/Living card guide.txt`).
   Real games: F5, pick a deck and an opponent, Play.
 - Component tests (`Tests/`, gdUnit4) need Godot too, so the user runs them; here, only build and `--list-tests`. How:
   "Component tests" in `docs/New-Game-Board-Guide.md`.

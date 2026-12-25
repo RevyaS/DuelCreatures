@@ -1,0 +1,111 @@
+LIVING CARD GUIDE
+How to make a still card art move, using Krita.
+
+
+THE IDEA
+--------
+The art is one still picture. A shader makes it move, and a second picture (the mask) tells the shader where.
+
+For each card you make 2 pictures:
+  Art    the card's picture, square, 512x512
+  Mask   which parts move, 256x256 or 512x512
+
+The other 3 pictures (Flow, Shine Pattern, Glow Pattern) are moving patterns. Every card can use the same ones.
+
+The mask's colours:
+  Red    SWAY    hair, capes, feathers, cloth
+  Green  SHINE   swords, armour, gems, eyes
+  Blue   GLOW    aura, fire, lightning, sparks
+  Black  nothing moves
+
+Brighter means stronger. The colours may overlap.
+
+
+1. THE ART
+----------
+Draw it as usual. Don't paint the shine and glow at full white: the shader adds light on top, and it can't show on
+something that is already white.
+
+
+2. SET UP THE MASK IN KRITA
+---------------------------
+Open the art, then make these layers, top to bottom:
+
+  Group "Glow"     blending mode: Addition
+      Fill layer   colour #0000FF, blending mode: Multiply
+      Paint layer  filled with black
+  Group "Shine"    blending mode: Addition
+      Fill layer   colour #00FF00, blending mode: Multiply
+      Paint layer  filled with black
+  Group "Sway"     blending mode: Addition
+      Fill layer   colour #FF0000, blending mode: Multiply
+      Paint layer  filled with black
+  Black layer      blending mode: Normal
+  The art
+
+You only paint black, grey and white on the 3 paint layers. The fill layers turn it into red, green and blue.
+To see the art while painting, lower the black layer's opacity.
+
+
+3. PAINT THE MASK
+-----------------
+Sway:
+  - Use a soft brush. Black at the root, slowly to white at the tip, so it looks attached.
+  - Keep faces and hands black, or they get bent.
+
+Shine:
+  - Shortcut: copy the art into the Shine group in place of its paint layer (under the fill layer), desaturate it,
+    then use Levels (Ctrl+L) until only the bright parts are left.
+  - Paint black over what shouldn't shine.
+
+Glow:
+  - Long streaks that follow the movement in the drawing look best.
+
+Leave most of the mask black. If everything moves, nothing stands out.
+
+
+4. EXPORT
+---------
+  1. Set the black layer's opacity back to 100%.
+  2. Save the .kra, so you can change it later.
+  3. Export the mask as a PNG, without the alpha channel.
+  4. Hide the black layer and the 3 groups, and export the art as another PNG.
+
+The mask should look like red, green and blue shapes on black.
+
+
+5. TEST IT
+----------
+  1. Put both PNGs in the project, in any folder in Assets.
+  2. Open DebugBoardRunner/LivingCardTest.tscn.
+  3. Click the top node (LivingCardTest). In the inspector, drag your pictures to Art and Mask.
+  4. Press F6.
+
+It shows the original, the mask, each effect alone, and all of them together. After exporting again from Krita, go
+back to Godot, let it import, and press F6 again.
+
+
+6. FIX IT
+---------
+The strengths are in the inspector too, under Strength.
+
+  The art looks melted          less red in the mask, or a lower Sway
+  Something slides off its root make the root blacker in red
+  Too white                     less green, or a lower Shine
+  The glow's colour is wrong    change Glow Color
+  Too fast or too slow          change Loop Seconds
+  Nothing moves                 the mask is too dark, or Art and Mask are swapped
+
+
+7. YOUR OWN PATTERNS (OPTIONAL)
+-------------------------------
+They must be seamless, because they scroll. In Krita press W (wrap around mode) and paint across the edges.
+
+  Flow            two different soft clouds, one in red and one in green, about half bright on average
+  Shine Pattern   white lines like a web on black, a little blurred
+  Glow Pattern    white and grey blotches on black
+
+
+FIRST TRY
+---------
+Make only the Shine of one sword or one piece of armour. It's the quickest, and you see the result right away.
