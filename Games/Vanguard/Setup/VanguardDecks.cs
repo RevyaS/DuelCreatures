@@ -4,6 +4,7 @@ using System.Linq;
 using ArC.CardGames.Components;
 using ArC.CardGames.Setup;
 using ArC.CardGames.Vanguard;
+using ArC.Common.Attributes;
 using DuelCreatures.Data;
 
 /// <summary>Vanguard's decks: cards of one clan the player owns, with the stats of the card pool, and a grade 0 starter.</summary>
@@ -29,6 +30,13 @@ public sealed class VanguardDecks(Func<CardCatalog> pool, Func<IReadOnlyDictiona
     public override string LeadName => "starter";
     public override string LeadRule => $"Only a grade {StarterGrade} can be the starter";
     public override bool CanLead(CardBase card) => card is VanguardCard { Grade: StarterGrade };
+
+    public override IReadOnlyList<DeckFilter> Filters { get; } =
+    [
+        new("Trigger", card => ((VanguardCard)card).Trigger is not VanguardTrigger.NONE and var trigger ? [ new(trigger.GetEnumName(), (int)trigger) ] : []),
+        new("Power", card => [ new(((VanguardCard)card).Power.ToString(), ((VanguardCard)card).Power) ]),
+        new("Shield", card => [ new(((VanguardCard)card).Guard.ToString(), ((VanguardCard)card).Guard) ]),
+    ];
 
     public override DeckSection SectionOf(CardBase card) => VanguardDeckFormat.MainDeck;
 

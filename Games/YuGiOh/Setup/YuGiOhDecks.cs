@@ -21,6 +21,35 @@ public sealed class YuGiOhDecks() : FactoryDeckGame<YuGiOhCard, YuGiOhDeckBuilde
         new("Link", card => card is YuGiOhLinkMonsterCard),
     ];
 
+    public override IReadOnlyList<DeckFilter> Filters { get; } =
+    [
+        // One group: no card has two of them, so picking Lv4 and Rank 4 shows both
+        new("Level / Rank / Link", card => card switch
+        {
+            YuGiOhNormalMonsterCard monster => [ new($"Lv{monster.Level}", monster.Level) ],
+            YuGiOhFusionMonsterCard fusion => [ new($"Lv{fusion.Level}", fusion.Level) ],
+            YuGiOhXYZMonsterCard xyz => [ new($"Rank {xyz.Rank}", 100 + xyz.Rank) ],
+            YuGiOhLinkMonsterCard link => [ new($"Link {link.LinkRating}", 200 + link.LinkRating) ],
+            _ => [],
+        }),
+        new("Type", card => TypesOf(card).Where(type => type.IsRace()).Select(Value)),
+        new("Attribute", card => card is YuGiOhMonsterCard monster ? [ Value(monster.Attribute) ] : []),
+        // Fusion, Xyz and Link are categories
+        new("Ability", card => TypesOf(card).Where(type => !type.IsRace() && type is not (MonsterType.FUSION or MonsterType.XYZ or MonsterType.LINK)).Select(Value)),
+        new("Spell / Trap", card => card switch
+        {
+            YuGiOhSpellCard spell => [ new($"{CardDetailsView.Words(spell.Property)} Spell", (int)spell.Property) ],
+            // "Counter Trap" says Trap already
+            YuGiOhTrapCard { Property: TrapProperty.COUNTER_TRAP } => [ new("Counter Trap", 102) ],
+            YuGiOhTrapCard trap => [ new($"{CardDetailsView.Words(trap.Property)} Trap", 100 + (int)trap.Property) ],
+            _ => [],
+        }),
+        new("Archetype", card => ((YuGiOhCard)card).Archetypes.Select(Value)),
+    ];
+
+    private static MonsterType[] TypesOf(CardBase card) => card is YuGiOhMonsterCard monster ? monster.Types : [];
+    private static FilterValue Value<TEnum>(TEnum value) where TEnum : struct, Enum => new(CardDetailsView.Words(value));
+
     public override DeckSection SectionOf(CardBase card)
         => YuGiOhDeckBuilder.IsExtraDeckCard((YuGiOhCard)card) ? YuGiOhDeckFormat.ExtraDeck : YuGiOhDeckFormat.MainDeck;
 

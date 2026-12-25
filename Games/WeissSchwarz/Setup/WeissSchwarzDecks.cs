@@ -17,6 +17,14 @@ public sealed class WeissSchwarzDecks() : FactoryDeckGame<WeissSchwarzCard, Weis
         new("Events", card => card is WeissSchwarzEventCard),
     ];
 
+    public override IReadOnlyList<DeckFilter> Filters { get; } =
+    [
+        new("Trait", card => card is WeissSchwarzCharacterCard character ? character.Traits.Select(trait => new FilterValue(trait.Name)) : []),
+        new("Color", card => [ new(CardDetailsView.Words(((WeissSchwarzCard)card).Color)) ]),
+        new("Cost", card => card is IHasStockCost cost ? [ new($"Cost {cost.Cost}", cost.Cost) ] : []),
+        new("Trigger", card => ((WeissSchwarzCard)card).Trigger is not WeissSchwarzTrigger.NONE and var trigger ? [ new(CardDetailsView.Words(trigger)) ] : []),
+    ];
+
     public override DeckSection SectionOf(CardBase card) => WeissSchwarzDeckFormat.MainDeck;
 
     public override int RankOf(CardBase card) => card is IHasStockCost cost ? cost.Cost : 0;

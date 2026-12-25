@@ -419,7 +419,7 @@ which game's decks it lists, a random opponent, and how to play (`YuGiOhTab` is 
 `MainScreen.tscn`; the node's name is the tab's title.
 
 **Its decks** (`<Game>Decks`, in the game's `Setup/`): a `FactoryDeckGame` that says ArC's `DeckFormat`, the kinds of cards
-(`Categories`), which section a card goes in, the trial decks, and how a saved deck becomes ArC's. Add it to `PlayerDecks`, and
+(`Categories`), what else they can be filtered by (`Filters`), which section a card goes in, the trial decks, and how a saved deck becomes ArC's. Add it to `PlayerDecks`, and
 the game's details scene to its style (`CardDetailsScene`): the deck builder then works for it. Look at it with
 `DebugBoardRunner/DeckBuilderDebug.tscn`, without a profile.
 

@@ -75,6 +75,6 @@ public partial class CardDetailsView : Control, IProvide<ISkillTextInterpreter>,
     }
 
     /// <summary>An enum value in words: QUICK_PLAY -> "Quick Play".</summary>
-    protected static string Words(Enum value) => string.Join(' ', value.ToString().Split('_', StringSplitOptions.RemoveEmptyEntries)
+    public static string Words(Enum value) => string.Join(' ', value.ToString().Split('_', StringSplitOptions.RemoveEmptyEntries)
         .Select(word => char.ToUpperInvariant(word[0]) + word[1..].ToLowerInvariant()));
 }

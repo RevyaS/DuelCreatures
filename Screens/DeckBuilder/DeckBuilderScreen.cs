@@ -2,13 +2,16 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using ArC.CardGames;
+using ArC.CardGames.Setup;
 using Godot;
 using static SceneHelper;
 
 /// <summary>
 /// Edits one deck of the current profile, of any game (<see cref="DeckGame"/>). The deck is on top, the cards to pick from
 /// under it, both scrolled sideways: swipe a card up to put a copy in, down to take one out, hold it to put in all that fit,
-/// tap it for its details. The chips count the deck's kinds of cards and show only that kind.
+/// tap it for its details. A game with several decks (YuGiOh's Extra Deck, Hololive's cheers) shows one at a time, switched
+/// with the tabs over them. The chips count the deck's kinds of cards and show only that kind;
+/// the filter sheet narrows them down further (level, type, traits).
 /// </summary>
 public partial class DeckBuilderScreen : Control
 {
@@ -27,6 +30,8 @@ public partial class DeckBuilderScreen : Control
     [Export] public string CopiesText { get; set; } = "x{0}";
     /// <summary>On a card to pick from: {0} copies are in the deck, {1} may be.</summary>
     [Export] public string InDeckText { get; set; } = "{0}/{1}";
+    [Export] public int SectionFontSize { get; set; } = 34;
+    [Export] public float SectionTabHeight { get; set; } = 80;
     /// <summary>A section's size: {0} its name, {1} its cards, {2} how many it needs.</summary>
     [Export] public string SectionText { get; set; } = "{0} {1}/{2}";
     [Export] public string AllText { get; set; } = "All";
@@ -40,6 +45,11 @@ public partial class DeckBuilderScreen : Control
     [Export] public string MakeLeadText { get; set; } = "Make it the {0}";
     [Export] public string DetailCountsText { get; set; } = "In deck: {0}";
     [Export] public string DetailOwnedText { get; set; } = "In deck: {0}    Owned: {1}";
+    [Export] public string FilterText { get; set; } = "Filter";
+    /// <summary>While filtering by {0} values.</summary>
+    [Export] public string FilteringText { get; set; } = "Filter ({0})";
+    [Export] public Color FilteringColor { get; set; } = new(1f, 0.8f, 0.2f);
+    [Export] public string NoMatchText { get; set; } = "No cards match";
     [Export] public string OwnedOnlyText { get; set; } = "Owned";
     [Export] public string AllCardsText { get; set; } = "All cards";
     [Export] public string ReadyText { get; set; } = "Ready";
@@ -61,18 +71,25 @@ public partial class DeckBuilderScreen : Control
     bool ownedOnly = true;
     bool pickingLead;
     DeckCategory? category;
+    // The deck shown, of those the game has
+    DeckSection section = null!;
+    readonly Dictionary<DeckSection, Button> tabs = new(ReferenceEqualityComparer.Instance);
     string search = "";
+    // A card is shown when it has, of each filter here, one of the values
+    readonly Dictionary<DeckFilter, HashSet<string>> filtering = [];
     readonly Dictionary<DeckCategory, Button> chips = [];
 
     // The card in the details, and the cards a swipe there goes through
     string? detailed;
     IReadOnlyList<string> detailedAmong = [];
 
-    Label Sections = null!, StatusLabel = null!;
+    Label StatusLabel = null!;
     Button BackButton = null!, DeckName = null!, SaveButton = null!, ProblemsButton = null!;
-    Button UndoButton = null!, SearchButton = null!, OwnedButton = null!, OverviewButton = null!;
+    Button UndoButton = null!, SearchButton = null!, FilterButton = null!, OwnedButton = null!, OverviewButton = null!;
     Button AllChip = null!;
-    Control Content = null!, DeckPanel = null!, LeadSlot = null!, Chips = null!;
+    Control Content = null!, DeckPanel = null!, LeadSlot = null!, Sections = null!, Chips = null!;
+    DragScrollContainer ChipScroll = null!;
+    DeckFilterSheet FilterSheet = null!;
     DeckCardStrip DeckCards = null!, Pool = null!;
     LineEdit SearchBar = null!, NameEdit = null!;
     DeckCardView CardView = null!;
@@ -104,7 +121,9 @@ public partial class DeckBuilderScreen : Control
         FindNodes();
         ListenToButtons();
         ListenToCards();
+        MakeTabs();
         MakeChips();
+        Open(section);
 
         CardView.Use(game.Style.CardDetailsScene ?? throw new InvalidOperationException($"{game.Style.ResourcePath} has no {nameof(game.Style.CardDetailsScene)}"));
         OwnedButton.Visible = game.CountsOwned;
@@ -117,7 +136,7 @@ public partial class DeckBuilderScreen : Control
     private void FindNodes()
     {
         Content = GetNode<Control>($"%{nameof(Content)}");
-        Sections = GetNode<Label>($"%{nameof(Sections)}");
+        Sections = GetNode<Control>($"%{nameof(Sections)}");
         StatusLabel = GetNode<Label>($"%{nameof(StatusLabel)}");
         BackButton = GetNode<Button>($"%{nameof(BackButton)}");
         DeckName = GetNode<Button>($"%{nameof(DeckName)}");
@@ -125,10 +144,13 @@ public partial class DeckBuilderScreen : Control
         ProblemsButton = GetNode<Button>($"%{nameof(ProblemsButton)}");
         UndoButton = GetNode<Button>($"%{nameof(UndoButton)}");
         SearchButton = GetNode<Button>($"%{nameof(SearchButton)}");
+        FilterButton = GetNode<Button>($"%{nameof(FilterButton)}");
+        FilterSheet = GetNode<DeckFilterSheet>($"%{nameof(FilterSheet)}");
         OwnedButton = GetNode<Button>($"%{nameof(OwnedButton)}");
         OverviewButton = GetNode<Button>($"%{nameof(OverviewButton)}");
         DeckPanel = GetNode<Control>($"%{nameof(DeckPanel)}");
         LeadSlot = GetNode<Control>($"%{nameof(LeadSlot)}");
+        ChipScroll = GetNode<DragScrollContainer>($"%{nameof(ChipScroll)}");
         Chips = GetNode<Control>($"%{nameof(Chips)}");
         DeckCards = GetNode<DeckCardStrip>($"%{nameof(DeckCards)}");
         Pool = GetNode<DeckCardStrip>($"%{nameof(Pool)}");
@@ -147,6 +169,14 @@ public partial class DeckBuilderScreen : Control
         DeckName.Pressed += ShowRenameDialog;
         UndoButton.Pressed += () => Show(Editor.Undo());
         SearchButton.Pressed += ToggleSearch;
+        FilterButton.Pressed += ShowFilters;
+        FilterSheet.Toggled += SetFilter;
+        FilterSheet.Cleared += () =>
+        {
+            filtering.Clear();
+            RenderFiltered();
+            ShowFilters();
+        };
         OwnedButton.Pressed += () =>
         {
             ownedOnly = !ownedOnly;
@@ -223,6 +253,7 @@ public partial class DeckBuilderScreen : Control
         RenderLead();
         RenderDeck();
         RenderPool();
+        if(FilterSheet.Visible) FilterSheet.ShowMatching(Pool.Ids.Count);
         if(CardView.Visible && detailed is not null) CardView.Refresh(InfoOf(detailed));
         if(Overview.Visible) ShowOverview();
     }
@@ -232,17 +263,14 @@ public partial class DeckBuilderScreen : Control
         DeckName.Text = Deck.Name;
         SaveButton.Disabled = !Editor.Dirty && deckIndex is not null;
         UndoButton.Disabled = !Editor.CanUndo;
-        Sections.Text = SectionsText();
+        foreach(var (shows, tab) in tabs) tab.Text = SectionTextOf(shows);
         var problems = game.Problems(Deck).Count;
         ProblemsButton.Text = problems == 0 ? ReadyText : string.Format(ProblemsText, problems);
         ProblemsButton.Modulate = problems == 0 ? ReadyColor : ProblemColor;
     }
 
-    // The leading card has its own place on the screen, so its section isn't counted
-    private string SectionsText() => string.Join("    ", game.Format.Sections
-        .Where(section => game.LeadSection is null || !section.IsSame(game.LeadSection))
-        .Select(section => string.Format(SectionText, section.Name, game.CountIn(Deck, section),
-            section.Size.Min is 0 || section.Size.Min == section.Size.Max ? section.Size.Max : $"{section.Size.Min}-{section.Size.Max}")));
+    private string SectionTextOf(DeckSection of) => string.Format(SectionText, of.Name, game.CountIn(Deck, of),
+        of.Size.Min is 0 || of.Size.Min == of.Size.Max ? of.Size.Max : $"{of.Size.Min}-{of.Size.Max}");
 
     private void RenderLead()
     {
@@ -254,7 +282,7 @@ public partial class DeckBuilderScreen : Control
             card.CardScale = LeadCardScale;
             card.Show(game.CardOf(lead));
             card.Outline = LeadOutline;
-            card.Pressed += () => ShowDetails(lead, [ lead ]);
+            card.Pressed += () => ShowDetails(lead, LeadIds().Append(lead).Distinct().ToList());
             card.SwipedDown += () => Show(Editor.RemoveLead());
             LeadSlot.AddChild(card);
             return;
@@ -265,7 +293,7 @@ public partial class DeckBuilderScreen : Control
         LeadSlot.AddChild(pick);
     }
 
-    private void RenderDeck() => DeckCards.Show(game.Sort(Deck.Cards.Keys.Where(InCategory))
+    private void RenderDeck() => DeckCards.Show(game.Sort(Deck.Cards.Keys.Where(IsShown))
         .Select(id => new StripCard(id, game.CardOf(id), string.Format(CopiesText, Deck.Cards[id]))));
 
     private void RenderPool()
@@ -273,21 +301,67 @@ public partial class DeckBuilderScreen : Control
         OwnedButton.Text = ownedOnly ? OwnedOnlyText : AllCardsText;
         Pool.Show(game.Sort(PoolIds()).Select(id => new StripCard(id, game.CardOf(id), CountText(id),
             Dimmed: pickingLead ? !Editor.CanLead(id) : !Editor.CanAdd(id))));
+        if(Pool.Ids.Count == 0) StatusLabel.Text = NoMatchText;
+        else if(StatusLabel.Text == NoMatchText) StatusLabel.Text = HintText;
     }
 
-    private IEnumerable<string> PoolIds() => game.PoolOf(Deck)
-        .Where(id => !game.CountsOwned || !ownedOnly || game.Owned(id) is not 0)
-        .Where(id => pickingLead ? game.CanLead(game.CardOf(id)) : InCategory(id))
+    private IEnumerable<string> PoolIds() => (pickingLead ? LeadIds() : Offered().Where(IsShown))
         .Where(id => search.Length == 0 || game.CardOf(id).Name.ToString().Contains(search.Trim(), StringComparison.OrdinalIgnoreCase));
 
     private string CountText(string id) => Editor.MostCopies(id) is { } most
         ? string.Format(InDeckText, Deck.GetCount(id), most)
         : string.Format(CopiesText, Deck.GetCount(id));
 
-    private bool InCategory(string id) => category is null || category.Includes(game.CardOf(id));
+    private IEnumerable<string> Offered() => game.PoolOf(Deck).Where(id => !game.CountsOwned || !ownedOnly || game.Owned(id) is not 0);
+
+    private IEnumerable<string> LeadIds() => game.Sort(Offered().Where(id => game.CanLead(game.CardOf(id))));
+
+    // In the deck of the open tab, of the kind of the pressed chip, and let through by the filters
+    private bool IsShown(string id) => game.SectionOf(game.CardOf(id)).IsSame(section)
+        && (category is null || category.Includes(game.CardOf(id)))
+        && filtering.All(filter => filter.Key.ValuesOf(game.CardOf(id)).Any(value => filter.Value.Contains(value.Text)));
     #endregion
 
-    #region Chips
+    #region Tabs and chips
+    // One for each deck; the leading card has its own place on the screen instead
+    private void MakeTabs()
+    {
+        var group = new ButtonGroup();
+        foreach(var shows in game.Format.Sections.Where(shows => game.LeadSection is null || !shows.IsSame(game.LeadSection)))
+        {
+            var tab = new Button { ToggleMode = true, ButtonGroup = group, CustomMinimumSize = new(0, SectionTabHeight), Text = SectionTextOf(shows) };
+            tab.AddThemeFontSizeOverride("font_size", SectionFontSize);
+            tab.Pressed += () => Open(shows);
+            tabs[shows] = tab;
+            Sections.AddChild(tab);
+        }
+        section = tabs.Keys.First();
+        tabs[section].SetPressedNoSignal(true);
+        // With one deck there's nothing to switch: only its count
+        if(tabs.Count > 1) return;
+        tabs[section].Flat = true;
+        tabs[section].MouseFilter = MouseFilterEnum.Ignore;
+    }
+
+    // Shows one of the decks, with the chips of the kinds of cards it can have
+    private void Open(DeckSection shows)
+    {
+        section = shows;
+        category = null;
+        pickingLead = false;
+        // Another deck's cards have other values
+        filtering.Clear();
+        PressChips();
+        var cards = SectionCards();
+        foreach(var (kind, chip) in chips) chip.Visible = cards.Any(kind.Includes);
+        ChipScroll.Visible = chips.Values.Count(chip => chip.Visible) > 1;
+        FilterButton.Disabled = !FilterOptions().Any();
+        RenderFiltered();
+    }
+
+    private List<ArC.CardGames.Components.CardBase> SectionCards()
+        => game.PoolOf(Deck).Select(game.CardOf).Where(card => game.SectionOf(card).IsSame(section)).ToList();
+
     private void MakeChips()
     {
         var group = new ButtonGroup();
@@ -295,7 +369,6 @@ public partial class DeckBuilderScreen : Control
         AllChip.Text = AllText;
         var pool = game.PoolOf(Deck).Select(game.CardOf).ToList();
         foreach(var kind in game.Categories.Where(kind => pool.Any(kind.Includes))) chips[kind] = MakeChip(group, kind);
-        AllChip.SetPressedNoSignal(true);
     }
 
     private Button MakeChip(ButtonGroup group, DeckCategory? shows)
@@ -304,13 +377,24 @@ public partial class DeckBuilderScreen : Control
         chip.AddThemeFontSizeOverride("font_size", ChipFontSize);
         chip.Pressed += () =>
         {
-            category = shows;
-            pickingLead = false;
-            RenderDeck();
-            RenderPool();
+            // Let go after scrolling the chips
+            if(!ChipScroll.LastGestureWasDrag)
+            {
+                category = shows;
+                pickingLead = false;
+                RenderFiltered();
+            }
+            PressChips();
         };
         Chips.AddChild(chip);
         return chip;
+    }
+
+    // The chip of what's shown is the pressed one
+    private void PressChips()
+    {
+        AllChip.SetPressedNoSignal(category is null);
+        foreach(var (kind, chip) in chips) chip.SetPressedNoSignal(ReferenceEquals(kind, category));
     }
 
     private void RenderChips()
@@ -327,9 +411,47 @@ public partial class DeckBuilderScreen : Control
     private void PickLead()
     {
         category = null;
-        AllChip.ButtonPressed = true;
+        PressChips();
         pickingLead = true;
         StatusLabel.Text = string.Format(PickingLeadText, game.LeadName);
+        RenderDeck();
+        RenderPool();
+    }
+    #endregion
+
+    #region Filters
+    private IEnumerable<FilterOption> FilterOptions()
+    {
+        var cards = SectionCards();
+        return game.Filters.SelectMany(filter => filter.ValuesAmong(cards)
+            .Select(value => new FilterOption(filter, value, filtering.TryGetValue(filter, out var picked) && picked.Contains(value))));
+    }
+
+    private void ShowFilters()
+    {
+        if(pickingLead)
+        {
+            pickingLead = false;
+            RenderFiltered();
+        }
+        FilterSheet.Show(FilterOptions(), Pool.Ids.Count);
+    }
+
+    private void SetFilter(DeckFilter filter, string value, bool on)
+    {
+        if(!filtering.TryGetValue(filter, out var picked)) filtering[filter] = picked = [];
+        if(on) picked.Add(value);
+        else picked.Remove(value);
+        if(picked.Count == 0) filtering.Remove(filter);
+        RenderFiltered();
+        FilterSheet.ShowMatching(Pool.Ids.Count);
+    }
+
+    private void RenderFiltered()
+    {
+        var values = filtering.Values.Sum(picked => picked.Count);
+        FilterButton.Text = values == 0 ? FilterText : string.Format(FilteringText, values);
+        FilterButton.Modulate = values == 0 ? Colors.White : FilteringColor;
         RenderDeck();
         RenderPool();
     }
@@ -363,11 +485,18 @@ public partial class DeckBuilderScreen : Control
 
     private void ShowOverview()
     {
-        var cards = Deck.GetAllCards();
-        Overview.Show($"{Deck.Name}\n{SectionsText()}", game.Problems(Deck), game.Sort(cards.Keys)
-            .GroupBy(id => game.CategoryOf(game.CardOf(id)))
-            .Select(group => new OverviewGroup(string.Format(ChipText, group.Key.Name, group.Sum(id => cards[id])).Trim(),
-                group.Select(id => new StripCard(id, game.CardOf(id), string.Format(CopiesText, cards[id]))).ToList())));
+        var lead = Deck.LeadId is { } leadId ? new StripCard(leadId, game.CardOf(leadId), "") : null;
+        Overview.Show(Deck.Name, lead, game.Problems(Deck), tabs.Keys.Select(OverviewOf));
+    }
+
+    private OverviewSection OverviewOf(DeckSection of)
+    {
+        var ids = game.Sort(Deck.Cards.Keys.Where(id => game.SectionOf(game.CardOf(id)).IsSame(of))).ToList();
+        var kinds = ids.GroupBy(id => game.CategoryOf(game.CardOf(id))).ToList();
+        return new(SectionTextOf(of),
+            // One kind is what the title says already
+            kinds.Count > 1 ? string.Join("   ", kinds.Select(kind => string.Format(ChipText, kind.Key.Name, kind.Sum(id => Deck.Cards[id])).Trim())) : "",
+            ids.Select(id => new StripCard(id, game.CardOf(id), string.Format(CopiesText, Deck.Cards[id]))).ToList());
     }
 
     private void ToggleSearch()
@@ -397,6 +526,7 @@ public partial class DeckBuilderScreen : Control
     {
         if(CardView.Visible) CardView.Hide();
         else if(Overview.Visible) Overview.Hide();
+        else if(FilterSheet.Visible) FilterSheet.Hide();
         else if(SearchBar.Visible) ToggleSearch();
         else if(Editor.Dirty) UnsavedDialog.PopupCentered();
         else GUIManager.Get(this).OpenMainScreen();

@@ -1,0 +1,98 @@
+using System.Linq;
+using System.Threading.Tasks;
+using ArC.CardGames.Hololive;
+using ArC.CardGames.YuGiOh;
+using GdUnit4;
+using Godot;
+
+/// <summary>The deck builder shows one of a game's decks at a time.</summary>
+[TestSuite]
+[RequireGodotRuntime]
+public sealed class DeckBuilderScreenTests : ComponentTestBase
+{
+    private async Task<DeckBuilderScreen> Open(DeckGame game)
+    {
+        var screen = GD.Load<PackedScene>("res://Screens/DeckBuilder/DeckBuilderScreen.tscn").Instantiate<DeckBuilderScreen>();
+        screen.Initialize(game, game.NewDecks().ElementAt(1).Create(), null);
+        Stage.Size = new(1080, 2160);
+        Stage.AddChild(screen);
+        await LaidOut();
+        return screen;
+    }
+
+    private static Button[] Tabs(Node screen) => screen.GetNode("%Sections").GetChildren().OfType<Button>().ToArray();
+
+    [TestCase]
+    public async Task TheExtraDeckHasItsOwnTab()
+    {
+        var game = new YuGiOhDecks();
+        var screen = await Open(game);
+        var (deck, pool) = (screen.GetNode<DeckCardStrip>("%DeckCards"), screen.GetNode<DeckCardStrip>("%Pool"));
+        Same(2, Tabs(screen).Length, "tabs");
+        Check(deck.Ids.Concat(pool.Ids).All(id => game.CardOf(id) is not YuGiOhExtraDeckMonsterCard), "an Extra Deck monster is shown with the Main Deck");
+
+        Tabs(screen)[1].EmitSignal(BaseButton.SignalName.Pressed);
+        Check(deck.Ids.Count > 0 && pool.Ids.Count > 0, "the Extra Deck's tab is empty");
+        Check(deck.Ids.Concat(pool.Ids).All(id => game.CardOf(id) is YuGiOhExtraDeckMonsterCard), "a Main Deck card is shown with the Extra Deck");
+    }
+
+    [TestCase]
+    public async Task FiltersShowAnyOfOneGroupAndAllOfDifferentOnes()
+    {
+        var game = new YuGiOhDecks();
+        var screen = await Open(game);
+        var (pool, button) = (screen.GetNode<DeckCardStrip>("%Pool"), screen.GetNode<Button>("%FilterButton"));
+        var everything = pool.Ids.Count;
+        button.EmitSignal(BaseButton.SignalName.Pressed);
+
+        Option(screen, "Lv4").ButtonPressed = true;
+        Option(screen, "Lv1").ButtonPressed = true;
+        Check(pool.Ids.Any() && pool.Ids.All(id => game.CardOf(id) is YuGiOhNormalMonsterCard { Level: 1 or 4 }), "Lv4 and Lv1 don't show just those");
+        Same(2, pool.Ids.Select(id => ((YuGiOhNormalMonsterCard)game.CardOf(id)).Level).Distinct().Count(), "levels shown");
+
+        Option(screen, "Machine").ButtonPressed = true;
+        Check(pool.Ids.Any() && pool.Ids.All(id => game.CardOf(id) is YuGiOhNormalMonsterCard { Level: 1 or 4 } monster && monster.Types.Contains(MonsterType.MACHINE)),
+            "a type doesn't narrow the levels down");
+
+        // The Extra Deck starts unfiltered, with its own values
+        Tabs(screen)[1].EmitSignal(BaseButton.SignalName.Pressed);
+        Same("Filter", button.Text, "the filter button");
+        button.EmitSignal(BaseButton.SignalName.Pressed);
+        Option(screen, "Cyberse").ButtonPressed = true;
+        Check(pool.Ids.Any() && pool.Ids.All(id => ((YuGiOhMonsterCard)game.CardOf(id)).Types.Contains(MonsterType.CYBERSE)), "Cyberse shows others");
+
+        screen.GetNode<Button>("%FilterSheet/%ClearButton").EmitSignal(BaseButton.SignalName.Pressed);
+        Tabs(screen)[0].EmitSignal(BaseButton.SignalName.Pressed);
+        Same(everything, pool.Ids.Count, "cards after clearing");
+    }
+
+    private static Button Option(Node screen, string text) => screen.GetNode("%FilterSheet/%Groups").Descendants<Button>().First(button => button.Text.Trim() == text);
+
+    [TestCase]
+    public async Task DraggingTheChipsPicksNone()
+    {
+        var screen = await Open(new YuGiOhDecks());
+        var chips = screen.GetNode("%Chips").GetChildren().OfType<Button>().ToArray();
+        var shown = screen.GetNode<DeckCardStrip>("%Pool").Ids.Count;
+        var from = chips[1].GetGlobalRect().GetCenter();
+        await Drag(from, from + new Vector2(-40, 0));
+        Check(chips[0].ButtonPressed && !chips[1].ButtonPressed, "a drag pressed the chip");
+        Same(shown, screen.GetNode<DeckCardStrip>("%Pool").Ids.Count, "cards shown");
+
+        await Tap(chips[1].GetGlobalRect().GetCenter());
+        Check(!chips[0].ButtonPressed && chips[1].ButtonPressed, "a tap didn't");
+    }
+
+    [TestCase]
+    public async Task TheCheersHaveTheirOwnTabWithoutChips()
+    {
+        var game = new HololiveDecks();
+        var screen = await Open(game);
+        var pool = screen.GetNode<DeckCardStrip>("%Pool");
+        Check(pool.Ids.All(id => game.CardOf(id) is HololiveMemberCard or HololiveSupportCard), "an Oshi or a cheer is shown with the main deck");
+
+        Tabs(screen)[1].EmitSignal(BaseButton.SignalName.Pressed);
+        Check(pool.Ids.Count > 0 && pool.Ids.All(id => game.CardOf(id) is CheerCard), "the cheer deck's tab doesn't show the cheers");
+        Check(!screen.GetNode<Control>("%ChipScroll").Visible, "chips for one kind of card");
+    }
+}

@@ -9,6 +9,22 @@ using DuelCreatures.Data;
 /// <summary>A kind of card the deck builder counts and filters by, e.g. Grade 1; <paramref name="Most"/>: how many a deck may have, when it's limited.</summary>
 public sealed record DeckCategory(string Name, Func<CardBase, bool> Includes, int? Most = null);
 
+/// <summary>A value of a card to filter by, e.g. Lv4; <paramref name="Order"/> sorts them before their text.</summary>
+public sealed record FilterValue(string Text, int Order = 0);
+
+/// <summary>Something cards can be filtered by, e.g. their type; <paramref name="ValuesOf"/> gives a card's values, none when it has no such thing.</summary>
+public sealed record DeckFilter(string Name, Func<CardBase, IEnumerable<FilterValue>> ValuesOf)
+{
+    /// <summary>Of the values, those that some of <paramref name="cards"/> have but not all: the ones worth filtering by.</summary>
+    public IEnumerable<string> ValuesAmong(IReadOnlyCollection<CardBase> cards) => cards
+        .SelectMany(card => ValuesOf(card).Distinct())
+        .GroupBy(value => value)
+        .Where(value => value.Count() < cards.Count)
+        .Select(value => value.Key)
+        .OrderBy(value => value.Order).ThenBy(value => value.Text, StringComparer.OrdinalIgnoreCase)
+        .Select(value => value.Text);
+}
+
 /// <summary>A deck to start editing from: an empty one, or a copy of a trial deck.</summary>
 public sealed record NewDeck(string Label, Func<DeckInfo> Create);
 
@@ -24,6 +40,9 @@ public abstract class DeckGame
 
     /// <summary>The kinds of cards, in the order a deck is sorted. A card belongs to the first that includes it; later ones may overlap (e.g. triggers).</summary>
     public abstract IReadOnlyList<DeckCategory> Categories { get; }
+
+    /// <summary>What else the cards can be filtered by, besides their category.</summary>
+    public abstract IReadOnlyList<DeckFilter> Filters { get; }
 
     /// <summary>The section of the one card with a place of its own (Vanguard's starter, Hololive's Oshi); null when the game has none.</summary>
     public virtual DeckSection? LeadSection => null;

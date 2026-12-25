@@ -4,6 +4,7 @@ using System.Linq;
 using ArC.CardGames.Components;
 using ArC.CardGames.Hololive;
 using ArC.CardGames.Setup;
+using ArC.Common.Attributes;
 
 /// <summary>Hololive's decks: an Oshi, a main deck of members and supports, and a cheer deck.</summary>
 public sealed class HololiveDecks() : FactoryDeckGame<HololiveCard, HololiveDeckBuilder>(typeof(HololiveCardsFactory))
@@ -25,6 +26,19 @@ public sealed class HololiveDecks() : FactoryDeckGame<HololiveCard, HololiveDeck
     public override string LeadName => "Oshi";
     public override string LeadRule => "Only an Oshi card can be the Oshi";
     public override bool CanLead(CardBase card) => card is HololiveOshiCard;
+
+    public override IReadOnlyList<DeckFilter> Filters { get; } =
+    [
+        new("Color", card => card switch
+        {
+            HololiveUnitCard unit => unit.Colors.Select(color => new FilterValue(color.GetEnumName(), (int)color)),
+            CheerCard cheer => [ new(cheer.Type.GetEnumName(), (int)cheer.Type) ],
+            _ => [],
+        }),
+        new("Member", card => card is HololiveUnitCard unit ? [ new(unit.Member.GetEnumName()) ] : []),
+        new("Tag", card => card is HololiveMemberCard member ? member.Tags.Select(tag => new FilterValue(tag.GetEnumName())) : []),
+        new("Support", card => card is HololiveSupportCard support ? [ new(CardDetailsView.Words(support.Type)) ] : []),
+    ];
 
     public override DeckSection SectionOf(CardBase card) => card switch
     {
