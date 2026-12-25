@@ -15,7 +15,8 @@ public sealed class HololivePresentation : GamePresentation
             .GroupBy(cheer => cheer.Type)
             .OrderBy(cheers => cheers.Key)
             .Select(cheers => new StatReading.Count(CheerIcon(cheers.Key), cheers.Count()))),
-        FieldStat.Text(card => (card as HololiveMemberCard)?.Level.GetEnumName()).At(StatPlace.TopLeft),
+        // On top of the footer, clear of the cheers in it
+        FieldStat.Text(card => (card as HololiveMemberCard)?.Level.GetEnumName()).At(StatPlace.FooterTopLeft, overflow: new Godot.Vector2(0.15f, 1)),
         FieldStat.Of(HololiveStats.Hp).At(StatPlace.TopRight),
         FieldStat.Badge(HololiveStats.Damage, DamageBadge).At(StatPlace.CenterRight),
     ];

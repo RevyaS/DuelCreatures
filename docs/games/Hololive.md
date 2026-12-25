@@ -17,7 +17,7 @@ Beside [Shared.md](Shared.md):
   center:** drag a back member onto it (**Center**), or tap the member, on the board.
 - **Card details:** the card big, as in play, with what's attached stacked behind; swipe left or right to turn the stack,
   the details follow the front card. Below: arts (cost, name, damage, effect), skills as printed, tags and baton pass cost.
-- **On the stage:** a member shows its HP and its damage on a badge; new damage drops onto the badge, then it counts up. A
+- **On the stage:** the center shows its level above the footer, at the left. A member shows its HP and its damage on a badge; new damage drops onto the badge, then it counts up. A
   rested back member lies sideways without widening the line: there is room for two, and with more the cards overlap.
 - **Between the two sides:** the phase, blue in your turn and red in the opponent's, beside the turn number.
 - **Around the stage,** partly off the screen: life and the cheer deck at the left; the deck and the archive at the right,
