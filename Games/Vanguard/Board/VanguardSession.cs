@@ -43,7 +43,7 @@ public partial class VanguardSession : GameSessionScreen<VanguardGameSession, Va
     }
 
     protected override IEnumerable<ChoiceDialog.Choice> DeckChoices() => DataManager.Get(this).Decks.Choices(DataManager.Get(this).Decks.Vanguard)
-        .Select(deck => new ChoiceDialog.Choice(deck.Label, () => GUIManager.Get(this).PlayVanguardGame(deck.Build(), VanguardOpponents.Random()), !deck.Playable));
+        .Select(deck => new ChoiceDialog.Choice(deck.Label, () => GUIManager.Get(this).PlayVanguardGame(deck.Build(), VanguardOpponents.Random()), !deck.Playable, deck.Icon));
 
     // A test position: uncomment to set one up. BoardEditor also works in the middle of a game: the board shows each change, no skill triggers
     protected override async Task OnGameStarted(VanguardGameSession session)

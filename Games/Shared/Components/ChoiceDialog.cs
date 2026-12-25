@@ -11,7 +11,10 @@ public partial class ChoiceDialog : AcceptDialog
 {
     const string ScenePath = "res://Games/Shared/Components/ChoiceDialog.tscn";
 
-    public sealed record Choice(string Label, Action OnChosen, bool Disabled = false);
+    public sealed record Choice(string Label, Action OnChosen, bool Disabled = false, Texture2D? Icon = null);
+
+    /// <summary>The widest a choice's icon gets.</summary>
+    [Export] public int IconWidth { get; set; } = 90;
 
     public static ChoiceDialog Show(Node parent, string title, IEnumerable<Choice> choices)
     {
@@ -21,7 +24,8 @@ public partial class ChoiceDialog : AcceptDialog
         var list = dialog.GetNode<VBoxContainer>("%Choices");
         foreach(var choice in choices)
         {
-            var button = new Button { Text = choice.Label, Disabled = choice.Disabled, Alignment = HorizontalAlignment.Left };
+            var button = new Button { Text = choice.Label, Icon = choice.Icon, Disabled = choice.Disabled, Alignment = HorizontalAlignment.Left };
+            button.AddThemeConstantOverride("icon_max_width", dialog.IconWidth);
             button.Pressed += () =>
             {
                 dialog.Hide();

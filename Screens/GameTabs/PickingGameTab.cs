@@ -88,11 +88,13 @@ public abstract partial class PickingGameTab<TBuilder, TOpponent> : GameTab
             var button = new Button
             {
                 Text = choice.Label,
+                Icon = choice.Icon,
                 ToggleMode = true,
                 ButtonGroup = group,
                 Disabled = !choice.Playable,
                 AutowrapMode = TextServer.AutowrapMode.WordSmart
             };
+            button.AddThemeConstantOverride("icon_max_width", DeckIconWidth);
             button.Pressed += () =>
             {
                 deck = choice;

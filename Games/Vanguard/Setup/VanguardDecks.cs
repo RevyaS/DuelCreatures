@@ -6,11 +6,13 @@ using ArC.CardGames.Setup;
 using ArC.CardGames.Vanguard;
 using ArC.Common.Attributes;
 using DuelCreatures.Data;
+using Godot;
 
 /// <summary>Vanguard's decks: cards of one clan the player owns, with the stats of the card pool, and a grade 0 starter.</summary>
 public sealed class VanguardDecks(Func<CardCatalog> pool, Func<IReadOnlyDictionary<string, int>?> ownedCards) : DeckGame<VanguardDeckBuilder>
 {
     const int StarterGrade = 0;
+    const string ClanIconFolder = "res://Assets/Vanguard/Clans/";
     readonly Dictionary<string, VanguardCard> cards = [];
 
     CardCatalog Catalog => pool();
@@ -51,7 +53,14 @@ public sealed class VanguardDecks(Func<CardCatalog> pool, Func<IReadOnlyDictiona
 
     public override IEnumerable<NewDeck> NewDecks() => CardRegistry.Game.Clans
         .Where(clan => Catalog.GetCards(clan).Any())
-        .Select(clan => new NewDeck(clan.DisplayName, () => new DeckInfo { Name = $"{clan.DisplayName} Deck", Clan = clan }));
+        .Select(clan => new NewDeck(clan.DisplayName, () => new DeckInfo { Name = $"{clan.DisplayName} Deck", Clan = clan }, IconOf(clan)));
+
+    public override Texture2D? IconOf(DeckInfo deck) => IconOf(deck.Clan);
+    public override Texture2D? TrialIconOf(VanguardDeckBuilder deck) => IconOf(CardRegistry.GetClan(CardRegistry.Game.GetId(deck.StartingVanguard)));
+
+    /// <summary>The clan's emblem: the image named like its <see cref="Clan.Id"/>.</summary>
+    public static Texture2D IconOf(Clan clan) => GD.Load<Texture2D>($"{ClanIconFolder}{clan.Id}.png")
+        ?? throw new InvalidOperationException($"{clan} has no icon ({ClanIconFolder}{clan.Id}.png)");
 
     public override List<string> Problems(DeckInfo deck)
     {

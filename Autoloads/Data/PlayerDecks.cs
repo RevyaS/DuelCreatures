@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using ArC.CardGames.Setup;
+using Godot;
 
 /// <summary>The profile's decks of every game: saving them, checking them, and picking one to play.</summary>
 public sealed class PlayerDecks(PlayerProfiles profiles, CardPools pools)
@@ -35,18 +36,18 @@ public sealed class PlayerDecks(PlayerProfiles profiles, CardPools pools)
     {
         if(profiles.Current is null || !game.CountsOwned)
         {
-            foreach(var (name, build) in game.TrialDecks) yield return new(name, build);
+            foreach(var (name, build) in game.TrialDecks) yield return new(name, build, Icon: game.TrialIconOf(build()));
         }
         if(profiles.Current is not { } profile) yield break;
         foreach(var deck in game.DecksIn(profile))
         {
             if(!CanBuild(game))
             {
-                yield return new($"{deck.Name} - no card pool generated", () => throw new InvalidOperationException("No card pool"), false);
+                yield return new($"{deck.Name} - no card pool generated", () => throw new InvalidOperationException("No card pool"), false, game.IconOf(deck));
                 continue;
             }
             var playable = IsPlayable(game, deck);
-            yield return new(Describe(game, deck, playable), () => game.Build(deck), playable);
+            yield return new(Describe(game, deck, playable), () => game.Build(deck), playable, game.IconOf(deck));
         }
     }
 
@@ -63,4 +64,4 @@ public sealed class PlayerDecks(PlayerProfiles profiles, CardPools pools)
 }
 
 /// <summary>A deck that can be picked to play, only built when the game starts: a fresh copy each time.</summary>
-public sealed record DeckChoice<TBuilder>(string Label, Func<TBuilder> Build, bool Playable = true) where TBuilder : DeckBuilder;
+public sealed record DeckChoice<TBuilder>(string Label, Func<TBuilder> Build, bool Playable = true, Texture2D? Icon = null) where TBuilder : DeckBuilder;

@@ -39,7 +39,8 @@ What the player can do and what they see, in every game. A game's own file adds 
   archetype; Weiss Schwarz: traits, color, cost; Hololive: color, member, tag): several values of one group show cards with any
   of them, values of different groups cards with all. A long
   group shows its first values and "+ n more"; typing in the sheet leaves only the values with that text, in every group. Vanguard's starter and Hololive's Oshi have their own place: tap it empty to pick one, or tap the card in it and swipe sideways to change it. The
-  overview shows the whole deck at once. Undo takes back any change.
+  overview shows the whole deck at once. Undo takes back any change. A Vanguard deck shows its clan's icon wherever decks are
+  picked, made or edited.
   "n to fix" says what keeps the deck from being played; an unfinished deck can be saved, not played. Only Vanguard's cards
   have to be owned. The phone's back button closes what's open, then leaves, asking first when there are changes.
 - **Game start:** the board loads, a coin flip; where the winner chooses (all but Vanguard) they pick Go First / Go

@@ -45,6 +45,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 110)
 layout_mode = 2
 theme_override_font_sizes/font_size = 40
+theme_override_constants/icon_max_width = 90
 size_flags_horizontal = 3
 flat = true
 text_overrun_behavior = 3

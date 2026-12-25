@@ -153,6 +153,20 @@ public sealed class DeckEditorTests
     }
 
     [TestCase]
+    public void EveryClanHasItsIcon()
+    {
+        var vanguard = new VanguardDecks(() => catalog, () => null);
+        var icons = CardRegistry.Game.Clans.Select(clan => VanguardDecks.IconOf(clan).ResourcePath).ToList();
+        Same(icons.Count, icons.Distinct().Count(), "different icons");
+        foreach(var start in vanguard.NewDecks()) Same(vanguard.IconOf(start.Create())!.ResourcePath, start.Icon!.ResourcePath, $"{start.Label}'s icon");
+        foreach(var (name, build) in vanguard.TrialDecks)
+        {
+            var deck = build();
+            Same(vanguard.IconOf(DeckInfo.From(name, deck))!.ResourcePath, vanguard.TrialIconOf(deck)!.ResourcePath, $"{name}'s icon");
+        }
+    }
+
+    [TestCase]
     public void EveryCardHasACategoryAndASection()
     {
         foreach(DeckGame game in new DeckGame[] { yugioh, hololive, weiss })

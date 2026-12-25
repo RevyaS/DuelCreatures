@@ -5,6 +5,7 @@ using ArC.CardGames;
 using ArC.CardGames.Components;
 using ArC.CardGames.Setup;
 using DuelCreatures.Data;
+using Godot;
 
 /// <summary>A kind of card the deck builder counts and filters by, e.g. Grade 1; <paramref name="Most"/>: how many a deck may have, when it's limited.</summary>
 public sealed record DeckCategory(string Name, Func<CardBase, bool> Includes, int? Most = null);
@@ -25,8 +26,8 @@ public sealed record DeckFilter(string Name, Func<CardBase, IEnumerable<FilterVa
         .Select(value => value.Text);
 }
 
-/// <summary>A deck to start editing from: an empty one, or a copy of a trial deck.</summary>
-public sealed record NewDeck(string Label, Func<DeckInfo> Create);
+/// <summary>A deck to start editing from: an empty one, or a copy of a trial deck. <paramref name="Icon"/>: see <see cref="DeckGame.IconOf"/>.</summary>
+public sealed record NewDeck(string Label, Func<DeckInfo> Create, Texture2D? Icon = null);
 
 /// <summary>
 /// What building a deck of one game takes: its cards, the parts of its decks and how its cards are grouped. The rules come
@@ -69,6 +70,9 @@ public abstract class DeckGame
     public virtual bool CountsOwned => false;
 
     public abstract IEnumerable<NewDeck> NewDecks();
+
+    /// <summary>What tells the deck apart at a glance wherever decks are listed (Vanguard's clan); null when the game has nothing like it.</summary>
+    public virtual Texture2D? IconOf(DeckInfo deck) => null;
 
     /// <summary>The game's decks in the profile.</summary>
     public virtual List<DeckInfo> DecksIn(Profile profile)
@@ -121,6 +125,9 @@ public abstract class DeckGame<TBuilder> : DeckGame where TBuilder : DeckBuilder
 {
     /// <summary>The decks everyone can play, a fresh copy each time.</summary>
     public abstract IReadOnlyList<(string Name, Func<TBuilder> Build)> TrialDecks { get; }
+
+    /// <summary>The icon of a trial deck, like <see cref="DeckGame.IconOf"/>.</summary>
+    public virtual Texture2D? TrialIconOf(TBuilder deck) => null;
 
     /// <summary>The deck to play a game with; fails when it isn't playable (<see cref="DeckGame.Problems"/>).</summary>
     public abstract TBuilder Build(DeckInfo deck);

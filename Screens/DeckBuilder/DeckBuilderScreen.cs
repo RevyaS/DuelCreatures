@@ -261,6 +261,7 @@ public partial class DeckBuilderScreen : Control
     private void RenderHeader()
     {
         DeckName.Text = Deck.Name;
+        DeckName.Icon = game.IconOf(Deck);
         SaveButton.Disabled = !Editor.Dirty && deckIndex is not null;
         UndoButton.Disabled = !Editor.CanUndo;
         foreach(var (shows, tab) in tabs) tab.Text = SectionTextOf(shows);

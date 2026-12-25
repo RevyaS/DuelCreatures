@@ -124,14 +124,14 @@ public partial class MainScreen : Control
         if(!DataManager.Decks.CanBuild(game) && !CheckCardPool()) return;
 
         var choices = DataManager.Decks.Of(game)
-            .Select((deck, index) => new ChoiceDialog.Choice(DataManager.Decks.Describe(game, deck), () => GUIManager.Get(this).OpenDeckBuilder(game, deck, index)))
+            .Select((deck, index) => new ChoiceDialog.Choice(DataManager.Decks.Describe(game, deck), () => GUIManager.Get(this).OpenDeckBuilder(game, deck, index), Icon: game.IconOf(deck)))
             .Append(new ChoiceDialog.Choice("+ New Deck", () => ShowNewDecks(game)));
         ChoiceDialog.Show(this, $"Edit {game.Format.Name} Deck", choices);
     }
 
     private void ShowNewDecks(DeckGame game)
         => ChoiceDialog.Show(this, $"New {game.Format.Name} Deck", game.NewDecks()
-            .Select(start => new ChoiceDialog.Choice(start.Label, () => GUIManager.Get(this).OpenDeckBuilder(game, start.Create(), null))));
+            .Select(start => new ChoiceDialog.Choice(start.Label, () => GUIManager.Get(this).OpenDeckBuilder(game, start.Create(), null), Icon: start.Icon)));
 
     private void GachaPressed()
     {
