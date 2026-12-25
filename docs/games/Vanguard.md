@@ -7,9 +7,9 @@ Beside [Shared.md](Shared.md):
   circle of its column (**Move**); [ACT] skills from the details.
 - **Attack:** drag from a front-row unit to a target. Boost: drag from the back-row unit over the unit in front (the line
   reaches it first), then to the target. Targets show three arrows.
-- **A battle:** once an attack has its target, the attacker's total power shows on the right of its box (POW: blue yours, red the opponent's),
-  then the power of each unit attacked, each counting up from 0. Three arrows fly from the attacker, coming apart, and the game goes on when the last one is
-  there. The powers follow guards (as each is called) and triggers. A unit that is hit counts down to a red 0; one that isn't keeps its power. They
+- **A battle:** once an attack has its target, the attacker's total power and that of each unit attacked show on the right of their boxes (POW: blue yours, red the
+  opponent's), counting up from 0 together. Meanwhile three arrows fly from the attacker, coming apart, and the game goes on when the last one is
+  there; if the attacker is boosted, an arrow goes from the booster into it, over and over, until then. The powers follow guards (as each is called) and triggers. A unit that is hit counts down to a red 0; one that isn't keeps its power. They
   leave as the battle ends.
 - **Guard:** the guard screen, after the arrows. From the top: the attacker in its box as on the board (resting, its stats
   upright in the footer) with its POW; the prompt; your own circles, where POW marks the unit attacked; the hand cards that can guard (shield

@@ -20,7 +20,7 @@ public sealed record ShownAttack(IZoneView From, IReadOnlyList<IZoneView> Target
 /// Draws every attack of any game on the board, both players', until its battle ends; an attack given other targets is
 /// drawn anew. A direct attack points at the defender's hand. Bound to the session (ArcDriver.BindAll); finds the zones'
 /// views through the ArcDriver an ancestor provides, and draws in step with the board. A game derives it only for what its
-/// attacks have besides: what shows first (<see cref="ReadIntro"/>), who supports them (<see cref="SupportersOf"/>), how they reach
+/// attacks have besides: what shows with it (<see cref="ReadAlongside"/>), who supports them (<see cref="SupportersOf"/>) and how that shows (<see cref="Support"/>), how they reach
 /// their targets (<see cref="Aim"/>), how the attacker moves (<see cref="Strike"/>). It's the one component following a
 /// battle from start to end: what else shows with it is shown by it, so the order is here and not in the scene.
 /// </summary>
@@ -66,12 +66,8 @@ public partial class BattleLines : ZoneLinesLayer, IBindable<GameSession>
                 Supporters = SupportersOf(battle).Select(driver.ViewOf).ToList(),
                 Flights = Presenter.Animates(driver.SideOf(session.PlayAreaOf(battle.Player))) ? presentation.Presenter.Flights : null,
             };
-            var intro = ReadIntro(battle);
-            presentation.Present(async () =>
-            {
-                await intro();
-                await PlayAttack(attack);
-            });
+            var alongside = ReadAlongside(battle);
+            presentation.Present(() => Task.WhenAll(alongside(), PlayAttack(attack)));
         }
     }
 
@@ -94,7 +90,7 @@ public partial class BattleLines : ZoneLinesLayer, IBindable<GameSession>
     /// <summary>Draws <paramref name="attack"/>; its lines stay until <see cref="ZoneLinesLayer.Clear"/>.</summary>
     public async Task PlayAttack(ShownAttack attack)
     {
-        foreach(var supporter in attack.Supporters) Draw((Control)supporter, (Control)attack.From, SupportSpeed, SupportTextureScale);
+        Support(attack);
         foreach(var target in attack.Targets) Target(target);
         await Aim(attack);
         await Strike(attack);
@@ -102,16 +98,22 @@ public partial class BattleLines : ZoneLinesLayer, IBindable<GameSession>
     }
 
     /// <summary>
-    /// What shows before the lines of <paramref name="battle"/>'s attack; nothing unless the game says. Read the game now and
-    /// return how to show it: by then the game may be further.
+    /// What shows together with the lines of <paramref name="battle"/>'s attack; nothing unless the game says. Read the game now
+    /// and return how to show it: by then the game may be further.
     /// </summary>
-    protected virtual Func<Task> ReadIntro(Battle battle) => () => Task.CompletedTask;
+    protected virtual Func<Task> ReadAlongside(Battle battle) => () => Task.CompletedTask;
 
     /// <summary>The battle is over, or its attack about to be drawn anew: nothing of it shows any more.</summary>
     protected virtual void ClearAttack() => Clear();
 
     /// <summary>The zones supporting <paramref name="battle"/>'s attacker; none unless the game says.</summary>
     protected virtual IEnumerable<ICardSpace> SupportersOf(Battle battle) => [];
+
+    /// <summary>Shows the supporters lending the attacker their strength: a line from each, unless the game says otherwise.</summary>
+    protected virtual void Support(ShownAttack attack)
+    {
+        foreach(var supporter in attack.Supporters) Draw((Control)supporter, (Control)attack.From, SupportSpeed, SupportTextureScale);
+    }
 
     /// <summary>Shows the attack going from the attacker to its targets: a line to each that stays, unless the game says otherwise.</summary>
     protected virtual Task Aim(ShownAttack attack)

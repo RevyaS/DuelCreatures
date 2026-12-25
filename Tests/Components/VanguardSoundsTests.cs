@@ -62,8 +62,8 @@ public sealed class VanguardSoundsTests : ComponentTestBase
             if(moved is { To: TriggerZone } && moved.Cards.Cast<VanguardCard>().Any(card => card.Trigger != VanguardTrigger.NONE)) Expect(VanguardSfx.TriggerRevealed);
             if(moved is { From: RearGuard, To: DropZone, Reason: HitRearGuardRequest }) Expect(VanguardSfx.Retired);
         });
-        // The attacker's power, then the attacked units' together, then each one hit
-        session.EventBus.Subscribe<AttackRequest>(_ => { Expect(VanguardSfx.PowerCount); Expect(VanguardSfx.PowerCount); });
+        // The attacker's power and the attacked units' together, then each one hit
+        session.EventBus.Subscribe<AttackRequest>(_ => Expect(VanguardSfx.PowerCount));
         session.EventBus.Subscribe<AttackHitEvent>(_ => Expect(VanguardSfx.PowerCount));
         session.EventBus.Subscribe<PhaseStartedEvent>(started => { if(started.Phase is VanguardAttackPhase) Expect(VanguardSfx.PhaseChange); });
         session.EventBus.Subscribe<AttackMissedEvent>(_ => Expect(VanguardSfx.AttackFailed));

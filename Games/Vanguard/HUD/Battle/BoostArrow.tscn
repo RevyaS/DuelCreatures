@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Games/Vanguard/HUD/Battle/BoostArrow.cs" id="boost"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Battle/fight@boost_arrow.png" id="arrow"]
+
+[node name="BoostArrow" type="Node2D"]
+texture_filter = 4
+script = ExtResource("boost")
+Texture = ExtResource("arrow")

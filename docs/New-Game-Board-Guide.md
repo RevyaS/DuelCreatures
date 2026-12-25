@@ -105,8 +105,8 @@ Every card of that type (and its subtypes) then uses that scene, folder and slee
 the face texts anywhere under it: Labels with the shared `CardFaceText` script (`Prefix`/`Suffix` around the value;
 no value hides it) and a unique name each. The card's script (a `Card` subclass, like `YuGiOhCardComponent`) binds
 them all: it finds them in `FindNodes` (`GetNode<CardFaceText>("%Attack")`, calling `base.FindNodes()` first) and
-fills them in `ShowFace(card)` (`Attack.Show(monster?.Attack)`; a prefix for this card only, e.g. a Rank:
-`Level.Show(xyz.Rank, RankPrefix)`). No script per text. Put texts in a `CardFacePanel` to hide their background when
+fills them in `ShowFace(card)` (`Attack.Show(monster?.Attack)`; a prefix for this card only as a
+second value), pictures the same way with `CardFaceIcon`. No script per text. Put texts in a `CardFacePanel` to hide their background when
 none has a value (a spell's ATK bar). Parts show only face up. A card with values that change in game (Vanguard's
 power) keeps them on its script too (`VanguardCardComponent`).
 
@@ -260,7 +260,7 @@ These are scripts placed in the scenes. Binding finds them; nothing wires them b
   coloured when raised or lowered. A face part that must stay on the card (Link arrows) returns false from `IsStat`.
 - Attack lines: put a `BattleLines` on the board, with its `IndicatorScene`. It draws every attack of any game, the player's and
   the opponent's (a bot's too), from ArC's `AttackRequest` until the `Battle` is published, once over; a direct attack points at
-  the defender's hand. Derive it only for what your attacks have besides: `ReadIntro` (what shows first: Vanguard's powers), `SupportersOf` (Vanguard's booster), `Aim` (Vanguard's arrows) or `Strike` (YuGiOh's
+  the defender's hand. Derive it only for what your attacks have besides: `ReadAlongside` (what shows with it: Vanguard's powers), `SupportersOf` (Vanguard's booster), `Support` (how that shows: its boost arrow), `Aim` (Vanguard's arrows) or `Strike` (YuGiOh's
   lunge). Other lines between zones: derive `ZoneLinesLayer`; `Target(view)` marks a zone until `Clear()`.
 - `TurnNumberLabel` shows which turn it is, one on the board.
 - `PhaseLabel` shows the phase, one on the board, in `PlayerColor` or `OpponentColor` by whose turn it is.
@@ -462,7 +462,7 @@ Features and fixes to come, in no order yet. Take an item out once it's done; th
 - **P12. The circles as icons in Vanguard's skill texts:** `[VC]`, `[RC]` and `[VC/RC]` (`VanguardTextIcons`), and icons on the
   buttons that activate a skill, which are plain labels.
 - **P13. Vanguard art and sounds not used yet,** in `Assets/Vanguard/Unused` (move a file out of there once it is used): the
-  boost arrow and others; sounds for a guard that holds, a heal trigger that heals nothing, a power going down, restraint,
+  slide arrow and others; sounds for a guard that holds, a heal trigger that heals nothing, a power going down, restraint,
   the last attack, cut-ins, emotes and a timer. The sentinel's shield could also show when guarding.
 - **P14. YuGiOh sounds still missing.** An activation and a negation have no file yet (`YuGiOhPresentation.SfxStreams`). Normal, Special,
   Fusion and Flip Summons, Sets, attacks, life points and destroyed cards are silent. The files are in `Assets/YuGiOh/Sfx`, most by code name.

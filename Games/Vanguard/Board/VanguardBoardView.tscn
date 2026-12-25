@@ -5,7 +5,6 @@
 [ext_resource type="PackedScene" path="res://Games/Shared/Board/Zones/ZoneView.tscn" id="4_0sx56"]
 [ext_resource type="Texture2D" uid="uid://o1c8663jut1n" path="res://Assets/Vanguard/Board/fight_field@guardiancircle_base.png" id="5_te0hm"]
 [ext_resource type="Texture2D" uid="uid://dtsomuwryke03" path="res://Assets/Vanguard/Board/icon_GC.png" id="6_4us7w"]
-[ext_resource type="PackedScene" uid="uid://bj6jrhfey56is" path="res://Games/Shared/Vfx/AttackIndicator.tscn" id="8_0i5bu"]
 [ext_resource type="PackedScene" path="res://Games/Shared/Audio/SfxPlayer.tscn" id="9_sfx"]
 [ext_resource type="Script" uid="uid://dmq58qpr5mvcd" path="res://Games/Vanguard/Board/VanguardBattleLines.cs" id="10_lines"]
 [ext_resource type="Script" uid="uid://c0uhwfyolhjxx" path="res://Games/Vanguard/Board/Zones/GuardianShields.cs" id="11_shields"]
@@ -19,6 +18,7 @@
 [ext_resource type="Script" path="res://Games/Vanguard/HUD/Battle/BattlePowers.cs" id="19_powers"]
 [ext_resource type="PackedScene" path="res://Games/Vanguard/HUD/Battle/PowerBadge.tscn" id="20_power"]
 [ext_resource type="PackedScene" path="res://Games/Vanguard/HUD/Battle/AttackVolley.tscn" id="21_volley"]
+[ext_resource type="PackedScene" path="res://Games/Vanguard/HUD/Battle/BoostArrow.tscn" id="22_boost"]
 
 [node name="VanguardBoardView" type="Control"]
 layout_mode = 3
@@ -286,7 +286,7 @@ mouse_filter = 2
 script = ExtResource("10_lines")
 AttackHold = 0.0
 VolleyScene = ExtResource("21_volley")
-IndicatorScene = ExtResource("8_0i5bu")
+BoostScene = ExtResource("22_boost")
 
 [node name="PhaseBanner" type="Label" parent="."]
 layout_mode = 1

@@ -8,34 +8,54 @@ using ArC.CardGames.Vanguard;
 using Godot;
 
 /// <summary>
-/// Vanguard's battle lines (see BattleLines): the powers first (%BattlePowers), then an attack flies at each of its targets once (<see cref="VolleyScene"/>, an
-/// AttackVolley) instead of staying drawn, as BattlePowers marks who fights whom; a boosted one also has a line from the
-/// booster to the unit it boosts meanwhile.
+/// Vanguard's battle lines (see BattleLines): as the powers show (%BattlePowers), an attack flies at each of its targets once
+/// (<see cref="VolleyScene"/>, an AttackVolley) instead of staying drawn, as BattlePowers marks who fights whom; a boosted one
+/// also has an arrow from the booster to the unit it boosts meanwhile (<see cref="BoostScene"/>, a BoostArrow).
 /// </summary>
 public partial class VanguardBattleLines : BattleLines
 {
     [Export] public PackedScene VolleyScene { get; set; } = null!;
+    [Export] public PackedScene BoostScene { get; set; } = null!;
+
+    readonly List<BoostArrow> boosts = [];
 
     BattlePowers Powers => GetNode<BattlePowers>($"%Battle{nameof(Powers)}");
 
-    protected override Func<Task> ReadIntro(Battle battle) => battle is VanguardBattle fought ? Powers.Read(fought) : base.ReadIntro(battle);
+    protected override Func<Task> ReadAlongside(Battle battle) => battle is VanguardBattle fought ? Powers.Read(fought) : base.ReadAlongside(battle);
 
     protected override void ClearAttack()
     {
         base.ClearAttack();
+        ClearBoosts();
         Powers.Clear();
     }
 
     protected override IEnumerable<ICardSpace> SupportersOf(Battle battle) => battle is VanguardBattle { Booster: { } booster } ? [ booster ] : [];
 
+    protected override void Support(ShownAttack attack)
+    {
+        // Its side has no animations
+        if(attack.Flights is null) return;
+        if(BoostScene is null) throw new InvalidOperationException($"{Name}: set {nameof(BoostScene)} (BoostArrow.tscn)");
+        foreach(var supporter in attack.Supporters)
+        {
+            var boost = BoostScene.Instantiate<BoostArrow>();
+            AddChild(boost);
+            boosts.Add(boost);
+            boost.Loop(CentreOf((Control)supporter), CentreOf((Control)attack.From));
+        }
+    }
+
+    private void ClearBoosts()
+    {
+        foreach(var boost in boosts) boost.QueueFree();
+        boosts.Clear();
+    }
+
     protected override async Task Aim(ShownAttack attack)
     {
         // Its side has no animations
-        if(attack.Flights is null)
-        {
-            ClearLines();
-            return;
-        }
+        if(attack.Flights is null) return;
         if(VolleyScene is null) throw new InvalidOperationException($"{Name}: set {nameof(VolleyScene)} (AttackVolley.tscn)");
         await Task.WhenAll(attack.Targets.Select(async target =>
         {
@@ -44,7 +64,7 @@ public partial class VanguardBattleLines : BattleLines
             await volley.Fly(CentreOf((Control)attack.From), CentreOf((Control)target));
             if(IsInstanceValid(volley)) volley.QueueFree();
         }));
-        // The booster's, which would run over the attacker's power
-        ClearLines();
+        // It would run over the attacker's power
+        ClearBoosts();
     }
 }

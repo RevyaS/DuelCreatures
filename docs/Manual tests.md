@@ -19,8 +19,8 @@ What the component tests can't judge, to look at in Godot. Tick or take out what
 
 Vanguard's: `VanguardDebugBoard.tscn` (F6) starts in an attack; `OpponentAttacks` off to attack yourself.
 
-- [ ] Vanguard, your attack and the opponent's: POW on the attacker, then on the target, then the three arrows (and a line from the
-  booster), with the target sound; a hit counts down to a red 0. The speed is in `AttackVolley.tscn` and `PowerBadge.tscn`.
+- [ ] Vanguard, your attack and the opponent's: POW on the attacker and the target, counting up together with the three arrows (and the boost arrow
+  looping from the booster), with the target sound; a hit counts down to a red 0. The speed is in `AttackVolley.tscn` and `PowerBadge.tscn`.
 - [ ] Vanguard: guard with a Sentinel (Iseult, Barri, Chocolat): use its skill, discard a card, and the attack does no damage.
 - [ ] Vanguard's guard screen: guard with cards and with an interceptor, against one attack and against one on several units; the details of a
   tapped card cover the attacker only; swiping the screen down shows the board as it was.

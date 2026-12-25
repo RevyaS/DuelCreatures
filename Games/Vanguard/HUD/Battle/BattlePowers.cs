@@ -14,7 +14,7 @@ using Godot;
 /// <summary>
 /// The powers of the battle being fought: a <see cref="BadgeScene"/> (PowerBadge) on the attacker and on each unit it
 /// attacks. The battle lines say when they come (<see cref="Read"/>) and leave (<see cref="Clear"/>); in between they follow
-/// the powers (guards, triggers), and a unit that is hit counts down to 0. They count up from 0 as they come. Only this changes the numbers: a prompt
+/// the powers (guards, triggers), and a unit that is hit counts down to 0. They come together, counting up from 0. Only this changes the numbers: a prompt
 /// asks for a preview (<see cref="Preview"/>). Over the board, full size.
 /// </summary>
 public partial class BattlePowers : Control, IBindable<VanguardGameSession>
@@ -55,7 +55,7 @@ public partial class BattlePowers : Control, IBindable<VanguardGameSession>
         }));
     }
 
-    /// <summary>The powers <paramref name="battle"/> starts with, read now: how to show them, the attacker's and then the attacked units'.</summary>
+    /// <summary>The powers <paramref name="battle"/> starts with, read now: how to show them, all at once.</summary>
     public Func<Task> Read(VanguardBattle battle)
     {
         var (attacker, powers, animate) = (battle.AttackerSpace, PowersOf(battle), Animates(battle));
@@ -63,17 +63,14 @@ public partial class BattlePowers : Control, IBindable<VanguardGameSession>
         return async () =>
         {
             Clear();
-            await ShowPowers(powers.Where(power => power.Circle.IsSame(attacker)), attackerIsOpponents);
-            await ShowPowers(powers.Where(power => !power.Circle.IsSame(attacker)), !attackerIsOpponents);
+            // They count together, with one sound
+            if(animate && powers.Count > 0) SoundCounting(powers[0].Circle);
+            await Task.WhenAll(powers.Select(unit =>
+            {
+                var opponents = unit.Circle.IsSame(attacker) == attackerIsOpponents;
+                return Add(unit.Circle, (Control)Driver.ViewOf(unit.Circle), opponents).Enter(unit.Power, animate);
+            }));
         };
-
-        // Units shown together count together, with one sound
-        Task ShowPowers(IEnumerable<(UnitCircle Circle, int Power)> units, bool opponents)
-        {
-            var shown = units.ToList();
-            if(animate && shown.Count > 0) SoundCounting(shown[0].Circle);
-            return Task.WhenAll(shown.Select(unit => Add(unit.Circle, (Control)Driver.ViewOf(unit.Circle), opponents).Enter(unit.Power, animate)));
-        }
     }
 
     private void SoundCounting(UnitCircle circle) => Driver.ContextFor(Driver.SideHolding((Node)Driver.ViewOf(circle))).PlaySfx(VanguardSfx.PowerCount);
