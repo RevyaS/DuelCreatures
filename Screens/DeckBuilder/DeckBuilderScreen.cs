@@ -373,7 +373,7 @@ public partial class DeckBuilderScreen : Control
 
     private Button MakeChip(ButtonGroup group, DeckCategory? shows)
     {
-        var chip = new Button { ToggleMode = true, ButtonGroup = group, CustomMinimumSize = ChipSize };
+        var chip = new Button { ToggleMode = true, ButtonGroup = group, CustomMinimumSize = ChipSize, FocusMode = FocusModeEnum.None };
         chip.AddThemeFontSizeOverride("font_size", ChipFontSize);
         chip.Pressed += () =>
         {
@@ -434,6 +434,7 @@ public partial class DeckBuilderScreen : Control
             pickingLead = false;
             RenderFiltered();
         }
+        SearchBar.ReleaseFocus();
         FilterSheet.Show(FilterOptions(), Pool.Ids.Count);
     }
 
@@ -460,6 +461,7 @@ public partial class DeckBuilderScreen : Control
     #region Overlays and dialogs
     private void ShowDetails(string id, IReadOnlyList<string> among)
     {
+        SearchBar.ReleaseFocus();
         detailed = id;
         // As it was when opened: a card taken out mustn't lose its place while it's shown
         detailedAmong = among.ToList();
@@ -485,6 +487,7 @@ public partial class DeckBuilderScreen : Control
 
     private void ShowOverview()
     {
+        SearchBar.ReleaseFocus();
         var lead = Deck.LeadId is { } leadId ? new StripCard(leadId, game.CardOf(leadId), "") : null;
         Overview.Show(Deck.Name, lead, game.Problems(Deck), tabs.Keys.Select(OverviewOf));
     }
@@ -535,8 +538,10 @@ public partial class DeckBuilderScreen : Control
     // The screen ends above the phone's keyboard
     public override void _Process(double delta)
     {
-        var keyboard = DisplayServer.HasFeature(DisplayServer.Feature.VirtualKeyboard) && SearchBar.HasFocus() ? DisplayServer.VirtualKeyboardGetHeight() : 0;
-        Content.OffsetBottom = -Margin - keyboard * GetViewportRect().Size.Y / Mathf.Max(1, DisplayServer.WindowGetSize().Y);
+        var keyboard = DisplayServer.HasFeature(DisplayServer.Feature.VirtualKeyboard) && (SearchBar.HasFocus() || FilterSheet.IsTyping) ? DisplayServer.VirtualKeyboardGetHeight() : 0;
+        var covered = keyboard * GetViewportRect().Size.Y / Mathf.Max(1, DisplayServer.WindowGetSize().Y);
+        Content.OffsetBottom = -Margin - covered;
+        FilterSheet.OffsetBottom = -covered;
     }
 
     /// <summary>The room left around the screen's content.</summary>

@@ -66,6 +66,53 @@ public sealed class DeckBuilderScreenTests : ComponentTestBase
         Same(everything, pool.Ids.Count, "cards after clearing");
     }
 
+    [TestCase]
+    public async Task TypingLeavesTheFiltersWithThatText()
+    {
+        var game = new HololiveDecks();
+        var screen = await Open(game);
+        var (pool, search) = (screen.GetNode<DeckCardStrip>("%Pool"), screen.GetNode<LineEdit>("%FilterSheet/%SearchBar"));
+        screen.GetNode<Button>("%FilterButton").EmitSignal(BaseButton.SignalName.Pressed);
+        await LaidOut();
+        var everything = Options(screen).Length;
+
+        // Without its space, and in other capitals
+        search.GrabFocus();
+        search.Text = "todorokihaj";
+        search.EmitSignal(LineEdit.SignalName.TextChanged, search.Text);
+        await LaidOut();
+        Same("Todoroki Hajime", string.Join(", ", Options(screen)), "filters found");
+
+        await Tap(Option(screen, "Todoroki Hajime").GetGlobalRect().GetCenter());
+        Check(pool.Ids.Any() && pool.Ids.All(id => game.CardOf(id) is HololiveUnitCard { Member: HololiveMember.TODOROKI_HAJIME }), "the member's filter isn't on");
+        Check(search.HasFocus(), "picking a filter closed the keyboard");
+
+        // What was picked stays so when the list changes
+        search.Text = "";
+        search.EmitSignal(LineEdit.SignalName.TextChanged, search.Text);
+        Check(Option(screen, "Todoroki Hajime").ButtonPressed, "the picked filter isn't shown so");
+        Check(Options(screen).Length >= everything, "clearing the search doesn't bring the filters back");
+    }
+
+    [TestCase]
+    public async Task ALongGroupShowsTheRestWhenAsked()
+    {
+        var sheet = GD.Load<PackedScene>("res://Screens/DeckBuilder/DeckFilterSheet.tscn").Instantiate<DeckFilterSheet>();
+        Stage.Size = new(1080, 2160);
+        Stage.AddChild(sheet);
+        var filter = new DeckFilter("Archetype", _ => []);
+        // The last one is picked, so it shows too
+        sheet.Show(Enumerable.Range(1, 40).Select(i => new FilterOption(filter, $"Archetype {i}", i == 40)), 0);
+        await LaidOut();
+
+        var shown = sheet.GetNode("%Groups").Descendants<Button>().ToArray();
+        Same(sheet.MostShown + 2, shown.Length, "values shown, with the picked one and the button for the rest");
+        await Tap(shown[^1].GetGlobalRect().GetCenter());
+        Same(40, sheet.GetNode("%Groups").Descendants<Button>().Count(), "values shown when asked");
+    }
+
+    private static string[] Options(Node screen) => screen.GetNode("%FilterSheet/%Groups").Descendants<Button>().Select(button => button.Text.Trim()).ToArray();
+
     private static Button Option(Node screen, string text) => screen.GetNode("%FilterSheet/%Groups").Descendants<Button>().First(button => button.Text.Trim() == text);
 
     [TestCase]

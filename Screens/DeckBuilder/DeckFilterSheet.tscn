@@ -35,6 +35,14 @@ theme_override_styles/panel = SubResource("panel")
 layout_mode = 2
 theme_override_constants/separation = 16
 
+[node name="SearchBar" type="LineEdit" parent="Panel/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 100)
+layout_mode = 2
+theme_override_font_sizes/font_size = 38
+placeholder_text = "Search filters"
+clear_button_enabled = true
+
 [node name="Scroll" type="ScrollContainer" parent="Panel/Box"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -59,6 +67,7 @@ theme_override_constants/separation = 12
 [node name="ClearButton" type="Button" parent="Panel/Box/Footer"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(240, 120)
+focus_mode = 0
 layout_mode = 2
 theme_override_font_sizes/font_size = 36
 text = "Clear"
@@ -66,6 +75,7 @@ text = "Clear"
 [node name="ShowButton" type="Button" parent="Panel/Box/Footer"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 120)
+focus_mode = 0
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 36
