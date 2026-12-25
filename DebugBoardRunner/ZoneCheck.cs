@@ -63,15 +63,20 @@ public partial class ZoneCheck : Control
     private async Task Run()
     {
         // Cards without skills, so nothing triggers and asks for input
-        var monsters = Enumerable.Range(1, 6).Select(i => (YuGiOhCard)new YuGiOhNormalMonsterCard(4, $"Zone Check Monster {i}", YuGiOhAttribute.DARK, [], 1000, 1000, [ MonsterType.EFFECT ])).ToList();
-        var spells = Enumerable.Range(1, 4).Select(i => (YuGiOhCard)new YuGiOhSpellCard($"Zone Check Spell {i}", SpellProperty.CONTINUOUS, [])).ToList();
-        var deck = YuGiOhDeckBuilder.Create();
-        foreach(var card in monsters.Concat(spells)) deck.AddCards(card);
+        const int ofEach = 20; // Half and half is the smallest legal deck, in turns so any hand has both
+        var monsters = Enumerable.Range(1, ofEach).Select(i => (YuGiOhCard)new YuGiOhNormalMonsterCard(4, $"Zone Check Monster {i}", YuGiOhAttribute.DARK, [], 1000, 1000, [ MonsterType.EFFECT ])).ToList();
+        var spells = Enumerable.Range(1, ofEach).Select(i => (YuGiOhCard)new YuGiOhSpellCard($"Zone Check Spell {i}", SpellProperty.CONTINUOUS, [])).ToList();
+        YuGiOhDeckBuilder NewDeck()
+        {
+            var deck = YuGiOhDeckBuilder.Create();
+            foreach(var (monster, spell) in monsters.Zip(spells)) deck.AddCards(monster).AddCards(spell);
+            return deck;
+        }
 
         // Bots: the skill service looks up the players on every event, but with skill-less cards it never asks them anything
         var (session, services) = new YuGiOhSessionBuilder()
-            .Player1(new(deck), s => new ExosisterTacticalTryDeckBot(s.Game.Player1, s.DataQuery, BotDifficulty.MASTER))
-            .Player2(new(YuGiOhDeckBuilder.Create().AddCards(monsters[0])), s => new ExosisterTacticalTryDeckBot(s.Game.Player2, s.DataQuery, BotDifficulty.MASTER))
+            .Player1(new(NewDeck()), s => new ExosisterTacticalTryDeckBot(s.Game.Player1, s.DataQuery, BotDifficulty.MASTER))
+            .Player2(new(NewDeck()), s => new ExosisterTacticalTryDeckBot(s.Game.Player2, s.DataQuery, BotDifficulty.MASTER))
             .Build();
         await session.StartGame();
         var area = services.Game.Board.Player1Area;
@@ -89,11 +94,11 @@ public partial class ZoneCheck : Control
         services.EventBus.Subscribe<CardsMovedEvent>(OnCardsMoved);
         services.EventBus.Subscribe<CardTurnedEvent>(OnCardTurned);
 
-        await Step("Bound: the deck shows 10 face-down", () => Task.CompletedTask,
-            () => Expect(Deck.CountValue == 10 && Deck.Displayed.Top is { IsFaceUp: false }, "deck count 10, top face-down"));
+        await Step("Bound: the deck shows its 40 cards face-down", () => Task.CompletedTask,
+            () => Expect(Deck.CountValue == 40 && Deck.Displayed.Top is { IsFaceUp: false }, "deck count 40, top face-down"));
 
         await Step("Draw 8 into the hand", () => area.Draw(8),
-            () => Expect(Hand.Displayed.Count == 8 && Deck.CountValue == 2, "8 in hand, 2 in the deck"));
+            () => Expect(Hand.Displayed.Count == 8 && Deck.CountValue == 32, "8 in hand, 32 in the deck"));
 
         var monster = area.Hand.Cards.OfType<YuGiOhNormalMonsterCard>().First();
         await Step("Summon into the CardBox", () => area.Move<YuGiOhMonsterCard>(monster, area.Hand, area.MonsterZone1, new ZoneCheckSummon()),
