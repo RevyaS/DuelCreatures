@@ -3,17 +3,22 @@ using System.Collections.Generic;
 using Godot;
 
 /// <summary>The gacha sets, and the profile's box of each: what <see cref="GachaService"/> rolls and opens, saved.</summary>
-public sealed class PlayerGacha(PlayerProfiles profiles, CardPools pools)
+public sealed class PlayerGacha(PlayerProfiles profiles, CardPools pools, PlayerDecks decks)
 {
-    List<GachaSetFile>? setFiles;
+    readonly Dictionary<GachaGame, List<GachaSetFile>> setFiles = new(ReferenceEqualityComparer.Instance);
 
-    /// <summary>Every set yaml, read once.</summary>
-    public IReadOnlyList<GachaSetFile> SetFiles => setFiles ??= GachaSets.LoadAll();
+    /// <summary>Every set yaml of <paramref name="game"/>, read once.</summary>
+    public IReadOnlyList<GachaSetFile> SetFilesOf(GachaGame game)
+    {
+        if(!setFiles.TryGetValue(game, out var files)) setFiles[game] = files = GachaSets.LoadAll(game);
+        return files;
+    }
 
     /// <summary>Problems per set file. Without <paramref name="checkImages"/> missing images are left out, the game shows placeholders for them.</summary>
-    public Dictionary<string, List<string>> ValidateSets(bool checkImages = true) => GachaSetValidator.ValidateAll(
-        SetFiles,
-        cardId => pools.Exists ? pools.Cards.Contains(cardId) : CardRegistry.Game.Contains(cardId),
+    public Dictionary<string, List<string>> ValidateSets(GachaGame game, bool checkImages = true) => GachaSetValidator.ValidateAll(
+        SetFilesOf(game),
+        // Vanguard's cards need the generated card pool; ArC's own do to check against until then
+        cardId => decks.CanBuild(game.Cards(decks)) ? game.Cards(decks).Contains(cardId) : CardRegistry.Game.Contains(cardId),
         path => !checkImages || ResourceLoader.Exists(path));
 
     /// <summary>The set's box in the profile, rolling a new one (and saving it) when needed.</summary>

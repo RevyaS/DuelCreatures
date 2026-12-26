@@ -1,0 +1,44 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Screens/Gacha/PackView.cs" id="1_pack"]
+[ext_resource type="PackedScene" path="res://Screens/Gacha/PackFace.tscn" id="2_face"]
+
+[node name="PackView" type="Control"]
+custom_minimum_size = Vector2(420, 700)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 420.0
+offset_bottom = 700.0
+mouse_filter = 2
+script = ExtResource("1_pack")
+
+[node name="Rest" type="Control" parent="."]
+unique_name_in_owner = true
+clip_contents = true
+anchors_preset = 0
+offset_right = 420.0
+offset_bottom = 700.0
+mouse_filter = 2
+
+[node name="RestFace" parent="Rest" instance=ExtResource("2_face")]
+unique_name_in_owner = true
+layout_mode = 0
+
+[node name="Top" type="Control" parent="."]
+unique_name_in_owner = true
+clip_contents = true
+anchors_preset = 0
+offset_right = 420.0
+offset_bottom = 84.0
+mouse_filter = 2
+
+[node name="TopFace" parent="Top" instance=ExtResource("2_face")]
+unique_name_in_owner = true
+layout_mode = 0
+
+[node name="CutLine" type="ColorRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_top = 79.0
+offset_bottom = 89.0
+mouse_filter = 2

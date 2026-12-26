@@ -1,0 +1,153 @@
+# Sample set. Keys are GachaSet's properties; rarity ids are those of GachaGames.Hololive (C, U, R, RR, OSR).
+# A banner: when a card's rarity has a featured card, it's a featured one as often as FeaturedChance.
+Id: HBP01
+Name: "Blooming Radiance: Hoshimachi Suisei"
+TicketCost: 100
+PacksPerBox: 10
+CardsPerPack: 7
+BoxImage: res://Assets/Gacha/HBP01/Box.png
+PackImages:
+  - res://Assets/Gacha/HBP01/Pack1.png
+
+# Guaranteed packs per box by rarity
+Hits:
+  OSR: 1
+  RR: 3
+
+Featured:
+  - Members.HoshimachiSuisei.HoshimachiSuisei_HBP01_007
+  - Members.HoshimachiSuisei.HoshimachiSuisei_HBP01_078
+  - Members.HoshimachiSuisei.HoshimachiSuisei_HBP01_081
+FeaturedChance: 0.5
+
+Cards:
+  # OSR
+  Members.HoshimachiSuisei.HoshimachiSuisei_HBP01_007: OSR
+  Members.KoboKanaeru.KoboKanaeru_HBP01_008: OSR
+  Members.AkiRosenthal.AkiRosenthal_HBP01_003: OSR
+  Members.UsadaPekora.UsadaPekora_HBP01_004: OSR
+  Members.TakaneLui.TakaneLui_HBP01_005: OSR
+  Members.TakanashiKiara.TakanashiKiara_HBP01_006: OSR
+  Members.AmaneKanata.AmaneKanata_HBP01_001: OSR
+  Members.NanashiMumei.NanashiMumei_HBP01_002: OSR
+  # RR
+  Members.HoshimachiSuisei.HoshimachiSuisei_HBP01_081: RR
+  Members.KoboKanaeru.KoboKanaeru_HBP01_087: RR
+  Members.MoonaHoshinova.MoonaHoshinova_HBP01_091: RR
+  Members.OuroKronii.OuroKronii_HBP01_095: RR
+  Members.AkiRosenthal.AkiRosenthal_HBP01_037: RR
+  Members.UsadaPekora.UsadaPekora_HBP01_043: RR
+  Members.AZKi.AZKi_HBP01_047: RR
+  Members.KazamaIroha.KazamaIroha_HBP01_051: RR
+  Members.AiraniIofifteen.AiraniIofifteen_HBP01_055: RR
+  Members.TakaneLui.TakaneLui_HBP01_061: RR
+  Members.TakanashiKiara.TakanashiKiara_HBP01_067: RR
+  Members.OmaruPolka.OmaruPolka_HBP01_071: RR
+  Members.HakosBaelz.HakosBaelz_HBP01_075: RR
+  Members.TokinoSora.TokinoSora_HBP01_023: RR
+  Members.AmaneKanata.AmaneKanata_HBP01_014: RR
+  Members.IRyS.IRyS_HBP01_031: RR
+  Members.NanashiMumei.NanashiMumei_HBP01_020: RR
+  Members.VestiaZeta.VestiaZeta_HBP01_027: RR
+  # R
+  Members.HoshimachiSuisei.HoshimachiSuisei_HBP01_078: R
+  Members.KoboKanaeru.KoboKanaeru_HBP01_084: R
+  Members.OuroKronii.OuroKronii_HBP01_093: R
+  Members.AkiRosenthal.AkiRosenthal_HBP01_034: R
+  Members.UsadaPekora.UsadaPekora_HBP01_040: R
+  Members.KazamaIroha.KazamaIroha_HBP01_049: R
+  Members.AiraniIofifteen.AiraniIofifteen_HBP01_053: R
+  Members.TakaneLui.TakaneLui_HBP01_058: R
+  Members.OmaruPolka.OmaruPolka_HBP01_069: R
+  Members.AmaneKanata.AmaneKanata_HBP01_011: R
+  Members.IRyS.IRyS_HBP01_029: R
+  Members.VestiaZeta.VestiaZeta_HBP01_025: R
+  # U
+  Members.HoshimachiSuisei.HoshimachiSuisei_HBP01_079: U
+  Members.HoshimachiSuisei.HoshimachiSuisei_HBP01_080: U
+  Members.KoboKanaeru.KoboKanaeru_HBP01_085: U
+  Members.KoboKanaeru.KoboKanaeru_HBP01_086: U
+  Members.MoonaHoshinova.MoonaHoshinova_HBP01_089: U
+  Members.MoonaHoshinova.MoonaHoshinova_HBP01_090: U
+  Members.OuroKronii.OuroKronii_HBP01_094: U
+  Members.AkiRosenthal.AkiRosenthal_HBP01_035: U
+  Members.AkiRosenthal.AkiRosenthal_HBP01_036: U
+  Members.UsadaPekora.UsadaPekora_HBP01_041: U
+  Members.UsadaPekora.UsadaPekora_HBP01_042: U
+  Members.UsadaPekora.UsadaPekora_HBP01_096: U
+  Members.AZKi.AZKi_HBP01_046: U
+  Members.KazamaIroha.KazamaIroha_HBP01_050: U
+  Members.AiraniIofifteen.AiraniIofifteen_HBP01_054: U
+  Members.TakaneLui.TakaneLui_HBP01_059: U
+  Members.TakaneLui.TakaneLui_HBP01_060: U
+  Members.TakanashiKiara.TakanashiKiara_HBP01_064: U
+  Members.TakanashiKiara.TakanashiKiara_HBP01_065: U
+  Members.TakanashiKiara.TakanashiKiara_HBP01_066: U
+  Members.OmaruPolka.OmaruPolka_HBP01_070: U
+  Members.HakosBaelz.HakosBaelz_HBP01_073: U
+  Members.HakosBaelz.HakosBaelz_HBP01_074: U
+  Members.ShiranuiFlare.ShiranuiFlare_HBP01_097: U
+  Members.ShiroganeNoel.ShiroganeNoel_HBP01_098: U
+  Members.HoushouMarine.HoushouMarine_HBP01_099: U
+  Members.MoriCalliope.MoriCalliope_HBP01_100: U
+  Members.WatsonAmelia.WatsonAmelia_HBP01_101: U
+  Members.TokinoSora.TokinoSora_HBP01_022: U
+  Members.AmaneKanata.AmaneKanata_HBP01_012: U
+  Members.AmaneKanata.AmaneKanata_HBP01_013: U
+  Members.IRyS.IRyS_HBP01_030: U
+  Members.NanashiMumei.NanashiMumei_HBP01_017: U
+  Members.NanashiMumei.NanashiMumei_HBP01_018: U
+  Members.NanashiMumei.NanashiMumei_HBP01_019: U
+  Members.VestiaZeta.VestiaZeta_HBP01_026: U
+  Supports.IdolMicrophone: U
+  Supports.GamingPC: U
+  Supports.Penlight: U
+  Supports.ILeaveTheRestToYou: U
+  Supports.Encore: U
+  Supports.TaleOfTheMoonAndTheRabbit: U
+  Supports.IllSmackYouWithABluntWeapon: U
+  Supports.HololiveIndonesiaGen3: U
+  Supports.ExcitingPrankTime: U
+  Supports.Promise: U
+  Supports.NormalPC: U
+  Supports.SoThatMakesYouMyEnemy: U
+  # C
+  Members.HoshimachiSuisei.HoshimachiSuisei_HBP01_076: C
+  Members.HoshimachiSuisei.HoshimachiSuisei_HBP01_077: C
+  Members.KoboKanaeru.KoboKanaeru_HBP01_082: C
+  Members.KoboKanaeru.KoboKanaeru_HBP01_083: C
+  Members.MoonaHoshinova.MoonaHoshinova_HBP01_088: C
+  Members.OuroKronii.OuroKronii_HBP01_092: C
+  Members.AkiRosenthal.AkiRosenthal_HBP01_032: C
+  Members.AkiRosenthal.AkiRosenthal_HBP01_033: C
+  Members.UsadaPekora.UsadaPekora_HBP01_038: C
+  Members.UsadaPekora.UsadaPekora_HBP01_039: C
+  Members.AZKi.AZKi_HBP01_045: C
+  Members.AZKi.AZKi_HBP01_044: C
+  Members.KazamaIroha.KazamaIroha_HBP01_048: C
+  Members.AiraniIofifteen.AiraniIofifteen_HBP01_052: C
+  Members.TakaneLui.TakaneLui_HBP01_056: C
+  Members.TakaneLui.TakaneLui_HBP01_057: C
+  Members.TakanashiKiara.TakanashiKiara_HBP01_062: C
+  Members.TakanashiKiara.TakanashiKiara_HBP01_063: C
+  Members.OmaruPolka.OmaruPolka_HBP01_068: C
+  Members.HakosBaelz.HakosBaelz_HBP01_072: C
+  Members.AmaneKanata.AmaneKanata_HBP01_009: C
+  Members.AmaneKanata.AmaneKanata_HBP01_010: C
+  Members.IRyS.IRyS_HBP01_028: C
+  Members.NanashiMumei.NanashiMumei_HBP01_015: C
+  Members.NanashiMumei.NanashiMumei_HBP01_016: C
+  Members.VestiaZeta.VestiaZeta_HBP01_024: C
+  Supports.StoneAxe: C
+  Supports.HoshimachiSuiseisMicrophone: C
+  Supports.Upao: C
+  Supports.Friend: C
+  Supports.Ankimo: C
+  Supports.Jobs: C
+  Supports.Ganmo: C
+  Supports.Kotori: C
+  Supports.RoseKnights: C
+  Supports.WildRabbitAlliance: C
+  Supports.Pioneers: C
+  Supports.KFP: C
+  Supports.TroupeMember: C

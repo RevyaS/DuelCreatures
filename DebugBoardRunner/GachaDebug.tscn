@@ -1,0 +1,144 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://DebugBoardRunner/GachaDebug.cs" id="debug"]
+
+[node name="GachaDebug" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("debug")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.12, 0.14, 0.18, 1)
+
+[node name="OpeningRoom" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = -20.0
+grow_horizontal = 2
+theme_override_constants/separation = 10
+
+[node name="Pick" type="HBoxContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Game" type="OptionButton" parent="Panel/Pick"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+
+[node name="Set" type="OptionButton" parent="Panel/Pick"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 28
+clip_text = true
+
+[node name="Hit" type="OptionButton" parent="Panel/Pick"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(330, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+
+[node name="Options" type="HFlowContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/h_separation = 20
+
+[node name="LateHit" type="CheckButton" parent="Panel/Options"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Late hit"
+
+[node name="LastPack" type="CheckButton" parent="Panel/Options"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Last pack of the box"
+
+[node name="RevealsAll" type="CheckButton" parent="Panel/Options"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Reveal all"
+
+[node name="SpeedRow" type="HBoxContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="SpeedText" type="Label" parent="Panel/SpeedRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Speed"
+
+[node name="Speed" type="HSlider" parent="Panel/SpeedRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 80)
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 0.1
+max_value = 2.0
+step = 0.05
+value = 1.0
+
+[node name="SpeedValue" type="Label" parent="Panel/SpeedRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(90, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "1.0x"
+vertical_alignment = 1
+
+[node name="Actions" type="HBoxContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Open" type="Button" parent="Panel/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 28
+text = "Open a pack"
+
+[node name="NewBox" type="Button" parent="Panel/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "New box"
+
+[node name="Box" type="Label" parent="Panel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
+autowrap_mode = 3

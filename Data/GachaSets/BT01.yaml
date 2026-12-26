@@ -1,4 +1,4 @@
-# Booster set BT01. Keys are GachaSet's properties; rarity ids are GachaConfig's (C, R, RR, RRR).
+# Booster set BT01. Keys are GachaSet's properties; rarity ids are those of GachaGames.Vanguard (C, R, RR, RRR).
 Id: BT01
 Name: Descent of the King of Knights
 TicketCost: 100
@@ -10,7 +10,7 @@ PackImages:
   - res://Assets/Gacha/TD01/Pack1.png
   - res://Assets/Gacha/TD01/Pack2.png
 
-# Guaranteed packs per box by rarity; leave out for GachaConfig.DefaultBoxHits
+# Guaranteed packs per box by rarity; leave out for the game's DefaultBoxHits
 Hits:
   RRR: 4
   RR: 12

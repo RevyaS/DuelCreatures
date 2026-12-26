@@ -1,7 +1,13 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://Screens/Gacha/PackOpening.cs" id="1_opening"]
 [ext_resource type="Script" path="res://addons/rev_godot_core/Components/GestureDetector.cs" id="2_gestures"]
+[ext_resource type="Script" path="res://Screens/Gacha/LightRays.cs" id="3_rays"]
+[ext_resource type="Script" path="res://Screens/Gacha/ShockRing.cs" id="4_ring"]
+
+[sub_resource type="Curve" id="shrink"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
 
 [node name="PackOpening" type="Control"]
 layout_mode = 3
@@ -34,7 +40,7 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 6
 
-[node name="Stage" type="Control" parent="."]
+[node name="Shaken" type="Control" parent="."]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -43,6 +49,77 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+
+[node name="Stage" type="Control" parent="Shaken"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HitDim" type="ColorRect" parent="Shaken"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="HitRays" type="Control" parent="Shaken"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(1900, 1900)
+layout_mode = 0
+offset_right = 1900.0
+offset_bottom = 1900.0
+mouse_filter = 2
+script = ExtResource("3_rays")
+
+[node name="HitCard" type="Control" parent="Shaken"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HitRing" type="Control" parent="Shaken"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(1500, 1500)
+layout_mode = 0
+offset_right = 1500.0
+offset_bottom = 1500.0
+mouse_filter = 2
+script = ExtResource("4_ring")
+
+[node name="HitSparks" type="CPUParticles2D" parent="Shaken"]
+unique_name_in_owner = true
+emitting = false
+amount = 70
+lifetime = 1.1
+one_shot = true
+explosiveness = 0.95
+randomness = 0.4
+emission_shape = 3
+emission_rect_extents = Vector2(90, 130)
+direction = Vector2(0, -1)
+spread = 180.0
+gravity = Vector2(0, 700)
+initial_velocity_min = 350.0
+initial_velocity_max = 1150.0
+damping_min = 250.0
+damping_max = 500.0
+scale_amount_min = 5.0
+scale_amount_max = 16.0
+scale_amount_curve = SubResource("shrink")
 
 [node name="Flash" type="ColorRect" parent="."]
 unique_name_in_owner = true
@@ -165,3 +242,11 @@ unique_name_in_owner = true
 [node name="Voice3" type="AudioStreamPlayer" parent="Voices"]
 
 [node name="Voice4" type="AudioStreamPlayer" parent="Voices"]
+
+[node name="Voice5" type="AudioStreamPlayer" parent="Voices"]
+
+[node name="Voice6" type="AudioStreamPlayer" parent="Voices"]
+
+[node name="Voice7" type="AudioStreamPlayer" parent="Voices"]
+
+[node name="Voice8" type="AudioStreamPlayer" parent="Voices"]

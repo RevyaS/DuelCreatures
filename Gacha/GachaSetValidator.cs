@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-/// <summary>Checks set yaml files against the card pool, the rarities and box rules of <see cref="GachaConfig"/>, and the images.</summary>
+/// <summary>Checks set yaml files against the card pool, the rarities and box rules of their <see cref="GachaGame"/>, and the images.</summary>
 public static class GachaSetValidator
 {
     /// <summary>Problems per file path, files without problems are left out.</summary>
@@ -49,13 +49,17 @@ public static class GachaSetValidator
         foreach(var (cardId, rarityId) in set.Cards)
         {
             if(!cardExists(cardId)) problems.Add($"Card {cardId} is not in the card pool");
-            if(GachaConfig.FindRarity(rarityId) is null) problems.Add($"Card {cardId} has unknown rarity {rarityId}");
+            if(set.Game.FindRarity(rarityId) is null) problems.Add($"Card {cardId} has unknown rarity {rarityId}");
         }
+
+        foreach(var cardId in set.Featured.Where(cardId => !set.Cards.ContainsKey(cardId))) problems.Add($"Featured card {cardId} is not in Cards");
+        if(set.FeaturedChance is < 0 or > 1) problems.Add($"FeaturedChance {set.FeaturedChance} must be from 0 to 1");
+        if(set.BoxPrize is { } prize && !set.Cards.ContainsKey(prize)) problems.Add($"BoxPrize {prize} is not in Cards");
 
         int guaranteed = 0;
         foreach(var (rarityId, packs) in set.BoxHits)
         {
-            if(GachaConfig.FindRarity(rarityId) is null) problems.Add($"Hits has unknown rarity {rarityId}");
+            if(set.Game.FindRarity(rarityId) is null) problems.Add($"Hits has unknown rarity {rarityId}");
             if(packs < 0) problems.Add($"Hits {rarityId} is negative");
             guaranteed += Math.Max(0, packs);
         }
@@ -74,14 +78,14 @@ public static class GachaSetValidator
         HashSet<Rarity> needed = [];
         if(set.CardsPerPack > 1)
         {
-            needed.Add(GachaConfig.FillerRarity);
-            if(GachaConfig.LateHitChance > 0 && GachaConfig.Upgrade(GachaConfig.FillerRarity) is Rarity lateHit) needed.Add(lateHit);
+            needed.UnionWith(set.Game.FillerOdds.Rarities);
+            if(set.Game.LateHitChance > 0 && set.Game.Upgrade(set.Game.Lowest) is Rarity lateHit) needed.Add(lateHit);
         }
         int guaranteed = set.BoxHits.Values.Sum(packs => Math.Max(0, packs));
-        if(guaranteed < set.PacksPerBox) needed.Add(GachaConfig.DefaultHitRarity);
+        if(guaranteed < set.PacksPerBox) needed.UnionWith(set.Game.HitOdds.Rarities);
         foreach(var (rarityId, packs) in set.BoxHits)
         {
-            if(packs > 0 && GachaConfig.FindRarity(rarityId) is Rarity rarity) needed.Add(rarity);
+            if(packs > 0 && set.Game.FindRarity(rarityId) is Rarity rarity) needed.Add(rarity);
         }
         return needed;
     }

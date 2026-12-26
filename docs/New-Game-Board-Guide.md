@@ -291,6 +291,16 @@ speed, and loop. A change in C# needs a build and another run.
 - **Written in `SandboxGames`:** the game itself, where each of its moves goes from and to (`Routes`), and effects made of
   several parts (`Effects`), each calling the code the board calls. One named like a move or keyframes replaces it.
 
+### Gacha
+
+`DebugBoardRunner/GachaDebug.tscn` (F6) opens packs of any game's gacha without a profile: pick the game, the set and the hit,
+a late hit, or the box's last pack; set the speed. The box is real but never saved.
+
+A game's gacha is an entry in `GachaGames` (rarities, odds, guaranteed hits, sounds) and a yaml per set in its folder under
+`Data/GachaSets`, which can also have featured cards and a prize for the box's last pack. The timings every game shares are in
+`GachaConfig`; the looks are exported on `PackOpening.tscn`. Only Vanguard's gacha can be opened with a profile: the
+other games' cards aren't collected.
+
 ### Component tests
 
 `Tests/Components/` tests each component on real nodes, without a game (gdUnit4, a Debug-only package). Set

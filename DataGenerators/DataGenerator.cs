@@ -77,10 +77,20 @@ public partial class DataGenerator : Control
     {
         Log.Text = string.Empty;
         var dataManager = DataManager.Get(this);
-        var files = dataManager.Gacha.SetFiles;
-        Write($"{files.Count} gacha sets in {GachaConfig.SetsDirectory}, cards checked against the {(dataManager.CardPools.Exists ? $"{dataManager.CardPools.Type} card pool" : CardRegistry.Game.FactoryType.Name)}");
+        Write($"Vanguard's cards are checked against the {(dataManager.CardPools.Exists ? $"{dataManager.CardPools.Type} card pool" : CardRegistry.Game.FactoryType.Name)}");
+        foreach(var game in GachaGames.All)
+        {
+            Write(string.Empty);
+            ValidateGachaSets(dataManager.Gacha, game);
+        }
+    }
 
-        var problems = dataManager.Gacha.ValidateSets();
+    private void ValidateGachaSets(PlayerGacha gacha, GachaGame game)
+    {
+        var files = gacha.SetFilesOf(game);
+        Write($"{game.Name}: {files.Count} gacha sets in {game.SetsDirectory}");
+
+        var problems = gacha.ValidateSets(game);
         foreach(var file in files)
         {
             Write(string.Empty);

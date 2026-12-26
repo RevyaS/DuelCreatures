@@ -7,11 +7,14 @@ using YamlDotNet.Serialization;
 using YamlDotNet.Serialization.NamingConventions;
 
 /// <summary>
-/// A booster set, read from a yaml file in <see cref="GachaConfig.SetsDirectory"/>. Every set is one box:
+/// A booster set, read from a yaml file in its game's <see cref="GachaGame.SetsDirectory"/>. Every set is one box:
 /// <see cref="PacksPerBox"/> packs of <see cref="CardsPerPack"/> cards, with the box's hits spread over its packs.
 /// </summary>
 public sealed class GachaSet
 {
+    /// <summary>Set as the file is read, from the folder it's in.</summary>
+    [YamlIgnore] public GachaGame Game { get; set; } = null!;
+
     public string Id { get; init; } = string.Empty;
     public string Name { get; init; } = string.Empty;
     public int TicketCost { get; init; }
@@ -20,12 +23,20 @@ public sealed class GachaSet
     public string BoxImage { get; init; } = string.Empty;
     /// <summary>The packs in the box use these in turn.</summary>
     public string[] PackImages { get; init; } = [];
-    /// <summary>Rarity id -> guaranteed packs per box, <see cref="GachaConfig.DefaultBoxHits"/> when left out.</summary>
+    /// <summary>Rarity id -> guaranteed packs per box, <see cref="GachaGame.DefaultBoxHits"/> when left out.</summary>
     public Dictionary<string, int>? Hits { get; init; }
-    /// <summary>Card id (see <see cref="CardRegistry"/>) -> rarity id.</summary>
+    /// <summary>Card id (as <see cref="DeckGame.CardOf"/> takes it) -> rarity id.</summary>
     public Dictionary<string, string> Cards { get; init; } = new();
 
-    public IReadOnlyDictionary<string, int> BoxHits => Hits ?? GachaConfig.DefaultBoxHits;
+    /// <summary>The cards that come more often than the set's others of their rarity.</summary>
+    public string[] Featured { get; init; } = [];
+    /// <summary>The chance that a card of a rarity with featured cards is one of them.</summary>
+    public float FeaturedChance { get; init; } = 0.5f;
+
+    /// <summary>The card that comes on top of the box's last pack; none when left out.</summary>
+    public string? BoxPrize { get; init; }
+
+    public IReadOnlyDictionary<string, int> BoxHits => Hits ?? Game.DefaultBoxHits;
 
     public List<string> GetCards(Rarity rarity) => Cards.Where(card => card.Value == rarity.Id).Select(card => card.Key).ToList();
 
@@ -44,24 +55,27 @@ public static class GachaSets
         .WithNamingConvention(NullNamingConvention.Instance)
         .Build();
 
-    public static List<GachaSetFile> LoadAll(string directory = GachaConfig.SetsDirectory)
+    public static List<GachaSetFile> LoadAll(GachaGame game)
     {
+        var directory = game.SetsDirectory;
         if(!DirAccess.DirExistsAbsolute(directory)) return [];
 
         return DirAccess.GetFilesAt(directory)
             .Where(file => file.EndsWith(Extension, StringComparison.OrdinalIgnoreCase))
             .Order()
-            .Select(file => Load(directory.PathJoin(file)))
+            .Select(file => Load(game, directory.PathJoin(file)))
             .ToList();
     }
 
-    public static GachaSetFile Load(string path)
+    public static GachaSetFile Load(GachaGame game, string path)
     {
         try
         {
             var yaml = Godot.FileAccess.GetFileAsString(path);
             var set = Yaml.Deserialize<GachaSet?>(yaml);
-            return set is null ? new(path, null, "The file is empty") : new(path, set, null);
+            if(set is null) return new(path, null, "The file is empty");
+            set.Game = game;
+            return new(path, set, null);
         }
         catch(YamlException exception)
         {

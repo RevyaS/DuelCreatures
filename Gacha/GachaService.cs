@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 
 /// <summary>A card out of an opened pack, with what owning it changed.</summary>
-public sealed record PackCard(string CardId, Rarity Rarity, Rarity? LateHitFrom, bool IsNew, int DustedCopies, int DustTickets)
+public sealed record PackCard(string CardId, Rarity Rarity, Rarity? LateHitFrom, bool IsNew, int DustedCopies, int DustTickets, bool IsBoxPrize = false)
 {
     /// <summary>The rarity the card shows until its late hit.</summary>
     public Rarity ShownRarity => LateHitFrom ?? Rarity;
@@ -22,7 +22,7 @@ public sealed record PackResult(GachaSet Set, int PackIndex, IReadOnlyList<PackC
     public Rarity HintedRarity => Cards.Select(card => card.ShownRarity).MaxBy(rarity => rarity.Tier)!;
 }
 
-/// <summary>Booster box simulation: rolls boxes, opens packs into a profile, dusts the copies past <see cref="GachaConfig.MaxCopies"/>.</summary>
+/// <summary>Booster box simulation: rolls boxes, opens packs into a profile, dusts the copies past <see cref="GachaGame.MaxCopies"/>.</summary>
 public static class GachaService
 {
     /// <summary>The set's box in the profile, a new one when there is none or every pack was opened.</summary>
@@ -45,21 +45,21 @@ public static class GachaService
 
     /// <summary>How many of each guaranteed hit were pulled from the box so far, best rarity first.</summary>
     public static List<HitProgress> GetHitProgress(GachaSet set, GachaBox box) => set.BoxHits
-        .Where(hit => hit.Value > 0 && GachaConfig.FindRarity(hit.Key) is not null)
+        .Where(hit => hit.Value > 0 && set.Game.FindRarity(hit.Key) is not null)
         .Select(hit => new HitProgress(
-            GachaConfig.GetRarity(hit.Key),
-            // The hit is a pack's last card, late hits only ever upgrade the others
-            box.Packs.Count(pack => pack.Opened && pack.Cards.Count > 0 && pack.Cards[^1].RarityId == hit.Key),
+            set.Game.GetRarity(hit.Key),
+            // The hit is a pack's last card, late hits only ever upgrade the others. Rolled hits can go over the guarantee
+            Math.Min(hit.Value, box.Packs.Count(pack => pack.Opened && pack.Cards.Count > 0 && pack.Cards[^1].RarityId == hit.Key)),
             hit.Value))
         .OrderByDescending(progress => progress.Rarity.Tier)
         .ToList();
 
     public static GachaBox CreateBox(GachaSet set, Random random)
     {
-        // One hit per pack: the guarantees, then the default hit rarity for the rest
+        // One hit per pack: the guarantees, then rolled ones for the rest
         var hits = set.BoxHits
-            .SelectMany(hit => Enumerable.Repeat(GachaConfig.GetRarity(hit.Key), Math.Max(0, hit.Value)))
-            .Concat(Enumerable.Repeat(GachaConfig.DefaultHitRarity, set.PacksPerBox))
+            .SelectMany(hit => Enumerable.Repeat(set.Game.GetRarity(hit.Key), Math.Max(0, hit.Value)))
+            .Concat(Enumerable.Range(0, set.PacksPerBox).Select(_ => set.Game.HitOdds.Roll(random)))
             .Take(set.PacksPerBox)
             .ToArray();
         random.Shuffle(hits);
@@ -71,21 +71,23 @@ public static class GachaService
         };
     }
 
-    private static GachaPack CreatePack(GachaSet set, Rarity hit, Random random)
+    /// <summary>A pack whose last card is a <paramref name="hit"/>. <paramref name="lateHit"/>: whether a filler is upgraded; null rolls it.</summary>
+    public static GachaPack CreatePack(GachaSet set, Rarity hit, Random random, bool? lateHit = null)
     {
-        var slots = Enumerable.Repeat(GachaConfig.FillerRarity, set.CardsPerPack - 1).Append(hit).ToList();
+        var game = set.Game;
+        var slots = Enumerable.Range(0, set.CardsPerPack - 1).Select(_ => game.FillerOdds.Roll(random)).Append(hit).ToList();
         var cards = PickCards(set, slots, random);
 
-        int fillers = set.CardsPerPack - 1;
-        if(fillers > 0 && GachaConfig.Upgrade(GachaConfig.FillerRarity) is Rarity upgraded && random.NextDouble() < GachaConfig.LateHitChance)
+        var upgradable = Enumerable.Range(0, set.CardsPerPack - 1).Where(slot => slots[slot] == game.Lowest).ToList();
+        if(upgradable.Count > 0 && game.Upgrade(game.Lowest) is Rarity upgraded && (lateHit ?? random.NextDouble() < game.LateHitChance))
         {
-            int slot = random.Next(fillers);
+            int slot = upgradable[random.Next(upgradable.Count)];
             var taken = cards.Select(card => card.CardId).ToHashSet();
             cards[slot] = new PulledCard
             {
                 CardId = PickCard(set, upgraded, taken, random),
                 RarityId = upgraded.Id,
-                LateHitFromRarityId = GachaConfig.FillerRarity.Id
+                LateHitFromRarityId = game.Lowest.Id
             };
         }
         return new GachaPack { Cards = cards };
@@ -102,7 +104,7 @@ public static class GachaService
         }).ToList();
     }
 
-    /// <summary>A random card of the rarity, one not already in the pack while there are any.</summary>
+    /// <summary>A random card of the rarity, one not already in the pack while there are any. Featured cards come first as often as the set says.</summary>
     private static string PickCard(GachaSet set, Rarity rarity, IReadOnlySet<string> taken, Random random)
     {
         var cards = set.GetCards(rarity);
@@ -110,6 +112,8 @@ public static class GachaService
 
         var fresh = cards.Where(card => !taken.Contains(card)).ToList();
         var pool = fresh.Count > 0 ? fresh : cards;
+        var featured = pool.Where(card => set.Featured.Contains(card)).ToList();
+        if(featured.Count > 0 && random.NextDouble() < set.FeaturedChance) pool = featured;
         return pool[random.Next(pool.Count)];
     }
 
@@ -131,23 +135,27 @@ public static class GachaService
         pack.Opened = true;
         profile.Resources.Tickets -= set.TicketCost;
 
-        var cards = pack.Cards.Select(card => Own(profile, card)).ToList();
+        var cards = pack.Cards.Select(card => Own(profile, set, card)).ToList();
+        if(box.PacksLeft == 0 && set.BoxPrize is { } prize)
+        {
+            cards.Add(Own(profile, set, new PulledCard { CardId = prize, RarityId = set.Cards[prize] }) with { IsBoxPrize = true });
+        }
         return new PackResult(set, packIndex, cards, set.TicketCost);
     }
 
-    private static PackCard Own(Profile profile, PulledCard pulled)
+    private static PackCard Own(Profile profile, GachaSet set, PulledCard pulled)
     {
-        var rarity = GachaConfig.GetRarity(pulled.RarityId);
+        var rarity = set.Game.GetRarity(pulled.RarityId);
         int owned = profile.OwnedCards.GetValueOrDefault(pulled.CardId);
         int dusted = 0;
 
-        if(owned < GachaConfig.MaxCopies) profile.AddCards(pulled.CardId);
+        if(owned < set.Game.MaxCopies) profile.AddCards(pulled.CardId);
         else dusted = 1;
 
         int dustTickets = dusted * rarity.DustTickets;
         profile.Resources.Tickets += dustTickets;
 
-        var lateHitFrom = pulled.LateHitFromRarityId is null ? null : GachaConfig.GetRarity(pulled.LateHitFromRarityId);
+        var lateHitFrom = pulled.LateHitFromRarityId is null ? null : set.Game.GetRarity(pulled.LateHitFromRarityId);
         return new PackCard(pulled.CardId, rarity, lateHitFrom, IsNew: owned == 0, dusted, dustTickets);
     }
 }

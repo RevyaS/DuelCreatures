@@ -1,0 +1,88 @@
+# Sample set. Keys are GachaSet's properties; rarity ids are those of GachaGames.YuGiOh (N, R, SR, UR).
+# A bundle of 10 packs: each hit is rolled, and the bundle has at least the guaranteed ones.
+Id: YGO01
+Name: Machine Sisterhood
+TicketCost: 100
+PacksPerBox: 10
+CardsPerPack: 8
+BoxImage: res://Assets/Gacha/YGO01/Box.png
+PackImages:
+  - res://Assets/Gacha/YGO01/Pack1.png
+
+# Guaranteed packs per bundle by rarity
+Hits:
+  UR: 1
+  SR: 2
+
+Cards:
+  # UR
+  Cybers.CyberDragonInfinity: UR
+  Forbidden.ForbiddenDroplet: UR
+  Generic.InfiniteImpermanence: UR
+  Generic.NibiruThePrimalBeing: UR
+  Generic.AshBlossomAndJoyousSpring: UR
+  Generic.MaxxC: UR
+  Generic.DivineArsenalAA_ZEUS_SkyThunder: UR
+  Exosisters.ExosistersMagnifica: UR
+  # SR
+  CodeTalkers.DecodeTalker: SR
+  Cybers.CyberEndDragon: SR
+  Cybers.CyberDragonNova: SR
+  Cybers.CyberDragonSieger: SR
+  Chimeratechs.ChimeratechRampageDragon: SR
+  Harpies.HarpiesFeatherDuster: SR
+  Raigekis.LightningStorm: SR
+  Therions.TherionKingRegulus: SR
+  Generic.TripleTacticsThrust: SR
+  Generic.TripleTacticsTalent: SR
+  Generic.CalledByTheGrave: SR
+  Generic.SolemnJudgement: SR
+  Exosisters.ExosisterMartha: SR
+  Exosisters.ExosisterKaspitell: SR
+  Exosisters.ExosisterMikailis: SR
+  # R
+  Cybers.CyberTwinDragon: R
+  Fusions.OverloadFusion: R
+  Chimeratechs.ChimeratechMegafleetDragon: R
+  Chimeratechs.ChimeratechFortressDragon: R
+  CyberDragons.CyberDragonHerz: R
+  CyberDragons.CyberDragonNachster: R
+  CyberDragons.CyberDragonCore: R
+  Galaxies.GalaxySoldier: R
+  Raigekis.Raigeki: R
+  SkyStrikers.SkyStrikerAceAzalea: R
+  Generic.PowerBond: R
+  Generic.CrossoutDesignator: R
+  Generic.DimensionShifter: R
+  Generic.GhostOgreAndSnowRabbit: R
+  Exosisters.ExosisterElis: R
+  Exosisters.ExosisterStella: R
+  Exosisters.ExosisterIrene: R
+  Exosisters.ExosisterSophia: R
+  Exosisters.ExosisterPax: R
+  Exosisters.ExosisterVadis: R
+  Exosisters.ExosisterGibrine: R
+  Exosisters.ExosisterAsophiel: R
+  Kaijus.JizukiruTheStarDestroyingKaiju: R
+  # N
+  Cybers.CyberJormungardr: N
+  Cybers.CyberEmergency: N
+  Cybers.CyberRepairPlant: N
+  Cybers.CyberDarkWorld: N
+  Fusions.FutureFusion: N
+  Fusions.MiracleFusion: N
+  Fusions.Polymerization: N
+  CyberDragons.CyberDragon: N
+  Cyberdarks.CyberDarkChimera: N
+  Salamangreats.SalamangreatAlmiraj: N
+  Generic.MachineDuplication: N
+  Generic.SalesBan: N
+  Generic.ClockworkNight: N
+  Generic.RedReboot: N
+  Exosisters.ExosisterArment: N
+  Exosisters.ExosisterCarpedivem: N
+  Exosisters.ExosisterReturnia: N
+  Spirits.Aratama: N
+  Spirits.Sakitama: N
+  Kaijus.KyoutouWaterfront: N
+  RedEyes.RedEyesFusion: N

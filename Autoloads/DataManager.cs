@@ -21,6 +21,6 @@ public partial class DataManager : Node
         CardPools = new(files);
         Decks = new(Profiles, CardPools);
         Sleeves = new(Profiles);
-        Gacha = new(Profiles, CardPools);
+        Gacha = new(Profiles, CardPools, Decks);
     }
 }

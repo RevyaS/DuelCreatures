@@ -1,0 +1,46 @@
+# Sample set. Keys are GachaSet's properties; rarity ids are those of GachaGames.WeissSchwarz (C, U, R, RR, SP).
+# A lottery box: whoever opens its last pack gets BoxPrize on top of that pack's cards.
+Id: NIKKE
+Name: "Goddess of Victory: NIKKE"
+TicketCost: 100
+PacksPerBox: 12
+CardsPerPack: 6
+BoxImage: res://Assets/Gacha/NIKKE/Box.png
+PackImages:
+  - res://Assets/Gacha/NIKKE/Pack1.png
+
+# Guaranteed packs per box by rarity
+Hits:
+  SP: 1
+  RR: 4
+
+BoxPrize: NIKKE.NewWorldModania
+
+Cards:
+  # SP
+  NIKKE.MultiWarheadMissileRapi: SP
+  NIKKE.NewWorldModania: SP
+  # RR
+  NIKKE.ToElysiumAlice: RR
+  NIKKE.FirepowerEverythingNeon: RR
+  NIKKE.PuritanicalPilgrimSnowWhite: RR
+  NIKKE.FangOnTheBattleFieldRedHood: RR
+  # R
+  NIKKE.AKMissilePrivaty: R
+  NIKKE.SnowQueenLudmilla: R
+  NIKKE.HolyPrayerRapunzel: R
+  NIKKE.HonedSwordSkillsScarlet: R
+  NIKKE.AngelicSmileDorothy: R
+  NIKKE.JustifiableDefenseVesti: R
+  # U
+  NIKKE.PinpointMissileAnisu: U
+  NIKKE.CoinRushPosterGirlBlanc: U
+  NIKKE.CoinRushPosterGirlNoir: U
+  NIKKE.AltruismEmma: U
+  NIKKE.TurningTheTideEunha: U
+  # C
+  NIKKE.HistoricWorkerYulha: C
+  NIKKE.LoveReturnedAdmi: C
+  NIKKE.TheLightReflectedInHerEyes: C
+  NIKKE.NoCallerId: C
+  NIKKE.WingsOfParadise: C

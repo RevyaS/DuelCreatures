@@ -38,6 +38,9 @@ public partial class GachaScreen : Control
     /// <summary>On its own line, once every guaranteed hit was pulled.</summary>
     [Export] public string AllPulledText { get; set; } = "All guaranteed hits pulled";
 
+    // The one game whose cards are collected
+    static readonly GachaGame game = GachaGames.Vanguard;
+
     DataManager DataManager = null!;
     GachaSet? CurrentSet;
 
@@ -104,8 +107,8 @@ public partial class GachaScreen : Control
 
         SetList.FreeChildren();
         // Missing images only get placeholders, anything else makes the set unusable
-        var problems = DataManager.Gacha.ValidateSets(checkImages: false);
-        foreach(var file in DataManager.Gacha.SetFiles)
+        var problems = DataManager.Gacha.ValidateSets(game, checkImages: false);
+        foreach(var file in DataManager.Gacha.SetFilesOf(game))
         {
             var set = file.Set;
             var fileProblems = problems.GetValueOrDefault(file.Path);
@@ -129,9 +132,9 @@ public partial class GachaScreen : Control
             }
         }
 
-        if(DataManager.Gacha.SetFiles.Count == 0)
+        if(DataManager.Gacha.SetFilesOf(game).Count == 0)
         {
-            StatusLabel.Text = string.Format(NoSetsText, GachaConfig.SetsDirectory);
+            StatusLabel.Text = string.Format(NoSetsText, game.SetsDirectory);
         }
     }
 
