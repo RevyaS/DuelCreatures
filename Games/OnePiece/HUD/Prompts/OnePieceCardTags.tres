@@ -47,6 +47,10 @@ Text = "Given DON!!"
 script = ExtResource("2_tag")
 Text = "Resolving"
 
+[sub_resource type="Resource" id="CounterEvent"]
+script = ExtResource("2_tag")
+Text = "Swipe up"
+
 [resource]
 script = ExtResource("1_tags")
 Hand = SubResource("Hand")
@@ -60,3 +64,4 @@ DonArea = SubResource("DonArea")
 DonDeck = SubResource("DonDeck")
 Given = SubResource("Given")
 Resolution = SubResource("Resolution")
+CounterEvent = SubResource("CounterEvent")

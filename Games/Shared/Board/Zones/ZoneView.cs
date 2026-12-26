@@ -12,7 +12,7 @@ using Godot;
 /// aren't there yet with <see cref="Preview"/>. Each card keeps its own facing and orientation.
 /// </summary>
 [Tool]
-public partial class ZoneView : CardHolder, IDragsCards, IBindable<GroupSpace>, ICardsUnderPointer, IShowsPartOfZone
+public partial class ZoneView : CardHolder, ITellsCardsApart, IBindable<GroupSpace>, IShowsPartOfZone
 {
     public ICardSpace? Space { get; private set; }
 
@@ -42,6 +42,14 @@ public partial class ZoneView : CardHolder, IDragsCards, IBindable<GroupSpace>, 
     public event Action<IZoneView, CardBase?>? Clicked;
     public event Action<IZoneView, CardBase?>? LongPressed;
     public event Action<IZoneView, CardBase, DropChoice, CardBase?>? CardDropped;
+    public event Action<IZoneView, CardBase, AimStep, Vector2>? CardAiming;
+
+    /// <summary>How far a lifted card rises, as a ratio of its height.</summary>
+    [Export] public float LiftHeight { get; set; } = 0.08f;
+    /// <summary>Seconds to lift or set down.</summary>
+    [Export] public float LiftTime { get; set; } = 0.15f;
+    /// <summary>The size of the count on cards dragged together, against the badge's designed size.</summary>
+    [Export(PropertyHint.Range, "0.1, 10, 0.1, or_greater")] public float GatheredCountScale { get; set; } = 3;
 
     ZoneMarks? marks;
 
@@ -63,6 +71,10 @@ public partial class ZoneView : CardHolder, IDragsCards, IBindable<GroupSpace>, 
         Cards.CardLongPressed += node =>
         {
             if(node.CurrentCard is { } card) LongPressed?.Invoke(this, card);
+        };
+        Cards.CardAiming += (node, step, pointer) =>
+        {
+            if(node.CurrentCard is { } card) CardAiming?.Invoke(this, card, step, pointer);
         };
 
         // Cards keep their own presses, so what reaches the zone is a tap on its empty space
@@ -158,6 +170,21 @@ public partial class ZoneView : CardHolder, IDragsCards, IBindable<GroupSpace>, 
     }
 
     public void SetTargeted(bool targeted) => marks?.ShowTargeted(targeted, TargetColor);
+
+    public void SetTargeted(CardBase? card) => marks?.ShowTargetedCard(card is null ? null : CardRect(card), TargetColor);
+
+    // The whole card rises, with what's written on it, from the middle of its slot
+    public void SetLifted(Func<CardBase, bool>? cards)
+    {
+        foreach(var node in Cards.GetNonEmptyCards())
+        {
+            var lifted = cards is not null && cards(node.CurrentCard);
+            var rest = (node.GetParentControl().Size.Y - node.Size.Y) / 2;
+            var y = lifted ? rest - node.Size.Y * node.Scale.Y * LiftHeight : rest;
+            if(Mathf.IsEqualApprox(node.Position.Y, y)) continue;
+            node.CreateTween().TweenProperty(node, "position:y", y, LiftTime);
+        }
+    }
     #endregion
 
     #region Input
@@ -172,6 +199,14 @@ public partial class ZoneView : CardHolder, IDragsCards, IBindable<GroupSpace>, 
         Cards.CanDragCard = cards is null ? null : node => node.CurrentCard is { } card && cards(card);
         Cards.Draggable = cards is not null;
     }
+
+    // Only the card on top at the point: one it covers isn't reached there
+    public void SetGathers(bool gathers) => Cards.Gathering = !gathers ? null : new(
+        point => UnderPointer.Find(Cards.GetNonEmptyCards(), point) is { } node && Cards.CanDragCard?.Invoke(node) == true ? node : null,
+        GatheredCountScale);
+
+    public void SetAiming(Func<CardBase, bool>? cards)
+        => Cards.CanAimCard = cards is null ? null : node => node.CurrentCard is { } card && cards(card);
 
     public void OfferDrop(DropOffer? offer) => marks?.OfferDrop(offer);
     #endregion

@@ -14,6 +14,13 @@ public interface ICardDropTarget
 }
 
 /// <summary>
+/// A drag that picks up more cards as it passes over them (e.g. DON!! cards given together): <paramref name="CardAt"/> gives
+/// the one at a point that may join, or null. How many are carried shows on the dragged card, <paramref name="CountScale"/>
+/// times the badge's designed size.
+/// </summary>
+public sealed record CardGathering(Func<Vector2, Card?> CardAt, float CountScale);
+
+/// <summary>
 /// The card being dragged. A copy follows the pointer above everything, and the drop goes to the topmost
 /// registered <see cref="ICardDropTarget"/> under the pointer that accepts it. Drags are started by the
 /// control that recognized the gesture (a card's CardInput, or e.g. the unit circle holding it).
@@ -24,6 +31,20 @@ public static class CardDrag
     static Card? dragged;
     static Control? preview;
     static ICardDropTarget? hovered;
+    // The cards picked up on the way (CardGathering), after the dragged one
+    static readonly List<Card> gathered = [];
+    static CardGathering? gathering;
+    static SelectionBadge? count;
+    static Vector2 lastPointer;
+
+    /// <summary>How finely the way between two moves of the pointer is looked at for cards to gather, in pixels: a fast move skips none.</summary>
+    const float GatherStep = 8;
+
+    /// <summary>The cards being dropped, the dragged one first: only while a target takes the drop (ICardDropTarget.DropCard).</summary>
+    public static IReadOnlyList<Card> Dropping { get; private set; } = [];
+
+    /// <summary>Where the drag's pointer is, or was let go: a finger's place is the drag's, not the mouse's.</summary>
+    public static Vector2 Pointer { get; private set; }
 
     public static bool IsDragging => dragged is not null;
 
@@ -38,25 +59,28 @@ public static class CardDrag
         if(ReferenceEquals(hovered, target)) hovered = null;
     }
 
-    /// <summary>Drags of <paramref name="gestures"/> carry the card <paramref name="card"/> gives when they start; none if it gives null.</summary>
-    public static void Follow(GestureDetector gestures, Func<Card?> card)
+    /// <summary>Drags of <paramref name="gestures"/> carry the card <paramref name="card"/> gives when they start; none if it gives null.
+    /// With <paramref name="gathers"/>, they pick up more cards on their way.</summary>
+    public static void Follow(GestureDetector gestures, Func<Card?> card, Func<CardGathering?>? gathers = null)
     {
         gestures.DragStarted += position =>
         {
-            if(card() is { } carried) Begin(carried, position);
+            if(card() is { } carried) Begin(carried, position, gathers?.Invoke());
         };
         gestures.DragMoved += Move;
         gestures.DragEnded += End;
         gestures.DragCancelled += Cancel;
     }
 
-    public static void Begin(Card card, Vector2 pointer)
+    public static void Begin(Card card, Vector2 pointer, CardGathering? gathers = null)
     {
         if(dragged is not null) Cancel();
 
         dragged = card;
         preview = CreatePreview(card);
         card.CurrentlyDragged = true;
+        gathering = gathers;
+        lastPointer = pointer;
         Move(pointer);
     }
 
@@ -64,8 +88,10 @@ public static class CardDrag
     {
         if(dragged is null || preview is null) return;
 
+        Pointer = pointer;
         var size = SizeConstants.CardDefaultSize * preview.Scale;
         preview.Position = pointer - size / 2;
+        Gather(pointer);
         SetHovered(FindTarget(dragged, pointer));
     }
 
@@ -73,17 +99,25 @@ public static class CardDrag
     {
         if(dragged is null) return;
 
+        Pointer = pointer;
         var card = dragged;
         var target = FindTarget(card, pointer);
+        IReadOnlyList<Card> carried = [ card, ..gathered ];
         Finish();
 
-        if(target is not null)
+        if(target is null)
+        {
+            Return(carried);
+            return;
+        }
+        Dropping = carried;
+        try
         {
             target.DropCard(card);
         }
-        else
+        finally
         {
-            card.CurrentlyDragged = false;
+            Dropping = [];
         }
     }
 
@@ -91,12 +125,43 @@ public static class CardDrag
     {
         if(dragged is null) return;
 
-        var card = dragged;
+        IReadOnlyList<Card> carried = [ dragged, ..gathered ];
         Finish();
-        if(GodotObject.IsInstanceValid(card))
+        Return(carried);
+    }
+
+    // They show again where they were
+    private static void Return(IReadOnlyList<Card> cards)
+    {
+        foreach(var card in cards)
         {
-            card.CurrentlyDragged = false;
+            if(GodotObject.IsInstanceValid(card)) card.CurrentlyDragged = false;
         }
+    }
+
+    // Picks up the cards between the last pointer and this one, counted on the preview
+    private static void Gather(Vector2 pointer)
+    {
+        if(gathering is null || dragged is null || preview is null) return;
+        var steps = Mathf.Max(1, Mathf.CeilToInt(lastPointer.DistanceTo(pointer) / GatherStep));
+        for(int i = 1; i <= steps; i++)
+        {
+            if(gathering.CardAt(lastPointer.Lerp(pointer, (float)i / steps)) is not { } card) continue;
+            if(ReferenceEquals(card, dragged) || gathered.Contains(card)) continue;
+            card.CurrentlyDragged = true;
+            gathered.Add(card);
+        }
+        lastPointer = pointer;
+        if(gathered.Count == 0) return;
+        if(count is null)
+        {
+            count = SelectionBadge.Create();
+            preview.AddChild(count);
+            count.IgnoreMouse();
+            count.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+            count.BadgeScale = gathering.CountScale;
+        }
+        count.Text = $"x{gathered.Count + 1}";
     }
 
     // The topmost (latest in the tree) visible target under the pointer that takes the card
@@ -138,6 +203,10 @@ public static class CardDrag
         SetHovered(null);
         if(preview is not null && GodotObject.IsInstanceValid(preview)) preview.QueueFree();
         preview = null;
+        // Freed with the preview it's on
+        count = null;
         dragged = null;
+        gathering = null;
+        gathered.Clear();
     }
 }

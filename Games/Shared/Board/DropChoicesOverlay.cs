@@ -163,11 +163,11 @@ public partial class DropChoicesOverlay : Control, ICardDropTarget
     }
 
     // The zone's card under the pointer, in a zone that tells
-    private CardBase? Onto() => zone is ICardsUnderPointer cards ? cards.CardAt(GetGlobalMousePosition()) : null;
+    private CardBase? Onto() => zone is ICardsUnderPointer cards ? cards.CardAt(CardDrag.Pointer) : null;
 
     private DropChoice? ChoiceUnderPointer()
     {
-        var pointer = GetGlobalMousePosition();
+        var pointer = CardDrag.Pointer;
         return regions.FirstOrDefault(region => UnderPointer.Contains(region.Region, pointer)).Choice;
     }
 

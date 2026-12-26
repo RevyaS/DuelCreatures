@@ -54,11 +54,26 @@ public sealed class ZoneMarks
         if(targetBlock is null)
         {
             if(!targeted) return;
+            // In a plain control: a zone that's a container would stretch the block over all of itself
+            var over = new Control { Name = "TargetOver", MouseFilter = Control.MouseFilterEnum.Ignore };
+            zone.AddChild(over);
+            over.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
             targetBlock = new ColorRect { Name = "Target", Color = color, MouseFilter = Control.MouseFilterEnum.Ignore };
-            zone.AddChild(targetBlock);
-            targetBlock.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+            over.AddChild(targetBlock);
         }
+        targetBlock.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         targetBlock.Visible = targeted;
+    }
+
+    /// <summary>Shows the block over one card of the zone, at <paramref name="card"/> (global), or hides it when null.</summary>
+    public void ShowTargetedCard(Rect2? card, Color color)
+    {
+        ShowTargeted(card is not null, color);
+        if(card is not { } at || targetBlock is null) return;
+        var local = zone.GetGlobalTransform().AffineInverse() * at;
+        targetBlock.SetAnchorsPreset(Control.LayoutPreset.TopLeft);
+        targetBlock.Position = local.Position;
+        targetBlock.Size = local.Size;
     }
 
     /// <summary>

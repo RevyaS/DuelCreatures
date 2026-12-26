@@ -50,6 +50,23 @@ public sealed class ZoneViewTests : ComponentTestBase
         Same(Facing.DOWN, view.Displayed.Cards[1].Facing, "the face-down card");
     }
 
+    // Aiming at one card marks that card, not the row
+    [TestCase]
+    public async Task TargetsOneCard()
+    {
+        var cards = NewCards(3);
+        var view = await View(Zone(cards));
+        view.SetTargeted(cards[1]);
+        await LaidOut();
+        var block = view.Descendants<ColorRect>().Single(rect => rect.Name == "Target");
+        var (shown, card) = (block.GetGlobalRect(), view.CardRect(cards[1])!.Value);
+        Near(card.Position.X, shown.Position.X, "left of the mark");
+        Near(card.Position.Y, shown.Position.Y, "top of the mark");
+        Near(card.Size.X, shown.Size.X, "width of the mark");
+        view.SetTargeted((CardBase?)null);
+        Check(!block.IsVisibleInTree(), "the mark stays");
+    }
+
     // Binding to another zone shows only that one
     [TestCase]
     public async Task BindsAgain()
@@ -233,9 +250,9 @@ public sealed class ZoneViewTests : ComponentTestBase
     {
         var view = await View(Zone(NewCards(1)));
         view.SetTargeted(true);
-        Check(view.GetNode<ColorRect>("Target").Visible, "no block is shown");
+        Check(view.GetNode<ColorRect>("TargetOver/Target").Visible, "no block is shown");
         view.SetTargeted(false);
-        Check(!view.GetNode<ColorRect>("Target").Visible, "the block stays");
+        Check(!view.GetNode<ColorRect>("TargetOver/Target").Visible, "the block stays");
     }
 
     // Finds the card under a point

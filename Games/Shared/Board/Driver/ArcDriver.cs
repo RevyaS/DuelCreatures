@@ -54,7 +54,7 @@ public sealed class ArcDriver : IDisposable
     public event Action<IZoneView, CardBase?>? LongPressed;
     public event Action<IZoneView, CardBase, DropChoice, CardBase?>? CardDropped;
     public event Action<IZoneView, GestureDetector.SwipeDirection>? Swiped;
-    public event Action<IZoneView, AimStep, Vector2>? Aiming;
+    public event Action<IZoneView, CardBase?, AimStep, Vector2>? Aiming;
 
     /// <summary>How the game's moves look and sound (see <see cref="MoveRules"/>); set them before <see cref="Start"/>.</summary>
     public MoveRules Moves { get; } = new();
@@ -134,9 +134,10 @@ public sealed class ArcDriver : IDisposable
         view.Clicked += (clicked, card) => OnClicked(clicked, card, side);
         view.LongPressed += (pressed, card) => LongPressed?.Invoke(pressed, card);
         view.CardDropped += (target, card, choice, onto) => CardDropped?.Invoke(target, card, choice, onto);
+        if(view is ITellsCardsApart several) several.CardAiming += (from, card, step, position) => Aiming?.Invoke(from, card, step, position);
         if(view is not ITakesGestures gestures) return;
         gestures.Swiped += (swiped, direction) => Swiped?.Invoke(swiped, direction);
-        gestures.Aiming += (from, step, position) => Aiming?.Invoke(from, step, position);
+        gestures.Aiming += (from, step, position) => Aiming?.Invoke(from, null, step, position);
     }
 
     // A card is inspected first, while whatever the click answers is still asking (so a listener can tell the click was

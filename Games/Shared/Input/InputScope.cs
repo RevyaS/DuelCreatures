@@ -32,6 +32,7 @@ public sealed class InputScope : InteractionScope
     Func<CardBase, bool>? toActivate;
     readonly Dictionary<ICardSpace, Func<GestureDetector.SwipeDirection, bool>> swipes = new(ReferenceEqualityComparer.Instance);
     readonly Dictionary<ICardSpace, Func<AimTarget, bool>> aims = new(ReferenceEqualityComparer.Instance);
+    readonly Dictionary<ICardSpace, (Func<CardBase, bool> Cards, Func<CardBase, AimTarget, bool> CanTarget)> cardAims = new(ReferenceEqualityComparer.Instance);
     readonly Dictionary<ICardSpace, Func<AimTarget, IReadOnlyList<DropChoice>>> aimChoices = new(ReferenceEqualityComparer.Instance);
     readonly Dictionary<ICardSpace, ICardSpace> aimVias = new(ReferenceEqualityComparer.Instance);
     readonly List<(ICardSpace Zone, Func<CardBase, bool> Allowed)> longPresses = [];
@@ -124,6 +125,23 @@ public sealed class InputScope : InteractionScope
         return this;
     }
 
+    /// <summary>Lifts the cards of <paramref name="zone"/>, one holding several, that <paramref name="raised"/> accepts, for as long as the scope lasts.</summary>
+    public InputScope Lift(ICardSpace zone, Func<CardBase, bool> raised)
+    {
+        EnsureOpen();
+        var view = SeveralIn(zone);
+        view.SetLifted(raised);
+        OnDispose(() => view.SetLifted(null));
+        return this;
+    }
+
+    private ITellsCardsApart SeveralIn(ICardSpace zone)
+    {
+        var shown = board.ViewOf(zone);
+        return shown as ITellsCardsApart
+            ?? throw new InvalidOperationException($"{ZoneDesync.NameOf(shown)} ({shown.GetType().Name}) doesn't tell its cards apart: show its zone with a {nameof(ZoneView)}");
+    }
+
     /// <summary>Says what is asked, on the HUD's InputHintLabel (if it has one), for as long as the scope lasts.</summary>
     public InputScope Hint(string text)
     {
@@ -151,6 +169,19 @@ public sealed class InputScope : InteractionScope
             ?? throw new InvalidOperationException($"{ZoneDesync.NameOf(shown)} ({shown.GetType().Name}) can't have cards dragged out of it: show its zone with a {nameof(CardSlot)} or a {nameof(ZoneView)}");
         view.SetDraggable(allowed);
         OnDispose(() => view.SetDraggable(null));
+        return this;
+    }
+
+    /// <summary>
+    /// <see cref="Drag"/>, where the drag also picks up the other cards <paramref name="allowed"/> accepts as it passes over
+    /// them (e.g. DON!! cards to give together): the CardDropped says how many (Count).
+    /// </summary>
+    public InputScope DragTogether(ICardSpace zone, Func<CardBase, bool> allowed)
+    {
+        Drag(zone, allowed);
+        var view = SeveralIn(zone);
+        view.SetGathers(true);
+        OnDispose(() => view.SetGathers(false));
         return this;
     }
 
@@ -243,13 +274,31 @@ public sealed class InputScope : InteractionScope
         return this;
     }
 
+    /// <summary>
+    /// A drag from a card of <paramref name="zone"/>, one holding several, that <paramref name="cards"/> accepts can be let go
+    /// on the targets <paramref name="canTarget"/> accepts for it: an Aimed with that Card.
+    /// </summary>
+    public InputScope AimCards(ICardSpace zone, Func<CardBase, bool> cards, Func<CardBase, AimTarget, bool> canTarget)
+    {
+        EnsureOpen();
+        cardAims[zone] = (cards, canTarget);
+        var view = SeveralIn(zone);
+        view.SetAiming(cards);
+        OnDispose(() => view.SetAiming(null));
+        return this;
+    }
+
     /// <summary>The choices a drag from <paramref name="from"/> offers on <paramref name="target"/>; none for an aim without choices.</summary>
     internal IReadOnlyList<DropChoice> ChoicesOf(ICardSpace from, AimTarget target)
         => aimChoices.TryGetValue(from, out var choicesFor) ? choicesFor(target) : [];
 
-    internal bool CanAimFrom(ICardSpace zone) => aims.ContainsKey(zone);
+    // card: the one dragged from, in a zone of several; null: the zone itself
+    internal bool CanAimFrom(ICardSpace zone, CardBase? card)
+        => card is null ? aims.ContainsKey(zone) : cardAims.TryGetValue(zone, out var aim) && aim.Cards(card);
     internal ICardSpace? ViaOf(ICardSpace zone) => aimVias.GetValueOrDefault(zone);
-    internal bool CanAim(ICardSpace from, AimTarget target) => aims.TryGetValue(from, out var canTarget) && canTarget(target);
+    internal bool CanAim(ICardSpace from, CardBase? card, AimTarget target) => card is null
+        ? aims.TryGetValue(from, out var canTarget) && canTarget(target)
+        : CanAimFrom(from, card) && cardAims[from].CanTarget(card, target);
 
     // An aim with choices is let go on one of them; one without, on none
     private bool ChoiceFits(Aimed aim) => ChoicesOf(aim.From, aim.Target) is { Count: > 0 } choices
@@ -314,7 +363,7 @@ public sealed class InputScope : InteractionScope
         CardDropped drop when drops.TryGetValue(drop.To, out var choicesFor) && choicesFor(drop.Card, drop.Onto).Contains(drop.Choice) => drop,
         CardDroppedToActivate drop when toActivate?.Invoke(drop.Card) == true => drop,
         ZoneSwiped swipe when swipes.TryGetValue(swipe.Zone, out var allowed) && allowed(swipe.Direction) => swipe,
-        Aimed aim when CanAim(aim.From, aim.Target) && aim.Via.IsSame(ViaOf(aim.From)) && ChoiceFits(aim) => aim,
+        Aimed aim when CanAim(aim.From, aim.Card, aim.Target) && aim.Via.IsSame(ViaOf(aim.From)) && ChoiceFits(aim) => aim,
         SkillActivated activation when activatable?.Invoke(activation.Card, activation.From, activation.Skill) == true => activation,
         CommandPressed command when commands?.Invoke(command.Card, command.From).Contains(command.Command) == true => command,
         _ => null,

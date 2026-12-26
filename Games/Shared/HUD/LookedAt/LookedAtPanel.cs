@@ -1,3 +1,4 @@
+using System;
 using System.Threading.Tasks;
 using ArC.CardGames.Actions;
 using ArC.CardGames.Rules;
@@ -47,12 +48,13 @@ public partial class LookedAtPanel : Control
         grid.PreviewCards = SampleCards;
     }
 
-    /// <summary>Shows the looks of <paramref name="session"/>, in step with the board (through the PresentationContext an ancestor provides).</summary>
-    public void Bind(GameSession session)
+    /// <summary>Shows the looks of <paramref name="session"/>, in step with the board (through the PresentationContext an ancestor provides): those <paramref name="shows"/> accepts.</summary>
+    public void Bind(GameSession session, Func<CardsLookedAtEvent, bool> shows)
     {
         var presentation = this.DependOn<PresentationContext>();
         following.Follow(this, session.EventBus.Subscribe<CardsLookedAtEvent>(looked =>
         {
+            if(!shows(looked)) return;
             var mine = session.SideOf(looked.Player) == BoardSide.Player;
             presentation.Present(() => ShowLook(looked, mine));
         }));

@@ -32,7 +32,11 @@ public sealed record CommandPressed(CardBase Card, ICardSpace? From, CardCommand
 /// <see cref="Choice"/>; <see cref="Onto"/> is the card of <see cref="To"/> it was let go on, in a zone that tells
 /// (a line of several cards, e.g. a back stage), else null.
 /// </summary>
-public sealed record CardDropped(CardBase Card, ICardSpace? From, ICardSpace To, DropChoice Choice, CardBase? Onto = null) : IGesture;
+public sealed record CardDropped(CardBase Card, ICardSpace? From, ICardSpace To, DropChoice Choice, CardBase? Onto = null) : IGesture
+{
+    /// <summary>How many cards were dropped together: more than the one where the scope let the drag gather them (InputScope.DragTogether).</summary>
+    public int Count { get; init; } = 1;
+}
 
 /// <summary><see cref="Card"/> was dragged onto the card <see cref="Onto"/> on the field (a CardOnCardDrop).</summary>
 public sealed record DroppedOnCard(CardBase Card, CardBase Onto) : IGesture;
@@ -47,13 +51,16 @@ public sealed record ZoneSwiped(ICardSpace Zone, GestureDetector.SwipeDirection 
 /// A drag from <see cref="From"/> was let go on <see cref="Target"/> (e.g. an attack), passing first over
 /// <see cref="Via"/> when the scope asked for that (e.g. a boost: from the booster, over the unit it boosts), on the
 /// target's region for <see cref="Choice"/> when the scope offered choices there (e.g. "Side" | "Front").
+/// <see cref="Card"/> is the card dragged from, in a zone of several (InputScope.AimCards), else null.
 /// </summary>
-public sealed record Aimed(ICardSpace From, AimTarget Target, ICardSpace? Via = null, DropChoice? Choice = null) : IGesture;
+public sealed record Aimed(ICardSpace From, AimTarget Target, ICardSpace? Via = null, DropChoice? Choice = null, CardBase? Card = null) : IGesture;
 
 /// <summary>What a drag from a zone was let go on (<see cref="Aimed"/>).</summary>
 public abstract record AimTarget;
 /// <summary>Another zone.</summary>
 public sealed record ZoneTarget(ICardSpace Zone) : AimTarget;
+/// <summary>One card of a zone holding several (e.g. one Character of a row).</summary>
+public sealed record CardTarget(CardBase Card, ICardSpace Zone) : AimTarget;
 /// <summary>A play area, outside its zones (e.g. a direct attack on the opponent).</summary>
 public sealed record AreaTarget(PlayAreaBase Area) : AimTarget;
 

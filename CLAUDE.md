@@ -1,8 +1,7 @@
 # DuelCreatures
 
 A Godot 4.5.1 C# (net9.0, mobile/touch-first) client for card games whose rules live in **ArC**, a separate C#
-library. Games: Vanguard, YuGiOh, Weiss Schwarz, Hololive (vs bots); One Piece (bot vs bot only: its inputs are still to be
-decided, so the main screen has no tab for it).
+library. Games, all vs bots: Vanguard, YuGiOh, Weiss Schwarz, Hololive, One Piece.
 
 Sibling repos, checked out next to this one:
 

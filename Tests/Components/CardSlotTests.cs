@@ -195,9 +195,9 @@ public sealed class CardSlotTests : ComponentTestBase
     {
         var view = await View(Zone());
         view.SetTargeted(true);
-        Check(view.GetNode<ColorRect>("Target").Visible, "no block is shown");
+        Check(view.GetNode<ColorRect>("TargetOver/Target").Visible, "no block is shown");
         view.SetTargeted(false);
-        Check(!view.GetNode<ColorRect>("Target").Visible, "the block stays");
+        Check(!view.GetNode<ColorRect>("TargetOver/Target").Visible, "the block stays");
     }
 
     // Targeted: a unit circle has its own marks, and no block
@@ -208,7 +208,7 @@ public sealed class CardSlotTests : ComponentTestBase
         var mark = view.GetNode<Control>("%TargetMark");
         Check(!mark.Visible, "the arrows show from the start");
         view.SetTargeted(true);
-        Check(mark.Visible && !view.HasNode("Target"), "the arrows don't show, or a block does");
+        Check(mark.Visible && !view.HasNode("TargetOver"), "the arrows don't show, or a block does");
         view.SetTargeted(false);
         Check(!mark.Visible, "the arrows stay");
     }

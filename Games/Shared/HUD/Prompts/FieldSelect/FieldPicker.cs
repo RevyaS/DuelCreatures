@@ -28,6 +28,7 @@ public sealed class FieldPicker(PromptHeader header, PromptButtons buttons, Sele
         {
             buttons.ShowsOk = !strategy.AnswersOnPick;
             buttons.CanCancel = strategy.CanCancel;
+            if(strategy.DeclineText is { } decline) buttons.UseTexts(buttons.OkText, decline);
             while(true)
             {
                 if(strategy.ShowsCount) header.ShowCount(strategy.Answer.Count, strategy.Maximum);
@@ -49,6 +50,7 @@ public sealed class FieldPicker(PromptHeader header, PromptButtons buttons, Sele
         finally
         {
             strategy.End();
+            buttons.ResetTexts();
             header.HideCount();
             row?.Clear();
         }

@@ -91,6 +91,12 @@ public partial class CardLine : PanelContainer, ICardLocation
     // Optional per-card veto on top of Draggable (e.g. intercepting units in the guard zone)
     public Predicate<Card>? CanDragCard { get; set { field = value; Render(); } } = null;
 
+    // Which cards a drag aims from instead of moving them; none when null
+    public Predicate<Card>? CanAimCard { get; set { field = value; Render(); } } = null;
+
+    // What a drag of one of its cards picks up on its way; nothing when null
+    public CardGathering? Gathering { get; set { field = value; Render(); } } = null;
+
     // Optional per-card border color (e.g. green for intercepting units in the guard zone)
     public Func<Card, Color?>? OutlineCard { get; set { field = value; Render(); } } = null;
 
@@ -189,6 +195,7 @@ public partial class CardLine : PanelContainer, ICardLocation
             container.CardAdded -= ApplyCardState;
             container.CardPressed -= OnCardPressed;
             container.CardLongPressed -= OnCardLongPressed;
+            container.CardAiming -= OnCardAiming;
         }
     }
 
@@ -197,6 +204,7 @@ public partial class CardLine : PanelContainer, ICardLocation
         container.CardAdded += ApplyCardState;
         container.CardPressed += OnCardPressed;
         container.CardLongPressed += OnCardLongPressed;
+        container.CardAiming += OnCardAiming;
     }
 
     // Applies the line's properties to a slot; the slot passes them on to its card
@@ -212,7 +220,10 @@ public partial class CardLine : PanelContainer, ICardLocation
     // and on every render
     private void ApplyCardState(Card card)
     {
-        SlotOf(card).Draggable = Draggable && CanDragCard?.Invoke(card) != false;
+        var slot = SlotOf(card);
+        slot.Draggable = Draggable && CanDragCard?.Invoke(card) != false;
+        slot.Aims = CanAimCard?.Invoke(card) == true;
+        slot.Gathering = Gathering;
         card.Outline = OutlineCard?.Invoke(card);
         card.ShowsStats = !StatsOnTopCardOnly || Slots.LastOrDefault(slot => slot.HasCard)?.CurrentCard.IsSame(card) == true;
         DecorateCard?.Invoke(card);
@@ -310,6 +321,8 @@ public partial class CardLine : PanelContainer, ICardLocation
         CardLongPressed?.Invoke(card);
     }
 
+    private void OnCardAiming(Card card, AimStep step, Vector2 pointer) => CardAiming?.Invoke(card, step, pointer);
+
     private void OnCardPressed(Card card)
     {
         CardPressed?.Invoke(card);
@@ -357,4 +370,5 @@ public partial class CardLine : PanelContainer, ICardLocation
 
     public event Action<Card>? CardPressed;
     public event Action<Card>? CardLongPressed;
+    public event Action<Card, AimStep, Vector2>? CardAiming;
 }

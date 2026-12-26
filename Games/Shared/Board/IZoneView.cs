@@ -97,6 +97,28 @@ public interface IDragsCards : IZoneView
     void SetDraggable(Func<CardBase, bool>? cards);
 }
 
+/// <summary>
+/// A zone view of several cards that input tells apart (a ZoneView): each can be aimed from, aimed at and lifted by itself,
+/// and a drag can pick up several.
+/// </summary>
+public interface ITellsCardsApart : IDragsCards, ICardsUnderPointer
+{
+    /// <summary>While its cards can be dragged: the drag also picks up the draggable cards it passes over.</summary>
+    void SetGathers(bool gathers);
+
+    /// <summary>A drag from the cards <paramref name="cards"/> accepts aims (none when null).</summary>
+    void SetAiming(Func<CardBase, bool>? cards);
+
+    /// <summary>Shows that <paramref name="card"/> is the target a drag would be let go on, or none when null.</summary>
+    void SetTargeted(CardBase? card);
+
+    /// <summary>Lifts the cards <paramref name="cards"/> accepts off the board, and sets the others down (all when null).</summary>
+    void SetLifted(Func<CardBase, bool>? cards);
+
+    /// <summary>A drag from a card (<see cref="SetAiming"/>) started, moved, ended or was cancelled, at the global pointer position.</summary>
+    event Action<IZoneView, CardBase, AimStep, Godot.Vector2>? CardAiming;
+}
+
 /// <summary>A zone view that can be swiped and aimed from: only a zone of one card (CardSlot).</summary>
 public interface ITakesGestures : IZoneView
 {

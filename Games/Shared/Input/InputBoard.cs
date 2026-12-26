@@ -56,7 +56,7 @@ public sealed class InputBoard
         };
         driver.CardDropped += (view, card, choice, onto) =>
         {
-            if(view.Space is { } zone) Gestures.Publish(new CardDropped(card, ZoneShowing(card), zone, choice, onto));
+            if(view.Space is { } zone) Gestures.Publish(new CardDropped(card, ZoneShowing(card), zone, choice, onto) { Count = Math.Max(1, CardDrag.Dropping.Count) });
         };
         driver.Swiped += (view, direction) =>
         {
@@ -94,16 +94,16 @@ public sealed class InputBoard
     #region Aiming
     // Whether the drag in progress passed over the zone the scope aims through (InputScope.Aim's via)
     bool passedVia;
-    // The zone the drag in progress would be let go on, shown as targeted
-    IZoneView? targeted;
+    // The zone the drag in progress would be let go on, and which of its cards in a zone of several, shown as targeted
+    (IZoneView View, CardBase? Card)? targeted;
 
     // A drag from a zone, toward a target the current scope accepts: only once the pointer is over one does a line join
     // them and the target show it's targeted (SetTargeted); let go there, it's an Aimed. Let go anywhere else (nothing
     // targeted), nothing happens. Aiming through another zone (a boost): once the pointer passed over that zone, a
     // line joins the two, and a second one joins it to the target.
-    private void OnAiming(IZoneView from, AimStep step, Vector2 pointer)
+    private void OnAiming(IZoneView from, CardBase? card, AimStep step, Vector2 pointer)
     {
-        if(from.Space is not { } fromZone || Current is not { } scope || !scope.CanAimFrom(fromZone))
+        if(from.Space is not { } fromZone || Current is not { } scope || !scope.CanAimFrom(fromZone, card))
         {
             HideAim();
             Target(null);
@@ -115,8 +115,7 @@ public sealed class InputBoard
         if(via is not null && !passedVia && UnderPointer.Contains((Control)ViewOf(via), pointer)) passedVia = true;
         bool aimingTargets = via is null || passedVia;
 
-        var target = aimingTargets ? TargetAt(fromZone, pointer, via) : null;
-        var accepted = target is not null && scope.CanAim(fromZone, target) ? target : null;
+        var accepted = aimingTargets ? TargetsAt(fromZone, pointer, via).FirstOrDefault(target => scope.CanAim(fromZone, card, target)) : null;
         // A target with choices splits into them; between them, nothing is targeted
         var choices = accepted is null ? [] : scope.ChoicesOf(fromZone, accepted);
         DropChoice? choice = null;
@@ -126,12 +125,12 @@ public sealed class InputBoard
             if(choice is null) accepted = null;
         }
         else AimLine?.HideChoices();
-        var start = CenterOf((Control)from);
+        var start = CenterOf(card is not null && from.FindCardNode(card) is { } node ? node : (Control)from);
         switch(step)
         {
             case AimStep.Start:
             case AimStep.Move:
-                Target(accepted is ZoneTarget zone ? ViewOf(zone.Zone) : null);
+                Target(accepted);
                 var end = accepted is null ? (Vector2?)null : CenterOf(ControlOf(accepted));
                 if(via is null)
                 {
@@ -149,7 +148,7 @@ public sealed class InputBoard
             case AimStep.End:
                 HideAim();
                 Target(null);
-                if(accepted is not null) Gestures.Publish(new Aimed(fromZone, accepted, via, choice));
+                if(accepted is not null) Gestures.Publish(new Aimed(fromZone, accepted, via, choice, card));
                 break;
             case AimStep.Cancel:
                 HideAim();
@@ -164,30 +163,50 @@ public sealed class InputBoard
         AimLine?.HideChoices();
     }
 
-    private void Target(IZoneView? view)
+    private void Target(AimTarget? target)
     {
-        if(view.IsSame(targeted)) return;
-        targeted?.SetTargeted(false);
-        targeted = view;
-        targeted?.SetTargeted(true);
+        (IZoneView View, CardBase? Card)? next = target switch
+        {
+            ZoneTarget zone => (ViewOf(zone.Zone), null),
+            CardTarget card => (ViewOf(card.Zone), card.Card),
+            _ => null,
+        };
+        if(next?.View.IsSame(targeted?.View) == true && next.Value.Card.IsSame(targeted!.Value.Card)) return;
+        Mark(targeted, false);
+        targeted = next;
+        Mark(targeted, true);
     }
 
-    // A zone under the pointer first (not the ones aimed from or through), else a play area
-    private AimTarget? TargetAt(ICardSpace from, Vector2 pointer, ICardSpace? via)
+    private static void Mark((IZoneView View, CardBase? Card)? target, bool targeted)
+    {
+        if(target is not { } marked) return;
+        if(marked.Card is null) marked.View.SetTargeted(targeted);
+        else ((ITellsCardsApart)marked.View).SetTargeted(targeted ? marked.Card : null);
+    }
+
+    // What's under the pointer, the smallest first: a card of a zone of several, then its zone (not the ones aimed from or
+    // through), else a play area
+    private IEnumerable<AimTarget> TargetsAt(ICardSpace from, Vector2 pointer, ICardSpace? via)
     {
         var zone = Driver.Views
             .Where(view => view.Space is not null && !view.Space.IsSame(from) && !view.Space.IsSame(via) && UnderPointer.Contains((Control)view, pointer))
             .Select(view => view.Space!)
             .FirstOrDefault();
-        if(zone is not null) return new ZoneTarget(zone);
+        if(zone is not null)
+        {
+            if(ViewOf(zone) is ITellsCardsApart several && several.CardAt(pointer) is { } card) yield return new CardTarget(card, zone);
+            yield return new ZoneTarget(zone);
+            yield break;
+        }
 
         var area = Driver.AreaViews.FirstOrDefault(entry => UnderPointer.Contains(entry.Value, pointer)).Key;
-        return area is null ? null : new AreaTarget(area);
+        if(area is not null) yield return new AreaTarget(area);
     }
 
     private Control ControlOf(AimTarget target) => target switch
     {
         ZoneTarget zone => (Control)ViewOf(zone.Zone),
+        CardTarget card => ViewOf(card.Zone).FindCardNode(card.Card) ?? (Control)ViewOf(card.Zone),
         AreaTarget area => Driver.AreaViews[area.Area],
         _ => throw new NotSupportedException($"Unknown aim target {target.GetType().Name}"),
     };

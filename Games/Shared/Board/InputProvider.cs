@@ -187,7 +187,7 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
 
         Inspector.Follow(driver);
         // Cards either player's effects look at, in step with the board
-        GetNode<LookedAtPanel>("%LookedAt").Bind(session);
+        GetNode<LookedAtPanel>("%LookedAt").Bind(session, ShowsLook);
         Views.Attach(InputBoard, driver, FieldRoot);
         OnShown(driver, session);
         InputBoard.Attach(driver);
@@ -207,6 +207,9 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
                 new YesNoConfirmationStrategy(this, YesText, NoText),
             ]);
     }
+
+    /// <summary>Whether cards being looked at are shown on the panel for it: all, unless the game shows some its own way.</summary>
+    protected virtual bool ShowsLook(CardsLookedAtEvent looked) => true;
 
     /// <summary>What the field selection screen enlarges: the board unless the game says (e.g. the board with the HUD rows under it).</summary>
     protected virtual Control FieldRoot => Board;

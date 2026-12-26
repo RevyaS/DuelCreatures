@@ -92,12 +92,14 @@ public partial class FieldSelectView : InputView
 
     /// <summary>
     /// The cards on the field answering <paramref name="question"/>, in the order picked; nothing when cancelled.
-    /// <paramref name="row"/>: what each pick takes, in order (e.g. the cheer to attach).
+    /// <paramref name="row"/>: what each pick takes, in order (e.g. the cheer to attach). <paramref name="declineText"/>:
+    /// what Cancel reads, when it isn't the screen's own.
     /// </summary>
-    public Task<IReadOnlyList<TCard>> PickCardsOnField<TCard>(Choosing<TCard> question, IReadOnlyList<CardBase>? row = null) where TCard : CardBase
-        => Ask(new FieldCardPickingStrategy<TCard>(question, row, Driver, DropHoverTint));
+    public Task<IReadOnlyList<TCard>> PickCardsOnField<TCard>(Choosing<TCard> question, IReadOnlyList<CardBase>? row = null, string? declineText = null) where TCard : CardBase
+        => Ask(new FieldCardPickingStrategy<TCard>(question, row, Driver, DropHoverTint, declineText));
 
-    private async Task<IReadOnlyList<TAnswer>> Ask<TAnswer>(FieldSelectStrategy<TAnswer> strategy)
+    /// <summary>The answer <paramref name="strategy"/> gathers on the enlarged field (a game's own way to pick there); nothing when cancelled.</summary>
+    public async Task<IReadOnlyList<TAnswer>> Ask<TAnswer>(FieldSelectStrategy<TAnswer> strategy)
     {
         UpdatePrompt(strategy.Prompt);
         try

@@ -89,15 +89,18 @@ public abstract class ComponentTestBase
         await LaidOut();
     }
 
-    protected async Task Drag(Vector2 from, Vector2 to)
+    // Two moves: the first starts the drag, the second is a move of it
+    protected Task Drag(Vector2 from, Vector2 to) => DragAlong(from, from.Lerp(to, 0.5f), to);
+
+    /// <summary>Presses at the first point, moves to each of the others, and lets go at the last.</summary>
+    protected async Task DragAlong(params Vector2[] points)
     {
-        Button(from, pressed: true);
-        // Two moves: the first starts the drag, the second is a move of it
-        foreach(var at in new[] { from.Lerp(to, 0.5f), to })
+        Button(points[0], pressed: true);
+        for(int i = 1; i < points.Length; i++)
         {
-            Send(new InputEventMouseMotion { Position = at, GlobalPosition = at, Relative = (to - from) / 2, ButtonMask = MouseButtonMask.Left });
+            Send(new InputEventMouseMotion { Position = points[i], GlobalPosition = points[i], Relative = points[i] - points[i - 1], ButtonMask = MouseButtonMask.Left });
         }
-        Button(to, pressed: false);
+        Button(points[^1], pressed: false);
         await LaidOut();
     }
 

@@ -31,6 +31,12 @@ public partial class CardContainer : Control
     /// <summary>With <see cref="TakesPresses"/>: whether its card can be dragged.</summary>
     public bool Draggable { get; set { field = value; Render(); } }
 
+    /// <summary>With <see cref="TakesPresses"/>: whether a drag from its card aims (<see cref="CardAiming"/>) instead of moving it.</summary>
+    public bool Aims { get; set { field = value; Render(); } }
+
+    /// <summary>What a drag of its card picks up on its way; null for nothing.</summary>
+    public CardGathering? Gathering { get; set { field = value; Render(); } }
+
     [Export]
     public bool FlippedAppearance { get; set { field = value; Render(); } } = false;
 
@@ -129,8 +135,11 @@ public partial class CardContainer : Control
             input.Pressed += OnCardPressed;
             input.LongPressed += OnCardLongPressed;
             input.DragStarted += OnCardDragging;
+            input.Aiming += (aimed, step, pointer) => CardAiming?.Invoke(aimed, step, pointer);
         }
         input.Drags = Draggable;
+        input.Aims = Aims;
+        input.Gathering = Gathering;
     }
 
     private void RemoveInput()
@@ -250,6 +259,7 @@ public partial class CardContainer : Control
     }
 
     public event Action<Card>? CardDragging;
+    public event Action<Card, AimStep, Vector2>? CardAiming;
     public event Action<Card>? CardPressed;
     public event Action<Card>? CardLongPressed;
     public event Action<Card>? CardAdded;

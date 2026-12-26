@@ -12,6 +12,8 @@ public abstract class FieldSelectStrategy<TAnswer>
     /// <summary>The spaces asked about: a screen that enlarges the field shows their play areas.</summary>
     public abstract IReadOnlyList<ICardSpace> Spaces { get; }
     public abstract bool CanCancel { get; }
+    /// <summary>What Cancel reads for this question (e.g. "No Block"); null for the screen's own text.</summary>
+    public virtual string? DeclineText => null;
 
     /// <summary>What is answered so far, in the order given.</summary>
     public abstract IReadOnlyList<TAnswer> Answer { get; }

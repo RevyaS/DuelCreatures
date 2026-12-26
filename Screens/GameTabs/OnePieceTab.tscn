@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Screens/GameTabs/GameTab.tscn" id="1_base"]
+[ext_resource type="Script" path="res://Screens/GameTabs/OnePieceTab.cs" id="2_tab"]
+
+[node name="OnePieceTab" instance=ExtResource("1_base")]
+script = ExtResource("2_tab")
+
+[node name="BonneyStarterDeckBot" type="Button" parent="VBoxContainer/Opponent" index="2"]
+layout_mode = 2
+toggle_mode = true
+text = "Jewelry Bonney Deck Bot"
+
+[node name="YamatoStarterDeckBot" type="Button" parent="VBoxContainer/Opponent" index="3"]
+layout_mode = 2
+toggle_mode = true
+text = "Yamato Deck Bot"

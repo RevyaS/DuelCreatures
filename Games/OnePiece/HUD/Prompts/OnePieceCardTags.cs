@@ -4,7 +4,7 @@ using ArC.CardGames.OnePiece;
 using Godot;
 
 /// <summary>
-/// One Piece's card tags (OnePieceCardTags.tres): one per place a card offered to pick can be in. <see cref="For"/> finds
+/// One Piece's card tags (OnePieceCardTags.tres): one per place a card offered to pick can be in, and one for a role. <see cref="For"/> finds
 /// the place holding a card in a play area and gives its tag.
 /// </summary>
 [GlobalClass]
@@ -25,6 +25,8 @@ public partial class OnePieceCardTags : CardIndicators
     [Export] public CardTag Given { get; set; } = null!;
     /// <summary>Being resolved (an event, a trigger).</summary>
     [Export] public CardTag Resolution { get; set; } = null!;
+    /// <summary>A [Counter] event on the counter screen: how it's used.</summary>
+    [Export] public CardTag CounterEvent { get; set; } = null!;
 
     /// <summary>The tag of the place in <paramref name="area"/> holding <paramref name="card"/>, or null when none of its places does.</summary>
     public CardTag? For(CardBase card, OnePiecePlayArea area)

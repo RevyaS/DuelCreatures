@@ -12,7 +12,7 @@ using Godot;
 /// the pick. With a <paramref name="row"/> (e.g. the cheer to attach), it shows what each pick takes: a tap on a target
 /// picks it for the leftmost card left in the row, or a row card is dragged onto a target.
 /// </summary>
-public sealed class FieldCardPickingStrategy<TCard>(Choosing<TCard> question, IReadOnlyList<CardBase>? row, ArcDriver driver, Color dropTint)
+public sealed class FieldCardPickingStrategy<TCard>(Choosing<TCard> question, IReadOnlyList<CardBase>? row, ArcDriver driver, Color dropTint, string? declineText = null)
     : PickingStrategy<TCard>(question) where TCard : CardBase
 {
     readonly Dictionary<TCard, ICardSpace> zoneOf = question.Offered
@@ -20,6 +20,7 @@ public sealed class FieldCardPickingStrategy<TCard>(Choosing<TCard> question, IR
 
     public override IReadOnlyList<ICardSpace> Spaces => zoneOf.Values.Distinct(ReferenceEqualityComparer.Instance).Cast<ICardSpace>().ToList();
     public override bool AnswersOnPick => AsksExactlyOne;
+    public override string? DeclineText => declineText;
 
     public override IReadOnlyList<CardBase>? Row => row?.Skip(Picked.Count).ToList();
     public override bool CanDragRow => HasRoom;
