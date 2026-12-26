@@ -33,6 +33,7 @@ public partial class YuGiOhCardComponent : Card
         {
             YuGiOhLinkMonsterCard => Color.Color8(0, 128, 198),
             YuGiOhFusionMonsterCard => Color.Color8(141, 73, 153),
+            YuGiOhSynchroMonsterCard => Color.Color8(150, 154, 160),
             YuGiOhXYZMonsterCard => Color.Color8(8, 10, 10),
             YuGiOhNormalMonsterCard => Color.Color8(182, 84, 44),
             YuGiOhSpellCard => Color.Color8(1, 146, 129),
@@ -48,7 +49,7 @@ public partial class YuGiOhCardComponent : Card
         switch(card)
         {
             case YuGiOhXYZMonsterCard xyz: Level.Show(xyz.Rank); break;
-            case YuGiOhNormalMonsterCard monster: Level.Show(monster.Level); break;
+            case IHasLevel monster: Level.Show(monster.Level); break;
             default: Level.Show((string?)null); break;
         }
         Star.Show(YuGiOhIcons.Load(YuGiOhIcons.StarOf(card)));

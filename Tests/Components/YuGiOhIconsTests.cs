@@ -31,8 +31,24 @@ public sealed class YuGiOhIconsTests : ComponentTestBase
             bool Shows(string name) => node.GetNode<CardFaceIcon>($"%{name}").IsShown;
             var normal = card is YuGiOhSpellCard { Property: SpellProperty.NORMAL } or YuGiOhTrapCard { Property: TrapProperty.NORMAL };
             Same(card is not YuGiOhMonsterCard && !normal, Shows("Property"), $"{card.Name} shows a property");
-            Same(card is YuGiOhNormalMonsterCard or YuGiOhXYZMonsterCard, Shows("Star"), $"{card.Name} shows a star");
+            Same(card is IHasLevel or YuGiOhXYZMonsterCard, Shows("Star"), $"{card.Name} shows a star");
             Check(Shows("Attribute"), $"{card.Name} shows no Attribute");
+        }
+    }
+
+    // One of each kind, whether or not a trial deck has it: a kind without a color can't be shown at all
+    [TestCase]
+    public void EveryKindOfCardCanBeShown()
+    {
+        var game = new YuGiOhDecks();
+        var kinds = game.PoolOf(new DeckInfo { Name = "Any" }).Select(game.CardOf).GroupBy(card => card.GetType()).Select(kind => kind.First()).ToList();
+        Check(kinds.Any(card => card is YuGiOhSynchroMonsterCard), "no Synchro Monster among them");
+        foreach(var card in kinds)
+        {
+            var node = CardScenes.Create(card);
+            Stage.AddChild(node);
+            node.IsFront = true;
+            Same(card is IHasLevel or YuGiOhXYZMonsterCard, node.GetNode<CardFaceIcon>("%Star").IsShown, $"{card.Name} shows a star");
         }
     }
 }

@@ -16,7 +16,7 @@ using ArC.CardGames.Rules;
 /// <item>drag a monster from the hand onto a monster zone, on Summon or Set (a tribute summon then asks for its tributes: tap them, Confirm);</item>
 /// <item>drag a spell onto a spell &amp; trap zone (or a field spell onto the Field Zone), on its one region named by the ways it can go (Activate/Set, Activate or Set); with both, the card choice panel asks which; a trap, on Set;</item>
 /// <item>swipe a monster left for Defense Position, right for Attack Position (a face-down one is Flip Summoned);</item>
-/// <item>tap a card for its details: activate an effect there, Activate a Set card, or Xyz or Link Summon a monster
+/// <item>tap a card for its details: activate an effect there, Activate a Set card, or Xyz, Synchro or Link Summon a monster
 /// from the Extra Deck's list (then tap its materials, Confirm), or Special Summon a monster its own way (a Contact Fusion from
 /// the Extra Deck, a tribute procedure from the hand: its text is a row of the details, picked like a skill, used with
 /// Alternative Summon; then tap the monsters it uses, Confirm, then its zone when there's a choice);</item>
@@ -53,6 +53,7 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, ActionChoice offe
     public static class Commands
     {
         public static readonly CardCommand XyzSummon = new("Xyz Summon");
+        public static readonly CardCommand SynchroSummon = new("Synchro Summon");
         public static readonly CardCommand LinkSummon = new("Link Summon");
         public static readonly CardCommand ActivateSet = new("Activate");
     }
@@ -104,6 +105,9 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, ActionChoice offe
             case CommandPressed { Command: var command, Card: var xyz } when command.IsSame(Commands.XyzSummon):
                 input.CardList.Hide();
                 return summons.Xyz(xyz);
+            case CommandPressed { Command: var command, Card: var synchro } when command.IsSame(Commands.SynchroSummon):
+                input.CardList.Hide();
+                return summons.Synchro(synchro);
             case CommandPressed { Command: var command, Card: var link } when command.IsSame(Commands.LinkSummon):
                 input.CardList.Hide();
                 return summons.Link(link);
@@ -208,12 +212,16 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, ActionChoice offe
         };
     }
 
-    // An Xyz or Link monster in the player's Extra Deck that an offered Xyz or Link Summon brings out; a Set card an offered activation turns face up
+    // A monster in the player's Extra Deck that an offered Xyz, Synchro or Link Summon brings out; a Set card an offered activation turns face up
     private IEnumerable<CardCommand> CommandsFor(CardBase card, ICardSpace? from)
     {
         if(from.IsSame(PlayArea.ExtraMonsterDeck) && summons.CanXyz(card))
         {
             yield return Commands.XyzSummon;
+        }
+        if(from.IsSame(PlayArea.ExtraMonsterDeck) && summons.CanSynchro(card))
+        {
+            yield return Commands.SynchroSummon;
         }
         if(from.IsSame(PlayArea.ExtraMonsterDeck) && summons.CanLink(card))
         {

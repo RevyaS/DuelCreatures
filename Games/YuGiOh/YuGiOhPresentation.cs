@@ -90,6 +90,7 @@ public sealed class YuGiOhPresentation : GamePresentation
         [YuGiOhSfx.TributeSummon] = SfxPath + "SE_SUMMON_ADVANCE.wav",
         [YuGiOhSfx.Materials] = SfxPath + "SE_SUMMON_EYZ_MATERIAL.wav",
         [YuGiOhSfx.XyzSummon] = SfxPath + "SE_SMN_XYZ_04.wav",
+        [YuGiOhSfx.SynchroSummon] = SfxPath + "SE_SMN_SYNCHRO_05.wav",
         [YuGiOhSfx.LinkSummon] = SfxPath + "SE_SMN_LINK_05.wav",
         [YuGiOhSfx.Decide] = SfxPath + "SE_MENU_DECIDE.wav",
         [YuGiOhSfx.Cancel] = SfxPath + "SE_MENU_CANCEL.wav",
@@ -100,6 +101,7 @@ public sealed class YuGiOhPresentation : GamePresentation
         // Recorded much louder than the phases and prompts
         [YuGiOhSfx.Materials] = 0.6f,
         [YuGiOhSfx.XyzSummon] = 0.6f,
+        [YuGiOhSfx.SynchroSummon] = 0.6f,
         [YuGiOhSfx.LinkSummon] = 0.6f,
     };
 
@@ -119,11 +121,13 @@ public sealed class YuGiOhPresentation : GamePresentation
         // Not the Draw Phase: the turn sounds as it starts
         .On<PhaseStartedEvent>(YuGiOhSfx.PlayerPhase, YuGiOhSfx.OpponentPhase, started => started.TurnPlayer,
             started => started.Phase is StandbyPhase or YuGiOhMainPhase or YuGiOhBattlePhase or YuGiOhEndPhase)
+        .On<SynchroMaterialRequest>(YuGiOhSfx.Materials)
         .On<LinkMaterialRequest>(YuGiOhSfx.Materials)
         // Summons are raised once the monster is on its zone, so they sound as it lands
         .On<PlayUnitRequest>(YuGiOhSfx.TributeSummon, play => play is { Mechanic: NormalSummon, Card: YuGiOhNormalMonsterCard monster }
             && YuGiOhGameRules.TributesNeeded(monster) > 0)
         .On<PlayUnitRequest>(YuGiOhSfx.XyzSummon, play => play.Mechanic is XyzSummonMechanic)
+        .On<PlayUnitRequest>(YuGiOhSfx.SynchroSummon, play => play.Mechanic is SynchroSummonMechanic)
         .On<PlayUnitRequest>(YuGiOhSfx.LinkSummon, play => play.Mechanic is LinkSummon);
 
     public override MoveRules ShowMoves(MoveRules moves) => moves
@@ -150,10 +154,11 @@ public static class YuGiOhSfx
     public static readonly SfxCue OpponentPhase = new(nameof(OpponentPhase));
     /// <summary>A monster Normal Summoned with Tributes lands on its zone.</summary>
     public static readonly SfxCue TributeSummon = new(nameof(TributeSummon));
-    /// <summary>Materials are used: gathered under an Xyz Monster, or sent away for a Link Monster.</summary>
+    /// <summary>Materials are used: gathered under an Xyz Monster, or sent away for a Synchro or Link Monster.</summary>
     public static readonly SfxCue Materials = new(nameof(Materials));
     /// <summary>The Xyz Monster lands on its zone.</summary>
     public static readonly SfxCue XyzSummon = new(nameof(XyzSummon));
+    public static readonly SfxCue SynchroSummon = new(nameof(SynchroSummon));
     public static readonly SfxCue LinkSummon = new(nameof(LinkSummon));
     /// <summary>A prompt's OK, and its Cancel.</summary>
     public static readonly SfxCue Decide = new(nameof(Decide));

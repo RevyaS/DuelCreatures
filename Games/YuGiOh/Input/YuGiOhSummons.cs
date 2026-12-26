@@ -41,7 +41,7 @@ public sealed class YuGiOhSummons(ActionChoice offered, YuGiOhPlayArea area)
 
     #region From the Extra Deck
     /// <summary>Whether any monster can be summoned from the Extra Deck.</summary>
-    public bool AnyFromExtraDeck => offered.Contains<PlayUnitRequest>(play => play.Mechanic is XyzSummonMechanic or LinkSummon or ContactFusionMechanic);
+    public bool AnyFromExtraDeck => offered.Contains<PlayUnitRequest>(play => play.Mechanic is XyzSummonMechanic or SynchroSummonMechanic or LinkSummon or ContactFusionMechanic);
 
     public bool CanXyz(CardBase monster) => XyzPlays(monster).Any();
 
@@ -51,6 +51,14 @@ public sealed class YuGiOhSummons(ActionChoice offered, YuGiOhPlayArea area)
 
     private IEnumerable<PlayUnitRequest> XyzPlays(CardBase monster)
         => offered.WhereOf<PlayUnitRequest>(play => play.Card.IsSame(monster) && play.Mechanic is XyzSummonMechanic);
+
+    public bool CanSynchro(CardBase monster) => SynchroPlays(monster).Any();
+
+    /// <summary>The offered Synchro Summon of <paramref name="monster"/>; ArC asks for its materials, then its zone and position.</summary>
+    public Request Synchro(CardBase monster) => SynchroPlays(monster).First();
+
+    private IEnumerable<PlayUnitRequest> SynchroPlays(CardBase monster)
+        => offered.WhereOf<PlayUnitRequest>(play => play.Card.IsSame(monster) && play.Mechanic is SynchroSummonMechanic);
 
     public bool CanLink(CardBase monster) => LinkPlays(monster).Any();
 

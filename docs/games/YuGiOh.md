@@ -20,7 +20,7 @@ Beside [Shared.md](Shared.md):
 
 - What can be activated is marked: hand cards with an effect usable from the hand (not spells, traps, or cards that can
   only be summoned or Set), field cards with an effect, Set cards that can be activated, and as a whole the piles
-  holding one (the Extra Deck when an Xyz or Link Summon is offered).
+  holding one (the Extra Deck when an Xyz, Synchro or Link Summon is offered).
 - **Spell or trap:** drag it onto a spell & trap zone (a field spell onto the Field Zone). When it can go both ways, the
   card choice panel asks **Activate** (face up) | **Set** (face down); one way plays at once.
 - **Monster:** drag it onto a monster zone; the panel asks **Summon** (face up) | **Set** (face down, sideways) when both
@@ -29,8 +29,9 @@ Beside [Shared.md](Shared.md):
   choice panel: **Attack** | **Defense**.
 - **Effects:** tap the card, press the effect; a Set card: **Activate** in its details.
 - **Tribute summon:** drop the monster, then tap the tributes on the board (numbered, OK).
-- **Xyz / Link Summon:** the Extra Deck's list, the monster, **Xyz Summon** / **Link Summon** in its details; tap the
-  materials on the board (numbered, OK), then the zone (only your side and the Extra Monster Zones enlarged).
+- **Xyz / Synchro / Link Summon:** the Extra Deck's list, the monster, **Xyz Summon** / **Synchro Summon** / **Link Summon** in
+  its details; tap the materials on the board (numbered, OK), then the zone (only your side and the Extra Monster Zones
+  enlarged). A Synchro Summon's OK waits until the Levels add up; its monster's position is asked last.
 - **A monster's own Special Summon** (a Contact Fusion, a Kaiju): a row in its details, picked like a skill, then
   **Alternative Summon**; then the monsters it uses (numbered, OK), and its zone when there's a choice.
 
@@ -68,6 +69,6 @@ Beside [Shared.md](Shared.md):
 - **Xyz Summon:** the monster rises above its zone, the materials gather under it, then it lands fast with them.
 - **Negated:** the card greys out where it is, with a sound.
 - **Sounds:** a new turn and each phase after the Draw Phase (yours and the opponent's differ), a prompt's OK and Cancel, a
-  Tribute Summon, the materials of an Xyz or Link Summon and then its monster landing.
+  Tribute Summon, the materials of an Xyz, Synchro or Link Summon and then its monster landing.
 - **Attack:** the line is drawn, the attacker turns to its target drawing back, pauses, dashes, goes back; the line stays
   until the battle ends.

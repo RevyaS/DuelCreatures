@@ -58,7 +58,7 @@ public partial class YuGiOhCardDetails : CardDetailsView
         switch(card)
         {
             case YuGiOhXYZMonsterCard xyz: SetValue(level, xyz.Rank.ToString(), RankLabel); break;
-            case YuGiOhNormalMonsterCard normal: SetValue(level, normal.Level.ToString(), LevelLabel); break;
+            case IHasLevel monsterWithLevel: SetValue(level, monsterWithLevel.Level.ToString(), LevelLabel); break;
             default: SetValue(level, null); break;
         }
         SetIcon("%Star", YuGiOhIcons.StarOf(card));
@@ -101,6 +101,7 @@ public partial class YuGiOhCardDetails : CardDetailsView
     {
         YuGiOhXYZMonsterCard xyz => XyzMaterials(xyz.Requirements),
         YuGiOhFusionMonsterCard fusion => fusion.Materials.ToString(),
+        YuGiOhSynchroMonsterCard synchro => synchro.Materials.ToString(),
         YuGiOhLinkMonsterCard link => link.Materials.Description,
         _ => null,
     };

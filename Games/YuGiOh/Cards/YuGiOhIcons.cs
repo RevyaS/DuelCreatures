@@ -50,7 +50,7 @@ public static class YuGiOhIcons
     public static string? StarOf(CardBase card) => card switch
     {
         YuGiOhXYZMonsterCard => Rank,
-        YuGiOhNormalMonsterCard => Level,
+        IHasLevel => Level,
         _ => null,
     };
 

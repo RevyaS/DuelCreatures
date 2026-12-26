@@ -17,6 +17,7 @@ public sealed class YuGiOhDecks() : FactoryDeckGame<YuGiOhCard, YuGiOhDeckBuilde
         new("Spells", card => card is YuGiOhSpellCard),
         new("Traps", card => card is YuGiOhTrapCard),
         new("Fusion", card => card is YuGiOhFusionMonsterCard),
+        new("Synchro", card => card is YuGiOhSynchroMonsterCard),
         new("Xyz", card => card is YuGiOhXYZMonsterCard),
         new("Link", card => card is YuGiOhLinkMonsterCard),
     ];
@@ -26,16 +27,15 @@ public sealed class YuGiOhDecks() : FactoryDeckGame<YuGiOhCard, YuGiOhDeckBuilde
         // One group: no card has two of them, so picking Lv4 and Rank 4 shows both
         new("Level / Rank / Link", card => card switch
         {
-            YuGiOhNormalMonsterCard monster => [ new($"Lv{monster.Level}", monster.Level) ],
-            YuGiOhFusionMonsterCard fusion => [ new($"Lv{fusion.Level}", fusion.Level) ],
+            IHasLevel monster => [ new($"Lv{monster.Level}", monster.Level) ],
             YuGiOhXYZMonsterCard xyz => [ new($"Rank {xyz.Rank}", 100 + xyz.Rank) ],
             YuGiOhLinkMonsterCard link => [ new($"Link {link.LinkRating}", 200 + link.LinkRating) ],
             _ => [],
         }),
         new("Type", card => TypesOf(card).Where(type => type.IsRace()).Select(Value)),
         new("Attribute", card => card is YuGiOhMonsterCard monster ? [ Value(monster.Attribute) ] : []),
-        // Fusion, Xyz and Link are categories
-        new("Ability", card => TypesOf(card).Where(type => !type.IsRace() && type is not (MonsterType.FUSION or MonsterType.XYZ or MonsterType.LINK)).Select(Value)),
+        // Fusion, Synchro, Xyz and Link are categories
+        new("Ability", card => TypesOf(card).Where(type => !type.IsRace() && type is not (MonsterType.FUSION or MonsterType.SYNCHRO or MonsterType.XYZ or MonsterType.LINK)).Select(Value)),
         new("Spell / Trap", card => card switch
         {
             YuGiOhSpellCard spell => [ new($"{CardDetailsView.Words(spell.Property)} Spell", (int)spell.Property) ],
@@ -55,8 +55,7 @@ public sealed class YuGiOhDecks() : FactoryDeckGame<YuGiOhCard, YuGiOhDeckBuilde
 
     public override int RankOf(CardBase card) => card switch
     {
-        YuGiOhNormalMonsterCard monster => monster.Level,
-        YuGiOhFusionMonsterCard fusion => fusion.Level,
+        IHasLevel monster => monster.Level,
         YuGiOhXYZMonsterCard xyz => xyz.Rank,
         _ => 0,
     };
