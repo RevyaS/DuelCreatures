@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="OnePieceCardTags" format=3]
+
+[ext_resource type="Script" path="res://Games/OnePiece/HUD/Prompts/OnePieceCardTags.cs" id="1_tags"]
+[ext_resource type="Script" path="res://Games/Shared/HUD/Prompts/CardTag.cs" id="2_tag"]
+
+[sub_resource type="Resource" id="Hand"]
+script = ExtResource("2_tag")
+Text = "Hand"
+
+[sub_resource type="Resource" id="Deck"]
+script = ExtResource("2_tag")
+Text = "Deck"
+
+[sub_resource type="Resource" id="Trash"]
+script = ExtResource("2_tag")
+Text = "Trash"
+
+[sub_resource type="Resource" id="Life"]
+script = ExtResource("2_tag")
+Text = "Life"
+
+[sub_resource type="Resource" id="Leader"]
+script = ExtResource("2_tag")
+Text = "Leader"
+
+[sub_resource type="Resource" id="Character"]
+script = ExtResource("2_tag")
+Text = "Character"
+
+[sub_resource type="Resource" id="Stage"]
+script = ExtResource("2_tag")
+Text = "Stage"
+
+[sub_resource type="Resource" id="DonArea"]
+script = ExtResource("2_tag")
+Text = "DON!!"
+
+[sub_resource type="Resource" id="DonDeck"]
+script = ExtResource("2_tag")
+Text = "DON!! Deck"
+
+[sub_resource type="Resource" id="Given"]
+script = ExtResource("2_tag")
+Text = "Given DON!!"
+
+[sub_resource type="Resource" id="Resolution"]
+script = ExtResource("2_tag")
+Text = "Resolving"
+
+[resource]
+script = ExtResource("1_tags")
+Hand = SubResource("Hand")
+Deck = SubResource("Deck")
+Trash = SubResource("Trash")
+Life = SubResource("Life")
+Leader = SubResource("Leader")
+Character = SubResource("Character")
+Stage = SubResource("Stage")
+DonArea = SubResource("DonArea")
+DonDeck = SubResource("DonDeck")
+Given = SubResource("Given")
+Resolution = SubResource("Resolution")

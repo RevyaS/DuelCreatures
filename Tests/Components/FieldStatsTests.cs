@@ -4,6 +4,8 @@ using System.Threading.Tasks;
 using ArC.CardGames.Components;
 using ArC.CardGames.Hololive;
 using ArC.CardGames.Hololive.Bots;
+using ArC.CardGames.OnePiece;
+using ArC.CardGames.OnePiece.Bots;
 using ArC.CardGames.Rules;
 using ArC.CardGames.Setup;
 using ArC.CardGames.Stats;
@@ -51,6 +53,13 @@ public sealed class FieldStatsTests
         .Player1(new(NikkeTrialDeckBot.NikkeTrialDeck), services => new NikkeTrialDeckBot(services.Game.Player1, services.DataQuery, BotDifficulty.MASTER))
         .Player2(new(NikkeTrialDeckBot.NikkeTrialDeck), services => new NikkeTrialDeckBot(services.Game.Player2, services.DataQuery, BotDifficulty.MASTER))
         .Build().Session, session => [ session.Game.Board.Player1Area, session.Game.Board.Player2Area ], new WeissSchwarzPresentation(), card => card.Card is WeissSchwarzCharacterCard ? 2 + StatService.ValueOf(card, WeissSchwarzStats.Soul) : 0);
+
+    [TestCase(Timeout = 60000)]
+    public async Task OnePiece() => await EveryCardHasStats(new OnePieceSessionBuilder()
+        .Player1(BonneyStarterDeckBot.Profile(), services => new BonneyStarterDeckBot(services.Game.Player1, services.DataQuery, BotDifficulty.MASTER))
+        .Player2(YamatoStarterDeckBot.Profile(), services => new YamatoStarterDeckBot(services.Game.Player2, services.DataQuery, BotDifficulty.MASTER))
+        .Build().Session, session => [ session.Game.Board.Player1Area, session.Game.Board.Player2Area ], new OnePiecePresentation(),
+        card => card.Card is OnePieceUnitCard ? 1 + (card.Attached(OnePieceAttachments.Dons).Count > 0 ? 1 : 0) : 0);
 
     // Its Attribute (or spell, or trap) and its property
     private static int Icons(CardBase card) => new[] { YuGiOhIcons.AttributeOf(card), YuGiOhIcons.PropertyOf(card) }.Count(icon => icon is not null);

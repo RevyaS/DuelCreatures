@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Games/Shared/Cards/StatNumberBadge.cs" id="badge"]
+[ext_resource type="FontFile" path="res://Assets/Fonts/Commet.res" id="font"]
+
+[sub_resource type="StyleBoxFlat" id="circle"]
+bg_color = Color(0.75, 0.1, 0.12, 1)
+border_width_left = 12
+border_width_top = 12
+border_width_right = 12
+border_width_bottom = 12
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 120
+corner_radius_top_right = 120
+corner_radius_bottom_right = 120
+corner_radius_bottom_left = 120
+
+[node name="DonBadge" type="Control"]
+custom_minimum_size = Vector2(230, 230)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 230.0
+offset_bottom = 230.0
+mouse_filter = 2
+script = ExtResource("badge")
+NumberSize = 0.7
+
+[node name="Circle" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("circle")
+
+[node name="Number" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_fonts/font = ExtResource("font")
+horizontal_alignment = 1
+vertical_alignment = 1

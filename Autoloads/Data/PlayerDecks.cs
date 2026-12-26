@@ -11,6 +11,7 @@ public sealed class PlayerDecks(PlayerProfiles profiles, CardPools pools)
     public YuGiOhDecks YuGiOh { get; } = new();
     public HololiveDecks Hololive { get; } = new();
     public WeissSchwarzDecks WeissSchwarz { get; } = new();
+    public OnePieceDecks OnePiece { get; } = new();
     public LuckAndLogicDecks LuckAndLogic { get; } = new();
     public NivelArenaDecks NivelArena { get; } = new();
 

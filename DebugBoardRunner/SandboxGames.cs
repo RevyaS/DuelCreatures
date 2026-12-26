@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using ArC.CardGames.Components;
 using ArC.CardGames.Hololive;
 using ArC.CardGames.Hololive.Bots;
+using ArC.CardGames.OnePiece.Bots;
 using ArC.CardGames.Vanguard.Bots;
 using ArC.CardGames.WeissSchwarz.Bots;
 using ArC.CardGames.YuGiOh;
@@ -34,7 +35,7 @@ public static class SandboxGames
         Effect("DiceRoll", stage => stage.RollDie()),
     ];
 
-    public static IReadOnlyList<SandboxGame> All { get; } = [ YuGiOh(), Vanguard(), Hololive(), WeissSchwarz() ];
+    public static IReadOnlyList<SandboxGame> All { get; } = [ YuGiOh(), Vanguard(), Hololive(), WeissSchwarz(), OnePiece() ];
 
     private static SandboxGame YuGiOh()
     {
@@ -181,6 +182,17 @@ public static class SandboxGames
             [WeissSchwarzMoves.Refresh] = (StageZone.Pile, StageZone.Deck),
             [WeissSchwarzMoves.ClockToLevel] = (StageZone.Row, StageZone.Zone),
             [WeissSchwarzMoves.ToWaitingRoom] = (StageZone.Row, StageZone.Pile),
+        },
+    };
+
+    private static SandboxGame OnePiece() => new("One Piece", new OnePiecePresentation(), () => BonneyStarterDeckBot.BonneyStarterDeck.MainDeck.GetCards())
+    {
+        Routes = new Dictionary<CardMove, (StageZone From, StageZone To)>
+        {
+            [OnePieceMoves.DonToArea] = (StageZone.Deck, StageZone.Row),
+            [OnePieceMoves.DeckToLife] = (StageZone.Deck, StageZone.Row),
+            [OnePieceMoves.LifeToHand] = (StageZone.Row, StageZone.Hand),
+            [OnePieceMoves.ToTrash] = (StageZone.Row, StageZone.Pile),
         },
     };
 

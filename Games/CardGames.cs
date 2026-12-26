@@ -1,4 +1,5 @@
 using ArC.CardGames.Hololive;
+using ArC.CardGames.OnePiece;
 using ArC.CardGames.Vanguard;
 using ArC.CardGames.WeissSchwarz;
 using ArC.CardGames.YuGiOh;
@@ -12,5 +13,6 @@ public static class CardGames
         CardStyles.Register<YuGiOhCard>("res://Games/YuGiOh/YuGiOhStyle.tres");
         CardStyles.Register<HololiveCard>("res://Games/Hololive/HololiveStyle.tres");
         CardStyles.Register<WeissSchwarzCard>("res://Games/WeissSchwarz/WeissSchwarzStyle.tres");
+        CardStyles.Register<OnePieceCard>("res://Games/OnePiece/OnePieceStyle.tres");
     }
 }

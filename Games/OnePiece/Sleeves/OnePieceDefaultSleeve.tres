@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ColorSleeveInfo" format=3]
+
+[ext_resource type="Script" path="res://Data/Resources/ColorSleeveInfo.cs" id="1_sleeve"]
+
+[resource]
+script = ExtResource("1_sleeve")
+Color = Color(0.06, 0.12, 0.3, 1)
+MarginLeft = 20
+MarginRight = 20
+MarginTop = 20
+MarginBottom = 20

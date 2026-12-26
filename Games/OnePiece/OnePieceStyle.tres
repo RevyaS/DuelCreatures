@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardGameStyle" format=3]
+
+[ext_resource type="PackedScene" path="res://Games/OnePiece/Cards/OnePieceCard.tscn" id="1_card"]
+[ext_resource type="Resource" path="res://Games/OnePiece/Sleeves/OnePieceDefaultSleeve.tres" id="2_sleeve"]
+[ext_resource type="Resource" path="res://Games/OnePiece/Sleeves/DonDefaultSleeve.tres" id="3_don"]
+[ext_resource type="Script" path="res://Data/Resources/CardGameStyle.cs" id="4_style"]
+[ext_resource type="PackedScene" path="res://Games/OnePiece/HUD/CardDetails/OnePieceCardDetails.tscn" id="5_details"]
+
+[resource]
+script = ExtResource("4_style")
+Id = "OnePiece"
+CardScene = ExtResource("1_card")
+CardDetailsScene = ExtResource("5_details")
+ArtFolder = "res://Assets/Cards/OnePiece"
+DefaultSleeve = ExtResource("2_sleeve")
+SecondDeckSleeve = ExtResource("3_don")

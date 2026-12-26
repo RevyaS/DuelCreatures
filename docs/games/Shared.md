@@ -33,12 +33,12 @@ What the player can do and what they see, in every game. A game's own file adds 
   screen's edges.
 - **Deck builder** (Edit Decks, for the game of the open tab): the deck on top, the cards to pick from under it; both scroll
   sideways and glide. Swipe a card up to add a copy, down to remove one; hold it to add all that fit; tap it for its details,
-  where swiping sideways shows the next card. A game with several decks (YuGiOh's Extra Deck, Hololive's cheer deck) has a tab for
+  where swiping sideways shows the next card. A game with several decks (YuGiOh's Extra Deck, Hololive's cheer deck, One Piece's DON!! deck) has a tab for
   each, with its count: both lists show only that deck. The chips count the open deck's kinds of cards; tap one to see only
   those. **Filter** narrows both lists down by what the game's cards have (YuGiOh: level, rank or link, type, attribute,
-  archetype; Weiss Schwarz: traits, color, cost; Hololive: color, member, tag): several values of one group show cards with any
+  archetype; Weiss Schwarz: traits, color, cost; Hololive: color, member, tag; One Piece: color, cost, counter, type): several values of one group show cards with any
   of them, values of different groups cards with all. A long
-  group shows its first values and "+ n more"; typing in the sheet leaves only the values with that text, in every group. Vanguard's starter and Hololive's Oshi have their own place: tap it empty to pick one, or tap the card in it and swipe sideways to change it. The
+  group shows its first values and "+ n more"; typing in the sheet leaves only the values with that text, in every group. Vanguard's starter, Hololive's Oshi and One Piece's Leader have their own place: tap it empty to pick one, or tap the card in it and swipe sideways to change it. The
   overview shows the whole deck at once. Undo takes back any change. A Vanguard deck shows its clan's icon wherever decks are
   picked, made or edited.
   "n to fix" says what keeps the deck from being played; an unfinished deck can be saved, not played. Only Vanguard's cards

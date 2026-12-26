@@ -5,7 +5,7 @@ using Godot;
 /// <summary>The deck builder on a game's trial deck, without a profile (so nothing can be saved, and every card counts as owned).</summary>
 public partial class DeckBuilderDebug : Control
 {
-    public enum DebugGame { Vanguard, YuGiOh, Hololive, WeissSchwarz }
+    public enum DebugGame { Vanguard, YuGiOh, Hololive, WeissSchwarz, OnePiece }
 
     [Export] public DebugGame Game { get; set; }
     /// <summary>Starts from an empty deck instead of the trial deck.</summary>
@@ -20,6 +20,7 @@ public partial class DeckBuilderDebug : Control
             DebugGame.YuGiOh => decks.YuGiOh,
             DebugGame.Hololive => decks.Hololive,
             DebugGame.WeissSchwarz => decks.WeissSchwarz,
+            DebugGame.OnePiece => decks.OnePiece,
             _ => throw new NotSupportedException($"{Game} has no deck builder"),
         };
         var (name, trial) = PlayerProfiles.InitialDecks[0];

@@ -22,6 +22,7 @@ public sealed class DeckEditorTests
     static readonly YuGiOhDecks yugioh = new();
     static readonly HololiveDecks hololive = new();
     static readonly WeissSchwarzDecks weiss = new();
+    static readonly OnePieceDecks onePiece = new();
     static readonly LuckAndLogicDecks luckAndLogic = new();
     static readonly NivelArenaDecks nivelArena = new();
 
@@ -145,6 +146,14 @@ public sealed class DeckEditorTests
     }
 
     [TestCase]
+    public void AOnePieceDeckKeepsToItsLeadersColors()
+    {
+        var decks = onePiece.NewDecks().Skip(1).Select(start => start.Create()).ToList();
+        decks[1].LeadId = decks[0].LeadId;
+        Check(onePiece.Problems(decks[1]).Count > 0, "yellow cards are outside a green Leader's colors");
+    }
+
+    [TestCase]
     public void CardsThatNoLongerExistAreTakenOut()
     {
         var card = weiss.PoolOf(new DeckInfo()).First();
@@ -160,6 +169,7 @@ public sealed class DeckEditorTests
         Play(yugioh);
         Play(hololive);
         Play(weiss);
+        Play(onePiece);
         Play(luckAndLogic);
         Play(nivelArena);
 
@@ -197,7 +207,7 @@ public sealed class DeckEditorTests
     [TestCase]
     public void EveryCardHasACategoryAndASection()
     {
-        foreach(DeckGame game in new DeckGame[] { yugioh, hololive, weiss, luckAndLogic, nivelArena })
+        foreach(DeckGame game in new DeckGame[] { yugioh, hololive, weiss, onePiece, luckAndLogic, nivelArena })
         {
             var cards = game.PoolOf(new DeckInfo()).Select(game.CardOf).ToList();
             Check(cards.Count > 0, $"{game.Format.Name} has no cards");

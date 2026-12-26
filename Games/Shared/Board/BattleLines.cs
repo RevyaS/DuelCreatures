@@ -12,6 +12,12 @@ public sealed record ShownAttack(IZoneView From, IReadOnlyList<IZoneView> Target
 {
     /// <summary>The zones lending the attacker their strength (a boost), each with a line to it.</summary>
     public IReadOnlyList<IZoneView> Supporters { get; init; } = [];
+    /// <summary>The attacker and the cards attacked: in a row of several cards, the lines go between these instead of from the row's middle.</summary>
+    public IReadOnlyList<CardBase> Cards { get; init; } = [];
+
+    /// <summary>What a line to or from <paramref name="zone"/> meets: the attack's card in a row (while it's there), else the zone itself.</summary>
+    public Control PlaceIn(IZoneView zone) => zone is ZoneView row && Cards.Select(row.FindCardNode).FirstOrDefault(node => node is not null) is { } card ? card : (Control)zone;
+
     /// <summary>Where the attacker's copy may move over the board; null when its side has no animations.</summary>
     public CardFlightLayer? Flights { get; init; }
 }
@@ -63,6 +69,7 @@ public partial class BattleLines : ZoneLinesLayer, IBindable<GameSession>
 
             var attack = new ShownAttack(driver.ViewOf(from), zones.Select(driver.ViewOf).ToList())
             {
+                Cards = [ battle.Attack.Attacker.Card, ..targets.OfType<AttackTarget.Unit>().Select(target => target.Card.Card) ],
                 Supporters = SupportersOf(battle).Select(driver.ViewOf).ToList(),
                 Flights = Presenter.Animates(driver.SideOf(session.PlayAreaOf(battle.Player))) ? presentation.Presenter.Flights : null,
             };
@@ -91,7 +98,8 @@ public partial class BattleLines : ZoneLinesLayer, IBindable<GameSession>
     public async Task PlayAttack(ShownAttack attack)
     {
         Support(attack);
-        foreach(var target in attack.Targets) Target(target);
+        // One card of a row isn't marked: that would mark the whole row
+        foreach(var target in attack.Targets.Where(target => attack.PlaceIn(target) == target)) Target(target);
         await Aim(attack);
         await Strike(attack);
         if(AttackHold > 0) await this.Wait(AttackHold);
@@ -118,7 +126,7 @@ public partial class BattleLines : ZoneLinesLayer, IBindable<GameSession>
     /// <summary>Shows the attack going from the attacker to its targets: a line to each that stays, unless the game says otherwise.</summary>
     protected virtual Task Aim(ShownAttack attack)
     {
-        foreach(var target in attack.Targets) Draw((Control)attack.From, (Control)target, Speed, TextureScale);
+        foreach(var target in attack.Targets) Draw(attack.PlaceIn(attack.From), attack.PlaceIn(target), Speed, TextureScale);
         return Task.CompletedTask;
     }
 

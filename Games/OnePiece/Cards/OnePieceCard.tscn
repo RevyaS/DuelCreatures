@@ -1,0 +1,98 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Games/Shared/Cards/Card.tscn" id="1_card"]
+[ext_resource type="Script" path="res://Games/OnePiece/Cards/OnePieceCardComponent.cs" id="2_script"]
+[ext_resource type="Script" path="res://Games/Shared/Cards/CardFacePanel.cs" id="3_panel"]
+[ext_resource type="Script" path="res://Games/Shared/Cards/CardFaceText.cs" id="4_text"]
+[ext_resource type="PackedScene" path="res://Games/OnePiece/Cards/DonBadge.tscn" id="5_don"]
+
+[node name="OnePieceCard" instance=ExtResource("1_card")]
+script = ExtResource("2_script")
+
+[node name="Don" type="Label" parent="." index="1"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 40
+theme_override_font_sizes/font_size = 190
+text = "DON!!"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("4_text")
+Prefix = "DON!!"
+
+[node name="CostPanel" type="PanelContainer" parent="." index="2"]
+layout_mode = 0
+offset_right = 130.0
+offset_bottom = 150.0
+script = ExtResource("3_panel")
+
+[node name="Cost" type="Label" parent="CostPanel" index="0"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 120
+text = "4"
+horizontal_alignment = 1
+script = ExtResource("4_text")
+
+[node name="PowerPanel" type="PanelContainer" parent="." index="3"]
+layout_mode = 0
+offset_top = 150.0
+offset_right = 260.0
+offset_bottom = 280.0
+script = ExtResource("3_panel")
+
+[node name="Power" type="Label" parent="PowerPanel" index="0"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 96
+text = "5000"
+horizontal_alignment = 1
+script = ExtResource("4_text")
+
+[node name="CounterPanel" type="PanelContainer" parent="." index="4"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -130.0
+offset_right = 280.0
+grow_vertical = 0
+script = ExtResource("3_panel")
+
+[node name="Counter" type="Label" parent="CounterPanel" index="0"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 96
+text = "+1000"
+horizontal_alignment = 1
+script = ExtResource("4_text")
+Prefix = "+"
+
+[node name="Dons" parent="." index="5" instance=ExtResource("5_don")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -240.0
+offset_top = -240.0
+offset_right = -10.0
+offset_bottom = -10.0
+grow_horizontal = 0
+grow_vertical = 0
+
+[node name="MarginContainer" parent="Border/Face" index="1"]
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 0

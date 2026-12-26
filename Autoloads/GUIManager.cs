@@ -1,5 +1,6 @@
 using System;
 using ArC.CardGames.Hololive;
+using ArC.CardGames.OnePiece;
 using ArC.CardGames.Vanguard;
 using ArC.CardGames.WeissSchwarz;
 using ArC.CardGames.YuGiOh;
@@ -27,6 +28,11 @@ public partial class GUIManager : Node
     public void PlayWeissSchwarzGame(DeckChoice<WeissSchwarzDeckBuilder> playerDeck, WeissSchwarzOpponentType opponent)
     {
         ChangeScene<WeissSchwarzSession>("res://Games/WeissSchwarz/Board/WeissSchwarzSession.tscn", session => session.Initialize(playerDeck, opponent));
+    }
+
+    public void PlayOnePieceGame(DeckChoice<OnePieceDeckBuilder> playerDeck, OnePieceOpponentType opponent)
+    {
+        ChangeScene<OnePieceSession>("res://Games/OnePiece/Board/OnePieceSession.tscn", session => session.Initialize(playerDeck, opponent));
     }
 
     public void OpenMainScreen()
