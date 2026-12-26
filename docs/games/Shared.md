@@ -31,6 +31,9 @@ What the player can do and what they see, in every game. A game's own file adds 
 - The board says which turn of the game it is, counting both players' turns, from the first turn on.
 - Only what ArC allows is offered. Next Phase / Confirm show only while offered; the hint says what is asked. The buttons keep off the
   screen's edges.
+- **Gacha** (for the game of the open tab; the button is off while the game has no packs): pick a set, then a pack from its box.
+  Every game pays with the same tickets. Cards pulled are kept in the profile, each game's apart; copies past the most the game
+  keeps turn into tickets. Back from the sets returns to that game's tab.
 - **Deck builder** (Edit Decks, for the game of the open tab): the deck on top, the cards to pick from under it; both scroll
   sideways and glide. Swipe a card up to add a copy, down to remove one; hold it to add all that fit; tap it for its details,
   where swiping sideways shows the next card. A game with several decks (YuGiOh's Extra Deck, Hololive's cheer deck, One Piece's DON!! deck) has a tab for

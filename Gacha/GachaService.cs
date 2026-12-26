@@ -146,10 +146,11 @@ public static class GachaService
     private static PackCard Own(Profile profile, GachaSet set, PulledCard pulled)
     {
         var rarity = set.Game.GetRarity(pulled.RarityId);
-        int owned = profile.OwnedCards.GetValueOrDefault(pulled.CardId);
+        var collection = set.Game.OwnedIn(profile);
+        int owned = collection.GetValueOrDefault(pulled.CardId);
         int dusted = 0;
 
-        if(owned < set.Game.MaxCopies) profile.AddCards(pulled.CardId);
+        if(owned < set.Game.MaxCopies) collection[pulled.CardId] = owned + 1;
         else dusted = 1;
 
         int dustTickets = dusted * rarity.DustTickets;

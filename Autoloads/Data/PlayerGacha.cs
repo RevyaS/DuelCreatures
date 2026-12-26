@@ -1,11 +1,15 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 /// <summary>The gacha sets, and the profile's box of each: what <see cref="GachaService"/> rolls and opens, saved.</summary>
 public sealed class PlayerGacha(PlayerProfiles profiles, CardPools pools, PlayerDecks decks)
 {
     readonly Dictionary<GachaGame, List<GachaSetFile>> setFiles = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>The gacha of <paramref name="game"/>'s cards; null when it has none.</summary>
+    public GachaGame? Of(DeckGame game) => GachaGames.All.FirstOrDefault(gacha => gacha.Cards(decks) == game);
 
     /// <summary>Every set yaml of <paramref name="game"/>, read once.</summary>
     public IReadOnlyList<GachaSetFile> SetFilesOf(GachaGame game)

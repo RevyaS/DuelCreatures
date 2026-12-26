@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using MessagePack;
 
 [MessagePackObject]
@@ -9,7 +10,7 @@ public class Profile
     public string Name { get; set; } = null!;
     [Key(1)]
     public DateTime CreatedAt { get; set; }
-    /// <summary>Card id (see <see cref="CardRegistry"/>) to the amount of copies owned.</summary>
+    /// <summary>The Vanguard cards: card id (see <see cref="CardRegistry"/>) to the amount of copies owned. The other games' are in <see cref="GameCards"/>.</summary>
     [Key(2)]
     public Dictionary<string, int> OwnedCards { get; set; } = new();
     /// <summary>The Vanguard decks; the other games' are in <see cref="GameDecks"/>.</summary>
@@ -26,6 +27,20 @@ public class Profile
     /// <summary>Game id (CardGameStyle.Id) to the player's decks of that game, for every game but Vanguard.</summary>
     [Key(7)]
     public Dictionary<string, List<DeckInfo>> GameDecks { get; set; } = new();
+    /// <summary>Game id (CardGameStyle.Id) to the cards owned of that game (card id to copies), for every game but Vanguard.</summary>
+    [Key(8)]
+    public Dictionary<string, Dictionary<string, int>> GameCards { get; set; } = new();
+
+    /// <summary>The copies owned over every game.</summary>
+    [IgnoreMember]
+    public int CardCount => OwnedCards.Values.Sum() + GameCards.Values.Sum(cards => cards.Values.Sum());
+
+    /// <summary>The cards owned of a game other than Vanguard, to read and add to.</summary>
+    public Dictionary<string, int> CardsOf(string gameId)
+    {
+        if(!GameCards.TryGetValue(gameId, out var cards)) GameCards[gameId] = cards = [];
+        return cards;
+    }
 
     public void AddCards(string cardId, int count = 1)
     {

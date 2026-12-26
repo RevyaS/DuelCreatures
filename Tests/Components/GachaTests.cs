@@ -63,6 +63,61 @@ public sealed class GachaTests : ComponentTestBase
     }
 
     [TestCase]
+    public void EachGameKeepsItsOwnCardsAndBoxes()
+    {
+        var sets = GachaGames.All.SelectMany(SetsOf).ToList();
+        Same(sets.Count, sets.Select(set => set.Id).Distinct().Count(), "ids of sets, which a profile keeps its boxes under");
+
+        var profile = new Profile();
+        foreach(var game in GachaGames.All)
+        {
+            var set = SetsOf(game).First();
+            GachaService.ResetBox(profile, set, new Random(1));
+            profile.Resources.Tickets = set.TicketCost;
+            int before = profile.CardCount;
+            var cards = GachaService.OpenPack(profile, set, 0).Cards;
+            int kept = cards.Count(card => card.DustedCopies == 0);
+            Same(kept, game.OwnedIn(profile).Values.Sum(), $"{game.Name} cards kept");
+            Same(before + kept, profile.CardCount, "cards of every game");
+        }
+        Same(GachaGames.All.Count - 1, profile.GameCards.Count, "games kept apart from Vanguard");
+    }
+
+    [TestCase]
+    public async Task TheScreenShowsItsGamesSets()
+    {
+        foreach(var game in GachaGames.All)
+        {
+            var screen = GD.Load<PackedScene>("res://Screens/Gacha/Gacha.tscn").Instantiate<GachaScreen>();
+            screen.Initialize(game);
+            Stage.AddChild(screen);
+            await LaidOut();
+            Check(screen.GetNode<Label>("%Title").Text.Contains(game.Name), $"the title doesn't say {game.Name}");
+            var buttons = screen.GetNode("%SetList").GetChildren().OfType<Button>().ToList();
+            Same(SetsOf(game).Count(), buttons.Count, $"{game.Name} sets listed");
+            // Vanguard's can't be opened while the generated card pool is older than the set
+            if(game != GachaGames.Vanguard) Check(buttons.All(button => !button.Disabled), $"a set of {game.Name} can't be opened");
+            screen.Free();
+        }
+    }
+
+    [TestCase]
+    public async Task TheMainScreenOpensTheTabItsGivenAndOffersItsGacha()
+    {
+        var data = DataManager.Get(Stage);
+        foreach(DeckGame game in new DeckGame[] { data.Decks.Vanguard, data.Decks.YuGiOh, data.Decks.Hololive, data.Decks.WeissSchwarz, data.Decks.OnePiece })
+        {
+            var screen = GD.Load<PackedScene>("res://Screens/MainScreen.tscn").Instantiate<MainScreen>();
+            screen.Initialize(game);
+            Stage.AddChild(screen);
+            await LaidOut();
+            Check(((GameTab)screen.GetNode<TabContainer>("%TabContainer").GetCurrentTabControl()).DeckGame == game, $"{game.Format.Name}'s tab isn't open");
+            Same(game != data.Decks.OnePiece, data.Gacha.Of(game) is not null, $"{game.Format.Name} has a gacha");
+            screen.Free();
+        }
+    }
+
+    [TestCase]
     public void OnlyTheLastPackHasTheBoxsPrize()
     {
         var set = SetsOf(GachaGames.WeissSchwarz).Single();

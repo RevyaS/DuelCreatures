@@ -23,6 +23,14 @@ public partial class MainScreen : Control
     private GameTab OpenTab => TabContainer.GetCurrentTabControl() as GameTab
         ?? throw new InvalidOperationException($"The {TabContainer.GetCurrentTabControl()?.Name} tab isn't a {nameof(GameTab)}");
 
+    DeckGame? firstGame;
+
+    // The gacha of the open tab's game; null when it has none
+    private GachaGame? OpenGacha => DataManager.Gacha.Of(OpenTab.DeckGame);
+
+    /// <summary>The game whose tab is open at first, else the first tab. Call it before the screen is in the tree.</summary>
+    public void Initialize(DeckGame game) => firstGame = game;
+
     public override void _Ready()
     {
         GUITheme = GD.Load<Theme>("res://Resources/Themes/GUITheme.tres");
@@ -46,6 +54,10 @@ public partial class MainScreen : Control
         PlayButton.Pressed += () => OpenTab.Play();
 
         TabContainer = GetNode<TabContainer>($"%{nameof(TabContainer)}");
+        if(firstGame is not null)
+        {
+            TabContainer.CurrentTab = TabContainer.GetTabIdxFromControl(TabContainer.Descendants<GameTab>().Single(tab => tab.DeckGame == firstGame));
+        }
         TabContainer.TabChanged += _ => Render();
         foreach(var tab in TabContainer.Descendants<GameTab>()) tab.Changed += Render;
 
@@ -64,10 +76,10 @@ public partial class MainScreen : Control
         var profile = DataManager.Profiles.Current;
         ProfileLabel.Text = profile is null
             ? "No Profile"
-            : $"{profile.Name} - {profile.Decks.Count + profile.GameDecks.Values.Sum(decks => decks.Count)} decks, {profile.OwnedCards.Values.Sum()} cards";
+            : $"{profile.Name} - {profile.Decks.Count + profile.GameDecks.Values.Sum(decks => decks.Count)} decks, {profile.CardCount} cards";
         LoadProfile.Disabled = !DataManager.Profiles.Slots().Any(slot => slot.IsOccupied);
         EditDecks.Disabled = profile is null;
-        Gacha.Disabled = profile is null;
+        Gacha.Disabled = profile is null || OpenGacha is null;
 
         Tickets.Visible = profile is not null;
         if(profile is not null)
@@ -135,8 +147,9 @@ public partial class MainScreen : Control
 
     private void GachaPressed()
     {
-        if(!CheckCardPool()) return;
-        GUIManager.Get(this).OpenGacha();
+        if(OpenGacha is not { } gacha) return;
+        if(!DataManager.Decks.CanBuild(OpenTab.DeckGame) && !CheckCardPool()) return;
+        GUIManager.Get(this).OpenGacha(gacha);
     }
 
     // Tells the player when the card pool, which decks and packs are made from, isn't generated yet

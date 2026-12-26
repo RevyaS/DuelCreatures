@@ -40,15 +40,21 @@ public partial class GUIManager : Node
         ChangeScene<MainScreen>("res://Screens/MainScreen.tscn");
     }
 
+    /// <summary>The main screen on the tab of <paramref name="game"/>.</summary>
+    public void OpenMainScreen(DeckGame game)
+    {
+        ChangeScene<MainScreen>("res://Screens/MainScreen.tscn", screen => screen.Initialize(game));
+    }
+
     /// <summary>A null index makes the deck a new one in the profile when saved.</summary>
     public void OpenDeckBuilder(DeckGame game, DeckInfo deck, int? deckIndex)
     {
         ChangeScene<DeckBuilderScreen>("res://Screens/DeckBuilder/DeckBuilderScreen.tscn", screen => screen.Initialize(game, deck, deckIndex));
     }
 
-    public void OpenGacha()
+    public void OpenGacha(GachaGame game)
     {
-        ChangeScene<GachaScreen>("res://Screens/Gacha/Gacha.tscn");
+        ChangeScene<GachaScreen>("res://Screens/Gacha/Gacha.tscn", screen => screen.Initialize(game));
     }
 
     private void ChangeScene<T>(string path, Action<T>? initialize = null) where T : Node

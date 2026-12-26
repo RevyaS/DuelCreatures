@@ -38,6 +38,9 @@ public sealed record GachaGame(string Name, string SetsDirectory)
     public required Func<PlayerDecks, DeckGame> Cards { get; init; }
     public required Func<PlayerSleeves, SleeveInfo> Sleeve { get; init; }
 
+    /// <summary>The cards of the game a profile owns (card id to copies): where pulled cards go.</summary>
+    public required Func<Profile, Dictionary<string, int>> OwnedIn { get; init; }
+
     /// <summary>(cue, rarity id) -> stream; a null rarity id is the fallback for every rarity. Cues without a stream are silent.</summary>
     public IReadOnlyDictionary<(GachaCue Cue, string? RarityId), string> SfxStreams { get; init; } = new Dictionary<(GachaCue Cue, string? RarityId), string>();
 

@@ -58,6 +58,20 @@ public sealed class ProfileSavingTests
     }
 
     [TestCase]
+    public void KeepsEachGamesCards()
+    {
+        var profile = new Profile { Name = "Cards" };
+        profile.AddCards("RoyalPaladin.BlasterBlade", 2);
+        GachaGames.YuGiOh.OwnedIn(profile)["Generic.MaxxC"] = 3;
+        MessagePackData.Save(Path, profile);
+        var loaded = MessagePackData.Load<Profile>(Path);
+        Same(3, GachaGames.YuGiOh.OwnedIn(loaded)["Generic.MaxxC"], "copies of the YuGiOh card");
+        Same(2, loaded.OwnedCards["RoyalPaladin.BlasterBlade"], "copies of the Vanguard card");
+        Same(0, GachaGames.Hololive.OwnedIn(loaded).Count, "Hololive cards");
+        Same(5, loaded.CardCount, "cards in all");
+    }
+
+    [TestCase]
     public void AProfileFromBeforeOtherGamesHadDecksHasNone()
     {
         // What it held then: fewer values than now
@@ -67,6 +81,7 @@ public sealed class ProfileSavingTests
         var profile = MessagePackData.Load<Profile>(Path);
         Same("Old", profile.Name, "the name");
         Same(0, new YuGiOhDecks().DecksIn(profile).Count, "its YuGiOh decks");
+        Same(0, GachaGames.YuGiOh.OwnedIn(profile).Count, "its YuGiOh cards");
     }
 
     [TestCase]

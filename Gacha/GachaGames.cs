@@ -3,11 +3,12 @@ using ArC.CardGames.Hololive;
 using ArC.CardGames.Vanguard;
 using ArC.CardGames.WeissSchwarz;
 using ArC.CardGames.YuGiOh;
+using DuelCreatures.Data;
 using Godot;
 
 /// <summary>
-/// Every game's gacha, each with a system that suits the game. Only Vanguard's cards are collected, so only its gacha is
-/// opened with a profile; the others are samples, opened in DebugBoardRunner/GachaDebug.tscn.
+/// Every game's gacha, each with a system that suits the game. Pulled cards are kept in the profile; only Vanguard's decks
+/// need them (<see cref="DeckGame.CountsOwned"/>). To try one without a profile: DebugBoardRunner/GachaDebug.tscn.
 /// </summary>
 public static class GachaGames
 {
@@ -45,6 +46,7 @@ public static class GachaGames
             PackColor = new("#2b3f73"),
             Cards = decks => decks.Vanguard,
             Sleeve = sleeves => sleeves.For<VanguardCard>(),
+            OwnedIn = profile => profile.OwnedCards,
             SfxStreams = PackSounds(tripleRare),
         };
     }
@@ -66,6 +68,7 @@ public static class GachaGames
             PackColor = new("#5a2a6b"),
             Cards = decks => decks.YuGiOh,
             Sleeve = sleeves => sleeves.For<YuGiOhCard>(),
+            OwnedIn = profile => profile.CardsOf(CardStyles.For<YuGiOhCard>().Id),
             SfxStreams = PackSounds(ultra),
         };
     }
@@ -87,6 +90,7 @@ public static class GachaGames
             PackColor = new("#2f9fc4"),
             Cards = decks => decks.Hololive,
             Sleeve = sleeves => sleeves.For<HololiveCard>(),
+            OwnedIn = profile => profile.CardsOf(CardStyles.For<HololiveCard>().Id),
             SfxStreams = PackSounds(oshi),
         };
     }
@@ -108,6 +112,7 @@ public static class GachaGames
             PackColor = new("#8c2f39"),
             Cards = decks => decks.WeissSchwarz,
             Sleeve = sleeves => sleeves.For<WeissSchwarzCard>(),
+            OwnedIn = profile => profile.CardsOf(CardStyles.For<WeissSchwarzCard>().Id),
             SfxStreams = PackSounds(special),
         };
     }

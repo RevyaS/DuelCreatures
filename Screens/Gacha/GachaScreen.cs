@@ -5,9 +5,9 @@ using Godot;
 /// <summary>Pick a set, then a pack out of its box. Opening a pack hands it to <see cref="PackOpening"/>.</summary>
 public partial class GachaScreen : Control
 {
-    /// <summary>The list of sets' title; a box shows its set's name.</summary>
+    /// <summary>The list of sets' title: {0} is the game's name. A box shows its set's name.</summary>
     [ExportGroup("Sets")]
-    [Export] public string SetsTitle { get; set; } = "Gacha";
+    [Export] public string SetsTitle { get; set; } = "{0} Gacha";
     /// <summary>{0} is how many tickets the player has.</summary>
     [Export] public string TicketsText { get; set; } = "Tickets: {0}";
     /// <summary>A set's button: {0} is its name, {1} what a pack costs.</summary>
@@ -38,8 +38,7 @@ public partial class GachaScreen : Control
     /// <summary>On its own line, once every guaranteed hit was pulled.</summary>
     [Export] public string AllPulledText { get; set; } = "All guaranteed hits pulled";
 
-    // The one game whose cards are collected
-    static readonly GachaGame game = GachaGames.Vanguard;
+    GachaGame game = null!;
 
     DataManager DataManager = null!;
     GachaSet? CurrentSet;
@@ -53,6 +52,9 @@ public partial class GachaScreen : Control
     Button BackButton = null!, ResetBoxButton = null!;
     PackOpening Opening = null!;
     ConfirmationDialog ResetBoxDialog = null!;
+
+    /// <summary>Whose sets are shown. Call it before the screen is in the tree.</summary>
+    public void Initialize(GachaGame game) => this.game = game;
 
     public override void _Ready()
     {
@@ -100,7 +102,7 @@ public partial class GachaScreen : Control
     private void ShowSets()
     {
         CurrentSet = null;
-        Title.Text = SetsTitle;
+        Title.Text = string.Format(SetsTitle, game.Name);
         StatusLabel.Text = string.Empty;
         SetsView.Show();
         BoxView.Hide();
@@ -225,7 +227,7 @@ public partial class GachaScreen : Control
     private void BackPressed()
     {
         if(BoxView.Visible) ShowSets();
-        else GUIManager.Get(this).OpenMainScreen();
+        else GUIManager.Get(this).OpenMainScreen(game.Cards(DataManager.Decks));
     }
 
     private static Texture2D? LoadTexture(string path) =>
