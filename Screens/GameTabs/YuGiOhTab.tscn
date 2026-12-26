@@ -15,3 +15,8 @@ text = "Exosister Tactical Try Deck Bot"
 layout_mode = 2
 toggle_mode = true
 text = "Cyber Dragon Tactical Try Deck Bot"
+
+[node name="PulseOfTheKingStructureDeckBot" type="Button" parent="VBoxContainer/Opponent" index="4"]
+layout_mode = 2
+toggle_mode = true
+text = "Pulse of the King Structure Deck Bot"

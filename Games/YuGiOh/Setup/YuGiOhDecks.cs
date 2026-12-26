@@ -4,6 +4,7 @@ using System.Linq;
 using ArC.CardGames.Components;
 using ArC.CardGames.Setup;
 using ArC.CardGames.YuGiOh;
+using ArC.CardGames.YuGiOh.Bots;
 using ArC.CardGames.YuGiOh.Cards;
 
 /// <summary>YuGiOh's decks: a Main Deck and an Extra Deck; which of them a card goes in follows from the card.</summary>
@@ -64,6 +65,7 @@ public sealed class YuGiOhDecks() : FactoryDeckGame<YuGiOhCard, YuGiOhDeckBuilde
     [
         ("Exosister Tactical Try Deck", () => YuGiOhDeckFactory.ExosisterTacticalTryDeck),
         ("Cyber Dragon Tactical Try Deck", () => YuGiOhDeckFactory.CyberDragonTacticalTryDeck),
+        ("Structure Deck: Pulse of the King", () => PulseOfTheKingStructureDeckBot.PulseOfTheKingDeck),
     ];
 
     protected override IEnumerable<CardBase> CardsOf(YuGiOhDeckBuilder deck) => deck.MainDeck.GetCards().Concat(deck.ExtraDeck.GetCards());

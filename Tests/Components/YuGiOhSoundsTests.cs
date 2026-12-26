@@ -30,21 +30,52 @@ public sealed class YuGiOhSoundsTests : ComponentTestBase
         }
     }
 
+    [Before]
+    public void Hurry() => Engine.TimeScale = 20;
+
+    [After]
+    public void StopHurrying() => Engine.TimeScale = 1;
+
     [TestCase(Timeout = 90000)]
-    public async Task AGameSoundsAsItHappens()
+    public async Task ASynchroDecksGameSoundsAsItHappens()
     {
-        Engine.TimeScale = 20;
-        try
+        var synchros = 0;
+        // One game may end without a Synchro Summon
+        for(int game = 0; game < 5 && synchros == 0; game++)
         {
-            await PlayAGame();
+            var session = new YuGiOhSessionBuilder()
+                .Player1(new(YuGiOhOpponents.DeckOf(YuGiOhOpponentType.PulseOfTheKingStructureDeckBot)), services => new PulseOfTheKingStructureDeckBot(services.Game.Player1, services.DataQuery, BotDifficulty.MASTER))
+                .Player2(new(YuGiOhOpponents.DeckOf(YuGiOhOpponentType.PulseOfTheKingStructureDeckBot)), services => YuGiOhOpponents.Create(YuGiOhOpponentType.PulseOfTheKingStructureDeckBot, BotDifficulty.MASTER, services))
+                .Build().Session;
+            await session.StartGame();
+            var provider = GD.Load<PackedScene>("res://Games/YuGiOh/Board/YuGiOhInputProvider.tscn").Instantiate<YuGiOhInputProvider>();
+            Stage.AddChild(provider);
+            provider.Show(session, BoardSleeves.Defaults<YuGiOhCard>());
+            var (landings, paid, gathered) = (0, 0, 0);
+            provider.Board.Sfx.CuePlayed += (cue, _) =>
+            {
+                if(cue == YuGiOhSfx.SynchroSummon) landings++;
+                if(cue == YuGiOhSfx.Materials) gathered++;
+            };
+            session.EventBus.Subscribe<SynchroMaterialRequest>(_ => paid++);
+            session.EventBus.Subscribe<PlayUnitRequest>(play => synchros += play.Mechanic is SynchroSummonMechanic ? 1 : 0);
+
+            for(int phase = 0; phase < MostPhases && !session.IsGameOver(); phase++)
+            {
+                await session.ExecutePhase();
+                await provider.Presenter.WhenIdle();
+            }
+
+            Check(session.IsGameOver(), "the game didn't end");
+            Same(synchros, landings, "times a Synchro Summon was heard");
+            Same(paid, gathered, "times Synchro Materials were heard");
+            provider.Free();
         }
-        finally
-        {
-            Engine.TimeScale = 1;
-        }
+        Check(synchros > 0, "no Synchro Summon in any of the games");
     }
 
-    private async Task PlayAGame()
+    [TestCase(Timeout = 90000)]
+    public async Task AGameSoundsAsItHappens()
     {
         var session = new YuGiOhSessionBuilder()
             .Player1(new(YuGiOhDeckFactory.ExosisterTacticalTryDeck), services => new ExosisterTacticalTryDeckBot(services.Game.Player1, services.DataQuery, BotDifficulty.MASTER))

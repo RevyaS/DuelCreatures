@@ -9,6 +9,7 @@ public enum YuGiOhOpponentType
 {
     ExosisterTacticalTryDeckBot,
     CyberDragonTacticalTryDeckBot,
+    PulseOfTheKingStructureDeckBot,
 }
 
 /// <summary>
@@ -26,6 +27,7 @@ public static class YuGiOhOpponents
     {
         YuGiOhOpponentType.ExosisterTacticalTryDeckBot => YuGiOhDeckFactory.ExosisterTacticalTryDeck,
         YuGiOhOpponentType.CyberDragonTacticalTryDeckBot => YuGiOhDeckFactory.CyberDragonTacticalTryDeck,
+        YuGiOhOpponentType.PulseOfTheKingStructureDeckBot => PulseOfTheKingStructureDeckBot.PulseOfTheKingDeck,
         _ => throw new NotSupportedException($"{opponent} is not a supported opponent"),
     };
 
@@ -33,6 +35,7 @@ public static class YuGiOhOpponents
     {
         YuGiOhOpponentType.ExosisterTacticalTryDeckBot => new ExosisterTacticalTryDeckBot(services.Game.Player2, services.DataQuery, difficulty),
         YuGiOhOpponentType.CyberDragonTacticalTryDeckBot => new CyberDragonTacticalTryDeckBot(services.Game.Player2, services.DataQuery, difficulty),
+        YuGiOhOpponentType.PulseOfTheKingStructureDeckBot => new PulseOfTheKingStructureDeckBot(services.Game.Player2, services.DataQuery, difficulty),
         _ => throw new NotSupportedException($"{opponent} is not a supported opponent"),
     };
 }
