@@ -133,12 +133,12 @@ public abstract class DeckGame<TBuilder> : DeckGame where TBuilder : DeckBuilder
     public abstract TBuilder Build(DeckInfo deck);
 }
 
-/// <summary>A game whose cards all come from its ArC card factory and don't have to be collected.</summary>
-public abstract class FactoryDeckGame<TCard, TBuilder>(Type cardFactory) : DeckGame<TBuilder>
+/// <summary>A game whose cards all come from its ArC card factories and don't have to be collected.</summary>
+public abstract class FactoryDeckGame<TCard, TBuilder>(params Type[] cardFactories) : DeckGame<TBuilder>
     where TCard : CardBase
     where TBuilder : DeckBuilder
 {
-    protected FactoryCards<TCard> Cards { get; } = new(cardFactory);
+    protected FactoryCards<TCard> Cards { get; } = new(cardFactories);
 
     public override CardGameStyle Style => CardStyles.For<TCard>();
     public override bool Contains(string cardId) => Cards.Contains(cardId);

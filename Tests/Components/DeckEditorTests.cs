@@ -21,6 +21,7 @@ public sealed class DeckEditorTests
     static readonly YuGiOhDecks yugioh = new();
     static readonly HololiveDecks hololive = new();
     static readonly WeissSchwarzDecks weiss = new();
+    static readonly LuckAndLogicDecks luckAndLogic = new();
 
     static DeckEditor Vanguard(int owned)
         => new(new DeckInfo { Name = "Test", ClanId = CardRegistry.GetClan(ids[0]).Id }, new VanguardDecks(() => catalog, () => ids.ToDictionary(id => id, _ => owned)));
@@ -134,6 +135,7 @@ public sealed class DeckEditorTests
         Play(yugioh);
         Play(hololive);
         Play(weiss);
+        Play(luckAndLogic);
 
         var vanguard = new VanguardDecks(() => catalog, () => null);
         foreach(var (name, deck) in PlayerProfiles.InitialDecks) PlaySaved(vanguard, DeckInfo.From(name, deck));
@@ -169,7 +171,7 @@ public sealed class DeckEditorTests
     [TestCase]
     public void EveryCardHasACategoryAndASection()
     {
-        foreach(DeckGame game in new DeckGame[] { yugioh, hololive, weiss })
+        foreach(DeckGame game in new DeckGame[] { yugioh, hololive, weiss, luckAndLogic })
         {
             var cards = game.PoolOf(new DeckInfo()).Select(game.CardOf).ToList();
             Check(cards.Count > 0, $"{game.Format.Name} has no cards");

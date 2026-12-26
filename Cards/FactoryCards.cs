@@ -5,13 +5,14 @@ using System.Reflection;
 using ArC.CardGames.Components;
 
 /// <summary>
-/// Every card of a game's card factory, by an id made of where it is in the factory (e.g. "CyberDragons.CyberDragonCore",
-/// "Members.AZKi.AZKi_HSDO1_009"): saved decks refer to cards by it. Tokens are left out, and a card the factory has twice
-/// counts once.
+/// Every card of a game's card factories, by an id made of where it is in the factory (e.g. "CyberDragons.CyberDragonCore",
+/// "Members.AZKi.AZKi_HSDO1_009"): saved decks refer to cards by it. With several factories the id starts with the
+/// factory's name ("BloomLogicCards.GateAccess"). Tokens are left out, and a card the factories have twice counts once.
 /// </summary>
-public sealed class FactoryCards<TCard>(Type factory) where TCard : CardBase
+public sealed class FactoryCards<TCard>(params Type[] factories) where TCard : CardBase
 {
-    readonly Lazy<IReadOnlyDictionary<string, TCard>> cards = new(() => Find(factory, "")
+    readonly Lazy<IReadOnlyDictionary<string, TCard>> cards = new(() => factories
+        .SelectMany(factory => Find(factory, factories.Length == 1 ? "" : $"{factory.Name}."))
         .Where(found => found.Card is not IToken)
         .DistinctBy(found => found.Card.Name.ToString())
         .ToDictionary(found => found.Id, found => found.Card));
@@ -23,11 +24,13 @@ public sealed class FactoryCards<TCard>(Type factory) where TCard : CardBase
     /// <summary>The factory's card, to read; a game gets copies of it.</summary>
     public TCard Get(string id) => cards.Value.TryGetValue(id, out var card)
         ? card
-        : throw new KeyNotFoundException($"No card with id {id} in {factory.Name}");
+        : throw new KeyNotFoundException($"No card with id {id} in {FactoryNames}");
 
     /// <summary>The id of a factory card, found by name since cards don't carry it.</summary>
     public string IdOf(CardBase card) => cards.Value.FirstOrDefault(found => found.Value.Name.ToString() == card.Name.ToString()).Key
-        ?? throw new KeyNotFoundException($"{card.Name} is not in {factory.Name}");
+        ?? throw new KeyNotFoundException($"{card.Name} is not in {FactoryNames}");
+
+    private string FactoryNames => string.Join(", ", factories.Select(factory => factory.Name));
 
     // Some factories hold their cards in properties, others in fields
     private static IEnumerable<(string Id, TCard Card)> Find(Type type, string path)
