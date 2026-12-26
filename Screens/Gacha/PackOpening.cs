@@ -9,7 +9,8 @@ using Godot;
 /// <summary>
 /// Opens a pulled pack: the aura climbs the tiers up to the best rarity the pack shows, the pack is cut open, the cards are
 /// dealt face down in an arc, late hits jolt into their real rarity, then each card is flipped where it lies; the hits with
-/// an impact, the stronger the higher their rarity. A tap hurries what's only shown (not a hit's impact).
+/// an impact, the stronger the higher their rarity. Once all are up they arrange themselves by rarity, to be looked at one by
+/// one. A tap hurries what's only shown (not a hit's impact).
 /// Every step raises a <see cref="GachaCue"/>: <see cref="CuePlayed"/>, its stream in <see cref="GachaGame.SfxStreams"/>,
 /// and the EffectsPlayer animation named by <see cref="GachaConfig.EffectName"/> when it exists.
 /// </summary>
@@ -79,28 +80,32 @@ public partial class PackOpening : Control
     /// <summary>How far the card next to the strongest hit is pushed away, in cards; the others less the farther they are.</summary>
     [Export] public float HitPush { get; set; } = 0.35f;
 
-    /// <summary>A card's row: {0} is its rarity, {1} its name.</summary>
+    /// <summary>The most cards in a row once they're arranged, in the scene's %CardsRoom.</summary>
     [ExportGroup("Results")]
-    [Export] public string ResultText { get; set; } = "[{0}] {1}";
-    [Export] public int ResultFontSize { get; set; } = 32;
-    /// <summary>Between a row and its notes.</summary>
-    [Export] public string NotesGap { get; set; } = "  ";
-    /// <summary>Between two notes of a row.</summary>
+    [Export(PropertyHint.Range, "1, 6, 1")] public int CardsPerRow { get; set; } = 3;
+    /// <summary>Between two arranged cards, in cards.</summary>
+    [Export] public float CardGap { get; set; } = 0.12f;
+    /// <summary>The room between two rows, for the notes above and under the cards, in cards' heights.</summary>
+    [Export] public float NotesRoom { get; set; } = 0.48f;
+    [Export] public int CaptionFontSize { get; set; } = 26;
+    /// <summary>How wide a caption may get, in cards.</summary>
+    [Export] public float CaptionWidth { get; set; } = 1.1f;
+    /// <summary>Between the rarity and the notes under a card.</summary>
+    [Export] public string NotesGap { get; set; } = "\n";
+    /// <summary>Between two notes.</summary>
     [Export] public string NoteSeparator { get; set; } = ", ";
-    /// <summary>The note on a card the player had none of.</summary>
+    /// <summary>The note above a card the player had none of.</summary>
     [Export] public string NewText { get; set; } = "NEW";
     /// <summary>The note on a card that was upgraded.</summary>
     [Export] public string LateHitText { get; set; } = "Late hit!";
     /// <summary>The note on the prize of the box's last pack.</summary>
     [Export] public string BoxPrizeText { get; set; } = "Last One prize!";
     /// <summary>The note on copies over the limit: {0} is the tickets they became.</summary>
-    [Export] public string DustedText { get; set; } = "+{0} tickets (dusted)";
+    [Export] public string DustedText { get; set; } = "+{0} tickets";
     /// <summary>What the pack cost: {0} is the tickets.</summary>
     [Export] public string SpentText { get; set; } = "Spent {0} tickets";
     /// <summary>Added when copies were dusted: {0} is the tickets.</summary>
     [Export] public string DustBackText { get; set; } = ", got {0} back from dust";
-    /// <summary>Shown once every card is up, so they can be looked at before the results cover them.</summary>
-    [Export] public string ResultsHint { get; set; } = "Tap for the results";
 
     Control Shaken = null!, Stage = null!, HitDim = null!, HitCard = null!;
     LightRays HitRays = null!;
@@ -108,9 +113,10 @@ public partial class PackOpening : Control
     CpuParticles2D HitSparks = null!;
     ColorRect Flash = null!;
     Label TapHint = null!, ResultsSummary = null!;
+    Control CardsRoom = null!;
+    PulledCardView CardView = null!;
     Button RevealAllButton = null!, ContinueButton = null!;
     Control Results = null!;
-    VBoxContainer ResultsList = null!;
     AnimationPlayer EffectsPlayer = null!;
 
     readonly List<AudioStreamPlayer> voices = [];
@@ -118,6 +124,9 @@ public partial class PackOpening : Control
     readonly List<GachaCardSlot> slots = [];
     SleeveInfo sleeve = null!;
     PackResult? result;
+    // The cards as they are arranged, once they are, and the one shown big
+    IReadOnlyList<GachaCardSlot> arranged = [];
+    GachaCardSlot? looked;
     TaskCompletionSource? tap;
     bool busy;
     // What's playing now can be hurried by a tap
@@ -149,7 +158,9 @@ public partial class PackOpening : Control
         RevealAllButton = GetNode<Button>($"%{nameof(RevealAllButton)}");
         ContinueButton = GetNode<Button>($"%{nameof(ContinueButton)}");
         Results = GetNode<Control>($"%{nameof(Results)}");
-        ResultsList = GetNode<VBoxContainer>($"%{nameof(ResultsList)}");
+        CardsRoom = GetNode<Control>($"%{nameof(CardsRoom)}");
+        CardView = GetNode<PulledCardView>($"%{nameof(CardView)}");
+        CardView.Stepped += StepCard;
         EffectsPlayer = GetNode<AnimationPlayer>($"%{nameof(EffectsPlayer)}");
 
         // A tap anywhere on the opening moves it along
@@ -165,7 +176,9 @@ public partial class PackOpening : Control
     public async void Open(PackResult packResult, Texture2D? packTexture)
     {
         result = packResult;
-        sleeve = packResult.Set.Game.Sleeve(DataManager.Get(this).Sleeves);
+        var data = DataManager.Get(this);
+        sleeve = packResult.Set.Game.Sleeve(data.Sleeves);
+        CardView.Use(packResult.Set.Game.Cards(data.Decks).Style);
         streams.Clear();
         Reset();
         Show();
@@ -195,7 +208,9 @@ public partial class PackOpening : Control
         HitCard.FreeChildren();
         slots.Clear();
         EndHit();
-        ResultsList.FreeChildren();
+        arranged = [];
+        looked = null;
+        CardView.Hide();
         Results.Hide();
         RevealAllButton.Hide();
         TapHint.Hide();
@@ -325,7 +340,9 @@ public partial class PackOpening : Control
     #region Reveal
     private async void OnSlotPressed(GachaCardSlot slot)
     {
-        if(busy || slot.Revealed || result is null) return;
+        if(busy || result is null) return;
+        if(arranged.Count > 0) LookAt(slot);
+        if(slot.Revealed) return;
         await RevealThenFinish(() => Reveal(slot));
     }
 
@@ -503,29 +520,69 @@ public partial class PackOpening : Control
         if(result is null || slots.Any(slot => !slot.Revealed)) return;
         RevealAllButton.Hide();
 
-        // A tap on a card counts too
-        foreach(var slot in slots) slot.View.TakesPresses = false;
-        await WaitForTap(ResultsHint);
-
-        foreach(var card in result.Cards.OrderByDescending(card => card.Rarity.Tier))
-        {
-            var notes = new List<string>();
-            if(card.IsNew) notes.Add(NewText);
-            if(card.LateHitFrom is not null) notes.Add(LateHitText);
-            if(card.IsBoxPrize) notes.Add(BoxPrizeText);
-            if(card.DustedCopies > 0) notes.Add(string.Format(DustedText, card.DustTickets));
-
-            var row = new Label
-            {
-                Text = string.Format(ResultText, card.Rarity.Id, CardOf(card.CardId).Name)
-                    + (notes.Count > 0 ? NotesGap + string.Join(NoteSeparator, notes) : string.Empty)
-            };
-            row.AddThemeFontSizeOverride("font_size", ResultFontSize);
-            row.AddThemeColorOverride("font_color", card.Rarity.Color);
-            ResultsList.AddChild(row);
-        }
+        await Arrange();
         ResultsSummary.Text = string.Format(SpentText, result.TicketsSpent) + (result.DustTickets > 0 ? string.Format(DustBackText, result.DustTickets) : string.Empty);
         Results.Show();
+    }
+
+    /// <summary>The cards go from the arc to rows in the scene's %CardsRoom, the best rarity first.</summary>
+    private async Task Arrange()
+    {
+        busy = true;
+        var ordered = slots.OrderByDescending(slot => slot.PackCard.Rarity.Tier).ToList();
+        var card = slots[0].Size;
+        int rows = Mathf.CeilToInt((float)ordered.Count / CardsPerRow);
+        // As big as fits, both ways
+        float scale = Mathf.Min(CardsRoom.Size.X / (card.X * (CardsPerRow + CardGap * (CardsPerRow - 1))), CardsRoom.Size.Y / (card.Y * rows * (1 + NotesRoom)));
+        var cell = card * new Vector2(1 + CardGap, 1 + NotesRoom) * scale;
+        var center = CardsRoom.Position + CardsRoom.Size / 2;
+
+        var timing = GachaConfig.Arrange;
+        Hurryable(true);
+        var tween = NewTween().SetParallel();
+        int next = 0;
+        for(int row = 0; row < rows; row++)
+        {
+            // Rows as even as can be, the longer ones on top
+            int inRow = ordered.Count / rows + (row < ordered.Count % rows ? 1 : 0);
+            for(int column = 0; column < inRow; column++, next++)
+            {
+                var slot = ordered[next];
+                var place = center + new Vector2(column - (inRow - 1) / 2f, row - (rows - 1) / 2f) * cell;
+                float delay = timing.Delay + timing.Stagger * next;
+                Ease(tween.TweenProperty(slot, "position", place - slot.Size / 2, timing.Duration).SetDelay(delay), timing);
+                Ease(tween.TweenProperty(slot, "rotation", 0f, timing.Duration).SetDelay(delay), timing);
+                Ease(tween.TweenProperty(slot, "scale", Vector2.One * scale, timing.Duration).SetDelay(delay), timing);
+                tween.TweenCallback(Callable.From(() => PlayCue(GachaCue.CardDealt, null))).SetDelay(delay);
+            }
+        }
+        await Await(tween);
+        Hurryable(false);
+
+        foreach(var slot in ordered) slot.ShowCaption(CaptionOf(slot.PackCard, slot.PackCard.Rarity.Id), CaptionFontSize, slot.PackCard.Rarity.Color, CaptionWidth);
+        arranged = ordered;
+        busy = false;
+    }
+
+    private string CaptionOf(PackCard card, string rarity)
+    {
+        var notes = new List<string>();
+        if(card.LateHitFrom is not null) notes.Add(LateHitText);
+        if(card.IsBoxPrize) notes.Add(BoxPrizeText);
+        if(card.DustedCopies > 0) notes.Add(string.Format(DustedText, card.DustTickets));
+        return rarity + (notes.Count > 0 ? NotesGap + string.Join(NoteSeparator, notes) : string.Empty);
+    }
+
+    private void LookAt(GachaCardSlot slot)
+    {
+        looked = slot;
+        CardView.Show(slot.View.Card, CaptionOf(slot.PackCard, slot.PackCard.Rarity.Name), slot.PackCard.Rarity.Color);
+    }
+
+    private void StepCard(int step)
+    {
+        int next = arranged.ToList().IndexOf(looked!) + step;
+        if(next >= 0 && next < arranged.Count) LookAt(arranged[next]);
     }
 
     private void Close()

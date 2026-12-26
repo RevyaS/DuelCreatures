@@ -50,5 +50,7 @@ What the player can do and what they see, in every game. A game's own file adds 
 - **Opening a pack:** the glow climbs up to the best rarity the pack shows, a tap cuts it open, and the cards are dealt face down in
   an arc. Tap a card to turn it up, or **Reveal All**: the plain ones in a wave, then the hits one by one, the best last. A hit opens
   **where it lies**, never in the middle: the rest darkens as it charges up, then it lands big in a burst of its rarity's colours,
-  pushing its neighbours away, and settles back. The higher the rarity, the stronger. Once every card is up, a tap shows the results.
+  pushing its neighbours away, and settles back. The higher the rarity, the stronger. Once every card is up, they
+  arrange themselves in rows, the best rarity first, each with its rarity and what's special about it (new, late hit, prize, tickets
+  for a copy too many). Tap one to see it big with its details, swipe sideways there for the next; **Continue** goes back to the box.
   A tap also hurries the glow, the deal and the moment a hit stays big, but never the hit's burst.

@@ -43,6 +43,9 @@ public static class GachaConfig
     public static float HitHold = 1.1f;
     public static readonly Transition HitSettle = new(0.35f, Easing.EaseInOut);
 
+    // Every card is up: they go from the arc to their rows, the best first
+    public static readonly Transition Arrange = new(0.4f, Easing.EaseInOut, Delay: 0.5f, Stagger: 0.05f);
+
     // Effects: the opening scene's EffectsPlayer plays "<cue>_<rarity id>" if it has it, else "<cue>",
     // eg; "HitImpact_RRR" or "LateHit". Add the animations there, nothing is needed in code
     public static string EffectName(GachaCue cue, Rarity? rarity) => rarity is null ? cue.ToString() : $"{cue}_{rarity.Id}";

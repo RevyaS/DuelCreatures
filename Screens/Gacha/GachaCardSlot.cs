@@ -38,6 +38,8 @@ public partial class GachaCardSlot : Control
         View.Sleeve = sleeve;
         View.FaceUp = false;
         AddChild(View);
+        // Its scene is saved bigger than a card of a long arc, and only shrinks when it follows its parent
+        View.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
     }
 
     /// <summary>Writes <paramref name="text"/> above the card, towards its left: the part its neighbour in the arc doesn't cover.</summary>
@@ -48,6 +50,20 @@ public partial class GachaCardSlot : Control
         note.AddThemeColorOverride("font_color", color);
         AddChild(note);
         note.Position = new(Size.X * 0.15f, -note.GetCombinedMinimumSize().Y);
+    }
+
+    /// <summary>Writes <paramref name="text"/> under the card, in the middle; it wraps at <paramref name="width"/> times the card's width.</summary>
+    public void ShowCaption(string text, int fontSize, Color color, float width)
+    {
+        var caption = new Label
+        {
+            Text = text, MouseFilter = MouseFilterEnum.Ignore, HorizontalAlignment = HorizontalAlignment.Center,
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+            Position = new(Size.X * (1 - width) / 2, Size.Y), Size = new(Size.X * width, 0),
+        };
+        caption.AddThemeFontSizeOverride("font_size", fontSize);
+        caption.AddThemeColorOverride("font_color", color);
+        AddChild(caption);
     }
 
     // Commons don't glow, so the hits stand out

@@ -125,7 +125,7 @@ public partial class DeckBuilderScreen : Control
         MakeChips();
         Open(section);
 
-        CardView.Use(game.Style.CardDetailsScene ?? throw new InvalidOperationException($"{game.Style.ResourcePath} has no {nameof(game.Style.CardDetailsScene)}"));
+        CardView.Use(game.Style);
         OwnedButton.Visible = game.CountsOwned;
         LeadSlot.Visible = game.LeadSection is not null;
 

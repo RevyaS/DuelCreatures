@@ -24,7 +24,7 @@ public partial class GachaDebug : Control
     BaseButton lateHit = null!, lastPack = null!, revealsAll = null!;
     Label box = null!, speedValue = null!;
     Godot.Range speed = null!;
-    Control openingRoom = null!;
+    Control openingRoom = null!, panel = null!;
 
     // The box and the cards of this run, never saved
     Profile profile = new();
@@ -48,6 +48,7 @@ public partial class GachaDebug : Control
         speed = GetNode<Godot.Range>("%Speed");
         speedValue = GetNode<Label>("%SpeedValue");
         openingRoom = GetNode<Control>("%OpeningRoom");
+        panel = GetNode<Control>("%Panel");
 
         speed.ValueChanged += _ => ShowSpeed();
         ShowSpeed();
@@ -132,6 +133,9 @@ public partial class GachaDebug : Control
         // Only the looks matter here, so Vanguard's cards don't need a generated card pool that has them all
         if(Game == GachaGames.Vanguard) opening.CardSource = CardRegistry.Game.Create;
         opening.Finished += CloseOpening;
+        // A card looked at takes the whole screen
+        var card = opening.GetNode<Control>("%CardView");
+        card.VisibilityChanged += () => panel.Visible = !card.Visible;
         opening.Dealt += () =>
         {
             if(revealsAll.ButtonPressed) opening.RevealAll();
@@ -145,5 +149,6 @@ public partial class GachaDebug : Control
     {
         Opening?.QueueFree();
         Opening = null;
+        panel.Show();
     }
 }

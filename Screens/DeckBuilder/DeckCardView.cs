@@ -6,58 +6,35 @@ using Godot;
 public sealed record DeckCardInfo(CardBase Card, string Counts, bool CanAdd, bool CanRemove, string? LeadText);
 
 /// <summary>
-/// A card shown big with its details, and buttons to put copies in and take them out. On the card: swipe sideways for the
-/// next or previous card, up and down like the buttons, tap to close.
+/// A card shown big with its details, and buttons to put copies in and take them out; swiping the card up and down does
+/// what the buttons do.
 /// </summary>
-public partial class DeckCardView : Control
+public partial class DeckCardView : BigCardView
 {
-    TappableCard Card = null!;
     Label Counts = null!;
-    Control DetailsSlot = null!;
-    Button RemoveButton = null!, AddButton = null!, LeadButton = null!, CloseButton = null!;
-    CardDetailsView details = null!;
+    Button RemoveButton = null!, AddButton = null!, LeadButton = null!;
 
     public event Action? Added, Removed, LeadPicked;
-    /// <summary>1 for the next card, -1 for the previous.</summary>
-    public event Action<int>? Stepped;
 
     public override void _Ready()
     {
-        Card = GetNode<TappableCard>($"%{nameof(Card)}");
+        base._Ready();
         Counts = GetNode<Label>($"%{nameof(Counts)}");
-        DetailsSlot = GetNode<Control>($"%{nameof(DetailsSlot)}");
         RemoveButton = GetNode<Button>($"%{nameof(RemoveButton)}");
         AddButton = GetNode<Button>($"%{nameof(AddButton)}");
         LeadButton = GetNode<Button>($"%{nameof(LeadButton)}");
-        CloseButton = GetNode<Button>($"%{nameof(CloseButton)}");
 
         AddButton.Pressed += () => Added?.Invoke();
         RemoveButton.Pressed += () => Removed?.Invoke();
         LeadButton.Pressed += () => LeadPicked?.Invoke();
-        CloseButton.Pressed += Hide;
-        Card.Pressed += Hide;
         Card.SwipedUp += () => Added?.Invoke();
         Card.SwipedDown += () => Removed?.Invoke();
-        Card.Gestures.Swiped += direction =>
-        {
-            if(direction == GestureDetector.SwipeDirection.Left) Stepped?.Invoke(1);
-            else if(direction == GestureDetector.SwipeDirection.Right) Stepped?.Invoke(-1);
-        };
-    }
-
-    /// <summary>The game's card details, shown under the card. Nothing here provides an activation gate, so its skills read as text.</summary>
-    public void Use(PackedScene detailsScene)
-    {
-        details = detailsScene.Instantiate<CardDetailsView>();
-        DetailsSlot.AddChild(details);
     }
 
     public void Show(DeckCardInfo info)
     {
-        Card.Show(info.Card);
-        details.Show(new CardDetail(info.Card));
         Refresh(info);
-        Show();
+        Show(info.Card);
     }
 
     /// <summary>The same card, after the deck changed.</summary>

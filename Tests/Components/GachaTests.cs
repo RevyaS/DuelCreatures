@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using ArC.CardGames;
 using GdUnit4;
 using Godot;
 using static ComponentTestBase;
@@ -106,22 +107,46 @@ public sealed class GachaTests : ComponentTestBase
             var stage = new Rect2(Vector2.Zero, debug.Size);
             float farthest = 0;
             opening.RevealAll();
+            // Its place among the cards: under the ones after it. It's elsewhere only while it opens
+            int place = hit.GetIndex();
             await Until(() =>
             {
+                if(slots.All(slot => slot.Revealed) && hit.GetParent() == slots[0].GetParent() && hit.View.FaceUp) return true;
                 farthest = Mathf.Max(farthest, hit.Position.DistanceTo(hit.RestPosition));
                 // It's only big once it landed
                 if(hit.Scale.X > 1.6f) Check(stage.Encloses(new Rect2(hit.Position + hit.Size / 2, Vector2.Zero).Grow(hit.Size.X * 0.8f)), "the hit is cut off by the screen's edge");
-                return hint.Visible;
+                return false;
             }, "every card is up");
 
             Check(slots.All(slot => slot.View.FaceUp), "a card is still face down");
             Check(farthest < hit.Size.X, $"the hit went {farthest} from its place");
             Near(0, hit.Position.DistanceTo(hit.RestPosition), "the hit is back in its place");
-            Same(slots.Count - 1, hit.GetIndex(), "the hit's place among the cards");
+            Same(place, hit.GetIndex(), "the hit's place among the cards");
 
-            await Tap(new(540, 1900));
-            Check(opening.GetNode<Control>("%Results").Visible, "the results are shown");
-            Same(result.Cards.Count, opening.GetNode("%ResultsList").GetChildCount(), "rows of results");
+            var results = opening.GetNode<Control>("%Results");
+            await Until(() => results.Visible, "the cards are arranged");
+            var ordered = slots.OrderByDescending(slot => slot.PackCard.Rarity.Tier).ToList();
+            var places = ordered.Select(slot => slot.View.GetGlobalRect()).ToList();
+            var room = new Rect2(Vector2.Zero, new(debug.Size.X, results.GlobalPosition.Y));
+            for(int i = 0; i < places.Count; i++)
+            {
+                Check(room.Encloses(places[i]), $"card {i + 1} is off the screen or under the results");
+                if(i == 0) continue;
+                Check(places[i].Position.Y > places[i - 1].Position.Y + 1 || places[i].Position.X > places[i - 1].Position.X, $"card {i + 1} comes before card {i}");
+                Check(places.Take(i).All(other => !other.Intersects(places[i])), $"card {i + 1} covers another");
+            }
+
+            // Looked at one by one: a tap on a card, then the next with a swipe, closed by a tap
+            var view = opening.GetNode<PulledCardView>("%CardView");
+            var big = view.GetNode<TappableCard>("%Card");
+            await Tap(places[1].GetCenter());
+            Check(view.Visible, "a tap on a card shows it big");
+            Check(big.Card.IsSame(ordered[1].View.Card), "it's the card tapped");
+            var middle = big.GetGlobalRect().GetCenter();
+            await Drag(middle + new Vector2(150, 0), middle - new Vector2(150, 0));
+            Check(big.Card.IsSame(ordered[2].View.Card), "a swipe shows the next card");
+            await Tap(big.GetGlobalRect().GetCenter());
+            Check(!view.Visible, "a tap closes it");
         }
         finally
         {
