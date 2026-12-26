@@ -12,6 +12,7 @@ public sealed class PlayerDecks(PlayerProfiles profiles, CardPools pools)
     public HololiveDecks Hololive { get; } = new();
     public WeissSchwarzDecks WeissSchwarz { get; } = new();
     public LuckAndLogicDecks LuckAndLogic { get; } = new();
+    public NivelArenaDecks NivelArena { get; } = new();
 
     /// <summary>The loaded profile's decks of <paramref name="game"/>.</summary>
     public IReadOnlyList<DeckInfo> Of(DeckGame game) => game.DecksIn(profiles.Loaded);

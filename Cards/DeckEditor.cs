@@ -139,8 +139,8 @@ public sealed class DeckEditor
         {
             return owned == 0 ? $"{name} is not owned" : $"All {owned} owned copies of {name} are in the deck";
         }
-        // Cards with the same name share the limit
-        return LimitOf(cardId) is { } limit && Deck.GetAllCards().Where(card => NameOf(card.Key) == name).Sum(card => card.Value) >= limit
+        // Cards with the same name share the limit, but for those in a section without one (a leader)
+        return LimitOf(cardId) is { } limit && Deck.GetAllCards().Where(card => NameOf(card.Key) == name && game.SectionOf(game.CardOf(card.Key)).LimitsCopies).Sum(card => card.Value) >= limit
             ? $"At most {limit} copies of {name}" : null;
     }
 

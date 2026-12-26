@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using ArC.CardGames.Hololive;
+using ArC.CardGames.NivelArena;
 using ArC.CardGames.Setup;
 using ArC.CardGames.Vanguard;
 using ArC.CardGames.YuGiOh;
@@ -22,6 +23,7 @@ public sealed class DeckEditorTests
     static readonly HololiveDecks hololive = new();
     static readonly WeissSchwarzDecks weiss = new();
     static readonly LuckAndLogicDecks luckAndLogic = new();
+    static readonly NivelArenaDecks nivelArena = new();
 
     static DeckEditor Vanguard(int owned)
         => new(new DeckInfo { Name = "Test", ClanId = CardRegistry.GetClan(ids[0]).Id }, new VanguardDecks(() => catalog, () => ids.ToDictionary(id => id, _ => owned)));
@@ -120,6 +122,29 @@ public sealed class DeckEditorTests
     }
 
     [TestCase]
+    public void ANivelArenaLeaderDoesNotCountAsACopyOfTheUnitWithItsName()
+    {
+        var editor = Empty(nivelArena);
+        var modernias = nivelArena.PoolOf(editor.Deck).Where(id => nivelArena.CardOf(id).Name == "Modernia").ToList();
+        Same(2, modernias.Count, "cards named Modernia");
+        var leader = modernias.Single(id => nivelArena.CardOf(id) is NivelArenaLeaderCard);
+        var unit = modernias.Single(id => id != leader);
+        editor.Add(leader);
+        editor.Fill(unit);
+        Same(leader, editor.Deck.LeadId, "the Leader");
+        Same(3, editor.Deck.GetCount(unit), "copies of the unit");
+    }
+
+    [TestCase]
+    public void ANivelArenaDeckKeepsToItsLeadersVow()
+    {
+        var deck = nivelArena.NewDecks().Skip(1).First().Create();
+        var other = nivelArena.NewDecks().Skip(2).First().Create();
+        deck.LeadId = other.LeadId;
+        Check(nivelArena.Problems(deck).Count > 0, "cards of another attribute are outside the Vow");
+    }
+
+    [TestCase]
     public void CardsThatNoLongerExistAreTakenOut()
     {
         var card = weiss.PoolOf(new DeckInfo()).First();
@@ -136,6 +161,7 @@ public sealed class DeckEditorTests
         Play(hololive);
         Play(weiss);
         Play(luckAndLogic);
+        Play(nivelArena);
 
         var vanguard = new VanguardDecks(() => catalog, () => null);
         foreach(var (name, deck) in PlayerProfiles.InitialDecks) PlaySaved(vanguard, DeckInfo.From(name, deck));
@@ -171,7 +197,7 @@ public sealed class DeckEditorTests
     [TestCase]
     public void EveryCardHasACategoryAndASection()
     {
-        foreach(DeckGame game in new DeckGame[] { yugioh, hololive, weiss, luckAndLogic })
+        foreach(DeckGame game in new DeckGame[] { yugioh, hololive, weiss, luckAndLogic, nivelArena })
         {
             var cards = game.PoolOf(new DeckInfo()).Select(game.CardOf).ToList();
             Check(cards.Count > 0, $"{game.Format.Name} has no cards");
