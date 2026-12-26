@@ -26,4 +26,23 @@ public static class WeissSchwarzDeckFactory
         .AddCard(NIKKE.NewWorldModania, 2)
         .AddCard(NIKKE.NoCallerId, 4)
         .AddCard(NIKKE.WingsOfParadise, 4);
+
+    public static WeissSchwarzDeckBuilder BrownDust2TrialDeck => WeissSchwarzDeckBuilder.Create()
+        .AddCard(BrownDust2.ThornOfTheDesertRubia, 2)
+        .AddCard(BrownDust2.TopIdolHelena, 2)
+        .AddCard(BrownDust2.WhiteCatRou, 4)
+        .AddCard(BrownDust2.ApostleMorpeah, 4)
+        .AddCard(BrownDust2.DimensionWitchEclipse, 2)
+        .AddCard(BrownDust2.IronMonarchWilhelmina, 2)
+        .AddCard(BrownDust2.DesertFlowerSylvia, 2)
+        .AddCard(BrownDust2.TheLapisWitchScheherazade, 4)
+        .AddCard(BrownDust2.TheCurseCelia, 4)
+        .AddCard(BrownDust2.FallenWingsOlivier, 4)
+        .AddCard(BrownDust2.TheGluttonousRefithea, 2)
+        .AddCard(BrownDust2.RobinHoodZenith, 2)
+        .AddCard(BrownDust2.SnowWhiteVentana, 2)
+        .AddCard(BrownDust2.KnightOfBloodJustia, 4)
+        .AddCard(BrownDust2.LabyrinthGatekeeperNebris, 2)
+        .AddCard(BrownDust2.VanquishingEvilIsMyMission, 4)
+        .AddCard(BrownDust2.LapisWaterMagic, 4);
 }

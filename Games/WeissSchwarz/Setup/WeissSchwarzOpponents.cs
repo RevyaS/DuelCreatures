@@ -8,6 +8,7 @@ using ArC.Common.Utils;
 public enum WeissSchwarzOpponentType
 {
     NikkeTrialDeckBot,
+    BrownDust2TrialDeckBot,
 }
 
 /// <summary>Which deck player 2 plays and how, for each <see cref="WeissSchwarzOpponentType"/>, given the game's services.</summary>
@@ -21,12 +22,14 @@ public static class WeissSchwarzOpponents
     public static WeissSchwarzDeckBuilder DeckOf(WeissSchwarzOpponentType opponent) => opponent switch
     {
         WeissSchwarzOpponentType.NikkeTrialDeckBot => NikkeTrialDeckBot.NikkeTrialDeck,
+        WeissSchwarzOpponentType.BrownDust2TrialDeckBot => BrownDust2TrialDeckBot.BrownDust2TrialDeck,
         _ => throw new NotSupportedException($"{opponent} is not a supported opponent"),
     };
 
     public static IPlayerInput Create(WeissSchwarzOpponentType opponent, BotDifficulty difficulty, WeissSchwarzServices services) => opponent switch
     {
         WeissSchwarzOpponentType.NikkeTrialDeckBot => new NikkeTrialDeckBot(services.Game.Player2, services.DataQuery, difficulty),
+        WeissSchwarzOpponentType.BrownDust2TrialDeckBot => new BrownDust2TrialDeckBot(services.Game.Player2, services.DataQuery, difficulty),
         _ => throw new NotSupportedException($"{opponent} is not a supported opponent"),
     };
 }

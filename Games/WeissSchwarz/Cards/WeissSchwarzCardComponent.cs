@@ -46,6 +46,7 @@ public partial class WeissSchwarzCardComponent : Card
             WeissSchwarzTrigger.SOUL => "soul.png",
             WeissSchwarzTrigger.CHOICE => "choice.png",
             WeissSchwarzTrigger.COMEBACK => "door.png",
+            WeissSchwarzTrigger.GATE => "gate.png",
             _ => throw new NotImplementedException($"No icon for the {weissCard.Trigger} trigger")
         }));
     }

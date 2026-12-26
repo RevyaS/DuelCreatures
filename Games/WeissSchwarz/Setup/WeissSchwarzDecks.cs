@@ -32,6 +32,7 @@ public sealed class WeissSchwarzDecks() : FactoryDeckGame<WeissSchwarzCard, Weis
     public override IReadOnlyList<(string Name, Func<WeissSchwarzDeckBuilder> Build)> TrialDecks { get; } =
     [
         ("NIKKE Trial Deck", () => WeissSchwarzDeckFactory.NIKKETrialDeck),
+        ("Brown Dust 2 Trial Deck", () => WeissSchwarzDeckFactory.BrownDust2TrialDeck),
     ];
 
     protected override IEnumerable<CardBase> CardsOf(WeissSchwarzDeckBuilder deck) => deck.MainDeck.GetCards();
