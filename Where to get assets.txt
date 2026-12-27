@@ -9,6 +9,9 @@ Weiss Schwarz:
 https://en.ws-tcg.com/cardlist/?cardno=NIK/S117-TE12&keyword=&keyword_or=&keyword_not=&keyword_type%5B0%5D=name&keyword_type%5B1%5D=feature&keyword_type%5B2%5D=text&keyword_type%5B3%5D=no&side=&title=189&category=&expansion_name=251&card_kind%5B0%5D=all&color%5B0%5D=all&level_s=&level_e=&power_s=&power_e=&soul_s=&soul_e=&cost_s=&cost_e=&trigger=&view=image
 https://ws-tcg.com/cardlist/search/?keyword=&keyword_or=&keyword_not=&keyword_type%5B%5D=all&title_number=%23%23NIK%23%23&expansion=493&card_kind=&level_s=&level_e=&power_s=&power_e=&color=&soul_s=&soul_e=&cost_s=&cost_e=&trigger=&option_counter=0&option_clock=0&parallel=0&show_page_count=30
 
+## Brown Dust 2:
+https://bd2l2dviewer.jelosus1.dev/?char=001197&type=character
+
 YGO:
 [Images]
 https://yugipedia.com/wiki/Card_Gallery:Primal_Being_Token
