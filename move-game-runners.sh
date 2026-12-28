@@ -125,7 +125,8 @@ delete_original() {
         head -n 10 <<< "$missing"
         die "naay files sa original nga wala sa laing drive. Walay gi-delete."
     fi
-    rm -r "$src.old" || die "wala ma-delete tanan sa $src.old"
+    # -f: some runner files are read-only, and rm would ask about each of them.
+    rm -rf -- "$src.old" || die "wala ma-delete tanan sa $src.old"
     echo "Na-delete na ang original. Free sa main drive karon: $(df -Ph "$HOME" | awk 'NR == 2 { print $4 }')"
 }
 
