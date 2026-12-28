@@ -18,9 +18,9 @@ Beside [Shared.md](Shared.md):
   - Accel adds an orange rear-guard circle in front of the front row, used like any other but never boosted. Three go on the player's left and
     three on their right, from the outside in, left first. There is room for six: a seventh is an error.
   - Protect I is a card in the hand with the gift's picture, which guards like a sentinel.
-- **Your hand** folds into a fan at the bottom left, only the tops of its cards showing, when you press the board outside its cards, so the back row can be seen and
+- **Your hand** folds into a wide, flat fan from the bottom left, its cards side by side with only their tops showing above the status bar, when you press the board outside its cards, so the back row can be seen and
   pressed; that press still does what it does. Tap the fan to open the hand again: a folded card can't be dragged. The opponent's hand is always
-  folded, at the top right.
+  folded, from the top right.
 - **Main:** drag from the hand onto a rear-guard circle (**Call**, overcalling allowed); drag a rear-guard onto the other
   circle of its column (**Move**); [ACT] skills from the details.
 - **Attack:** drag from a front-row unit to a target. Boost: drag from the back-row unit over the unit in front (the line

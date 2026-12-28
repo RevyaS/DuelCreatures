@@ -215,8 +215,8 @@ game whose components need the session adds `IProvide<TSession>` from `Session` 
 - **Nodes:**
   - `%Player1Area` and `%Player2Area`, the play area scene twice; turn player 2's area 180° with a pivot.
   - Shared zones as unique nodes named after the board's properties (`%GuardZone`).
-  - `%PlayerHand` and `%OppHand`. A hand that covers part of the board goes in a `FoldingHand` (Vanguard's do): it folds into a fan
-	in the corner. `AlwaysFolded` and `FarSide` are for the opponent's.
+  - `%PlayerHand` and `%OppHand`. A hand that covers part of the board goes in a `FoldingHand` (Vanguard's do): it folds into a flat fan
+	along the edge. `AlwaysFolded` and `FarSide` are for the opponent's.
   - `%SfxPlayer`.
   - Every play area has a `Resolution` zone (ability cards resolving with no zone to go to). One `CardSlot` named
 	`%Resolution` in the input provider's HUD shows both players' (`ArcDriver.BindShared`); it's hidden while empty.

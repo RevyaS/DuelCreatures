@@ -4,7 +4,8 @@ using System.Linq;
 using Godot;
 
 /// <summary>
-/// Holds a hand (the ZoneView in it) that folds into a fan in the corner that shows the tops of its cards, so they can be counted and the board under the hand can be seen and pressed: a press on the
+/// Holds a hand (the ZoneView in it) that folds into a wide, flat fan along the edge of the screen, from the player's left: its cards
+/// side by side with only their tops showing, so they can be counted and the board behind the hand can be seen and pressed. A press on the
 /// board outside its cards folds it, a tap on the fan opens it again. Folded, its cards only show. With
 /// <see cref="AlwaysFolded"/> it never opens, e.g. the opponent's.
 /// </summary>
@@ -12,20 +13,22 @@ public partial class FoldingHand : PanelContainer
 {
     /// <summary>It stays folded, and presses go through it.</summary>
     [Export] public bool AlwaysFolded { get; set { field = value; if(IsNodeReady()) Start(); } }
-    /// <summary>The hand of the player across the table: the fan is in the opposite corner, the other way around.</summary>
+    /// <summary>The hand of the player across the table: the fan starts at the opposite corner, the other way around.</summary>
     [Export] public bool FarSide { get; set { field = value; Rearrange(); } }
 
     [ExportGroup("Fan")]
     /// <summary>A folded card's size, against its size in the open hand.</summary>
     [Export(PropertyHint.Range, "0.2, 1, 0.01")] public float FoldedScale { get; set { field = value; Rearrange(); } } = 1;
-    /// <summary>What the cards turn around, right of and above the hand's bottom left corner, in folded cards; below it (negative), only their tops show.</summary>
-    [Export] public Vector2 FanOrigin { get; set { field = value; Rearrange(); } } = new(1, -0.35f);
-    /// <summary>How far the middle of a card is from that, in folded card heights.</summary>
-    [Export(PropertyHint.Range, "0, 3, 0.01")] public float FanRadius { get; set { field = value; Rearrange(); } } = 0.85f;
-    /// <summary>The first and the last card's lean to the right, in degrees; fewer cards stay in the middle.</summary>
-    [Export] public Vector2 FanAngles { get; set { field = value; Rearrange(); } } = new(-25, 60);
-    /// <summary>The most degrees between two cards.</summary>
-    [Export(PropertyHint.Range, "1, 45, 0.5")] public float FanStep { get; set { field = value; Rearrange(); } } = 10;
+    /// <summary>How much of the middle card shows above the hand's bottom edge, as a ratio of its height; what's over the rest hides it (e.g. a status bar).</summary>
+    [Export(PropertyHint.Range, "0.1, 1, 0.01")] public float Peek { get; set { field = value; Rearrange(); } } = 0.7f;
+    /// <summary>From one card to the next, in card widths: 1 is side by side, less overlaps.</summary>
+    [Export(PropertyHint.Range, "0.1, 1.5, 0.01")] public float Spacing { get; set { field = value; Rearrange(); } } = 0.95f;
+    /// <summary>The widest the fan gets, in card widths: more cards than fit come closer together.</summary>
+    [Export(PropertyHint.Range, "1, 8, 0.05")] public float MaxWidth { get; set { field = value; Rearrange(); } } = 6;
+    /// <summary>How much more each card leans than one a card width to its left, in degrees: more bends the fan more.</summary>
+    [Export(PropertyHint.Range, "0, 20, 0.1")] public float Lean { get; set { field = value; Rearrange(); } } = 5;
+    /// <summary>The room left of the fan, in card widths.</summary>
+    [Export(PropertyHint.Range, "0, 4, 0.05")] public float Margin { get; set { field = value; Rearrange(); } } = 0.25f;
 
     /// <summary>Seconds to fold or open.</summary>
     [ExportGroup("")]
@@ -120,14 +123,15 @@ public partial class FoldingHand : PanelContainer
         }
         var room = ((Control)slots[0].GetParent()).Size;
         var card = slots[0].Size * FoldedScale;
-        var origin = new Vector2(FanOrigin.X * card.X, room.Y - FanOrigin.Y * card.Y);
-        var step = slots.Count == 1 ? 0 : Mathf.Min(FanStep, (FanAngles.Y - FanAngles.X) / (slots.Count - 1));
-        var first = (FanAngles.X + FanAngles.Y - step * (slots.Count - 1)) / 2;
+        var step = slots.Count == 1 ? 0 : card.X * Mathf.Min(Spacing, (MaxWidth - 1) / (slots.Count - 1));
+        var center = new Vector2(card.X * (Margin + 0.5f) + step * (slots.Count - 1) / 2, room.Y + card.Y * (0.5f - Peek));
         for(int i = 0; i < slots.Count; i++)
         {
             var slot = slots[i];
-            var angle = Mathf.DegToRad(first + step * i);
-            var middle = origin + Vector2.Up.Rotated(angle) * FanRadius * card.Y;
+            var along = step * (i - (slots.Count - 1) / 2f);
+            var angle = Mathf.DegToRad(Lean) * along / card.X;
+            // Along a circle on which the lean grows with the way along it; flat without a lean
+            var middle = center + (Mathf.IsZeroApprox(angle) ? new(along, 0) : along / angle * new Vector2(Mathf.Sin(angle), 1 - Mathf.Cos(angle)));
             if(FarSide)
             {
                 middle = room - middle;
