@@ -38,7 +38,7 @@ public partial class VanguardSession : GameSessionScreen<VanguardGameSession, Va
     private static VanguardDeckBuilder CopyOf(VanguardDeckBuilder deck)
     {
         var copy = VanguardDeckBuilder.Create().For(deck.PlayedIn).SetStartingVanguard(deck.StartingVanguard with { });
-        foreach(var card in deck.MainDeck.GetCards()) copy.AddCards((VanguardCard)card);
+        foreach(var card in deck.MainDeck.GetCards().Concat(deck.GZone.GetCards())) copy.AddCards((VanguardCard)card);
         return copy;
     }
 

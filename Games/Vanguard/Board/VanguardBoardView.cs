@@ -18,8 +18,8 @@ public partial class VanguardBoardView : BoardView<VanguardGameSession, Vanguard
 
     protected override TwoPlayerBoard<VanguardPlayArea> BoardOf(VanguardGameSession session) => session.Game.Board;
 
-    // The soul is under the vanguard: nothing shows it on the board (it's listed from the vanguard)
-    protected override ICardSpace[] HiddenZones(VanguardPlayArea area) => [ area.Soul ];
+    // The soul is under the vanguard: nothing shows it on the board (it's listed from the vanguard). The G zone has no view yet
+    protected override ICardSpace[] HiddenZones(VanguardPlayArea area) => [ area.Soul, area.GZone ];
 
     protected override void Configure(ArcDriver driver, VanguardGameSession session)
     {

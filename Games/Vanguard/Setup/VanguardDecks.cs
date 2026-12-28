@@ -40,7 +40,7 @@ public sealed class VanguardDecks(Func<CardCatalog> pool, Func<IReadOnlyDictiona
         new("Shield", card => [ new(((VanguardCard)card).Guard.ToString(), ((VanguardCard)card).Guard) ]),
     ];
 
-    public override DeckSection SectionOf(CardBase card) => VanguardDeckFormat.MainDeck;
+    public override DeckSection SectionOf(CardBase card) => card is VanguardGZoneCard ? VanguardDeckFormat.GZone : VanguardDeckFormat.MainDeck;
 
     public override bool Contains(string cardId) => Catalog.Contains(cardId);
     public override CardBase CardOf(string cardId) => cards.TryGetValue(cardId, out var card) ? card : cards[cardId] = Catalog.Create(cardId);
