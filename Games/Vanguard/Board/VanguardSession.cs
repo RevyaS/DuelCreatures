@@ -37,7 +37,7 @@ public partial class VanguardSession : GameSessionScreen<VanguardGameSession, Va
     // Fresh copies of the deck's cards, so the next game doesn't reuse this one's card instances (and their state)
     private static VanguardDeckBuilder CopyOf(VanguardDeckBuilder deck)
     {
-        var copy = VanguardDeckBuilder.Create().SetStartingVanguard(deck.StartingVanguard with { });
+        var copy = VanguardDeckBuilder.Create().For(deck.PlayedIn).SetStartingVanguard(deck.StartingVanguard with { });
         foreach(var card in deck.MainDeck.GetCards()) copy.AddCards((VanguardCard)card);
         return copy;
     }

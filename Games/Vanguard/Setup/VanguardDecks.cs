@@ -18,7 +18,7 @@ public sealed class VanguardDecks(Func<CardCatalog> pool, Func<IReadOnlyDictiona
     CardCatalog Catalog => pool();
 
     public override CardGameStyle Style => CardStyles.For<VanguardCard>();
-    public override DeckFormat Format => VanguardDeckFormat.Standard;
+    public override DeckFormat Format => VanguardFormat.Premium.Deck;
 
     public override IReadOnlyList<DeckCategory> Categories { get; } =
     [
