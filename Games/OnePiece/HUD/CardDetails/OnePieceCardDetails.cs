@@ -17,7 +17,7 @@ public partial class OnePieceCardDetails : CardDetailsView
     {
         var card = (OnePieceCard)detail.Card;
         var unit = card as OnePieceUnitCard;
-        SetValue(GetNode<Label>("%CardName"), NameOf(card));
+        SetValue(GetNode<Label>("%CardName"), card.Name);
         SetValue(GetNode<LabelValueContainer>("%Number"), card.CardNumber);
         SetValue(GetNode<LabelValueContainer>("%Cost"), (card as IHasCost)?.Cost.ToString());
         SetValue(GetNode<LabelValueContainer>("%Power"), unit?.Power.ToString());
@@ -30,11 +30,4 @@ public partial class OnePieceCardDetails : CardDetailsView
     }
 
     private static string? Listed(IEnumerable<string> values) => string.Join(", ", values) is { Length: > 0 } text ? text : null;
-
-    // ArC's card name ends with its number, telling apart the cards of one character
-    private static string NameOf(OnePieceCard card)
-    {
-        var number = $"-{card.CardNumber}";
-        return card.Name.EndsWith(number) ? card.Name[..^number.Length] : card.Name;
-    }
 }

@@ -88,7 +88,7 @@ public abstract class DeckGame
         foreach(var (cardId, count) in deck.GetAllCards())
         {
             if(!Contains(cardId)) problems.Add($"{cardId} is not in the card pool");
-            else if(Owned(cardId) is { } owned && count > owned) problems.Add($"{count} copies of {CardOf(cardId).Name}, only {owned} owned");
+            else if(Owned(cardId) is { } owned && count > owned) problems.Add($"{count} copies of {CardOf(cardId).CopyKey}, only {owned} owned");
         }
         return problems;
     }
@@ -101,7 +101,7 @@ public abstract class DeckGame
         .Select(id => (Id: id, Card: CardOf(id)))
         .OrderBy(card => IndexOf(CategoryOf(card.Card)))
         .ThenBy(card => RankOf(card.Card))
-        .ThenBy(card => card.Card.Name.ToString(), StringComparer.OrdinalIgnoreCase)
+        .ThenBy(card => card.Card.CopyKey, StringComparer.OrdinalIgnoreCase)
         .Select(card => card.Id);
 
     public DeckCategory CategoryOf(CardBase card) => Categories.FirstOrDefault(category => category.Includes(card))

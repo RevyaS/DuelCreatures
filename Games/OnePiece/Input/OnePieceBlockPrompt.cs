@@ -30,7 +30,7 @@ public sealed class OnePieceBlockPrompt(OnePieceInput input, ActionChoice offere
 
         var attacker = battle.Attack.Attacker;
         var attacked = battle.AttackedUnit ?? throw new InvalidOperationException("A block was asked for an attack on nothing");
-        var prompt = string.Format(Text.Block, OnePieceInput.NameOf(attacker.Card), PowerOf(attacker), OnePieceInput.NameOf(attacked.Card), PowerOf(attacked));
+        var prompt = string.Format(Text.Block, attacker.Card.Name, PowerOf(attacker), attacked.Card.Name, PowerOf(attacked));
         var picked = await input.Views.FieldSelect.PickCardsOnField(
             new Choosing<CardBase>(blocks.Select(block => block.Blocker.Card).ToList(), Quantity.Exactly(1), prompt, blocks[0], CanCancel: true),
             declineText: Text.NoBlock);

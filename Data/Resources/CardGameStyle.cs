@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using ArC.CardGames.Components;
 using Godot;
 
 namespace DuelCreatures.Data;
@@ -23,8 +24,8 @@ public partial class CardGameStyle : Resource
     [Export] public PackedScene? CardDetailsScene { get; set; }
 
     /// <summary>
-    /// The folder holding the game's card art, one image per card: its name without spaces and punctuation, as a .png. It may
-    /// be divided into folders in any way (<see cref="CardArtIndex"/>).
+    /// The folder holding the game's card art, one image per card: its name (with its number in
+    /// Hololive and One Piece) without spaces and punctuation, as a .png. It may be divided into folders in any way (<see cref="CardArtIndex"/>).
     /// </summary>
     [Export(PropertyHint.Dir)] public string ArtFolder { get; set { field = value; art = null; } } = "res://Assets/Cards";
 
@@ -50,21 +51,21 @@ public partial class CardGameStyle : Resource
     readonly HashSet<string> missingArtWarned = [];
 
     /// <summary>
-    /// The art of the card named <paramref name="cardName"/>, or null (with a warning once per card) while the game's
+    /// The art of <paramref name="card"/>, or null (with a warning once per card) while the game's
     /// art isn't all in the project yet.
     /// </summary>
-    public Texture2D? ArtOf(string cardName)
+    public Texture2D? ArtOf(CardBase card)
     {
-        var file = ArtFileName(cardName);
+        var file = ArtFileName(card.CopyKey);
         art ??= CardArtIndex.Of(ArtFolder);
         // Load would log an error for every card node and every flight
         if(art.Find(file) is { } path && ResourceLoader.Exists(path)) return ResourceLoader.Load<Texture2D>(path);
-        if(missingArtWarned.Add(file)) GD.PushWarning($"No card art for \"{cardName}\" ({file}.png in {ArtFolder} or a folder in it); the card is shown without it");
+        if(missingArtWarned.Add(file)) GD.PushWarning($"No card art for \"{card.CopyKey}\" ({file}.png in {ArtFolder} or a folder in it); the card is shown without it");
         return null;
     }
 
-    /// <summary>The art's file name for a card: its name without spaces and punctuation ("Blaster Blade" -> "BlasterBlade").</summary>
-    public static string ArtFileName(string cardName) => cardName.Replace(" ", "")
+    /// <summary>The art's file name for a card's copy key, without spaces and punctuation ("Blaster Blade" -> "BlasterBlade").</summary>
+    public static string ArtFileName(string copyKey) => copyKey.Replace(" ", "")
         .Replace(",", "")
         .Replace(".", "")
         .Replace("&", "")

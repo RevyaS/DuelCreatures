@@ -91,7 +91,7 @@ public partial class CardSelectView : InputView
         void Filter(string text)
         {
             foreach(var item in items)
-                item.Visible = selection.IsPicked(item.Card) || item.Card.Name.Contains(text.Trim(), StringComparison.OrdinalIgnoreCase);
+                item.Visible = selection.IsPicked(item.Card) || item.Card.CopyKey.Contains(text.Trim(), StringComparison.OrdinalIgnoreCase);
         }
 
         void ShowFacing()

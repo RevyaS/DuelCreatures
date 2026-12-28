@@ -8,7 +8,8 @@ using ArC.CardGames.Components;
 /// Every card of a game's card factories, by an id made of where it is in the factory (e.g. "CyberDragons.CyberDragonCore",
 /// "Members.AZKi.AZKi_HSDO1_009"): saved decks refer to cards by it. With several factories the id starts with the
 /// factory's name ("BloomLogicCards.GateAccess"). Tokens are left out, and a card the factories have twice counts once:
-/// the same name on another kind of card is another card (a Nivel Arena leader and the unit named after it).
+/// the same name on another kind of card is another card (a Nivel Arena leader and the unit named after it), and so is
+/// the same name with another number where ArC tells cards apart by it (Hololive, One Piece).
 /// </summary>
 public sealed class FactoryCards<TCard>(params Type[] factories) where TCard : CardBase
 {
@@ -27,11 +28,11 @@ public sealed class FactoryCards<TCard>(params Type[] factories) where TCard : C
         ? card
         : throw new KeyNotFoundException($"No card with id {id} in {FactoryNames}");
 
-    /// <summary>The id of a factory card, found by its kind and name since cards don't carry it.</summary>
+    /// <summary>The id of a factory card, found by its kind and copy key since cards don't carry it.</summary>
     public string IdOf(CardBase card) => cards.Value.FirstOrDefault(found => KindOf(found.Value) == KindOf(card)).Key
         ?? throw new KeyNotFoundException($"{card.Name} is not in {FactoryNames}");
 
-    private static (Type Type, string Name) KindOf(CardBase card) => (card.GetType(), card.Name.ToString());
+    private static (Type Type, string CopyKey) KindOf(CardBase card) => (card.GetType(), card.CopyKey);
 
     private string FactoryNames => string.Join(", ", factories.Select(factory => factory.Name));
 

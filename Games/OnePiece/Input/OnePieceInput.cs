@@ -18,10 +18,6 @@ public sealed class OnePieceInput(OnePieceInputProvider player, OnePieceCounterV
     public bool OnField(CardBase card) => new[] { PlayArea, OpponentPlayArea }.Any(area => area.CardsInPlay.Any(inPlay => inPlay.Card.IsSame(card)))
         && card is not OnePieceDonCard;
 
-    /// <summary>A card's name without its number, which ArC adds to tell apart the cards of one character.</summary>
-    public static string NameOf(CardBase card)
-        => card is OnePieceCard { CardNumber: var number } && card.Name.EndsWith($"-{number}") ? card.Name[..^(number.Length + 1)] : card.Name;
-
     /// <summary>
     /// A card the player dropped, back where it is: the drop hid it until it moved, but the play was taken back.
     /// </summary>

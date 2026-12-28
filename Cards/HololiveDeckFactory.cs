@@ -35,7 +35,7 @@ public static class HololiveDeckFactory
 
     private static HololiveDeckBuilder TokinoSoraAZKi_SD01 => HololiveDeckBuilder.Create()
         // Members
-        .AddMembers(Members.TokinoSora.TokinoSora_HSDO1_021, 4)
+        .AddMembers(Members.TokinoSora.TokinoSora_HBP01_021, 4)
         .AddMembers(Members.TokinoSora.TokinoSora_HSDO1_004, 3)
         .AddMembers(Members.TokinoSora.TokinoSora_HSDO1_005, 3)
         .AddMembers(Members.TokinoSora.TokinoSora_HSDO1_006, 2)

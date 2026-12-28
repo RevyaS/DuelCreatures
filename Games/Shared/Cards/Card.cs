@@ -29,7 +29,7 @@ public partial class Card : CardBaseComponent
     public virtual void LoadCard(CardBase card)
     {
         this.card = card;
-        Texture = CardStyles.For(card).ArtOf(card.Name)!;
+        Texture = CardStyles.For(card).ArtOf(card)!;
         Render();
     }
 

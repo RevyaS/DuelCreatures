@@ -29,7 +29,7 @@ public sealed class OnePieceMakingRoom(OnePieceInput input)
         plan = null;
         var row = input.PlayArea.CharacterArea;
         if(row.Count < input.PlayArea.RoomIn(row)) return true;
-        var question = new Choosing<CardBase>(row.Cards.ToList<CardBase>(), Quantity.Exactly(1), string.Format(Text.Which, OnePieceInput.NameOf(play.Card)), play, CanCancel: true);
+        var question = new Choosing<CardBase>(row.Cards.ToList<CardBase>(), Quantity.Exactly(1), string.Format(Text.Which, play.Card.Name), play, CanCancel: true);
         var picked = await input.Views.FieldSelect.PickCardsOnField(question);
         if(picked.Count == 0) return false;
         plan = new(play.Card, picked[0]);
