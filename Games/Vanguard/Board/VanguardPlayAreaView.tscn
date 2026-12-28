@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3 uid="uid://p07ju00d2lcu"]
+[gd_scene load_steps=12 format=3 uid="uid://p07ju00d2lcu"]
 
 [ext_resource type="PackedScene" uid="uid://dk4uk5atvw82b" path="res://Games/Vanguard/Board/Zones/UnitCircleZone.tscn" id="1_4bmb4"]
 [ext_resource type="Script" uid="uid://6l32g3cfan4x" path="res://Games/Vanguard/Board/VanguardPlayAreaView.cs" id="1_d1wbq"]
@@ -8,9 +8,10 @@
 [ext_resource type="PackedScene" path="res://Games/Shared/Board/Zones/CardSlot.tscn" id="8_k3s5b"]
 [ext_resource type="PackedScene" path="res://Games/Shared/Board/Zones/StackZone.tscn" id="9_q3sux"]
 [ext_resource type="Script" uid="uid://bxkfbgldole4n" path="res://Games/Shared/Components/QuarterTurnContainer.cs" id="11_qtcnt"]
+[ext_resource type="Script" path="res://Games/Vanguard/Board/AccelCircles.cs" id="12_accel"]
 
 [node name="VanguardPlayAreaView" type="Control"]
-custom_minimum_size = Vector2(1080, 860)
+custom_minimum_size = Vector2(1080, 777)
 layout_mode = 3
 anchors_preset = 0
 script = ExtResource("1_d1wbq")
@@ -34,53 +35,75 @@ grow_vertical = 2
 theme_override_constants/separation = 0
 
 [node name="MarginContainer2" type="MarginContainer" parent="Sections"]
-custom_minimum_size = Vector2(0, 213)
+custom_minimum_size = Vector2(0, 180)
 layout_mode = 2
-theme_override_constants/margin_left = 20
-theme_override_constants/margin_top = 40
-theme_override_constants/margin_right = 20
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 8
 
-[node name="ExtraCircles" type="HBoxContainer" parent="Sections/MarginContainer2"]
+[node name="AccelCircles" type="HBoxContainer" parent="Sections/MarginContainer2"]
+unique_name_in_owner = true
 layout_mode = 2
+script = ExtResource("12_accel")
 
-[node name="Left" type="HBoxContainer" parent="Sections/MarginContainer2/ExtraCircles"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 10
-
-[node name="ExtraLeft1" parent="Sections/MarginContainer2/ExtraCircles/Left" instance=ExtResource("1_4bmb4")]
-visible = false
-layout_mode = 2
-
-[node name="Art" parent="Sections/MarginContainer2/ExtraCircles/Left/ExtraLeft1" index="0"]
-CircleColor = Color(1, 1, 1, 1)
-
-[node name="ExtraLeft2" parent="Sections/MarginContainer2/ExtraCircles/Left" instance=ExtResource("1_4bmb4")]
-visible = false
-layout_mode = 2
-
-[node name="Art" parent="Sections/MarginContainer2/ExtraCircles/Left/ExtraLeft2" index="0"]
-CircleColor = Color(1, 1, 1, 1)
-
-[node name="Right" type="HBoxContainer" parent="Sections/MarginContainer2/ExtraCircles"]
+[node name="Left" type="HBoxContainer" parent="Sections/MarginContainer2/AccelCircles"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 10
+theme_override_constants/separation = 4
+
+[node name="Left1" parent="Sections/MarginContainer2/AccelCircles/Left" instance=ExtResource("1_4bmb4")]
+visible = false
+layout_mode = 2
+CardScale = 0.2
+
+[node name="Art" parent="Sections/MarginContainer2/AccelCircles/Left/Left1" index="0"]
+CircleColor = Color(1, 0.62, 0.1, 1)
+
+[node name="Left2" parent="Sections/MarginContainer2/AccelCircles/Left" instance=ExtResource("1_4bmb4")]
+visible = false
+layout_mode = 2
+CardScale = 0.2
+
+[node name="Art" parent="Sections/MarginContainer2/AccelCircles/Left/Left2" index="0"]
+CircleColor = Color(1, 0.62, 0.1, 1)
+
+[node name="Left3" parent="Sections/MarginContainer2/AccelCircles/Left" instance=ExtResource("1_4bmb4")]
+visible = false
+layout_mode = 2
+CardScale = 0.2
+
+[node name="Art" parent="Sections/MarginContainer2/AccelCircles/Left/Left3" index="0"]
+CircleColor = Color(1, 0.62, 0.1, 1)
+
+[node name="Right" type="HBoxContainer" parent="Sections/MarginContainer2/AccelCircles"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
 alignment = 2
 
-[node name="ExtraRight2" parent="Sections/MarginContainer2/ExtraCircles/Right" instance=ExtResource("1_4bmb4")]
+[node name="Right3" parent="Sections/MarginContainer2/AccelCircles/Right" instance=ExtResource("1_4bmb4")]
 visible = false
 layout_mode = 2
+CardScale = 0.2
 
-[node name="Art" parent="Sections/MarginContainer2/ExtraCircles/Right/ExtraRight2" index="0"]
-CircleColor = Color(1, 1, 1, 1)
+[node name="Art" parent="Sections/MarginContainer2/AccelCircles/Right/Right3" index="0"]
+CircleColor = Color(1, 0.62, 0.1, 1)
 
-[node name="ExtraRight1" parent="Sections/MarginContainer2/ExtraCircles/Right" instance=ExtResource("1_4bmb4")]
+[node name="Right2" parent="Sections/MarginContainer2/AccelCircles/Right" instance=ExtResource("1_4bmb4")]
 visible = false
 layout_mode = 2
+CardScale = 0.2
 
-[node name="Art" parent="Sections/MarginContainer2/ExtraCircles/Right/ExtraRight1" index="0"]
-CircleColor = Color(1, 1, 1, 1)
+[node name="Art" parent="Sections/MarginContainer2/AccelCircles/Right/Right2" index="0"]
+CircleColor = Color(1, 0.62, 0.1, 1)
+
+[node name="Right1" parent="Sections/MarginContainer2/AccelCircles/Right" instance=ExtResource("1_4bmb4")]
+visible = false
+layout_mode = 2
+CardScale = 0.2
+
+[node name="Art" parent="Sections/MarginContainer2/AccelCircles/Right/Right1" index="0"]
+CircleColor = Color(1, 0.62, 0.1, 1)
 
 [node name="MarginContainer" type="MarginContainer" parent="Sections"]
 layout_mode = 2
@@ -122,7 +145,7 @@ layout_mode = 2
 Inspectable = false
 
 [node name="Cards" parent="Sections/MarginContainer/HBoxContainer/Left/DamageZoneTurn/DamageZone" index="0"]
-Spacing = -0.55
+Spacing = -0.62
 StatsOnTopCardOnly = true
 FlippedAppearance = true
 MaxCards = 6
@@ -131,11 +154,9 @@ MaxCards = 6
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 19
 
 [node name="VBoxContainer" type="VBoxContainer" parent="Sections/MarginContainer/HBoxContainer/Center"]
 layout_mode = 2
-alignment = 1
 
 [node name="Circles" type="HBoxContainer" parent="Sections/MarginContainer/HBoxContainer/Center/VBoxContainer"]
 layout_mode = 2
@@ -143,7 +164,7 @@ theme_override_constants/separation = 20
 
 [node name="LeftZone" type="VBoxContainer" parent="Sections/MarginContainer/HBoxContainer/Center/VBoxContainer/Circles"]
 layout_mode = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 12
 
 [node name="FrontLeft" parent="Sections/MarginContainer/HBoxContainer/Center/VBoxContainer/Circles/LeftZone" instance=ExtResource("1_4bmb4")]
 unique_name_in_owner = true
@@ -165,7 +186,7 @@ size_flags_vertical = 4
 
 [node name="Center" type="VBoxContainer" parent="Sections/MarginContainer/HBoxContainer/Center/VBoxContainer/Circles"]
 layout_mode = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 12
 
 [node name="Vanguard" parent="Sections/MarginContainer/HBoxContainer/Center/VBoxContainer/Circles/Center" instance=ExtResource("1_4bmb4")]
 unique_name_in_owner = true
@@ -187,7 +208,7 @@ layout_mode = 2
 
 [node name="Right" type="VBoxContainer" parent="Sections/MarginContainer/HBoxContainer/Center/VBoxContainer/Circles"]
 layout_mode = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 12
 
 [node name="FrontRight" parent="Sections/MarginContainer/HBoxContainer/Center/VBoxContainer/Circles/Right" instance=ExtResource("1_4bmb4")]
 unique_name_in_owner = true
@@ -254,8 +275,10 @@ ShowCount = true
 layout_mode = 2
 
 [editable path="Sections/MarginContainer/HBoxContainer/Left/DamageZoneTurn/DamageZone"]
-[editable path="Sections/MarginContainer2/ExtraCircles/Left/ExtraLeft1"]
-[editable path="Sections/MarginContainer2/ExtraCircles/Left/ExtraLeft2"]
-[editable path="Sections/MarginContainer2/ExtraCircles/Right/ExtraRight2"]
-[editable path="Sections/MarginContainer2/ExtraCircles/Right/ExtraRight1"]
 [editable path="Sections/MarginContainer/HBoxContainer/Center/VBoxContainer/Circles/Center/Vanguard"]
+[editable path="Sections/MarginContainer2/AccelCircles/Left/Left1"]
+[editable path="Sections/MarginContainer2/AccelCircles/Left/Left2"]
+[editable path="Sections/MarginContainer2/AccelCircles/Left/Left3"]
+[editable path="Sections/MarginContainer2/AccelCircles/Right/Right3"]
+[editable path="Sections/MarginContainer2/AccelCircles/Right/Right2"]
+[editable path="Sections/MarginContainer2/AccelCircles/Right/Right1"]

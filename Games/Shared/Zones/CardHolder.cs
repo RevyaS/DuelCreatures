@@ -25,6 +25,12 @@ public abstract partial class CardHolder : PanelContainer, ICardLocation
 
     public void Refresh() => Cards.Refresh();
 
+    /// <summary>Places the cards' slots itself after each layout (<see cref="CardLine.ArrangeSlots"/>); null for the plain row.</summary>
+    public void ArrangeSlots(Action<IReadOnlyList<CardContainer>>? arrange) => Cards.ArrangeSlots = arrange;
+
+    /// <summary>Lays the cards out again.</summary>
+    public void Rearrange() => Cards.Rearrange();
+
     /// <summary>Shows exactly <paramref name="shown"/>, as each is turned.</summary>
     protected void Render(IEnumerable<CardSnapshot> shown)
     {

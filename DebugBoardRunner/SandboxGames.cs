@@ -110,6 +110,7 @@ public static class SandboxGames
             [VanguardMoves.ToSoul] = (StageZone.Row, StageZone.Pile),
             [VanguardMoves.Stride] = (StageZone.Deck, StageZone.Zone),
             [VanguardMoves.ToGZone] = (StageZone.Zone, StageZone.Deck),
+            [VanguardMoves.Legion] = (StageZone.Deck, StageZone.Zone),
         },
         Effects =
         [

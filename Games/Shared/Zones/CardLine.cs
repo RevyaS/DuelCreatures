@@ -103,6 +103,17 @@ public partial class CardLine : PanelContainer, ICardLocation
     // Optional extra per-card setup, applied with the rest (e.g. shield values in the guard zone)
     public Action<Card>? DecorateCard { get; set { field = value; Render(); } } = null;
 
+    /// <summary>
+    /// Places the slots itself once they're laid out in the row, each time (e.g. a folded hand's fan); the row as it is when null.
+    /// <see cref="Rearrange"/> runs it again.
+    /// </summary>
+    public Action<IReadOnlyList<CardContainer>>? ArrangeSlots { get; set { field = value; Rearrange(); } } = null;
+
+    public void Rearrange()
+    {
+        if(IsNodeReady()) Container.QueueSort();
+    }
+
     // Re-applies the line's card setup, e.g. after what DecorateCard reads changed
     public void Refresh()
     {
@@ -119,6 +130,7 @@ public partial class CardLine : PanelContainer, ICardLocation
 
         Container.ChildEnteredTree += OnContainerChildEntered;
         Container.ChildExitingTree += OnContainerChildExiting;
+        Container.SortChildren += () => ArrangeSlots?.Invoke(Slots);
         foreach(var slot in Slots) SubscribeContainer(slot);
         Render();
     }

@@ -7,6 +7,20 @@ Beside [Shared.md](Shared.md):
   stride show in a picker. Swipe one up, then pick the discards (grades adding up to 3 or more; there is no way back from here);
   **Cancel** goes on without striding. The G unit stands on the vanguard until the end of the turn, then returns to the G zone face up.
   Its details have two tabs: **Unit**, the G unit, open first, and **Heart**, the vanguard under it.
+- **Legion:** an [ACT] skill of the vanguard, from its details: pick the four cards to return from the drop zone, then the mate from
+  the deck, which flies to the vanguard. The two show side by side as one box, trimmed where they meet and at the box's sides, also on
+  the guard screen. The details have a **Unit** and a **Mate** tab; after a stride the box is the G unit alone and the tabs are Unit, Heart and
+  Mate, and the pair shows again as the G unit returns. In a battle the vanguard's POW has the mate's power too.
+- **Imaginary Gifts:** riding a unit with a gift asks for one of its type's gifts, each with its picture and what it does: a tap picks one,
+  OK answers; it can't be declined. A gift that marks a circle (Force, Protect II) then asks for the circle, on the field selection
+  screen. Every later gift is the same as the first, so only the circle is asked.
+  - Force and Protect II show as a badge at the top right of their circle, x2 when there are two. It stays when the unit changes.
+  - Accel adds an orange rear-guard circle in front of the front row, used like any other but never boosted. Three go on the player's left and
+    three on their right, from the outside in, left first. There is room for six: a seventh is an error.
+  - Protect I is a card in the hand with the gift's picture, which guards like a sentinel.
+- **Your hand** folds into a small fan at the bottom left when you press the board outside its cards, so the back row can be seen and
+  pressed; that press still does what it does. Tap the fan to open the hand again: a folded card can't be dragged. The opponent's hand is always
+  folded, at the top right.
 - **Main:** drag from the hand onto a rear-guard circle (**Call**, overcalling allowed); drag a rear-guard onto the other
   circle of its column (**Move**); [ACT] skills from the details.
 - **Attack:** drag from a front-row unit to a target. Boost: drag from the back-row unit over the unit in front (the line
@@ -32,16 +46,16 @@ Beside [Shared.md](Shared.md):
 - **Skill texts** in the card details show icons for ACT, AUTO and CONT, and for Counter Blast, Soul Blast, Counter Charge and
   Soul Charge with their amount in a circle.
 - Long press a vanguard: its soul. Drive and damage checks and the opponent's guards pause briefly to be read.
-- **G zone:** a pile above the damage zone, with its count. Tap it for its list: yours has every card, the used (face-up) ones dark;
-  the opponent's only the face-up ones.
+- **G zone:** a pile above the damage zone, with its count. Tap it for its list: yours has every card, the used (face-up) ones dark, and a G unit's own
+  [ACT] skills are used from there; the opponent's only the face-up ones.
 - In the damage zone only the last card shows its grade and the rest of its stats.
 - The phase shows above the guardian circle, blue in your turn and red in the opponent's; a new phase's name slides in and the game
-  waits for it. Which turn it is shows under the circle, with the hint under that. Next Phase and Confirm share a place, left of the
+  waits for it. Which turn it is shows on the right of the circle, the hint under it. Next Phase and Confirm share a place, left of the
   guardian circle.
-- **Sounds:** a new turn, the attack phase, a prompt's OK and Cancel, units standing, rides, strides, a G unit returning, calls, rear-guards swapping, skills, damage turned face up or down,
+- **Sounds:** a new turn, the attack phase, a prompt's OK and Cancel, units standing, rides, strides, a G unit returning, an Imaginary Gift, a Legion mate leaving the deck and joining the vanguard, calls, rear-guards swapping, skills, damage turned face up or down,
   guards (a sentinel has one more), attack targets, a battle's powers counting up and a hit unit's counting down, an attack that fails, damage
   taken, a rear-guard retired, each checked card, a revealed trigger, then what it gives (power, critical, a stand, a heal, a draw), and winning or losing.
-- **Status bars:** the opponent's (red) at the top edge, yours (blue) at the bottom: deck, a trigger/sentinel button, Soul Blast and
+- **Status bars:** the opponent's (red) at the top edge, yours (blue) at the bottom: deck, hand size, a trigger/sentinel button, Soul Blast and
   Counter Blast available, and damage as 6 cells: yellow up to 3, then orange, dark orange and red. Tap the button for the triggers and sentinels seen so
   far (circles, soul, damage and drop zone; never a hand or deck); tap anywhere else to close it.
   Tap Soul Blast for that player's soul, Counter Blast for their damage, with the face-down cards dark.

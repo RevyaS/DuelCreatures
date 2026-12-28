@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="VanguardCardTags" load_steps=22 format=3 uid="uid://pli7hgh6v8r2"]
+[gd_resource type="Resource" script_class="VanguardCardTags" load_steps=23 format=3 uid="uid://pli7hgh6v8r2"]
 
 [ext_resource type="Texture2D" uid="uid://w0dykqumdm82" path="res://Assets/Vanguard/CardTags/fight@abilitymenu_zone_damage.png" id="1_ddqsb"]
 [ext_resource type="Script" uid="uid://ckiiotoylnnif" path="res://Games/Vanguard/HUD/Prompts/VanguardCardTags.cs" id="1_tags"]
@@ -8,6 +8,10 @@
 [ext_resource type="Texture2D" uid="uid://lnvmxkiifg32" path="res://Assets/Vanguard/CardTags/fight@abilitymenu_zone_deck.png" id="3_vy4yb"]
 [ext_resource type="Texture2D" uid="uid://daqqga4nkf2iq" path="res://Assets/Vanguard/CardTags/fight@abilitymenu_zone_drop.png" id="4_8rlug"]
 [ext_resource type="Texture2D" uid="uid://b8b6wl8uw4wtx" path="res://Assets/Vanguard/CardTags/fight@card_effect_intercept.png" id="6_pdnt0"]
+
+[sub_resource type="Resource" id="Resource_Accel"]
+script = ExtResource("2_tag")
+Text = "Accel"
 
 [sub_resource type="Resource" id="Resource_BackCenter"]
 script = ExtResource("2_tag")
@@ -74,5 +78,6 @@ FrontRight = SubResource("Resource_FrontRight")
 BackLeft = SubResource("Resource_BackLeft")
 BackCenter = SubResource("Resource_BackCenter")
 BackRight = SubResource("Resource_BackRight")
+Accel = SubResource("Resource_Accel")
 Vanguard = SubResource("Resource_Vanguard")
 Intercept = SubResource("Resource_Intercept")

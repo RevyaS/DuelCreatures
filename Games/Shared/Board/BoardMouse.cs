@@ -40,12 +40,12 @@ public static class BoardMouse
 
     /// <summary>The controls in <paramref name="screen"/> that can take a press now, a later one above an earlier one.</summary>
     public static IReadOnlyList<Control> Pressable(Node screen) => screen.Descendants<Control>()
-        .Where(control => control.MouseFilter != Control.MouseFilterEnum.Ignore && control.IsVisibleInTree())
+        .Where(control => control.GetMouseFilterWithOverride() != Control.MouseFilterEnum.Ignore && control.IsVisibleInTree())
         .ToList();
 
     /// <summary>
     /// The zones among <paramref name="pressable"/> that something else covers: a press on their middle goes to it. Only
-    /// meaningful once the containers placed everything.
+    /// meaningful once the containers placed everything. What a <see cref="FoldingHand"/> covers isn't one: it folds away.
     /// </summary>
     public static IReadOnlyList<CoveredZone> Covered(IReadOnlyList<Control> pressable)
     {
@@ -53,10 +53,12 @@ public static class BoardMouse
         foreach(var zone in pressable.Where(control => control is IZoneView && control.IsVisibleInTree()))
         {
             var top = UnderPointer.Find(pressable, zone.GetGlobalTransform() * (zone.Size / 2));
-            if(top is not null && top != zone && !zone.IsAncestorOf(top)) covered.Add(new(zone, top));
+            if(top is not null && top != zone && !zone.IsAncestorOf(top) && !FoldsAway(top)) covered.Add(new(zone, top));
         }
         return covered;
     }
+
+    private static bool FoldsAway(Control control) => TreeDependencies.FindAncestor<Node, FoldingHand>(control, node => node.GetParent()) is { AlwaysFolded: false };
 }
 
 /// <summary>A zone that can't be pressed in its middle, since <paramref name="By"/> is above it there.</summary>

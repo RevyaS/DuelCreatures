@@ -30,7 +30,7 @@ public partial class VanguardGuardView : InputView
     EnlargedField? enlarged;
 
     VanguardBoardView? board;
-    IReadOnlyList<Control> circles = [];
+    Control? area;
 
     public event Action<CardBase>? CardPressed;
 
@@ -58,7 +58,7 @@ public partial class VanguardGuardView : InputView
     public void Attach(VanguardBoardView board, ArcDriver driver, VanguardPlayArea own)
     {
         this.board = board;
-        circles = driver.AreaViews[own].Descendants<CardSlot>().Where(slot => slot.Space is UnitCircle).ToList<Control>();
+        area = driver.AreaViews[own];
     }
 
     /// <summary>
@@ -69,7 +69,7 @@ public partial class VanguardGuardView : InputView
     public async Task<(List<VanguardCard> Guardians, List<VanguardGGuardianCard> GGuardians, List<RearGuard> Interceptors)> Stage(string hint, UnitCircle attacker, UnitCircle target,
         IReadOnlyList<VanguardCard> guardians, IReadOnlyList<VanguardGGuardianCard> gGuardians, IReadOnlyList<VanguardCard> heals, IReadOnlyList<RearGuard> interceptors, VanguardCardTags tags)
     {
-        if(board is null || enlarged is null) throw new InvalidOperationException($"{GetPath()} has no board yet ({nameof(Attach)})");
+        if(board is null || area is null || enlarged is null) throw new InvalidOperationException($"{GetPath()} has no board yet ({nameof(Attach)})");
         UpdatePrompt(hint);
         var interceptingUnits = interceptors.Select(circle => (CardBase)(circle.Card ?? throw new InvalidOperationException($"An empty {circle} was offered to intercept"))).ToList();
         var offered = guardians.Cast<CardBase>().Concat(gGuardians).Concat(interceptingUnits).ToList();
@@ -96,7 +96,8 @@ public partial class VanguardGuardView : InputView
                 if(item.CardNode is VanguardCardComponent card) card.GuardMode = true;
             }
             selection.Changed += OnPicksChanged;
-            enlarged.Show(board, circles);
+            // With the circles added since (Accel)
+            enlarged.Show(board, area.Descendants<CardSlot>().Where(slot => slot.Space is UnitCircle).ToList<Control>());
             // Laid out first: the field's part is what the rest leaves
             await enlarged.Fit();
 
@@ -124,6 +125,7 @@ public partial class VanguardGuardView : InputView
     {
         var unit = attacker.InPlay ?? throw new InvalidOperationException($"No unit attacks from {attacker}");
         attackerBox.Bind(attacker);
+        LegionMates.Show(attackerBox, unit.Card, LegionMates.MateOf(unit));
         attackerBox.ShowStats(unit.Card, CardStatsInPlay.StatsOf(unit, board.FieldStats), null).ReportErrors();
         attackerPower.Enter(attacker.GetOverallPower(), animate: false).ReportErrors();
     }

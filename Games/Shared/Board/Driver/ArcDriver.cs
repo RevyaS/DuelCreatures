@@ -6,6 +6,7 @@ using ArC.CardGames;
 using ArC.CardGames.Components;
 using ArC.CardGames.Flow;
 using ArC.CardGames.Rules;
+using DuelCreatures.Data;
 using Godot;
 
 /// <summary>
@@ -33,6 +34,8 @@ public sealed class ArcDriver : IDisposable
     readonly Dictionary<BoardSide, PresentationContext> contexts = [];
     readonly List<IDisposable> subscriptions = [];
     bool started;
+    // The sleeve of a zone's face-down cards; null until UseSleeves
+    Func<ICardSpace, BoardSide, SleeveInfo>? sleeveOf;
 
     public ArcDriver(EventBus eventBus, Presenter presenter, SfxBus sfx)
     {
@@ -116,6 +119,18 @@ public sealed class ArcDriver : IDisposable
         => binder.BindBoard(boardScene, board, hidden);
 
     /// <summary>
+    /// Binds a zone the game adds as it goes (e.g. a circle an effect gives), after <see cref="BindBoard"/>, also while the
+    /// game runs. Bind it before a card moves there.
+    /// </summary>
+    public void BindAdded<TView, TZone>(TView view, TZone zone, BoardSide side)
+        where TView : Node, IZoneView, IBindable<TZone>
+        where TZone : ICardSpace
+    {
+        binder.BindAdded(view, zone, side);
+        if(sleeveOf is not null) view.UseSleeve(sleeveOf(zone, side));
+    }
+
+    /// <summary>
     /// Binds every node under <paramref name="root"/> that shows a <typeparamref name="TModel"/> (IBindable of it or of a
     /// base type), e.g. a phase indicator showing any game's session. Before <see cref="Start"/> its problems are listed
     /// there; after it (nodes outside the board, e.g. the HUD's), it fails at once.
@@ -195,9 +210,10 @@ public sealed class ArcDriver : IDisposable
     public ArcDriver UseSleeves(BoardSleeves sleeves, IEnumerable<ICardSpace>? secondDeckZones = null)
     {
         var secondDeck = new HashSet<ICardSpace>(secondDeckZones ?? [], ReferenceEqualityComparer.Instance);
+        sleeveOf = (zone, side) => secondDeck.Contains(zone) ? sleeves.ForSecondDeck(side) : sleeves.For(side);
         foreach(var (zone, (view, side, _)) in shown.ByZone)
         {
-            view.UseSleeve(secondDeck.Contains(zone) ? sleeves.ForSecondDeck(side) : sleeves.For(side));
+            view.UseSleeve(sleeveOf(zone, side));
         }
         return this;
     }

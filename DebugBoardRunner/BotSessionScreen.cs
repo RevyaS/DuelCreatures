@@ -37,7 +37,13 @@ public abstract partial class BotSessionScreen<TSession, TServices, TPlayArea, T
         await session.StartGame();
         if(ShowHands)
         {
-            foreach(var hand in new[] { "%PlayerHand", "%OppHand" }) InputProviderComponent.Board.GetNode<ZoneView>(hand).AlwaysShowCards = true;
+            foreach(var hand in new[] { "%PlayerHand", "%OppHand" })
+            {
+                var view = InputProviderComponent.Board.GetNode<ZoneView>(hand);
+                view.AlwaysShowCards = true;
+                // A folded one opens with a tap
+                if(view.GetParent() is FoldingHand folding) folding.AlwaysFolded = false;
+            }
         }
         // After StartGame: the game's board and decks exist from here on
         InputProviderComponent.Show(session, BoardSleeves.Defaults<TCard>());

@@ -18,49 +18,8 @@ using static ArC.CardGames.Vanguard.Cards.VanguardCardsFactory;
 /// </summary>
 [TestSuite]
 [RequireGodotRuntime]
-public sealed class VanguardStrideTests : ComponentTestBase
+public sealed class VanguardStrideTests : VanguardBoardTestBase
 {
-    const int MostFrames = 3000;
-
-    sealed record Game(VanguardInputProvider Provider, VanguardGameSession Session, VanguardPlayArea You);
-
-    private static async Task Fast(Func<Task> test)
-    {
-        Engine.TimeScale = 4;
-        try
-        {
-            await test();
-        }
-        finally
-        {
-            Engine.TimeScale = 1;
-        }
-    }
-
-    // Both vanguards grade 3, with these cards in your G zone and your hand holding only hand
-    private async Task<Game> Start<TPhase>(bool yourTurn, VanguardGZoneCard[] gZone, params VanguardCard[] hand)
-    {
-        var provider = GD.Load<PackedScene>("res://Games/Vanguard/Board/VanguardInputProvider.tscn").Instantiate<VanguardInputProvider>();
-        Stage.AddChild(provider);
-        var session = new VanguardSessionBuilder()
-            .Player1(new(RoyalPaladinTrialDeckBot.Deck), _ => provider)
-            .Player2(new(KageroTrialDeckBot.Deck), services => new KageroTrialDeckBot(services.Game.Player2, services.DataQuery, BotDifficulty.MASTER))
-            .Build().Session;
-        provider.SetEventBus(session.EventBus);
-        await session.StartGame();
-        var you = session.Game.Board.Player1Area;
-        var editor = new BoardEditor(session.Game.Board);
-        await editor.Put(RoyalPaladin.KingOfKnightsAlfred, you.Vanguard);
-        await editor.Put(Kagero.DragonicOverlord, session.Game.Board.Player2Area.Vanguard);
-        await editor.Put(gZone, you.GZone);
-        foreach(var card in you.Hand.Cards.ToList()) await editor.Remove(card);
-        await editor.Put(hand, you.Hand);
-        while(session.CurrentPhase is not TPhase || session.IsPlayerTurn(session.Game.Player1) != yourTurn) session.NextPhase();
-        provider.Show(session, BoardSleeves.Defaults<VanguardCard>());
-        await LaidOut();
-        return new(provider, session, you);
-    }
-
     [TestCase(Timeout = 60000)]
     public async Task StridesThenReturnsFaceUp() => await Fast(Stride);
 
@@ -136,6 +95,44 @@ public sealed class VanguardStrideTests : ComponentTestBase
         Check(you.Vanguard.Card is not VanguardGUnitCard && you.Hand.Count == 2, "it strode after Cancel");
     }
 
+    // A G unit's own [ACT] skill, used from the G zone's list
+    [TestCase(Timeout = 60000)]
+    public async Task StridesWithASkillFromTheGZone() => await Fast(SkillFromTheGZone);
+
+    private async Task SkillFromTheGZone()
+    {
+        var gUnit = RoyalPaladin.ShroudedDivineKnightGablade;
+        var discarded = RoyalPaladin.KingOfKnightsAlfred;
+        var (provider, session, you) = await Start<VanguardMainPhase>(true, [ gUnit ], discarded);
+        await new BoardEditor(session.Game.Board).Put(RoyalPaladin.BlueSkyKnightAltmile, you.Vanguard);
+        var phase = session.ExecutePhase();
+        await provider.Presenter.WhenIdle();
+        await LaidOut();
+
+        await Tap(((Control)provider.InputBoard.ViewOf(you.GZone)).GetGlobalRect().GetCenter());
+        await LaidOut();
+        await Tap(provider.CardListComponent.ShownCards.Single().GetGlobalRect().GetCenter());
+        await Seconds(1);
+        var details = provider.CardDetails.Details;
+        Check(gUnit.IsSame(details.Current?.Card), "the G unit's details don't open from the list");
+        await Tap(details.Descendants<SkillListPart>().First().GetNode("%Rows").GetChild<Control>(0).GetGlobalRect().GetCenter());
+        var activate = details.GetNode<Button>("%Activate");
+        Check(activate.IsVisibleInTree() && !activate.Disabled, "the skill can't be activated from the G zone");
+        activate.EmitSignal(BaseButton.SignalName.Pressed);
+
+        var discard = provider.GetNode<CardSelectView>("%CardSelect");
+        await Until(() => discard.Visible || phase.IsFaulted || gUnit.IsSame(you.Vanguard.Card), "the cost is asked for");
+        await LaidOut();
+        if(discard.Visible)
+        {
+            await Pick(discard, discarded);
+            Ok(discard).EmitSignal(BaseButton.SignalName.Pressed);
+        }
+        await Until(() => gUnit.IsSame(you.Vanguard.Card) || phase.IsFaulted, "the G unit strides");
+        if(phase.IsFaulted) await phase;
+        Check(you.DropZone.Contains(discarded), "the cost wasn't paid");
+    }
+
     [TestCase(Timeout = 60000)]
     public async Task AGGuardianTakesAHealFromTheHand() => await Fast(GuardWithAGGuardian);
 
@@ -184,20 +181,5 @@ public sealed class VanguardStrideTests : ComponentTestBase
             var bounds = new Rect2(play.GetGlobalTransform() * Vector2.Zero, Vector2.Zero).Expand(play.GetGlobalTransform() * play.Size).Grow(1);
             Check(Outline(pile).Concat(Outline(damage)).All(bounds.HasPoint), $"the G zone or the damage leaves the play area {bounds}: {string.Join(", ", Outline(damage))}");
         }
-    }
-
-    private static Button Ok(InputView view) => view.GetNode<PromptButtons>("%Buttons").GetNode<Button>("%Ok");
-
-    private async Task Pick(InputView view, CardBase card)
-        => await Tap(view.GetNode<SelectionGrid>("%Grid").Items.Single(item => item.Card.IsSame(card)).GetGlobalRect().GetCenter());
-
-    private async Task Until(Func<bool> done, string what)
-    {
-        for(int i = 0; i < MostFrames; i++)
-        {
-            if(done()) return;
-            await Stage.ToSignal(Stage.GetTree(), SceneTree.SignalName.ProcessFrame);
-        }
-        Check(false, $"waited too long until {what}");
     }
 }

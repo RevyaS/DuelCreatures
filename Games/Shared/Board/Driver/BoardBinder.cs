@@ -126,6 +126,18 @@ public sealed class BoardBinder(ShownZones shown, Action<IZoneView, BoardSide> c
     }
 
     /// <summary>
+    /// Binds a zone the game adds as it goes (e.g. a circle an effect gives), once the board is bound; fails at once when it can't.
+    /// </summary>
+    public void BindAdded<TView, TZone>(TView view, TZone zone, BoardSide side)
+        where TView : Node, IZoneView, IBindable<TZone>
+        where TZone : ICardSpace
+    {
+        if(!boardBound) throw new InvalidOperationException($"{view.Name} shows a zone added to the game: call {nameof(BindBoard)} before");
+        Register(view, zone, side, view.GetParent()?.Name ?? "", view.Name);
+        ThrowIfAny();
+    }
+
+    /// <summary>
     /// The zones every play area has (<see cref="PlayAreaBase"/>) that a game may never use: the resolution zone (a game
     /// whose ability cards have zones of their own) and the core's check zone (a game without top card checks, or with a
     /// check zone of its own). A board without a view for one binds without it; a card moving into or out of it fails.

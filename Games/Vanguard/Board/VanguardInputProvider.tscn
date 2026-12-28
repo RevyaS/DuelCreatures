@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://Games/Vanguard/HUD/Prompts/VanguardTriggerSelectView.tscn" id="37_trigger"]
 [ext_resource type="PackedScene" path="res://Games/Vanguard/HUD/Prompts/VanguardGuardView.tscn" id="38_guard"]
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/CardPromptView.tscn" id="39_prompt"]
+[ext_resource type="PackedScene" path="res://Games/Vanguard/HUD/Prompts/GiftSelectView.tscn" id="40_gift"]
 
 [node name="InputProviderComponent" instance=ExtResource("0_base")]
 script = ExtResource("1_mnfo1")
@@ -73,6 +74,12 @@ visible = false
 layout_mode = 1
 
 [node name="CardPrompt" parent="HUD/Prompts" index="7" instance=ExtResource("39_prompt")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+CardDetails = ExtResource("32_details")
+
+[node name="GiftSelect" parent="HUD/Prompts" index="8" instance=ExtResource("40_gift")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1

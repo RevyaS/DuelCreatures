@@ -15,7 +15,7 @@ public sealed class CardStatsInPlay : IDisposable
     private sealed record Reading(CardSlot Slot, CardBase Card, IReadOnlyList<StatReading> Stats);
 
     readonly IReadOnlyList<FieldStat> stats;
-    readonly IReadOnlyList<CardSlot> slots;
+    readonly ArcDriver driver;
     readonly PresentationContext presentation;
     readonly SettledReading reading;
     readonly IDisposable moves;
@@ -24,7 +24,7 @@ public sealed class CardStatsInPlay : IDisposable
     public CardStatsInPlay(EventBus eventBus, ArcDriver driver, IReadOnlyList<FieldStat> stats)
     {
         this.stats = stats;
-        slots = driver.Views.OfType<CardSlot>().Where(slot => slot.ShowsStats).ToList();
+        this.driver = driver;
         presentation = driver.ContextFor(BoardSide.Both);
         reading = SettledReading.Of(eventBus, presentation, Read, Show);
         moves = eventBus.Subscribe<CardsMovedEvent>(_ => reading.Read());
@@ -32,8 +32,8 @@ public sealed class CardStatsInPlay : IDisposable
     }
 
     private List<Reading> Read()
-        => (from slot in slots
-            where slot.Space is IFieldSpace
+        => (from slot in driver.Views.OfType<CardSlot>()
+            where slot.ShowsStats && slot.Space is IFieldSpace
             from card in ((IFieldSpace)slot.Space!).CardsInPlay
             select new Reading(slot, card.Card, StatsOf(card, stats))).ToList();
 

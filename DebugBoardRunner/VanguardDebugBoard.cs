@@ -7,7 +7,7 @@ using Godot;
 using static ArC.CardGames.Vanguard.Cards.VanguardCardsFactory;
 
 /// <summary>
-/// Debug only: starts at once in an attack phase (or your ride phase, to Stride), with the board <see cref="SetUp"/> puts together, to look at one
+/// Debug only: starts at once in an attack phase (or your ride phase, to Stride or get an Imaginary Gift, or your main phase, to Legion), with the board <see cref="SetUp"/> puts together, to look at one
 /// situation (an attack, the guard screen) without playing up to it. You are player 1, on the real input provider
 /// (%InputProviderComponent), against a bot; the game goes on from there. Edit <see cref="SetUp"/> and run it with F6.
 /// </summary>
@@ -17,6 +17,10 @@ public partial class VanguardDebugBoard : Control
     [Export] public bool OpponentAttacks { get; set; } = true;
     /// <summary>Starts at your ride phase instead: Next Phase, then the Stride Step.</summary>
     [Export] public bool StartAtRide { get; set; }
+    /// <summary>Starts at your main phase instead: tap your vanguard and activate its Legion.</summary>
+    [Export] public bool StartAtLegion { get; set; }
+    /// <summary>Starts at your ride phase instead, with a unit of each Imaginary Gift in your hand: ride one.</summary>
+    [Export] public bool StartAtGift { get; set; }
     [Export] public BotDifficulty Difficulty { get; set; } = BotDifficulty.MASTER;
 
     // The cards of the situation, over the hands and decks the game started with; no skill triggers
@@ -44,6 +48,24 @@ public partial class VanguardDebugBoard : Control
         await board.Put(Kagero.DragonicOverlord, opponent.Vanguard);
     }
 
+    // To Legion: a vanguard with the skill, its mate and another Seeker in your deck, four cards in your drop zone
+    private static async Task SetUpLegion(BoardEditor board, VanguardPlayArea you, VanguardPlayArea opponent)
+    {
+        await board.Put(RoyalPaladin.SeekerSacredWingal, you.Vanguard);
+        await board.Put([ RoyalPaladin.BlasterBladeSeeker, RoyalPaladin.BlasterBladeSeeker ], you.Deck);
+        await board.Put([ RoyalPaladin.LittleSageMarron, RoyalPaladin.LittleSageMarron, RoyalPaladin.BlasterBlade, RoyalPaladin.Wingal ], you.DropZone);
+        await board.Put(Kagero.DragonicOverlord, opponent.Vanguard);
+    }
+
+    // To an Imaginary Gift: a grade 2 vanguard, and in your hand a grade 3 with each gift and rear-guards to call
+    private static async Task SetUpGift(BoardEditor board, VanguardPlayArea you, VanguardPlayArea opponent)
+    {
+        await board.Put(RoyalPaladin.BlasterBlade, you.Vanguard);
+        await board.Put(RoyalPaladin.KnightOfSilenceGallatin, you.FrontLeft);
+        await board.Put([ Kagero.V_DragonicOverlord, NovaGrappler.V_AsuraKaiser, OracleThinkTank.V_CEOAmaterasu, RoyalPaladin.LittleSageMarron, RoyalPaladin.BlasterBlade ], you.Hand);
+        await board.Put(Kagero.DragonicOverlord, opponent.Vanguard);
+    }
+
     public override async void _Ready()
     {
         var provider = GetNode<VanguardInputProvider>("%InputProviderComponent");
@@ -56,10 +78,14 @@ public partial class VanguardDebugBoard : Control
         await session.StartGame();
 
         var board = session.Game.Board;
-        await (StartAtRide ? SetUpStride(new(board), board.Player1Area, board.Player2Area) : SetUp(new(board), board.Player1Area, board.Player2Area));
+        var editor = new BoardEditor(board);
+        await (StartAtRide ? SetUpStride(editor, board.Player1Area, board.Player2Area)
+            : StartAtGift ? SetUpGift(editor, board.Player1Area, board.Player2Area)
+            : StartAtLegion ? SetUpLegion(editor, board.Player1Area, board.Player2Area)
+            : SetUp(editor, board.Player1Area, board.Player2Area));
         // Past the mulligan and the turns before, without playing them
-        var first = OpponentAttacks && !StartAtRide ? session.Game.Player2 : session.Game.Player1;
-        while(!(StartAtRide ? session.CurrentPhase is RidePhase : session.CurrentPhase is VanguardAttackPhase) || !session.IsPlayerTurn(first)) session.NextPhase();
+        var first = OpponentAttacks && !StartAtRide && !StartAtGift && !StartAtLegion ? session.Game.Player2 : session.Game.Player1;
+        while(!(StartAtRide || StartAtGift ? session.CurrentPhase is RidePhase : StartAtLegion ? session.CurrentPhase is VanguardMainPhase : session.CurrentPhase is VanguardAttackPhase) || !session.IsPlayerTurn(first)) session.NextPhase();
 
         provider.Show(session, BoardSleeves.Defaults<VanguardCard>());
         await SessionLoop.Run(session, provider.Presenter);

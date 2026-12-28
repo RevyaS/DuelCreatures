@@ -58,6 +58,15 @@ theme_override_font_sizes/font_size = 34
 toggle_mode = true
 text = "Heart"
 
+[node name="Third" type="Button" parent="MarginContainer/Content/Tabs"]
+custom_minimum_size = Vector2(0, 70)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_font_sizes/font_size = 34
+toggle_mode = true
+text = "Mate"
+
 [node name="CardName" type="Label" parent="MarginContainer/Content"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 42

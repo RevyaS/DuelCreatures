@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3 uid="uid://b4ogsmqyb7phr"]
+[gd_scene load_steps=10 format=3 uid="uid://b4ogsmqyb7phr"]
 
 [ext_resource type="PackedScene" uid="uid://b3rw6rjka7eon" path="res://Games/Shared/Cards/Card.tscn" id="1_uvjtr"]
 [ext_resource type="Script" uid="uid://bo34fh6nunsrb" path="res://Games/Vanguard/Cards/VanguardCardComponent.cs" id="2_kdthh"]
@@ -8,6 +8,9 @@
 
 [ext_resource type="Script" uid="uid://dlx0iriqbw2l0" path="res://Games/Shared/Cards/CardFacePanel.cs" id="4_panel"]
 [ext_resource type="Script" uid="uid://h8fmiw4q5bli" path="res://Games/Shared/Cards/CardFaceText.cs" id="5_text"]
+[ext_resource type="Script" path="res://Games/Vanguard/Cards/LegionBox.cs" id="legion"]
+[ext_resource type="PackedScene" path="res://Games/Vanguard/Gifts/GiftPicture.tscn" id="gift"]
+[ext_resource type="Resource" path="res://Games/Vanguard/Gifts/GiftLookProtectI.tres" id="giftlook"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_vq1fm"]
 
@@ -16,7 +19,86 @@
 [node name="Card" instance=ExtResource("1_uvjtr")]
 script = ExtResource("2_kdthh")
 
-[node name="PowerPanel" type="PanelContainer" parent="Border" index="2"]
+[node name="Legion" type="ColorRect" parent="Border" index="2"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = -120.0
+offset_right = 720.0
+offset_bottom = 840.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+script = ExtResource("legion")
+
+[node name="LeaderHalf" type="Control" parent="Border/Legion" index="0"]
+unique_name_in_owner = true
+clip_contents = true
+layout_mode = 0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 420.0
+offset_bottom = 820.0
+mouse_filter = 2
+
+[node name="Empty" type="ColorRect" parent="Border/Legion/LeaderHalf" index="0"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.07450981, 0.3137255, 0.57254905, 1)
+
+[node name="LeaderArt" type="TextureRect" parent="Border/Legion/LeaderHalf" index="1"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 600.0
+offset_bottom = 840.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="MateHalf" type="Control" parent="Border/Legion" index="1"]
+unique_name_in_owner = true
+clip_contents = true
+layout_mode = 0
+offset_left = 420.0
+offset_top = 20.0
+offset_right = 820.0
+offset_bottom = 820.0
+mouse_filter = 2
+
+[node name="Empty" type="ColorRect" parent="Border/Legion/MateHalf" index="0"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.07450981, 0.3137255, 0.57254905, 1)
+
+[node name="MateArt" type="TextureRect" parent="Border/Legion/MateHalf" index="1"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 600.0
+offset_bottom = 840.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="GiftFace" parent="Border" index="3" instance=ExtResource("gift")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 580.0
+offset_bottom = 820.0
+Look = ExtResource("giftlook")
+
+[node name="PowerPanel" type="PanelContainer" parent="Border" index="4"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
@@ -52,7 +134,7 @@ text = "1"
 horizontal_alignment = 1
 script = ExtResource("5_text")
 
-[node name="GuardPanel" type="PanelContainer" parent="Border" index="3"]
+[node name="GuardPanel" type="PanelContainer" parent="Border" index="5"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
@@ -78,7 +160,7 @@ text = "10000"
 horizontal_alignment = 1
 script = ExtResource("5_text")
 
-[node name="TriggerPanel" type="PanelContainer" parent="Border" index="5"]
+[node name="TriggerPanel" type="PanelContainer" parent="Border" index="7"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1

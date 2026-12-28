@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://Games/Vanguard/Board/Zones/VanguardStatsOverlay.tscn" id="stats"]
 [ext_resource type="Texture2D" uid="uid://5xkkafu44j3" path="res://Assets/Vanguard/Board/fight@card_effect_arrow.png" id="5_arrow"]
 [ext_resource type="Resource" path="res://Games/Shared/Board/Zones/ZoneLook.tres" id="look"]
+[ext_resource type="PackedScene" path="res://Games/Vanguard/Gifts/GiftBadges.tscn" id="gifts"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_circle"]
 
@@ -59,6 +60,10 @@ layout_mode = 1
 scale = Vector2(0.225, 0.225)
 
 [node name="Stats" parent="." instance=ExtResource("stats")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Gifts" parent="." instance=ExtResource("gifts")]
 unique_name_in_owner = true
 layout_mode = 2
 

@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/PromptViewBase.tscn" id="0_base"]
+[ext_resource type="Script" path="res://Games/Vanguard/HUD/Prompts/GiftSelectView.cs" id="1_screen"]
+[ext_resource type="PackedScene" path="res://Games/Vanguard/Gifts/GiftOption.tscn" id="2_option"]
+[ext_resource type="Resource" path="res://Games/Vanguard/Gifts/GiftLooks.tres" id="3_looks"]
+[ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/PromptButtons.tscn" id="7_buttons"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Cards/imaginary_gift.png" id="8_emblem"]
+
+[node name="GiftSelectView" instance=ExtResource("0_base")]
+script = ExtResource("1_screen")
+OptionScene = ExtResource("2_option")
+Looks = ExtResource("3_looks")
+
+[node name="Emblem" type="TextureRect" parent="Layout/SwipeArea/Margin/Content/SkillSpace" index="0"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = 24.0
+offset_right = -24.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("8_emblem")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Options" type="HFlowContainer" parent="Layout/Bottom/Margin/Content" index="0"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/h_separation = 20
+theme_override_constants/v_separation = 20
+alignment = 1
+
+[node name="Buttons" parent="Layout/Bottom/Margin/Content" index="1" instance=ExtResource("7_buttons")]
+unique_name_in_owner = true
+layout_mode = 2

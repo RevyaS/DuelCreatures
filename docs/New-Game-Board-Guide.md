@@ -215,7 +215,8 @@ game whose components need the session adds `IProvide<TSession>` from `Session` 
 - **Nodes:**
   - `%Player1Area` and `%Player2Area`, the play area scene twice; turn player 2's area 180° with a pivot.
   - Shared zones as unique nodes named after the board's properties (`%GuardZone`).
-  - `%PlayerHand` and `%OppHand`.
+  - `%PlayerHand` and `%OppHand`. A hand that covers part of the board goes in a `FoldingHand` (Vanguard's do): it folds into a fan
+	in the corner. `AlwaysFolded` and `FarSide` are for the opponent's.
   - `%SfxPlayer`.
   - Every play area has a `Resolution` zone (ability cards resolving with no zone to go to). One `CardSlot` named
 	`%Resolution` in the input provider's HUD shows both players' (`ArcDriver.BindShared`); it's hidden while empty.
@@ -238,6 +239,8 @@ public ArcDriver Show(MyGameSession session, Presenter presenter)
 }
 ```
 
+- **Zones the game adds as it goes** (Vanguard's Accel circles): keep hidden slots for them in the play area scene, without unique names, and
+  bind each when it's added with `driver.BindAdded(view, zone, side)`, before a card moves there (see `ImaginaryGifts`).
 - **What it can provide its components** (`IProvide<T>`, found with `DependOn<T>()`): the session, a
   `PresentationContext`, the `ArcDriver`. Every board provides the last two to what's in it, and the shared `InputProvider`
   the same `PresentationContext` to what's beside the board (the HUD). Don't make one yourself: `ArcDriver.ContextFor` does.

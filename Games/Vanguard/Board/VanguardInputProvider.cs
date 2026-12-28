@@ -54,6 +54,7 @@ public partial class VanguardInputProvider : InputProvider<VanguardGameSession, 
     [
         new MulliganStrategy(Views.CardSelect, Input.TagOf, MulliganText, () => Input.GoesFirst),
         new VanguardTriggerStrategy(TriggerSelect),
+        new GiftStrategy(GetNode<GiftSelectView>("%GiftSelect"), Views.FieldSelect),
         new CardByZoneQuestionStrategy(Views.FieldSelect, Input.CircleOf),
         new CounterBlastStrategy(Input),
         new CounterChargeStrategy(Input),

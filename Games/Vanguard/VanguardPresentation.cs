@@ -48,6 +48,7 @@ public sealed class VanguardPresentation : GamePresentation
         [VanguardMoves.ToSoul]            = new(0.30f, Easing.EaseIn, Stagger: 0.06f),
         [VanguardMoves.Stride]            = new(0.45f, Easing.EaseInOut),
         [VanguardMoves.ToGZone]           = new(0.35f, Easing.EaseInOut, Stagger: 0.05f),
+        [VanguardMoves.Legion]            = new(0.45f, Easing.EaseInOut),
     };
 
     private const string SfxPath = "res://Assets/Vanguard/Sfx/";
@@ -56,6 +57,9 @@ public sealed class VanguardPresentation : GamePresentation
         [VanguardSfx.Ride] = SfxPath + "ride.ogg",
         [VanguardSfx.Stride] = SfxPath + "stride.ogg",
         [VanguardSfx.GUnitReturned] = SfxPath + "stride_return.ogg",
+        [VanguardSfx.LegionSearch] = SfxPath + "legion_search.ogg",
+        [VanguardSfx.Legion] = SfxPath + "legion_shine.ogg",
+        [VanguardSfx.Gift] = SfxPath + "gift.ogg",
         [VanguardSfx.Call] = SfxPath + "call.ogg",
         [VanguardSfx.Target] = SfxPath + "target.ogg",
         [VanguardSfx.TurnChange] = SfxPath + "turn_change.ogg",
@@ -134,6 +138,10 @@ public sealed class VanguardPresentation : GamePresentation
         .Animate<PlayUnitRequest>(VanguardMoves.ToUnitCircle)
         .Sound<PlayUnitRequest, ICardSpace, Vanguard>(VanguardSfx.Ride)
         .Sound<PlayUnitRequest, ICardSpace, RearGuard>(VanguardSfx.Call)
+        // The mate leaves the deck; how it joins the vanguard is LegionMates'
+        .Sound<LegionRequest>(VanguardSfx.LegionSearch)
+        // A Protect I into the hand; the gifts that mark or add a circle are ImaginaryGifts'
+        .Sound<GainGiftRequest, ICardSpace, Hand>(VanguardSfx.Gift)
         .Animate<ForerunnerRequest>(VanguardMoves.ToUnitCircle)
         .Animate<SwapCardsRequest<VanguardCard>>(VanguardMoves.ToUnitCircle)
         .Sound<SwapCardsRequest<VanguardCard>>(VanguardSfx.CardMoved)
@@ -183,9 +191,9 @@ public sealed class VanguardPresentation : GamePresentation
         .On<AttackMissedEvent>(VanguardSfx.AttackFailed, where: missed => missed.AttackerArea)
         .On<CheckTopCardRequest>(VanguardSfx.TriggerRevealed, check => check.Card is VanguardCard { Trigger: not VanguardTrigger.NONE }, check => sounds.AreaOf(check.Check.Zone!))
         .On<SkillUseStartedEvent>(VanguardSfx.SkillActivated, where: started => started.Run.PlayArea)
-        // A power up, not a guard's shield or a boost (the battle shows those)
+        // A power up, not a guard's shield, a boost or a Legion mate's power (the battle shows those)
         .On<StatChangedEvent<int>>(VanguardSfx.PowerUp, changed => changed.Which.IsSame(VanguardStats.Power)
-            && changed.New > changed.Old && changed.Cause is not (GuardShieldRequest or BoostRequest))
+            && changed.New > changed.Old && changed.Cause is not (GuardShieldRequest or AttackRequest))
         .On<StatChangedEvent<int>>(VanguardSfx.CriticalUp, changed => changed.Which.IsSame(VanguardStats.Critical) && changed.New > changed.Old);
 
     private static bool IsByTrigger(Request request) => request.By is Origin.ByProcedure { Procedure: TriggerCheck };
@@ -206,6 +214,7 @@ public static class VanguardMoves
     public static readonly CardMove ToSoul = new(nameof(ToSoul));
     public static readonly CardMove Stride = new(nameof(Stride));
     public static readonly CardMove ToGZone = new(nameof(ToGZone));
+    public static readonly CardMove Legion = new(nameof(Legion));
 }
 
 public static class VanguardSfx
@@ -214,6 +223,11 @@ public static class VanguardSfx
     public static readonly SfxCue Stride = new(nameof(Stride));
     /// <summary>A G unit goes back to the G zone.</summary>
     public static readonly SfxCue GUnitReturned = new(nameof(GUnitReturned));
+    /// <summary>A Legion mate leaves the deck, then joins the vanguard.</summary>
+    public static readonly SfxCue LegionSearch = new(nameof(LegionSearch));
+    public static readonly SfxCue Legion = new(nameof(Legion));
+    /// <summary>A player gets an Imaginary Gift.</summary>
+    public static readonly SfxCue Gift = new(nameof(Gift));
     public static readonly SfxCue Call = new(nameof(Call));
     public static readonly SfxCue Target = new(nameof(Target));
     public static readonly SfxCue TurnChange = new(nameof(TurnChange));

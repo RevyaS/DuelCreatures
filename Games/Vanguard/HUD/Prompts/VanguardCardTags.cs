@@ -25,6 +25,8 @@ public partial class VanguardCardTags : CardIndicators
     [Export] public CardTag BackLeft { get; set; } = null!;
     [Export] public CardTag BackCenter { get; set; } = null!;
     [Export] public CardTag BackRight { get; set; } = null!;
+    /// <summary>A rear-guard circle an Accel gift added.</summary>
+    [Export] public CardTag Accel { get; set; } = null!;
     [Export] public CardTag Vanguard { get; set; } = null!;
     /// <summary>A front rear-guard offered to intercept.</summary>
     [Export] public CardTag Intercept { get; set; } = null!;
@@ -54,6 +56,7 @@ public partial class VanguardCardTags : CardIndicators
     // The tag of the circle the rear-guard is, of its play area
     private CardTag RearGuardTag(VanguardZones.RearGuard circle, VanguardZones.VanguardPlayArea area)
     {
+        if(circle is VanguardZones.AccelCircle) return Accel;
         if(circle.IsSame(area.FrontLeft)) return FrontLeft;
         if(circle.IsSame(area.FrontRight)) return FrontRight;
         if(circle.IsSame(area.BackLeft)) return BackLeft;

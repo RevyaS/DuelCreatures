@@ -3,17 +3,17 @@ using ArC.CardGames.Vanguard;
 using Godot;
 
 /// <summary>
-/// A player's status in one line: deck, a button opening the triggers and sentinels seen so far, Soul Blast and Counter
+/// A player's status in one line: deck, hand size, a button opening the triggers and sentinels seen so far, Soul Blast and Counter
 /// Blast available (pressed, they list the soul and the damage), and damage. Kept current with the board once bound to a play area. The opponent's has its own
 /// colours and leans the other way (<see cref="Opponent"/>).
 /// </summary>
 [Tool]
 public partial class VanguardStatusBar : Control, IBindable<VanguardPlayArea>
 {
-    readonly record struct Status(int Deck, int SoulBlast, int CounterBlast, int Damage, SeenCards Seen)
+    readonly record struct Status(int Deck, int Hand, int SoulBlast, int CounterBlast, int Damage, SeenCards Seen)
     {
         public static Status Of(VanguardPlayArea area)
-            => new(area.Deck.Count, area.SoulBlastAvailable, area.CounterBlastAvailable, area.Damage, SeenCards.Of(area));
+            => new(area.Deck.Count, area.Hand.Count, area.SoulBlastAvailable, area.CounterBlastAvailable, area.Damage, SeenCards.Of(area));
     }
 
     /// <summary>The opponent's bar: <see cref="OpponentBox"/>, leaning the other way, its counts opening below it.</summary>
@@ -55,6 +55,7 @@ public partial class VanguardStatusBar : Control, IBindable<VanguardPlayArea>
     private void Show(Status status)
     {
         GetNode<CountingLabel>("%Deck").CountTo(status.Deck);
+        GetNode<CountingLabel>("%Hand").CountTo(status.Hand);
         GetNode<CountingLabel>("%SoulBlast").CountTo(status.SoulBlast);
         GetNode<CountingLabel>("%CounterBlast").CountTo(status.CounterBlast);
         GetNode<DangerGauge>("%Damage").Value = status.Damage;

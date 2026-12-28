@@ -19,6 +19,7 @@
 [ext_resource type="PackedScene" path="res://Games/Vanguard/HUD/Battle/PowerBadge.tscn" id="20_power"]
 [ext_resource type="PackedScene" path="res://Games/Vanguard/HUD/Battle/AttackVolley.tscn" id="21_volley"]
 [ext_resource type="PackedScene" path="res://Games/Vanguard/HUD/Battle/BoostArrow.tscn" id="22_boost"]
+[ext_resource type="Script" path="res://Games/Shared/Board/Zones/FoldingHand.cs" id="31_fold"]
 
 [node name="VanguardBoardView" type="Control"]
 layout_mode = 3
@@ -31,6 +32,15 @@ script = ExtResource("1_024yw")
 metadata/_edit_vertical_guides_ = [263.0, 193.0, 444.0, 637.0, 327.0, 753.0, 540.0]
 metadata/_edit_horizontal_guides_ = [1465.0, 691.0, 594.0, 1561.0, 1768.0]
 
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.17641911, 0.17641908, 0.17641908, 1)
+
 [node name="VBoxContainer" type="VBoxContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
@@ -40,12 +50,12 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 0
 
-[node name="Open" type="Control" parent="VBoxContainer"]
+[node name="OpponentStatusSpace" type="Control" parent="VBoxContainer"]
+custom_minimum_size = Vector2(0, 76)
 layout_mode = 2
-size_flags_vertical = 3
 
 [node name="Control" type="Control" parent="VBoxContainer"]
-custom_minimum_size = Vector2(1080, 860)
+custom_minimum_size = Vector2(1080, 777)
 layout_mode = 2
 
 [node name="Player2Area" parent="VBoxContainer/Control" instance=ExtResource("2_d5ajh")]
@@ -57,18 +67,18 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -540.0
-offset_top = -430.0
+offset_top = -388.5
 offset_right = 540.0
-offset_bottom = 430.0
+offset_bottom = 388.5
 grow_horizontal = 2
 grow_vertical = 2
 rotation = 3.1415927
-pivot_offset = Vector2(540, 430)
+pivot_offset = Vector2(540, 388.5)
 FlippedAppearance = true
 
 [node name="CenterArea" type="Control" parent="VBoxContainer"]
-custom_minimum_size = Vector2(0, 8)
 layout_mode = 2
+size_flags_vertical = 3
 
 [node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/CenterArea"]
 layout_mode = 1
@@ -89,9 +99,9 @@ layout_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="Open2" type="Control" parent="VBoxContainer"]
+[node name="PlayerStatusSpace" type="Control" parent="VBoxContainer"]
+custom_minimum_size = Vector2(0, 76)
 layout_mode = 2
-size_flags_vertical = 3
 
 [node name="Opp Hand" type="PanelContainer" parent="."]
 layout_mode = 1
@@ -100,6 +110,9 @@ anchor_right = 1.0
 offset_top = 76.0
 offset_bottom = 265.0
 grow_horizontal = 2
+script = ExtResource("31_fold")
+AlwaysFolded = true
+FarSide = true
 
 [node name="OppHand" parent="Opp Hand" instance=ExtResource("4_0sx56")]
 unique_name_in_owner = true
@@ -120,9 +133,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -350.0
-offset_top = -150.0
+offset_top = -165.0
 offset_right = 350.0
-offset_bottom = 150.0
+offset_bottom = 135.0
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -181,9 +194,9 @@ anchors_preset = 4
 anchor_top = 0.5
 anchor_bottom = 0.5
 offset_left = 4.0
-offset_top = -100.0
+offset_top = -115.0
 offset_right = 188.0
-offset_bottom = 100.0
+offset_bottom = 85.0
 grow_vertical = 2
 
 [node name="Confirm" type="Button" parent="."]
@@ -192,9 +205,9 @@ anchors_preset = 4
 anchor_top = 0.5
 anchor_bottom = 0.5
 offset_left = 15.0
-offset_top = -40.0
+offset_top = -55.0
 offset_right = 185.0
-offset_bottom = 40.0
+offset_bottom = 25.0
 grow_vertical = 2
 theme_override_font_sizes/font_size = 28
 text = "Confirm"
@@ -212,9 +225,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -279.5
-offset_top = -96.5
+offset_top = -111.5
 offset_right = 279.5
-offset_bottom = 96.5
+offset_bottom = 81.5
 grow_horizontal = 2
 grow_vertical = 2
 Inspectable = false
@@ -237,6 +250,7 @@ offset_top = -265.0
 offset_bottom = -76.0
 grow_horizontal = 2
 grow_vertical = 0
+script = ExtResource("31_fold")
 
 [node name="PlayerHand" parent="PlayerHand" instance=ExtResource("4_0sx56")]
 unique_name_in_owner = true
@@ -294,8 +308,8 @@ anchors_preset = 14
 anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 0.5
-offset_top = -232.0
-offset_bottom = -150.0
+offset_top = -227.0
+offset_bottom = -145.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/outline_size = 18
@@ -307,13 +321,16 @@ script = ExtResource("16_banner")
 
 [node name="TurnNumber" type="Label" parent="."]
 layout_mode = 1
-anchors_preset = 14
+anchors_preset = 6
+anchor_left = 1.0
 anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 0.5
-offset_top = 150.0
-offset_bottom = 232.0
-grow_horizontal = 2
+offset_left = -200.0
+offset_top = -56.0
+offset_right = -10.0
+offset_bottom = 26.0
+grow_horizontal = 0
 grow_vertical = 2
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 12
@@ -333,9 +350,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -315.0
-offset_top = 234.0
+offset_top = 113.0
 offset_right = 315.0
-offset_bottom = 346.0
+offset_bottom = 225.0
 grow_horizontal = 2
 theme_override_constants/outline_size = 8
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
