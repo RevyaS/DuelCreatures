@@ -9,7 +9,7 @@ using Godot;
 [RequireGodotRuntime]
 public sealed class LinkArrowsTests : ComponentTestBase
 {
-    static CardBase LinkMonster() => new YuGiOhLinkMonsterCard("Link Test", YuGiOhAttribute.DARK, [], 1000, [ LinkArrow.Top, LinkArrow.BottomLeft ], [ MonsterType.EFFECT ])
+    static CardBase LinkMonster() => new YuGiOhLinkMonsterCard("Link Test", "TEST", YuGiOhAttribute.DARK, [], 1000, [ LinkArrow.Top, LinkArrow.BottomLeft ], [ MonsterType.EFFECT ])
     {
         Materials = new LinkMaterials("2 monsters", 2),
     };

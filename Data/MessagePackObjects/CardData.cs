@@ -21,8 +21,6 @@ public class CardData
     public int Critical { get; set; }
     [Key(5)]
     public int Guard { get; set; }
-    [Key(6)]
-    public int Drives { get; set; }
     [Key(7)]
     public VanguardCardSkill Skill { get; set; }
     [Key(8)]
@@ -36,14 +34,13 @@ public class CardData
         Power = card.Power,
         Critical = card.Critical,
         Guard = card.Guard,
-        Drives = card.Drives,
         Skill = card.Skill,
         Trigger = card.Trigger
     };
 
     public bool HasSameStats(CardData other) =>
         Grade == other.Grade && Power == other.Power && Critical == other.Critical && Guard == other.Guard
-        && Drives == other.Drives && Skill == other.Skill && Trigger == other.Trigger;
+        && Skill == other.Skill && Trigger == other.Trigger;
 
     public VanguardCard ApplyTo(VanguardCard card) => card with
     {
@@ -51,7 +48,6 @@ public class CardData
         Power = Power,
         Critical = Critical,
         Guard = Guard,
-        Drives = Drives,
         Skill = Skill,
         Trigger = Trigger
     };

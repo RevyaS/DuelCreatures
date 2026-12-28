@@ -64,8 +64,8 @@ public partial class ZoneCheck : Control
     {
         // Cards without skills, so nothing triggers and asks for input
         const int ofEach = 20; // Half and half is the smallest legal deck, in turns so any hand has both
-        var monsters = Enumerable.Range(1, ofEach).Select(i => (YuGiOhCard)new YuGiOhNormalMonsterCard(4, $"Zone Check Monster {i}", YuGiOhAttribute.DARK, [], 1000, 1000, [ MonsterType.EFFECT ])).ToList();
-        var spells = Enumerable.Range(1, ofEach).Select(i => (YuGiOhCard)new YuGiOhSpellCard($"Zone Check Spell {i}", SpellProperty.CONTINUOUS, [])).ToList();
+        var monsters = Enumerable.Range(1, ofEach).Select(i => (YuGiOhCard)new YuGiOhNormalMonsterCard(4, $"Zone Check Monster {i}", "TEST", YuGiOhAttribute.DARK, [], 1000, 1000, [ MonsterType.EFFECT ])).ToList();
+        var spells = Enumerable.Range(1, ofEach).Select(i => (YuGiOhCard)new YuGiOhSpellCard($"Zone Check Spell {i}", "TEST", SpellProperty.CONTINUOUS, [])).ToList();
         YuGiOhDeckBuilder NewDeck()
         {
             var deck = YuGiOhDeckBuilder.Create();

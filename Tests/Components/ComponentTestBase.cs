@@ -56,7 +56,7 @@ public abstract class ComponentTestBase
 
     /// <summary>Different cards without skills.</summary>
     protected static List<CardBase> NewCards(int count) => Enumerable.Range(1, count)
-        .Select(i => (CardBase)new YuGiOhNormalMonsterCard(4, $"Component Test {i}", YuGiOhAttribute.DARK, [], 1000, 1000, [ MonsterType.EFFECT ]))
+        .Select(i => (CardBase)new YuGiOhNormalMonsterCard(4, $"Component Test {i}", "TEST", YuGiOhAttribute.DARK, [], 1000, 1000, [ MonsterType.EFFECT ]))
         .ToList();
 
     /// <summary>Turns <paramref name="card"/> face down the way the core allows: by placing it so.</summary>

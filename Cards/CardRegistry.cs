@@ -22,7 +22,7 @@ public sealed class CardRegistry
     public static CardRegistry Game => game ??= CardPools.CardFactory == ArC.FactoryType ? ArC : new(CardPools.CardFactory);
 
     readonly Lazy<IReadOnlyDictionary<string, Func<VanguardCard>>> factories;
-    readonly Lazy<ILookup<string, string>> idsByName;
+    readonly Lazy<ILookup<(string Name, string CardNumber), string>> idsByPrint;
 
     public Type FactoryType { get; }
 
@@ -30,7 +30,7 @@ public sealed class CardRegistry
     {
         FactoryType = factoryType;
         factories = new(FindFactories);
-        idsByName = new(() => Ids.ToLookup(id => Create(id).Name));
+        idsByPrint = new(() => Ids.ToLookup(id => PrintOf(Create(id))));
     }
 
     public IEnumerable<string> Ids => factories.Value.Keys;
@@ -48,10 +48,10 @@ public sealed class CardRegistry
         ? create()
         : throw new KeyNotFoundException($"No card with id {id} in {FactoryType.Name}");
 
-    /// <summary>The id of a factory card, cards don't carry it so it is found by name.</summary>
+    /// <summary>The id of a factory card, cards don't carry it so it is found by name and card number (an original and its V card share the name).</summary>
     public string GetId(CardBase card)
     {
-        var ids = idsByName.Value[card.Name].ToList();
+        var ids = idsByPrint.Value[PrintOf((VanguardCard)card)].ToList();
         return ids.Count switch
         {
             1 => ids[0],
@@ -59,6 +59,8 @@ public sealed class CardRegistry
             _ => throw new InvalidOperationException($"{card.Name} is ambiguous, it is used by {string.Join(", ", ids)}")
         };
     }
+
+    static (string Name, string CardNumber) PrintOf(VanguardCard card) => (card.Name, card.CardNumber);
 
     IReadOnlyDictionary<string, Func<VanguardCard>> FindFactories() => FactoryType.GetNestedTypes()
         .SelectMany(clan => clan.GetProperties(BindingFlags.Public | BindingFlags.Static)

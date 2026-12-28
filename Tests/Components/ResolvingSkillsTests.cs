@@ -12,7 +12,7 @@ public sealed class ResolvingSkillsTests
 {
     sealed class TestSkill : ISkill;
 
-    static CardBase NewCard(string name) => new YuGiOhNormalMonsterCard(4, name, YuGiOhAttribute.DARK, [], 1000, 1000, [ MonsterType.EFFECT ]);
+    static CardBase NewCard(string name) => new YuGiOhNormalMonsterCard(4, name, "TEST", YuGiOhAttribute.DARK, [], 1000, 1000, [ MonsterType.EFFECT ]);
 
     // The suite's tests share one instance of this class
     ResolvingSkills skills = null!;

@@ -35,6 +35,7 @@ public partial class YuGiOhCardComponent : Card
             YuGiOhFusionMonsterCard => Color.Color8(141, 73, 153),
             YuGiOhSynchroMonsterCard => Color.Color8(150, 154, 160),
             YuGiOhXYZMonsterCard => Color.Color8(8, 10, 10),
+            YuGiOhRitualMonsterCard => Color.Color8(62, 104, 178),
             YuGiOhNormalMonsterCard => Color.Color8(182, 84, 44),
             YuGiOhSpellCard => Color.Color8(1, 146, 129),
             YuGiOhTrapCard => Color.Color8(170, 24, 118),
