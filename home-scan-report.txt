@@ -1,0 +1,144 @@
+Scanned on 2026-12-28. NEWEST = the last time a file in there changed; an old date is a hint, not
+proof, that it's unused: games and SDKs are used without being changed.
+
+===== Disk =====
+Filesystem     Type  Size  Used Avail Use% Mounted on
+/dev/sda3      ext4  102G   96G  348M 100% /
+
+Files in your home folder: 64.43 GB
+
+===== Recommendations =====
+
+--- CAN BE DELETED (pwede i-delete) ---
+   1.03 GB  ~/.cache
+            All apps: close the apps first; they make it again (last change 2026-12-28)
+   0.48 GB  ~/.local/share/NuGet
+            NuGet: download cache, but needs internet to fill again (last change 2026-12-27)
+   0.37 GB  ~/.config/Code/CachedExtensionVSIXs
+            VS Code: installers of extensions (last change 2026-12-10)
+   0.17 GB  ~/node_modules
+            Project build output: the project makes it again, some need internet (last change 2025-05-04)
+   0.09 GB  ~/.config/Code/Cache
+            VS Code: close VS Code first (last change 2026-12-28)
+
+--- MOVE TO THE OTHER DRIVE (ibalhin sa laing drive) ---
+  27.85 GB  ~/.local/share/Steam
+            Steam: Steam > Settings > Storage (last change 2026-12-28)
+   2.18 GB  ~/Downloads
+            You (last change 2026-12-27)
+   0.21 GB  ~/Documents
+            You (last change 2026-12-25)
+   0.09 GB  ~/Pictures
+            You (last change 2026-12-13)
+
+--- CHECK FIRST (i-check una) ---
+   7.23 GB  ~/.vscode/extensions
+            VS Code extensions: uninstall extensions inside VS Code (last change 2026-12-23)
+   5.35 GB  ~/.local/share/lutris
+            Lutris: uninstall inside Lutris (last change 2026-12-24)
+   3.54 GB  ~/.local/share/godot
+            Godot: export templates of old versions (last change 2026-12-27)
+   3.52 GB  ~/.xdman
+            Unknown to this script: look inside before you decide (last change 2026-12-27)
+   1.45 GB  ~/.local/share/umu
+            Unknown to this script: look inside before you decide (last change 2026-12-24)
+   1.27 GB  ~/.rustup
+            Rust: old toolchains (last change 2024-12-27)
+   0.84 GB  ~/.local/share/dotnetup
+            Unknown to this script: look inside before you decide (last change 2026-12-23)
+   0.67 GB  ~/.wine
+            Wine (Windows apps): may hold programs and saves (last change 2025-01-20)
+   0.28 GB  ~/.config/Code/WebStorage
+            Unknown to this script: look inside before you decide (last change 2026-12-27)
+   0.26 GB  ~/.local/share/Microsoft
+            Unknown to this script: look inside before you decide (last change 2026-12-23)
+   0.22 GB  ~/.renpy
+            Unknown to this script: look inside before you decide (last change 2026-10-18)
+   0.21 GB  ~/.config/Code/User/History
+            Unknown to this script: look inside before you decide (last change 2026-12-26)
+
+--- KEEP (pabilinon) ---
+   1.68 GB  ~/.nuget/packages
+            .NET projects: needed to build offline (last change 2026-12-25)
+   1.68 GB  ~/.config/BraveSoftware
+            Brave: clear the cache inside Brave (last change 2026-12-28)
+   0.78 GB  ~/.dotnet
+            .NET SDK: only old versions in sdk/ can go (last change 2026-12-28)
+   0.59 GB  ~/.config/discord
+            Discord: only its Cache folder can go (last change 2026-08-29)
+   0.30 GB  ~/.config/Code/User/globalStorage
+            VS Code extensions (last change 2026-12-28)
+   0.16 GB  ~/.mozilla
+            Firefox: passwords and bookmarks (last change 2026-12-27)
+
+These are suggestions: nothing was deleted or moved. A folder can include another one in the list.
+
+===== Biggest folders (200 MB or more; a folder includes the ones inside it) =====
+      SIZE  NEWEST      PATH
+  40.35 GB  2026-12-28  ~/.local
+  40.22 GB  2026-12-28  ~/.local/share
+  27.85 GB  2026-12-28  ~/.local/share/Steam
+  21.87 GB  2026-12-24  ~/.local/share/Steam/compatibilitytools.d
+   7.23 GB  2026-12-23  ~/.vscode
+   7.23 GB  2026-12-23  ~/.vscode/extensions
+   5.35 GB  2026-12-24  ~/.local/share/lutris
+   4.84 GB  2026-09-30  ~/.local/share/lutris/runners
+   3.84 GB  2026-12-28  ~/.config
+   3.54 GB  2026-12-27  ~/.local/share/godot
+   3.52 GB  2026-12-27  ~/.xdman
+   3.51 GB  2026-10-20  ~/.xdman/temp
+   3.49 GB  2026-04-03  ~/.local/share/godot/export_templates
+   2.49 GB  2026-12-28  ~/.local/share/Steam/package
+   2.18 GB  2026-12-27  ~/Downloads
+   1.86 GB  2025-03-16  ~/.xdman/temp/9b86513a-b0e8-48f9-8373-400446ecc95b
+   1.68 GB  2026-12-25  ~/.nuget
+   1.68 GB  2026-12-25  ~/.nuget/packages
+   1.68 GB  2026-12-28  ~/.config/BraveSoftware
+   1.68 GB  2026-12-28  ~/.config/BraveSoftware/Brave-Browser
+   1.45 GB  2026-12-24  ~/.local/share/umu
+   1.32 GB  2026-12-28  ~/.config/Code
+   1.27 GB  2024-12-27  ~/.rustup
+   1.27 GB  2024-12-27  ~/.rustup/toolchains
+   1.27 GB  2024-12-27  ~/.rustup/toolchains/stable-x86_64-unknown-linux-gnu
+   1.16 GB  2025-07-25  ~/.xdman/temp/49cfc592-b81f-46fa-b431-6574fae6cff5
+   1.03 GB  2026-12-28  ~/.cache
+   0.91 GB  2026-12-28  ~/.local/share/Steam/steamapps
+   0.84 GB  2026-12-27  ~/.config/BraveSoftware/Brave-Browser/Profile 3
+   0.84 GB  2026-12-23  ~/.local/share/dotnetup
+   0.78 GB  2026-12-28  ~/.dotnet
+   0.78 GB  2026-12-28  ~/.local/share/Steam/steamrt64
+   0.77 GB  2024-12-27  ~/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/share
+   0.77 GB  2026-07-05  ~/.local/share/umu/steamrt3
+   0.72 GB  2026-12-28  ~/.local/share/Steam/ubuntu12_32
+   0.68 GB  2026-12-24  ~/.local/share/umu/steamrt4
+   0.67 GB  2025-01-20  ~/.wine
+   0.67 GB  2025-01-20  ~/.wine/drive_c
+   0.67 GB  2026-12-28  ~/.cache/BraveSoftware
+   0.67 GB  2026-12-28  ~/.cache/BraveSoftware/Brave-Browser
+   0.67 GB  2025-01-20  ~/.wine/drive_c/windows
+   0.63 GB  2026-12-28  ~/.cache/BraveSoftware/Brave-Browser/Profile 1
+   0.61 GB  2026-11-21  ~/.local/share/dotnetup/dotnet
+   0.61 GB  2025-01-20  ~/.wine/drive_c/windows/system32
+   0.59 GB  2026-08-29  ~/.config/discord
+   0.54 GB  2026-08-29  ~/.config/discord/app-1.0.155
+   0.54 GB  2026-12-28  ~/.config/Code/User
+   0.51 GB  2026-12-24  ~/.local/share/lutris/runtime
+   0.48 GB  2024-11-26  ~/Downloads/anki-24.11-linux-qt6
+   0.48 GB  2026-12-27  ~/.local/share/NuGet
+   0.48 GB  2026-12-27  ~/.local/share/NuGet/http-cache
+   0.48 GB  2026-12-23  ~/.vscode/extensions/ms-dotnettools.csharp-2.100.5-linux-x64
+   0.48 GB  2025-11-18  ~/.vscode/extensions/ms-dotnettools.csharp-2.100.11-linux-x64
+   0.43 GB  2024-12-27  ~/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib
+   0.41 GB  2024-11-26  ~/Downloads/anki-24.11-linux-qt6/lib
+   0.40 GB  2026-12-23  ~/.dotnet/sdk
+   0.40 GB  2026-12-23  ~/.dotnet/sdk/10.0.405
+   0.39 GB  2026-12-23  ~/.vscode/extensions/ms-dotnettools.csharp-11.10.7-linux-x64
+   0.39 GB  2026-09-19  ~/.vscode/extensions/ms-dotnettools.csharp-2.160.4-linux-x64
+   0.38 GB  2024-11-26  ~/Downloads/anki-24.11-linux-qt6/lib/PyQt6
+  ... and 43 smaller ones
+
+===== Biggest files (300 MB or more) =====
+      SIZE  NEWEST      PATH
+   1.86 GB  2025-03-16  ~/.xdman/temp/9b86513a-b0e8-48f9-8373-400446ecc95b/d32a7199-50ff-4d6b-8da1-c419cf425119
+   0.48 GB  2026-02-20  ~/.local/share/lutris/runners/proton/GE-Proton10-32.tar.gz
+   0.31 GB  2025-05-10  ~/.xdman/temp/aca9b20f-a303-4aeb-82ae-82d64116d023/664ede2b-871b-49a1-9318-800496e5b34c
