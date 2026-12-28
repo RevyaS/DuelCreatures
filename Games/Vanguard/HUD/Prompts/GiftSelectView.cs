@@ -5,11 +5,10 @@ using System.Threading.Tasks;
 using Godot;
 
 /// <summary>
-/// Picking which Imaginary Gift to get: each kind's picture and what it does (an <see cref="OptionScene"/> in %Options). A tap picks one,
-/// a tap on another moves the pick, OK answers; it can't be declined.
+/// Picking which Imaginary Gift to get, on the panel a YuGiOh battle position is picked on (%Choice): each kind's picture and name
+/// (an <see cref="OptionScene"/>). A tap answers; it can't be declined.
 /// </summary>
-[Tool]
-public partial class GiftSelectView : InputView
+public partial class GiftSelectView : Control
 {
     [Export] public PackedScene OptionScene { get; set; } = null!;
     [Export] public GiftLooks Looks { get; set; } = null!;
@@ -18,39 +17,13 @@ public partial class GiftSelectView : InputView
     public async Task<GiftKind> ChooseKind(string prompt, IReadOnlyList<GiftKind> kinds)
     {
         if(kinds.Count == 0) throw new ArgumentException($"{GetPath()}: no gift to pick for \"{prompt}\"", nameof(kinds));
-        var (header, buttons, list) = (GetNode<PromptHeader>("%Header"), GetNode<PromptButtons>("%Buttons"), GetNode("%Options"));
-        UpdatePrompt(prompt);
-        Dictionary<GiftKind, GiftOption> options = [];
-        GiftKind? picked = null;
-        try
+        var options = kinds.Select(kind =>
         {
-            header.Hint = prompt;
-            header.HideCount();
-            buttons.ShowsOk = true;
-            buttons.CanCancel = false;
-            buttons.CanConfirm = false;
-            foreach(var kind in kinds)
-            {
-                var option = OptionScene.Instantiate<GiftOption>();
-                option.Look = Looks.For(kind);
-                option.Pressed += () =>
-                {
-                    picked = kind;
-                    foreach(var (other, shown) in options) shown.Picked = other == kind;
-                    buttons.CanConfirm = true;
-                };
-                options[kind] = option;
-                list.AddChild(option);
-            }
-            while(true)
-            {
-                if(await buttons.NextPress() == PromptButton.Ok && picked is { } answer) return answer;
-            }
-        }
-        finally
-        {
-            foreach(var option in options.Values) option.QueueFree();
-            Close();
-        }
+            var option = OptionScene.Instantiate<GiftOption>();
+            option.Look = Looks.For(kind);
+            return option;
+        }).ToList();
+        var picked = await GetNode<CardChoicePanel>("%Choice").ChooseOption(prompt, options, cancellable: false);
+        return kinds[picked!.Value];
     }
 }

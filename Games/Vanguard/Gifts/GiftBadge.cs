@@ -10,6 +10,9 @@ public partial class GiftBadge : PanelContainer
     /// <summary>How several read; one shows no count.</summary>
     [Export] public string CountFormat { get; set { field = value; Render(); } } = "x{0}";
 
+    /// <summary>How much darker than the gift's color it is behind the text, so the text can be read.</summary>
+    [Export(PropertyHint.Range, "0, 1, 0.05")] public float Darken { get; set { field = value; Render(); } } = 0.6f;
+
     public override void _Ready() => Render();
 
     private void Render()
@@ -22,7 +25,7 @@ public partial class GiftBadge : PanelContainer
         name.Text = look.ShortName;
         name.Visible = look.Badge is null;
         // Behind the text only: the art has its own shape
-        SelfModulate = look.Badge is null ? look.Color : Colors.Transparent;
+        SelfModulate = look.Badge is null ? look.Color.Darkened(Darken) : Colors.Transparent;
         var count = GetNode<Label>("%Count");
         count.Text = string.Format(CountFormat, Count);
         count.Visible = Count > 1;

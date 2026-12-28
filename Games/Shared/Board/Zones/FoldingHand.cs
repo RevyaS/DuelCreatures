@@ -4,7 +4,7 @@ using System.Linq;
 using Godot;
 
 /// <summary>
-/// Holds a hand (the ZoneView in it) that folds into a small fan in the corner, so what's under it can be seen and pressed: a press on the
+/// Holds a hand (the ZoneView in it) that folds into a fan in the corner that shows the tops of its cards, so they can be counted and the board under the hand can be seen and pressed: a press on the
 /// board outside its cards folds it, a tap on the fan opens it again. Folded, its cards only show. With
 /// <see cref="AlwaysFolded"/> it never opens, e.g. the opponent's.
 /// </summary>
@@ -17,15 +17,15 @@ public partial class FoldingHand : PanelContainer
 
     [ExportGroup("Fan")]
     /// <summary>A folded card's size, against its size in the open hand.</summary>
-    [Export(PropertyHint.Range, "0.2, 1, 0.01")] public float FoldedScale { get; set { field = value; Rearrange(); } } = 0.6f;
-    /// <summary>What the cards turn around, from the hand's bottom left corner, in folded cards.</summary>
-    [Export] public Vector2 FanOrigin { get; set { field = value; Rearrange(); } } = new(0.45f, 0.1f);
+    [Export(PropertyHint.Range, "0.2, 1, 0.01")] public float FoldedScale { get; set { field = value; Rearrange(); } } = 1;
+    /// <summary>What the cards turn around, right of and above the hand's bottom left corner, in folded cards; below it (negative), only their tops show.</summary>
+    [Export] public Vector2 FanOrigin { get; set { field = value; Rearrange(); } } = new(1, -0.35f);
     /// <summary>How far the middle of a card is from that, in folded card heights.</summary>
-    [Export(PropertyHint.Range, "0, 3, 0.01")] public float FanRadius { get; set { field = value; Rearrange(); } } = 0.6f;
+    [Export(PropertyHint.Range, "0, 3, 0.01")] public float FanRadius { get; set { field = value; Rearrange(); } } = 0.85f;
     /// <summary>The first and the last card's lean to the right, in degrees; fewer cards stay in the middle.</summary>
-    [Export] public Vector2 FanAngles { get; set { field = value; Rearrange(); } } = new(-5, 80);
+    [Export] public Vector2 FanAngles { get; set { field = value; Rearrange(); } } = new(-25, 60);
     /// <summary>The most degrees between two cards.</summary>
-    [Export(PropertyHint.Range, "1, 45, 0.5")] public float FanStep { get; set { field = value; Rearrange(); } } = 14;
+    [Export(PropertyHint.Range, "1, 45, 0.5")] public float FanStep { get; set { field = value; Rearrange(); } } = 10;
 
     /// <summary>Seconds to fold or open.</summary>
     [ExportGroup("")]

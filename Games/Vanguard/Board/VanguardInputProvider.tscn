@@ -81,9 +81,7 @@ CardDetails = ExtResource("32_details")
 
 [node name="GiftSelect" parent="HUD/Prompts" index="8" instance=ExtResource("40_gift")]
 unique_name_in_owner = true
-visible = false
 layout_mode = 1
-CardDetails = ExtResource("32_details")
 
 [node name="CardDetails" parent="." index="4"]
 mouse_filter = 0

@@ -11,7 +11,7 @@
 [ext_resource type="Script" path="res://Games/Vanguard/Board/AccelCircles.cs" id="12_accel"]
 
 [node name="VanguardPlayAreaView" type="Control"]
-custom_minimum_size = Vector2(1080, 777)
+custom_minimum_size = Vector2(1080, 830)
 layout_mode = 3
 anchors_preset = 0
 script = ExtResource("1_d1wbq")
@@ -134,7 +134,7 @@ ShowCount = true
 
 [node name="DamageZoneTurn" type="Container" parent="Sections/MarginContainer/HBoxContainer/Left"]
 layout_mode = 2
-size_flags_vertical = 3
+size_flags_vertical = 0
 mouse_filter = 2
 script = ExtResource("11_qtcnt")
 Turns = 1
@@ -145,7 +145,8 @@ layout_mode = 2
 Inspectable = false
 
 [node name="Cards" parent="Sections/MarginContainer/HBoxContainer/Left/DamageZoneTurn/DamageZone" index="0"]
-Spacing = -0.62
+CardScale = 0.17
+Spacing = -0.7
 StatsOnTopCardOnly = true
 FlippedAppearance = true
 MaxCards = 6

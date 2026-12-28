@@ -9,7 +9,7 @@ using Godot;
 /// panel's CardScale alone sets every option's size. A tap anywhere on it is <see cref="Pressed"/>.
 /// </summary>
 [Tool]
-public partial class CardChoiceOption : Control
+public partial class CardChoiceOption : Control, IChoiceOption
 {
     /// <summary>The card's size, as a ratio of the card component's own size (CardChoicePanel sets it for its options).</summary>
     [Export(PropertyHint.Range, "0.05, 2.0, 0.01, or_greater")]

@@ -410,8 +410,7 @@ Then copy `Games/Vanguard/Input/` (or `Games/YuGiOh/Input/`) for the strategies:
    the layer, and whether it's showing).
 8. **The HUD scene:**
    - **For the strategies:** a `BoardButtonView` per `BoardButton` they offer (set
-	 `HideWhenUnavailable` to share a spot), and an `InputHintLabel` (Vanguard's is on the board,
-	 under the phase).
+	 `HideWhenUnavailable` to share a spot), and an `InputHintLabel` if the game says what to do in words (Vanguard doesn't).
    - **Details:** the details scene (step 6).
 
 9. **Pacing:** a question waits until the board has shown what happened, and the game goes on only once its screen is gone

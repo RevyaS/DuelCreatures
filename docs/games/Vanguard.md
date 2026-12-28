@@ -11,14 +11,14 @@ Beside [Shared.md](Shared.md):
   the deck, which flies to the vanguard. The two show side by side as one box, trimmed where they meet and at the box's sides, also on
   the guard screen. The details have a **Unit** and a **Mate** tab; after a stride the box is the G unit alone and the tabs are Unit, Heart and
   Mate, and the pair shows again as the G unit returns. In a battle the vanguard's POW has the mate's power too.
-- **Imaginary Gifts:** riding a unit with a gift asks for one of its type's gifts, each with its picture and what it does: a tap picks one,
-  OK answers; it can't be declined. A gift that marks a circle (Force, Protect II) then asks for the circle, on the field selection
+- **Imaginary Gifts:** riding a unit with a gift asks for one of its type's gifts, each with its picture and name on a panel over the board: a tap
+  answers; it can't be declined. A gift that marks a circle (Force, Protect II) then asks for the circle, on the field selection
   screen. Every later gift is the same as the first, so only the circle is asked.
-  - Force and Protect II show as a badge at the top right of their circle, x2 when there are two. It stays when the unit changes.
+  - Force and Protect II show as a badge at the top right of their circle, I or II in the gift's color, x2 when there are two. It stays when the unit changes.
   - Accel adds an orange rear-guard circle in front of the front row, used like any other but never boosted. Three go on the player's left and
     three on their right, from the outside in, left first. There is room for six: a seventh is an error.
   - Protect I is a card in the hand with the gift's picture, which guards like a sentinel.
-- **Your hand** folds into a small fan at the bottom left when you press the board outside its cards, so the back row can be seen and
+- **Your hand** folds into a fan at the bottom left, only the tops of its cards showing, when you press the board outside its cards, so the back row can be seen and
   pressed; that press still does what it does. Tap the fan to open the hand again: a folded card can't be dragged. The opponent's hand is always
   folded, at the top right.
 - **Main:** drag from the hand onto a rear-guard circle (**Call**, overcalling allowed); drag a rear-guard onto the other
@@ -50,7 +50,7 @@ Beside [Shared.md](Shared.md):
   [ACT] skills are used from there; the opponent's only the face-up ones.
 - In the damage zone only the last card shows its grade and the rest of its stats.
 - The phase shows above the guardian circle, blue in your turn and red in the opponent's; a new phase's name slides in and the game
-  waits for it. Which turn it is shows on the right of the circle, the hint under it. Next Phase and Confirm share a place, left of the
+  waits for it. Which turn it is shows on the right of the circle. There is no hint text. Next Phase and Confirm share a place, left of the
   guardian circle.
 - **Sounds:** a new turn, the attack phase, a prompt's OK and Cancel, units standing, rides, strides, a G unit returning, an Imaginary Gift, a Legion mate leaving the deck and joining the vanguard, calls, rear-guards swapping, skills, damage turned face up or down,
   guards (a sentinel has one more), attack targets, a battle's powers counting up and a hit unit's counting down, an attack that fails, damage

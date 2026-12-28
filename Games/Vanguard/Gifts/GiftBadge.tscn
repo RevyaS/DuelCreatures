@@ -9,14 +9,14 @@ border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(1.6, 1.6, 1.6, 1)
+border_color = Color(2.5, 2.5, 2.5, 1)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
-content_margin_left = 8.0
+content_margin_left = 12.0
 content_margin_top = 2.0
-content_margin_right = 8.0
+content_margin_right = 12.0
 content_margin_bottom = 2.0
 
 [node name="GiftBadge" type="PanelContainer"]
@@ -28,6 +28,7 @@ script = ExtResource("1")
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 6
+alignment = 1
 
 [node name="Art" type="TextureRect" parent="Row"]
 unique_name_in_owner = true
@@ -44,8 +45,8 @@ layout_mode = 2
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 6
 theme_override_fonts/font = ExtResource("2")
-theme_override_font_sizes/font_size = 26
-text = "F I"
+theme_override_font_sizes/font_size = 34
+text = "I"
 
 [node name="Count" type="Label" parent="Row"]
 unique_name_in_owner = true
@@ -55,5 +56,5 @@ theme_override_colors/font_color = Color(1, 0.9, 0.3, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 6
 theme_override_fonts/font = ExtResource("2")
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 34
 text = "x2"

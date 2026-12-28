@@ -36,15 +36,12 @@ public sealed class VanguardGiftTests : VanguardBoardTestBase
         var asked = new GiftStrategy(kinds, circles).Answer(new(offered, Quantity.Exactly(1), "Choose your Imaginary Gift", new GiftQuestion(ImaginaryGift.FORCE)));
         await LaidOut();
 
-        Check(kinds.IsShowing, "the gifts are asked first");
+        Check(kinds.GetNode<Control>("%Choice").Visible, "the gifts are asked first");
         var options = kinds.Descendants<GiftOption>().ToList();
         Same(2, options.Count, "gifts to pick");
-        Check(Ok(kinds).Disabled, "nothing is picked yet");
-        Check(!kinds.GetNode<PromptButtons>("%Buttons").CanCancel, "a gift can't be declined");
-        await Tap(options[0].GetGlobalRect().GetCenter());
+        await Tap(new(5, 5));
+        Check(kinds.GetNode<Control>("%Choice").Visible, "a gift can't be declined");
         await Tap(options[1].GetGlobalRect().GetCenter());
-        Check(!options[0].Picked && options[1].Picked, "a tap moves the pick");
-        await Tap(Ok(kinds).GetGlobalRect().GetCenter());
 
         await Until(() => circles.IsShowing, "the circle is asked");
         Check(!asked.IsCompleted, "the circle is still to be picked");

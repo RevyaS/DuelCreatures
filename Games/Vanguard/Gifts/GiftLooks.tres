@@ -7,40 +7,35 @@
 [sub_resource type="Resource" id="ForceI"]
 script = ExtResource("2")
 Name = "Force I"
-ShortName = "F I"
-Description = "Mark one of your circles. During your turn, the unit there gets Power +10000."
+ShortName = "I"
 Color = Color(0.12, 0.3, 0.85, 1)
 Lying = true
 
 [sub_resource type="Resource" id="ForceII"]
 script = ExtResource("2")
 Name = "Force II"
-ShortName = "F II"
-Description = "Mark one of your circles. The original Critical of the unit there is 2."
+ShortName = "II"
 Color = Color(0.12, 0.3, 0.85, 1)
 Lying = true
 
 [sub_resource type="Resource" id="AccelI"]
 script = ExtResource("2")
 Name = "Accel I"
-ShortName = "A I"
-Description = "Add a front row rear-guard circle. During your turn, the unit there gets Power +10000."
+ShortName = "I"
 Color = Color(0.9, 0.52, 0.05, 1)
 Lying = true
 
 [sub_resource type="Resource" id="AccelII"]
 script = ExtResource("2")
 Name = "Accel II"
-ShortName = "A II"
-Description = "Add a front row rear-guard circle and draw a card. During your turn, the unit there gets Power +5000."
+ShortName = "II"
 Color = Color(0.9, 0.52, 0.05, 1)
 Lying = true
 
 [sub_resource type="Resource" id="ProtectII"]
 script = ExtResource("2")
 Name = "Protect II"
-ShortName = "P II"
-Description = "Mark one of your rear-guard circles. The unit there gets Power +5000, and Shield +10000 when it intercepts."
+ShortName = "II"
 Color = Color(0.08, 0.5, 0.2, 1)
 Lying = true
 

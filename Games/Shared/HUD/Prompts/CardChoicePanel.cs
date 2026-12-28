@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using ArC.CardGames;
 using ArC.CardGames.Components;
@@ -7,7 +8,7 @@ using Godot;
 
 /// <summary>
 /// A question answered by picking how a card goes (e.g. Summon or Set, Attack or Defense Position): the %Prompt over the
-/// %Options, one <see cref="OptionScene"/> per answer showing the card as it would be. A panel in the middle of the
+/// %Options, one <see cref="OptionScene"/> per answer showing the card as it would be, or options of the asker's own (<see cref="ChooseOption"/>). A panel in the middle of the
 /// screen (%Panel); a tap outside it cancels, when the question may be cancelled.
 /// </summary>
 [Tool]
@@ -67,24 +68,39 @@ public partial class CardChoicePanel : Control
     /// </summary>
     public async Task<CardChoice<T>?> Choose<T>(CardBase card, string question, IReadOnlyList<CardChoice<T>> choices, bool cancellable, SleeveInfo? sleeve = null)
     {
-        prompt.Text = question;
-        canCancel = cancellable;
-        answer = new TaskCompletionSource<int?>();
-        for(int i = 0; i < choices.Count; i++)
+        var shown = choices.Select(_ =>
         {
             var option = OptionScene.Instantiate<CardChoiceOption>();
             option.CardScale = CardScale;
-            options.AddChild(option);
-            option.Show(card, choices[i], sleeve);
+            return option;
+        }).ToList();
+        // On the panel once asked: only then can they show their card
+        var asked = ChooseOption(question, shown, cancellable);
+        for(int i = 0; i < choices.Count; i++) shown[i].Show(card, choices[i], sleeve);
+        return await asked is { } picked ? choices[picked] : null;
+    }
+
+    /// <summary>
+    /// Asks <paramref name="question"/> with <paramref name="shown"/> as its options, which the panel frees after: the index of the one
+    /// tapped, or null when the player taps outside the panel (only if <paramref name="cancellable"/>).
+    /// </summary>
+    public async Task<int?> ChooseOption<TOption>(string question, IReadOnlyList<TOption> shown, bool cancellable) where TOption : Control, IChoiceOption
+    {
+        prompt.Text = question;
+        canCancel = cancellable;
+        answer = new TaskCompletionSource<int?>();
+        for(int i = 0; i < shown.Count; i++)
+        {
+            options.AddChild(shown[i]);
             int index = i;
-            option.Pressed += () => answer.TrySetResult(index);
+            shown[i].Pressed += () => answer?.TrySetResult(index);
         }
         Show();
         MoveToFront();
         FitPanel();
         try
         {
-            return await answer.Task is { } picked ? choices[picked] : null;
+            return await answer.Task;
         }
         finally
         {

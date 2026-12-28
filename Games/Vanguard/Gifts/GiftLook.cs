@@ -6,10 +6,8 @@ using Godot;
 public partial class GiftLook : Resource
 {
     [Export] public string Name { get; set; } = "";
-    /// <summary>What its badge on a circle reads.</summary>
+    /// <summary>What its badge on a circle reads: its number, as the color tells its type.</summary>
     [Export] public string ShortName { get; set; } = "";
-    /// <summary>What it does, under its picture when it's picked.</summary>
-    [Export(PropertyHint.MultilineText)] public string Description { get; set; } = "";
     [Export] public Color Color { get; set; } = Colors.White;
     /// <summary>The marker's (or card's) picture, upright or lying: it's shown in its own shape. None: a card in its color, with its name.</summary>
     [Export] public Texture2D? Picture { get; set; }

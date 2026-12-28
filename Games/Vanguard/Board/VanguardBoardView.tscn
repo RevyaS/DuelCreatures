@@ -14,7 +14,6 @@
 [ext_resource type="Script" path="res://Games/Shared/HUD/PhaseBanner.cs" id="16_banner"]
 [ext_resource type="Script" path="res://Games/Shared/HUD/TurnNumberLabel.cs" id="30_turn"]
 [ext_resource type="FontFile" path="res://Assets/Fonts/Commet.res" id="17_font"]
-[ext_resource type="Script" uid="uid://bdhn0i6xtl5f6" path="res://Games/Shared/Input/InputHintLabel.cs" id="18_hint"]
 [ext_resource type="Script" path="res://Games/Vanguard/HUD/Battle/BattlePowers.cs" id="19_powers"]
 [ext_resource type="PackedScene" path="res://Games/Vanguard/HUD/Battle/PowerBadge.tscn" id="20_power"]
 [ext_resource type="PackedScene" path="res://Games/Vanguard/HUD/Battle/AttackVolley.tscn" id="21_volley"]
@@ -55,7 +54,7 @@ custom_minimum_size = Vector2(0, 76)
 layout_mode = 2
 
 [node name="Control" type="Control" parent="VBoxContainer"]
-custom_minimum_size = Vector2(1080, 777)
+custom_minimum_size = Vector2(1080, 830)
 layout_mode = 2
 
 [node name="Player2Area" parent="VBoxContainer/Control" instance=ExtResource("2_d5ajh")]
@@ -67,13 +66,13 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -540.0
-offset_top = -388.5
+offset_top = -415.0
 offset_right = 540.0
-offset_bottom = 388.5
+offset_bottom = 415.0
 grow_horizontal = 2
 grow_vertical = 2
 rotation = 3.1415927
-pivot_offset = Vector2(540, 388.5)
+pivot_offset = Vector2(540, 415.0)
 FlippedAppearance = true
 
 [node name="CenterArea" type="Control" parent="VBoxContainer"]
@@ -133,9 +132,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -350.0
-offset_top = -165.0
+offset_top = -126.0
 offset_right = 350.0
-offset_bottom = 135.0
+offset_bottom = 174.0
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -194,9 +193,9 @@ anchors_preset = 4
 anchor_top = 0.5
 anchor_bottom = 0.5
 offset_left = 4.0
-offset_top = -115.0
+offset_top = -76.0
 offset_right = 188.0
-offset_bottom = 85.0
+offset_bottom = 124.0
 grow_vertical = 2
 
 [node name="Confirm" type="Button" parent="."]
@@ -205,9 +204,9 @@ anchors_preset = 4
 anchor_top = 0.5
 anchor_bottom = 0.5
 offset_left = 15.0
-offset_top = -55.0
+offset_top = -16.0
 offset_right = 185.0
-offset_bottom = 25.0
+offset_bottom = 64.0
 grow_vertical = 2
 theme_override_font_sizes/font_size = 28
 text = "Confirm"
@@ -225,9 +224,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -279.5
-offset_top = -111.5
+offset_top = -72.5
 offset_right = 279.5
-offset_bottom = 81.5
+offset_bottom = 120.5
 grow_horizontal = 2
 grow_vertical = 2
 Inspectable = false
@@ -308,8 +307,8 @@ anchors_preset = 14
 anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 0.5
-offset_top = -227.0
-offset_bottom = -145.0
+offset_top = -174.0
+offset_bottom = -92.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/outline_size = 18
@@ -327,9 +326,9 @@ anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 0.5
 offset_left = -200.0
-offset_top = -56.0
+offset_top = -17.0
 offset_right = -10.0
-offset_bottom = 26.0
+offset_bottom = 65.0
 grow_horizontal = 0
 grow_vertical = 2
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
@@ -341,26 +340,6 @@ horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("30_turn")
 Format = "TURN {0}"
-
-[node name="InputHint" type="Label" parent="."]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -315.0
-offset_top = 113.0
-offset_right = 315.0
-offset_bottom = 225.0
-grow_horizontal = 2
-theme_override_constants/outline_size = 8
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_font_sizes/font_size = 26
-horizontal_alignment = 1
-autowrap_mode = 3
-max_lines_visible = 3
-script = ExtResource("18_hint")
 
 [node name="SfxPlayer" parent="." instance=ExtResource("9_sfx")]
 unique_name_in_owner = true
