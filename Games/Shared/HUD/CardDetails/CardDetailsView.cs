@@ -45,14 +45,34 @@ public partial class CardDetailsView : Control, IProvide<ISkillTextInterpreter>,
     /// <summary>How this game's skills read, for other UI (e.g. prompts listing skills).</summary>
     public ISkillTextInterpreter SkillTextInterpreter() => SkillText;
 
+    /// <summary>The cards to show in tabs (%Tabs, a CardDetailTabs) for <paramref name="detail"/>, the first one open: none, just the card, unless the game says.</summary>
+    protected virtual IReadOnlyList<DetailTab> TabsOf(CardDetail detail) => [];
+
+    /// <summary>What shows now: of several tabs, the open one's card.</summary>
     public CardDetail? Current { get; private set; }
 
+    CardDetailTabs? tabBar;
+
     public void Show(CardDetail detail)
+    {
+        // One skill shown alone is that card's
+        var tabs = detail.IsFocused ? [] : TabsOf(detail);
+        if(tabBar is null && GetNodeOrNull<CardDetailTabs>("%Tabs") is { } found)
+        {
+            tabBar = found;
+            tabBar.Picked += Fill;
+        }
+        if(tabBar is null && tabs.Count > 0) throw new InvalidOperationException($"{GetPath()}: {detail.Card.Name} has {tabs.Count} tabs; add a {nameof(CardDetailTabs)} named %Tabs to the scene");
+        tabBar?.Show(tabs);
+        Fill(tabs.Count > 0 ? tabs[0].Detail : detail);
+        Show();
+    }
+
+    private void Fill(CardDetail detail)
     {
         Current = detail;
         foreach(var part in this.Descendants<ICardDetailPart>()) part.Show(detail);
         ShowValues(detail);
-        Show();
     }
 
     /// <summary>Fills the game's values of the card (grade, ATK, HP, ...) into its scene's nodes, each with <see cref="SetValue"/>.</summary>

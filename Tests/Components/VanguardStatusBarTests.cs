@@ -1,5 +1,8 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using ArC.CardGames;
+using ArC.CardGames.Components;
 using ArC.CardGames.Vanguard;
 using ArC.CardGames.Vanguard.Bots;
 using GdUnit4;
@@ -13,9 +16,13 @@ public sealed partial class VanguardStatusBarTests : ComponentTestBase
     const int MostPhases = 400;
 
     // Gives the bar what a board would
-    private sealed partial class Board : Control, IProvide<PresentationContext>
+    private sealed partial class Board : Control, IProvide<PresentationContext>, IProvide<ICardLister>, ICardLister
     {
+        public ICardSpace? Listed { get; private set; }
         public PresentationContext Value() => new(new Presenter(), new SfxBus(), BoardSide.Both);
+        ICardLister IProvide<ICardLister>.Value() => this;
+        public void List(string title, IReadOnlyList<CardBase> cards) => throw new System.NotSupportedException();
+        public void List(string title, ICardSpace zone) => Listed = zone;
     }
 
     [TestCase(Timeout = 60000)]
@@ -62,6 +69,27 @@ public sealed partial class VanguardStatusBarTests : ComponentTestBase
         var popup = bar.GetNode<PopupPanel>("%Seen");
         Check(popup.Visible, "the counts didn't open");
         Check(popup.Size.X > 0 && popup.Position.X >= 0 && popup.Position.X + popup.Size.X <= 1080, $"the counts are off the screen: {popup.Position}, {popup.Size}");
+    }
+
+    [TestCase]
+    public async Task SoulBlastAndCounterBlastListTheirCards()
+    {
+        var bar = NewBar();
+        var session = new VanguardSessionBuilder()
+            .Player1(new(RoyalPaladinTrialDeckBot.Deck), services => new RoyalPaladinTrialDeckBot(services.Game.Player1, services.DataQuery, BotDifficulty.MASTER))
+            .Player2(new(KageroTrialDeckBot.Deck), services => new KageroTrialDeckBot(services.Game.Player2, services.DataQuery, BotDifficulty.MASTER))
+            .Build().Session;
+        await session.StartGame();
+        var area = session.Game.Board.Player1Area;
+        bar.Bind(area);
+        await LaidOut();
+        var board = bar.GetParent<Board>();
+        board.Position = new(540, 0);
+        await LaidOut();
+        await Tap(bar.GetNode<Button>("%SoulBlastButton").GetGlobalRect().GetCenter());
+        Check(board.Listed is Soul soul && soul.IsSame(area.Soul), $"SB lists {board.Listed}");
+        await Tap(bar.GetNode<Button>("%CounterBlastButton").GetGlobalRect().GetCenter());
+        Check(board.Listed is DamageZone damage && damage.IsSame(area.DamageZone), $"CB lists {board.Listed}");
     }
 
     private VanguardStatusBar NewBar()

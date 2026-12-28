@@ -81,28 +81,40 @@ icon = ExtResource("6_trigger")
 icon_alignment = 1
 expand_icon = true
 
-[node name="SoulBlastPart" type="PanelContainer" parent="Parts"]
-layout_mode = 2
-custom_minimum_size = Vector2(150, 0)
-mouse_filter = 2
-
-[node name="SoulBlast" type="Label" parent="Parts/SoulBlastPart"]
+[node name="SoulBlastButton" type="Button" parent="Parts"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
+focus_mode = 0
+
+[node name="SoulBlast" type="Label" parent="Parts/SoulBlastButton"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("3_count")
 Value = 0
 Format = "SB {0}"
 
-[node name="CounterBlastPart" type="PanelContainer" parent="Parts"]
-layout_mode = 2
-custom_minimum_size = Vector2(150, 0)
-mouse_filter = 2
-
-[node name="CounterBlast" type="Label" parent="Parts/CounterBlastPart"]
+[node name="CounterBlastButton" type="Button" parent="Parts"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
+focus_mode = 0
+
+[node name="CounterBlast" type="Label" parent="Parts/CounterBlastButton"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("3_count")

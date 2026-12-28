@@ -171,8 +171,14 @@ public sealed class ArcDriver : IDisposable
         return seen;
     }
 
-    // Hidden cards (a deck, an Extra Deck) are only listed to their owner
-    private static bool Lists(IZoneView view, BoardSide side) => view.Inspectable && view.Space is not null && (!view.HideCards || side == BoardSide.Player);
+    private static bool Lists(IZoneView view, BoardSide side) => view.Inspectable && view.Space is not null && ListedIn(view, side).Count > 0;
+
+    /// <summary>The cards <paramref name="view"/> lists to its viewer: a hidden pile (an Extra Deck, a G zone) lists all to its owner, only what lies face up to the other player.</summary>
+    public IReadOnlyList<CardBase> ListedIn(IZoneView view)
+        => ListedIn(view, shown.Find(view.Space ?? throw new InvalidOperationException($"{((Node)view).GetPath()} shows no zone to list"))!.Side);
+
+    private static IReadOnlyList<CardBase> ListedIn(IZoneView view, BoardSide side)
+        => ZoneSnapshot.Of(view.Space!).Cards.Where(card => !view.HideCards || side == BoardSide.Player || card.IsFaceUp).Select(card => card.Card).ToList();
 
     // A face-up card, or the player's own card outside a hidden pile or hand (e.g. their Set cards)
     private static bool MaySee(IZoneView view, CardBase card, BoardSide side)

@@ -5,7 +5,7 @@ using Godot;
 
 /// <summary>
 /// A pile showing its top card and, with ShowCount, how many it holds (a deck, a graveyard, a drop zone, the soul).
-/// The top card shows its back when the game hides the zone (a deck). It only changes through its ArC zone. Cards a presenter holds elsewhere (e.g. guards still shown in
+/// The top card shows its back when the game hides the zone (a deck), unless it was turned face up there. It only changes through its ArC zone. Cards a presenter holds elsewhere (e.g. guards still shown in
 /// the guard zone) aren't shown here until they are let go.
 /// </summary>
 [Tool]
@@ -110,7 +110,8 @@ public partial class StackZone : CardVerticalStack, IZoneView, IBindable<GroupSp
         return new([ AsShown(top) ], null);
     }
 
-    private CardSnapshot AsShown(CardSnapshot card) => ZonePresentation.AsShown(card, HideCards, AlwaysShowCards);
+    // ArC puts cards face down in a hidden zone: one lying face up there (e.g. a used G unit) is public
+    private CardSnapshot AsShown(CardSnapshot card) => ZonePresentation.AsShown(card, HideCards && !(Space is IHiddenZone && card.IsFaceUp), AlwaysShowCards);
 
     public int? ShownTotal => ShowCount ? CountValue : null;
 

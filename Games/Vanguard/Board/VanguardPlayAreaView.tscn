@@ -91,20 +91,38 @@ theme_override_constants/margin_right = 10
 [node name="HBoxContainer" type="HBoxContainer" parent="Sections/MarginContainer"]
 layout_mode = 2
 
-[node name="Left" type="Container" parent="Sections/MarginContainer/HBoxContainer"]
+[node name="Left" type="VBoxContainer" parent="Sections/MarginContainer/HBoxContainer"]
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="GZoneTurn" type="Container" parent="Sections/MarginContainer/HBoxContainer/Left"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+script = ExtResource("11_qtcnt")
+FacesOwner = true
+
+[node name="GZone" parent="Sections/MarginContainer/HBoxContainer/Left/GZoneTurn" instance=ExtResource("9_q3sux")]
+unique_name_in_owner = true
+layout_mode = 2
+Inspectable = true
+ShowCount = true
+
+[node name="DamageZoneTurn" type="Container" parent="Sections/MarginContainer/HBoxContainer/Left"]
+layout_mode = 2
+size_flags_vertical = 3
 mouse_filter = 2
 script = ExtResource("11_qtcnt")
 Turns = 1
 
-[node name="DamageZone" parent="Sections/MarginContainer/HBoxContainer/Left" instance=ExtResource("4_o1122")]
+[node name="DamageZone" parent="Sections/MarginContainer/HBoxContainer/Left/DamageZoneTurn" instance=ExtResource("4_o1122")]
 unique_name_in_owner = true
 layout_mode = 2
 Inspectable = false
 
-[node name="Cards" parent="Sections/MarginContainer/HBoxContainer/Left/DamageZone" index="0"]
-Spacing = -0.37
+[node name="Cards" parent="Sections/MarginContainer/HBoxContainer/Left/DamageZoneTurn/DamageZone" index="0"]
+Spacing = -0.55
 StatsOnTopCardOnly = true
 FlippedAppearance = true
 MaxCards = 6
@@ -235,7 +253,7 @@ ShowCount = true
 [node name="MarginContainer" type="MarginContainer" parent="Sections/MarginContainer/HBoxContainer/Right"]
 layout_mode = 2
 
-[editable path="Sections/MarginContainer/HBoxContainer/Left/DamageZone"]
+[editable path="Sections/MarginContainer/HBoxContainer/Left/DamageZoneTurn/DamageZone"]
 [editable path="Sections/MarginContainer2/ExtraCircles/Left/ExtraLeft1"]
 [editable path="Sections/MarginContainer2/ExtraCircles/Left/ExtraLeft2"]
 [editable path="Sections/MarginContainer2/ExtraCircles/Right/ExtraRight2"]

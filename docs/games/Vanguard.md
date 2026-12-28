@@ -3,6 +3,10 @@
 Beside [Shared.md](Shared.md):
 
 - **Ride:** drag a card onto the vanguard (**Ride**), or Next Phase.
+- **Stride:** after the ride step, when both vanguards are grade 3 or more and your hand can pay for it, the G units you can
+  stride show in a picker. Swipe one up, then pick the discards (grades adding up to 3 or more; there is no way back from here);
+  **Cancel** goes on without striding. The G unit stands on the vanguard until the end of the turn, then returns to the G zone face up.
+  Its details have two tabs: **Unit**, the G unit, open first, and **Heart**, the vanguard under it.
 - **Main:** drag from the hand onto a rear-guard circle (**Call**, overcalling allowed); drag a rear-guard onto the other
   circle of its column (**Move**); [ACT] skills from the details.
 - **Attack:** drag from a front-row unit to a target. Boost: drag from the back-row unit over the unit in front (the line
@@ -17,6 +21,8 @@ Beside [Shared.md](Shared.md):
   **No Guard** passes; nothing moves until then. A Sentinel guards too, with no shield to preview: its skill asks for a discard, and a
   card picked to guard that is discarded for it no longer guards. When several units are attacked, the screen asks for each in turn ("1 of 2"),
   without the cards already used.
+- **G guardians** show on the guard screen with the hand cards, tagged G Zone, with their shield. Each needs a heal trigger discarded
+  from the hand: with different ones to choose from, the game asks which. **Guard** waits while the picked cards leave no heal for it.
 - **Triggers:** the trigger screen, with the battle and the revealed trigger on top. Tap a unit to pick it, another to
   move the pick, OK. While a trigger's power is given, the POW of a picked unit in the battle previews it.
 - **Skill targets:** the field selection screen, the opponent's cards turned to face you.
@@ -26,13 +32,16 @@ Beside [Shared.md](Shared.md):
 - **Skill texts** in the card details show icons for ACT, AUTO and CONT, and for Counter Blast, Soul Blast, Counter Charge and
   Soul Charge with their amount in a circle.
 - Long press a vanguard: its soul. Drive and damage checks and the opponent's guards pause briefly to be read.
+- **G zone:** a pile above the damage zone, with its count. Tap it for its list: yours has every card, the used (face-up) ones dark;
+  the opponent's only the face-up ones.
 - In the damage zone only the last card shows its grade and the rest of its stats.
 - The phase shows above the guardian circle, blue in your turn and red in the opponent's; a new phase's name slides in and the game
   waits for it. Which turn it is shows under the circle, with the hint under that. Next Phase and Confirm share a place, left of the
   guardian circle.
-- **Sounds:** a new turn, the attack phase, a prompt's OK and Cancel, units standing, rides, calls, rear-guards swapping, skills, damage turned face up or down,
+- **Sounds:** a new turn, the attack phase, a prompt's OK and Cancel, units standing, rides, strides, a G unit returning, calls, rear-guards swapping, skills, damage turned face up or down,
   guards (a sentinel has one more), attack targets, a battle's powers counting up and a hit unit's counting down, an attack that fails, damage
   taken, a rear-guard retired, each checked card, a revealed trigger, then what it gives (power, critical, a stand, a heal, a draw), and winning or losing.
 - **Status bars:** the opponent's (red) at the top edge, yours (blue) at the bottom: deck, a trigger/sentinel button, Soul Blast and
   Counter Blast available, and damage as 6 cells: yellow up to 3, then orange, dark orange and red. Tap the button for the triggers and sentinels seen so
   far (circles, soul, damage and drop zone; never a hand or deck); tap anywhere else to close it.
+  Tap Soul Blast for that player's soul, Counter Blast for their damage, with the face-down cards dark.

@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://Games/Shared/HUD/CardDetails/CardCommandsPart.cs" id="20_commands"]
 [ext_resource type="Script" path="res://addons/rev_godot_core/Components/DragScrollContainer.cs" id="21_scroll"]
 [ext_resource type="Resource" path="res://Games/Vanguard/HUD/CardDetailParts/VanguardTextIcons.tres" id="22_icons"]
+[ext_resource type="Script" path="res://Games/Shared/HUD/CardDetails/CardDetailTabs.cs" id="23_tabs"]
 
 [node name="VanguardCardDetails" type="PanelContainer"]
 offset_right = 900.0
@@ -30,6 +31,32 @@ theme_override_constants/margin_bottom = 10
 [node name="Content" type="VBoxContainer" parent="MarginContainer"]
 layout_mode = 2
 theme_override_constants/separation = 7
+
+[node name="Tabs" type="HBoxContainer" parent="MarginContainer/Content"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 5
+script = ExtResource("23_tabs")
+
+[node name="First" type="Button" parent="MarginContainer/Content/Tabs"]
+custom_minimum_size = Vector2(0, 70)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_font_sizes/font_size = 34
+toggle_mode = true
+button_pressed = true
+text = "Unit"
+
+[node name="Second" type="Button" parent="MarginContainer/Content/Tabs"]
+custom_minimum_size = Vector2(0, 70)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_font_sizes/font_size = 34
+toggle_mode = true
+text = "Heart"
 
 [node name="CardName" type="Label" parent="MarginContainer/Content"]
 layout_mode = 2

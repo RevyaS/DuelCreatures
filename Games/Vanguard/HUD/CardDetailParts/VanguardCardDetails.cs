@@ -1,10 +1,13 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using ArC.CardGames.Vanguard;
 using Godot;
 
 /// <summary>
 /// Vanguard's card details: fills a unit's values (%Grade, %Power, %Critical, %Guard, %UnitType, %SkillIcon). Skills
-/// read as printed, keywords linked (PrintedTextInterpreter, SkillListPart), with <see cref="Icons"/>.
+/// read as printed, keywords linked (PrintedTextInterpreter, SkillListPart), with <see cref="Icons"/>. A G unit that strode
+/// has its heart in a tab beside it.
 /// </summary>
 public partial class VanguardCardDetails : CardDetailsView
 {
@@ -12,12 +15,26 @@ public partial class VanguardCardDetails : CardDetailsView
     /// <summary>A trigger unit's text; {0} is the trigger ("Critical").</summary>
     [Export] public string TriggerUnitFormat { get; set; } = "Trigger Unit: {0}";
 
+    [Export] public string GUnitLabel { get; set; } = "G Unit";
+    [Export] public string GGuardianLabel { get; set; } = "G Guardian";
+
+    [ExportGroup("Tabs")]
+    /// <summary>The tab of the unit itself, when there's another beside it.</summary>
+    [Export] public string UnitTab { get; set; } = "Unit";
+    /// <summary>The tab of the vanguard under a G unit.</summary>
+    [Export] public string HeartTab { get; set; } = "Heart";
+
     /// <summary>The icons in skill texts (VanguardTextIcons.tres).</summary>
     [Export] public VanguardTextIcons? Icons { get; set; }
 
     protected override ITextIcons TextIcons => Icons ?? throw new InvalidOperationException($"{GetPath()}: set {nameof(Icons)} (VanguardTextIcons.tres)");
 
     protected override ISkillTextInterpreter SkillText => PrintedTextInterpreter.Instance;
+
+    protected override IReadOnlyList<DetailTab> TabsOf(CardDetail detail)
+        => detail.InPlay?.Attached(VanguardAttachments.Heart) is { IsEmpty: false } hearts
+            ? [ new(UnitTab, detail), new(HeartTab, new(hearts.Cards.Single(), hearts, [])) ]
+            : [];
 
     protected override void ShowValues(CardDetail detail)
     {
@@ -29,6 +46,8 @@ public partial class VanguardCardDetails : CardDetailsView
         SetValue(GetNode<Label>("%UnitType"), unit switch
         {
             null => null,
+            VanguardGUnitCard => GUnitLabel,
+            VanguardGGuardianCard => GGuardianLabel,
             { Trigger: VanguardTrigger.NONE } => NormalUnitLabel,
             _ => string.Format(TriggerUnitFormat, Words(unit.Trigger)),
         });

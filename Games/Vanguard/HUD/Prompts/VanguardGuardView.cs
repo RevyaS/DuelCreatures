@@ -11,7 +11,8 @@ using Godot;
 /// Guarding, from the top: the attacker in a box like its circle's (%Attacker), its stats upright in the footer, with its power
 /// in the battle (%AttackerPower) on it as on the board; the prompt; the player's own circles, enlarged into %FieldFocus, where the board's
 /// battle powers mark the units attacked; and one %Grid of what can guard: the hand cards that can be called to the
-/// guardian circle (Hand tag, their shield shown) and the front rear-guards that can intercept (Intercept tag).
+/// guardian circle (Hand tag, their shield shown), the G guardians (G Zone tag, each needing a heal trigger to discard that
+/// isn't picked itself) and the front rear-guards that can intercept (Intercept tag).
 /// A tap picks one (numbered) and shows its details, again drops it; the power on the guarded unit previews the picked
 /// shields. %Buttons: OK (Guard) answers the picks, Cancel (No Guard) answers none. Nothing moves until then. Laid out in
 /// VanguardGuardView.tscn.
@@ -61,19 +62,25 @@ public partial class VanguardGuardView : InputView
     }
 
     /// <summary>
-    /// The guardians (from <paramref name="guardians"/>, hand cards) and interceptors (from <paramref name="interceptors"/>,
+    /// The guardians (from <paramref name="guardians"/>, hand cards), G guardians (from <paramref name="gGuardians"/>, at most
+    /// one per card of <paramref name="heals"/> not picked to guard) and interceptors (from <paramref name="interceptors"/>,
     /// rear-guards) picked against <paramref name="attacker"/>'s attack on <paramref name="target"/>; none for No Guard.
     /// </summary>
-    public async Task<(List<VanguardCard> Guardians, List<RearGuard> Interceptors)> Stage(string hint, UnitCircle attacker, UnitCircle target,
-        IReadOnlyList<VanguardCard> guardians, IReadOnlyList<RearGuard> interceptors, VanguardCardTags tags)
+    public async Task<(List<VanguardCard> Guardians, List<VanguardGGuardianCard> GGuardians, List<RearGuard> Interceptors)> Stage(string hint, UnitCircle attacker, UnitCircle target,
+        IReadOnlyList<VanguardCard> guardians, IReadOnlyList<VanguardGGuardianCard> gGuardians, IReadOnlyList<VanguardCard> heals, IReadOnlyList<RearGuard> interceptors, VanguardCardTags tags)
     {
         if(board is null || enlarged is null) throw new InvalidOperationException($"{GetPath()} has no board yet ({nameof(Attach)})");
         UpdatePrompt(hint);
         var interceptingUnits = interceptors.Select(circle => (CardBase)(circle.Card ?? throw new InvalidOperationException($"An empty {circle} was offered to intercept"))).ToList();
-        var offered = guardians.Cast<CardBase>().Concat(interceptingUnits).ToList();
-        var selection = new CardSelection<CardBase>(offered, 0, offered.Count);
+        var offered = guardians.Cast<CardBase>().Concat(gGuardians).Concat(interceptingUnits).ToList();
+        var selection = new CardSelection<CardBase>(offered, 0, offered.Count,
+            picks => picks.OfType<VanguardGGuardianCard>().Count() <= heals.Count(heal => !picks.ContainsSame(heal)));
         var powers = board.Powers;
-        void PreviewShield() => powers.Preview(target, selection.Picks.Cast<VanguardCard>().Sum(card => card.Guard));
+        void OnPicksChanged()
+        {
+            powers.Preview(target, selection.Picks.Cast<VanguardCard>().Sum(card => card.Guard));
+            buttons.CanConfirm = selection.CanConfirm;
+        }
         try
         {
             ShowAttacker(attacker, board);
@@ -85,10 +92,10 @@ public partial class VanguardGuardView : InputView
             var items = grid.LoadCards(selection, card => card);
             foreach(var item in items)
             {
-                item.Tag = interceptingUnits.ContainsSame(item.Card) ? tags.Intercept : tags.Hand;
+                item.Tag = interceptingUnits.ContainsSame(item.Card) ? tags.Intercept : item.Card is VanguardGGuardianCard ? tags.GZone : tags.Hand;
                 if(item.CardNode is VanguardCardComponent card) card.GuardMode = true;
             }
-            selection.Changed += PreviewShield;
+            selection.Changed += OnPicksChanged;
             enlarged.Show(board, circles);
             // Laid out first: the field's part is what the rest leaves
             await enlarged.Fit();
@@ -96,15 +103,16 @@ public partial class VanguardGuardView : InputView
             if(await buttons.NextPress() == PromptButton.Cancel)
             {
                 powers.Preview(target, 0);
-                return ([], []);
+                return ([], [], []);
             }
             var picked = selection.Picks;
-            return (picked.Where(card => !interceptingUnits.ContainsSame(card)).Cast<VanguardCard>().ToList(),
+            return (guardians.Where(card => picked.ContainsSame(card)).OrderBy(card => selection.NumberOf(card)).ToList(),
+                picked.OfType<VanguardGGuardianCard>().ToList(),
                 interceptors.Where(circle => picked.ContainsSame(circle.Card!)).ToList());
         }
         finally
         {
-            selection.Changed -= PreviewShield;
+            selection.Changed -= OnPicksChanged;
             enlarged.Clear();
             grid.Clear();
             Close();

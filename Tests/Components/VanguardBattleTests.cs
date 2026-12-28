@@ -103,7 +103,7 @@ public sealed class VanguardBattleTests : ComponentTestBase
             var before = target.GetOverallPower();
             var place = provider.Board.GetGlobalTransform();
             var hand = defender.Hand.Cards.OfType<VanguardCard>().OrderByDescending(card => card.Guard).ToList();
-            var answer = guardView.Stage("Guard", battle.AttackerSpace, target, hand, [], provider.CardTags);
+            var answer = guardView.Stage("Guard", battle.AttackerSpace, target, hand, [], [], [], provider.CardTags);
             await LaidOut();
             var attacker = guardView.GetNode<CardSlot>("%Attacker");
             if(ZoneDesync.Describe(attacker, ZoneSnapshot.Of(battle.AttackerSpace)) is { } differs) wrong.Add($"the guard screen's attacker: {differs}");
@@ -116,8 +116,8 @@ public sealed class VanguardBattleTests : ComponentTestBase
             await Tap(guardView.GetNode<SelectionGrid>("%Grid").Items[0].GetGlobalRect().GetCenter());
             if(powers.BadgeOf(target)!.Power != before + hand[0].Guard) wrong.Add($"{before} guarded with {hand[0].Guard} shows {powers.BadgeOf(target)!.Power}");
             guardView.GetNode<PromptButtons>("%Buttons").GetNode<Button>("%Cancel").EmitSignal(BaseButton.SignalName.Pressed);
-            var (guardians, interceptors) = await answer;
-            if(guardians.Count + interceptors.Count > 0) wrong.Add("No Guard guards");
+            var (guardians, gGuardians, interceptors) = await answer;
+            if(guardians.Count + gGuardians.Count + interceptors.Count > 0) wrong.Add("No Guard guards");
             if(powers.BadgeOf(target)!.Power != before) wrong.Add("No Guard leaves the shield on the power");
             if(!provider.Board.GetGlobalTransform().IsEqualApprox(place)) wrong.Add("the board isn't put back");
         }

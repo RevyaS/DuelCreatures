@@ -104,7 +104,7 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
         };
         // A skill activated from the details: they close, the skill goes on on the board
         InputBoard.Gestures.Subscribe<SkillActivated>(_ => CardDetails.Hide());
-        Inspector = new(CardListComponent, CardDetails, InputBoard);
+        Inspector = new(CardListComponent, CardDetails, InputBoard, IsSpent);
         if(Views.CardBubble is { } bubble) Inspector.Follow(bubble);
 
         // The board and the layout around it; the HUD and the prompts, beside it, set their own
@@ -210,6 +210,9 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
 
     /// <summary>Whether cards being looked at are shown on the panel for it: all, unless the game shows some its own way.</summary>
     protected virtual bool ShowsLook(CardsLookedAtEvent looked) => true;
+
+    /// <summary>Whether <paramref name="card"/>, listed from <paramref name="zone"/>, can't be used from there anymore, which darkens it; none unless the game says.</summary>
+    protected virtual bool IsSpent(ICardSpace zone, CardBase card) => false;
 
     /// <summary>What the field selection screen enlarges: the board unless the game says (e.g. the board with the HUD rows under it).</summary>
     protected virtual Control FieldRoot => Board;

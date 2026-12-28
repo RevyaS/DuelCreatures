@@ -15,7 +15,7 @@ using Godot;
 
 /// <summary>
 /// The human player of Vanguard (see InputProvider for what every game does). ChooseAction goes to the strategy of the
-/// phase or window asking: ride, main, attack, the guard step. Long pressing a vanguard lists its soul.
+/// phase or window asking: ride, stride, main, attack, the guard step. Long pressing a vanguard lists its soul.
 /// </summary>
 public partial class VanguardInputProvider : InputProvider<VanguardGameSession, VanguardPlayArea, VanguardBoardView>
 {
@@ -38,7 +38,7 @@ public partial class VanguardInputProvider : InputProvider<VanguardGameSession, 
         base._Ready();
         TriggerSelect = GetNode<VanguardTriggerSelectView>($"%{nameof(TriggerSelect)}");
         GuardView = GetNode<VanguardGuardView>($"%{nameof(GuardView)}");
-        GuardView.CardPressed += card => CardDetails.Show(new CardDetail(card));
+        GuardView.CardPressed += card => CardDetails.Show(new CardDetail(card, Session.Game.Board.FindZoneOf(card), []));
     }
 
     protected override void OnShown(ArcDriver driver, VanguardGameSession session)
@@ -64,10 +64,19 @@ public partial class VanguardInputProvider : InputProvider<VanguardGameSession, 
     protected override async Task<Request> Act(ActionChoice offered, IActionMoment where) => where switch
     {
         RidePhase => await new VanguardRidePhaseStrategy(Input, offered).Answer(),
+        StrideStep => await new VanguardStrideStepStrategy(Input, offered).Answer(),
         VanguardMainPhase => await new VanguardMainPhaseStrategy(Input, offered).Answer(),
         VanguardAttackPhase => await new VanguardAttackPhaseStrategy(Input, offered).Answer(),
         OpenWindow open when open.Window.IsSame(VanguardAttackPhase.GuardStep) => await guard.Answer(offered, open),
         _ => await base.Act(offered, where),
+    };
+
+    // Damage turned face down paid a Counter Blast; a G unit or G guardian turned face up was used
+    protected override bool IsSpent(ICardSpace zone, CardBase card) => zone switch
+    {
+        DamageZone => !card.IsFaceUp,
+        GZone => zone.IsSame(PlayArea.GZone) && card.IsFaceUp,
+        _ => false,
     };
 
     // Long pressing a vanguard lists its soul (unless the long press answers what is asked)

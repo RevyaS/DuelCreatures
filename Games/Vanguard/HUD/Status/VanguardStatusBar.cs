@@ -1,9 +1,10 @@
+using ArC.CardGames.Components;
 using ArC.CardGames.Vanguard;
 using Godot;
 
 /// <summary>
 /// A player's status in one line: deck, a button opening the triggers and sentinels seen so far, Soul Blast and Counter
-/// Blast available, and damage. Kept current with the board once bound to a play area. The opponent's has its own
+/// Blast available (pressed, they list the soul and the damage), and damage. Kept current with the board once bound to a play area. The opponent's has its own
 /// colours and leans the other way (<see cref="Opponent"/>).
 /// </summary>
 [Tool]
@@ -22,6 +23,12 @@ public partial class VanguardStatusBar : Control, IBindable<VanguardPlayArea>
     /// <summary>Behind each part of the opponent's bar.</summary>
     [Export] public StyleBox? OpponentBox { get; set { field = value; Render(); } }
 
+    [ExportGroup("Lists")]
+    [Export] public string SoulTitle { get; set; } = "Soul";
+    [Export] public string DamageTitle { get; set; } = "Damage";
+    /// <summary>The title of the opponent's lists; {0} is the zone's.</summary>
+    [Export] public string OpponentTitleFormat { get; set; } = "Opponent's {0}";
+
     [ExportGroup("Editor preview")]
     [Export(PropertyHint.Range, "0,6,1")] public int SampleDamage { get; set { field = value; Render(); } } = 3;
 
@@ -36,9 +43,14 @@ public partial class VanguardStatusBar : Control, IBindable<VanguardPlayArea>
 
     public void Bind(VanguardPlayArea area)
     {
+        GetNode<Button>("%SoulBlastButton").Pressed += () => List(SoulTitle, area.Soul);
+        GetNode<Button>("%CounterBlastButton").Pressed += () => List(DamageTitle, area.DamageZone);
         Show(Status.Of(area));
         following.Follow(this, SettledReading.Of(area.EventBus, this.DependOn<PresentationContext>(), () => Status.Of(area), Show));
     }
+
+    private void List(string title, ICardSpace zone)
+        => this.DependOn<ICardLister>().List(Opponent ? string.Format(OpponentTitleFormat, title) : title, zone);
 
     private void Show(Status status)
     {

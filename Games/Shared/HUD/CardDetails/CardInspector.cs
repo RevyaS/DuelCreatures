@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using ArC.CardGames;
@@ -8,8 +9,9 @@ using Godot;
 /// Looking at cards without answering anything: a tapped card shows its <paramref name="details"/>, a tapped listing zone
 /// lists its cards on the <paramref name="list"/>. A tap that answers what <paramref name="input"/> asks isn't also a look.
 /// While details show, a press on another card shows that one's instead, and does nothing else on the board.
+/// <paramref name="isSpent"/>: whether a card listed from a zone can't be used from there anymore, which darkens it; none are when null.
 /// </summary>
-public sealed class CardInspector(CardList list, CardDetailsOverlay details, InputBoard input) : ICardLister
+public sealed class CardInspector(CardList list, CardDetailsOverlay details, InputBoard input, Func<ICardSpace, CardBase, bool>? isSpent = null) : ICardLister
 {
     // The zone whose cards the list is showing
     ICardSpace? listedZone;
@@ -38,12 +40,13 @@ public sealed class CardInspector(CardList list, CardDetailsOverlay details, Inp
     };
 
     /// <summary>Lists <paramref name="zone"/>'s cards, titled <paramref name="title"/>; nothing when it's empty.</summary>
-    public void List(string title, ICardSpace zone)
+    public void List(string title, ICardSpace zone) => List(title, zone, ZoneSnapshot.Of(zone).Cards.Select(card => card.Card).ToList());
+
+    private void List(string title, ICardSpace zone, IReadOnlyList<CardBase> cards)
     {
-        var cards = ZoneSnapshot.Of(zone).Cards.Select(card => card.Card).ToList();
         if(cards.Count == 0) return;
         listedZone = zone;
-        list.Show(title, cards);
+        list.Show(title, cards, isSpent is null ? null : card => isSpent(zone, card));
     }
 
     /// <summary>Lists <paramref name="cards"/>, which are in no zone of their own (e.g. attached to a card).</summary>
@@ -55,7 +58,7 @@ public sealed class CardInspector(CardList list, CardDetailsOverlay details, Inp
 
     private void List(IZoneView view)
     {
-        if(view.Space is { } zone) List(((Node)view).Name, zone);
+        if(view.Space is { } zone && driver is not null) List(((Node)view).Name.ToString().Capitalize(), zone, driver.ListedIn(view));
     }
 
     // A press at point while details show; whether it shows others in their place

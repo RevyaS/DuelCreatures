@@ -161,7 +161,8 @@ The colours of what can be clicked are every zone's `ZoneLook.tres`; give a zone
   the zone a width. A number always keeps the room of that many; a zone still holding more when a phase starts is
   reported as an error, so set it only when the game's rules have that limit.
 - **ArC says which zones are hidden**: an `IHiddenZone` (a deck, a stock) shows its backs to both players, an `IPrivateZone`
-  (a hand) only to the opponent. Nothing to set in the scene. To debug, tick `AlwaysShowCards` on the `ZoneView` or
+  (a hand) only to the opponent. A card face up in a hidden pile (Vanguard's G zone) does show, and is all the other player's list of
+  that pile has. Nothing to set in the scene. To debug, tick `AlwaysShowCards` on the `ZoneView` or
   `StackZone`; the bot sessions (`DebugBoardRunner`) show both hands unless `ShowHands` is off.
 - **Only ArC changes a zone's cards.** A prompt shows cards that aren't there yet with `Preview` (`ZoneView`, `CardSlot`),
   until `Resync`.
@@ -198,7 +199,8 @@ What not to do: don't bind such nodes by hand in the board script (they'd be bou
 yourself (the far side's rotation is set for you).
 
 A pile with too little room can stand tilted, partly off the screen, in a `TiltedContainer`; a status bar then has its
-count, and a button that presses it (YuGiOh's piles and `YuGiOhStatusBar`).
+count, and a button that presses it (YuGiOh's piles and `YuGiOhStatusBar`). A button can also list a zone's cards itself
+(`ICardLister`, as in `VanguardStatusBar`). `IsSpent` in the input provider says which listed cards are dark.
 
 `YuGiOhBoardView.tscn` ticks Flipped Appearance on `Player2Area`.
 
@@ -329,6 +331,7 @@ Copy `Games/YuGiOh/HUD/CardDetails/` or `Games/Vanguard/HUD/CardDetailParts/`.
   card: the game says what in `AttachedTo`); scroll the skills with a `DragScrollContainer` to
   keep the height fixed. The card's values (grade, ATK, HP, ...) are plain `LabelValueContainer`s with unique names,
   filled by the game's details script in `ShowValues` with `SetValue` (null hides one); a value that needs no label of its own is a plain `Label`, filled with the same `SetValue`.
+- Several cards in one details view, in tabs (Vanguard's Unit and Heart): a `CardDetailTabs` named `%Tabs`, and `TabsOf` gives the cards.
 - Icons in the skill texts: `SkillTags.tres` has the tags games share (ACT, AUTO, CONT, QUICK, once per turn), given by the details'
   `TextIcons`; a game with its own icons holds it beside them (`VanguardTextIcons`). The pictures are `TextBanner`s (a text on a background that stretches to it) and `NumberBadge`s.
 - Put it in the input provider scene under %CardDetails, the `CardDetailsOverlay` that `InputProviderBase.tscn` brings

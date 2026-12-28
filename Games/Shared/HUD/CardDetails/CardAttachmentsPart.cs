@@ -16,6 +16,8 @@ public interface IAttachedToCard
 public interface ICardLister
 {
     void List(string title, IReadOnlyList<CardBase> cards);
+    /// <summary>Lists <paramref name="zone"/>'s cards, those that are spent there darkened; nothing when it's empty.</summary>
+    void List(string title, ICardSpace zone);
 }
 
 /// <summary>

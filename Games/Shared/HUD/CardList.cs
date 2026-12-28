@@ -67,9 +67,10 @@ public partial class CardList : Control, ICollapsiblePrompt
         CardPressed?.Invoke(card);
     }
 
-    public void Show(string title, IEnumerable<CardBase> cardsToShow)
+    /// <summary>Lists the cards, those that are <paramref name="spent"/> darkened.</summary>
+    public void Show(string title, IEnumerable<CardBase> cardsToShow, Func<CardBase, bool>? spent = null)
     {
-        CardListPanel.Setup(title, cardsToShow);
+        CardListPanel.Setup(title, cardsToShow, spent);
         Show();
     }
 

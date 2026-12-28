@@ -17,6 +17,9 @@ public partial class CardListPanel : PanelContainer, ICollapsiblePrompt
     [Export(PropertyHint.Range, "0.05, 2.0, 0.01, or_greater")]
     public float CardScale { get; set { field = value; Render(); } } = SizeConstants.DefaultCardScale;
 
+    /// <summary>Over a card that can't be used anymore where it is (e.g. face-down damage).</summary>
+    [Export] public Color SpentTint { get; set; } = new(0.3f, 0.3f, 0.3f);
+
     public override void _Ready()
     {
         Title = GetNode<Label>($"%{nameof(Title)}");
@@ -37,7 +40,7 @@ public partial class CardListPanel : PanelContainer, ICollapsiblePrompt
         container.CardScale = CardScale;
     }
 
-    public void Setup(string title, IEnumerable<CardBase> cardsToShow)
+    public void Setup(string title, IEnumerable<CardBase> cardsToShow, Func<CardBase, bool>? spent = null)
     {
         var cards = cardsToShow.ToList();
         Title.Text = title;
@@ -46,13 +49,13 @@ public partial class CardListPanel : PanelContainer, ICollapsiblePrompt
         CardContainerList.FreeChildren();
         foreach(var card in cards)
         {
-            AddCard(CardScenes.Create(card));
+            AddCard(CardScenes.Create(card), spent?.Invoke(card) == true ? SpentTint : Colors.White);
         }
     }
 
-    private void AddCard(Card card)
+    private void AddCard(Card card, Color tint)
     {
-        CardContainer container = new();
+        CardContainer container = new() { Modulate = tint };
         ConfigureContainer(container);
         container.AddCard(card);
         container.CardPressed += OnCardPressed;

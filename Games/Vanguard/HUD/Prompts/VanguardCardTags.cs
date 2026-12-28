@@ -19,6 +19,7 @@ public partial class VanguardCardTags : CardIndicators
     [Export] public CardTag DropZone { get; set; } = null!;
     [Export] public CardTag Deck { get; set; } = null!;
     [Export] public CardTag DamageZone { get; set; } = null!;
+    [Export] public CardTag GZone { get; set; } = null!;
     [Export] public CardTag FrontLeft { get; set; } = null!;
     [Export] public CardTag FrontRight { get; set; } = null!;
     [Export] public CardTag BackLeft { get; set; } = null!;
@@ -40,6 +41,8 @@ public partial class VanguardCardTags : CardIndicators
             HandSpace => Hand,
             VanguardZones.Soul => Soul,
             VanguardZones.DropZone => DropZone,
+            // A deck too: before it
+            VanguardZones.GZone => GZone,
             DeckSpace => Deck,
             VanguardZones.DamageZone => DamageZone,
             VanguardZones.RearGuard circle => RearGuardTag(circle, area),

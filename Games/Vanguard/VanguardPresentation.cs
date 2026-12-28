@@ -46,12 +46,16 @@ public sealed class VanguardPresentation : GamePresentation
         [VanguardMoves.ToGuardZone]       = new(0.30f, Easing.EaseOut, Stagger: 0.06f),
         [VanguardMoves.ToUnitCircle]      = new(0.30f, Easing.EaseOut),
         [VanguardMoves.ToSoul]            = new(0.30f, Easing.EaseIn, Stagger: 0.06f),
+        [VanguardMoves.Stride]            = new(0.45f, Easing.EaseInOut),
+        [VanguardMoves.ToGZone]           = new(0.35f, Easing.EaseInOut, Stagger: 0.05f),
     };
 
     private const string SfxPath = "res://Assets/Vanguard/Sfx/";
     public override IReadOnlyDictionary<SfxCue, string> SfxStreams { get; } = new Dictionary<SfxCue, string>
     {
         [VanguardSfx.Ride] = SfxPath + "ride.ogg",
+        [VanguardSfx.Stride] = SfxPath + "stride.ogg",
+        [VanguardSfx.GUnitReturned] = SfxPath + "stride_return.ogg",
         [VanguardSfx.Call] = SfxPath + "call.ogg",
         [VanguardSfx.Target] = SfxPath + "target.ogg",
         [VanguardSfx.TurnChange] = SfxPath + "turn_change.ogg",
@@ -121,6 +125,12 @@ public sealed class VanguardPresentation : GamePresentation
         // its circle (sounded), an overcalled unit into the drop zone
         .Animate<PlayUnitRequest, ICardSpace, Soul>(VanguardMoves.ToSoul)
         .Animate<PlayUnitRequest, ICardSpace, DropZone>(VanguardMoves.ToDropZone)
+        // A stride: from the G zone, over the vanguard; back at the end of the turn
+        .Animate<PlayUnitRequest, GZone, Vanguard>(VanguardMoves.Stride)
+        .Sound<PlayUnitRequest, GZone, Vanguard>(VanguardSfx.Stride)
+        .Animate<IMoveReason, Vanguard, GZone>(VanguardMoves.ToGZone)
+        .Sound<IMoveReason, Vanguard, GZone>(VanguardSfx.GUnitReturned)
+        .Animate<ReturnGUnitRequest>(VanguardMoves.ToUnitCircle)
         .Animate<PlayUnitRequest>(VanguardMoves.ToUnitCircle)
         .Sound<PlayUnitRequest, ICardSpace, Vanguard>(VanguardSfx.Ride)
         .Sound<PlayUnitRequest, ICardSpace, RearGuard>(VanguardSfx.Call)
@@ -131,9 +141,14 @@ public sealed class VanguardPresentation : GamePresentation
         .Sound<RetireRequest>(VanguardSfx.Retired)
         .Animate<CallGuardianRequest>(VanguardMoves.ToGuardZone)
         .Sound<CallGuardianRequest>(VanguardSfx.Guard)
+        // A G guardian: the heal trigger discarded for it, then itself
+        .Animate<CallGGuardianRequest, ICardSpace, DropZone>(VanguardMoves.ToDropZone)
+        .Animate<CallGGuardianRequest>(VanguardMoves.ToGuardZone)
+        .Sound<CallGGuardianRequest, GZone, GuardZone>(VanguardSfx.Guard)
         .Animate<InterceptRequest>(VanguardMoves.ToGuardZone)
         .Sound<InterceptRequest>(VanguardSfx.Guard)
         // After the battle the guardians go, and a hit rear-guard; a check reveals a card, then the check sends it on
+        .Animate<ClearGuardiansRequest, GuardZone, GZone>(VanguardMoves.ToGZone)
         .Animate<ClearGuardiansRequest>(VanguardMoves.GuardToDropZone)
         .Animate<HitRearGuardRequest>(VanguardMoves.ToDropZone)
         .Sound<HitRearGuardRequest>(VanguardSfx.Retired)
@@ -146,6 +161,7 @@ public sealed class VanguardPresentation : GamePresentation
         // Held to be read: drive and damage checks, and the opponent's guards
         .Hold<CheckTopCardRequest>(CheckRevealHold, CheckReveal)
         .Hold<CallGuardianRequest>(GuardRevealHold, GuardReveal)
+        .Hold<CallGGuardianRequest>(GuardRevealHold, GuardReveal)
         .Hold<InterceptRequest>(GuardRevealHold, GuardReveal);
 
     /// <summary>
@@ -188,11 +204,16 @@ public static class VanguardMoves
     public static readonly CardMove ToGuardZone = new(nameof(ToGuardZone));
     public static readonly CardMove ToUnitCircle = new(nameof(ToUnitCircle));
     public static readonly CardMove ToSoul = new(nameof(ToSoul));
+    public static readonly CardMove Stride = new(nameof(Stride));
+    public static readonly CardMove ToGZone = new(nameof(ToGZone));
 }
 
 public static class VanguardSfx
 {
     public static readonly SfxCue Ride = new(nameof(Ride));
+    public static readonly SfxCue Stride = new(nameof(Stride));
+    /// <summary>A G unit goes back to the G zone.</summary>
+    public static readonly SfxCue GUnitReturned = new(nameof(GUnitReturned));
     public static readonly SfxCue Call = new(nameof(Call));
     public static readonly SfxCue Target = new(nameof(Target));
     public static readonly SfxCue TurnChange = new(nameof(TurnChange));

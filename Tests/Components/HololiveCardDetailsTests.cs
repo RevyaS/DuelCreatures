@@ -19,6 +19,7 @@ public sealed partial class HololiveCardDetailsTests : ComponentTestBase
         public IReadOnlyList<CardBase>? Listed { get; private set; }
         ICardLister IProvide<ICardLister>.Value() => this;
         public void List(string title, IReadOnlyList<CardBase> cards) => Listed = cards;
+        public void List(string title, ICardSpace zone) => Listed = ZoneSnapshot.Of(zone).Cards.Select(card => card.Card).ToList();
     }
 
     [TestCase(Timeout = 60000)]
