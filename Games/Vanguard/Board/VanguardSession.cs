@@ -9,10 +9,12 @@ using ArC.CardGames.Vanguard.Bots;
 using static ArC.CardGames.Vanguard.Cards.VanguardCardsFactory;
 
 /// <summary>A Vanguard game against a trial deck bot or the AI (see GameSessionScreen).</summary>
-public partial class VanguardSession : GameSessionScreen<VanguardGameSession, VanguardServices, VanguardPlayArea, VanguardBoardView, VanguardInputProvider, VanguardCard>
+public partial class VanguardSession : GameSessionScreen<VanguardGameSession, VanguardPlayArea, VanguardBoardView, VanguardInputProvider>
 {
     VanguardOpponentType Opponent;
     VanguardDeckBuilder PlayerDeck = null!;
+    // Of the game Build made
+    VanguardServices Services = null!;
 
     public void Initialize(VanguardDeckBuilder playerDeck, VanguardOpponentType opponent)
     {
@@ -20,17 +22,20 @@ public partial class VanguardSession : GameSessionScreen<VanguardGameSession, Va
         Opponent = opponent;
     }
 
-    protected override SessionSetup<VanguardGameSession, VanguardServices> Build(Func<VanguardServices, IPlayerInput> player)
+    protected override VanguardGameSession Build(IPlayerInput player)
     {
-        return new VanguardSessionBuilder()
-            .Player1(new(PlayerDeck), player)
+        (var session, Services) = new VanguardSessionBuilder()
+            .Player1(new(PlayerDeck), _ => player)
             .Player2(VanguardOpponents.ProfileOf(Opponent), services => VanguardOpponents.Create(Opponent, Difficulty, services))
             .WithLogger(new GodotLogger { Enabled = true })
             .Build();
+        return session;
     }
 
+    protected override BoardSleeves SleevesFrom(PlayerSleeves sleeves) => sleeves.ForBoard<VanguardCard>();
+
     // A lost game's tickets count the damage dealt to the opponent
-    protected override int DamageDealt(VanguardGameSession session, VanguardServices services) => services.DataQuery.GetPlayerDamage(session.Game.Player2);
+    protected override int DamageDealt(VanguardGameSession session) => Services.DataQuery.GetPlayerDamage(session.Game.Player2);
 
     protected override void PlayNextGame() => GUIManager.Get(this).PlayVanguardGame(CopyOf(PlayerDeck), VanguardOpponents.Random());
 

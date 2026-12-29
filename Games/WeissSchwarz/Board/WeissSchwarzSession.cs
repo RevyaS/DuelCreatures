@@ -5,7 +5,7 @@ using ArC.CardGames.Setup;
 using ArC.CardGames.WeissSchwarz;
 
 /// <summary>A Weiss Schwarz game against a bot (see GameSessionScreen).</summary>
-public partial class WeissSchwarzSession : GameSessionScreen<WeissSchwarzGameSession, WeissSchwarzServices, WeissSchwarzPlayArea, WeissSchwarzBoardView, WeissSchwarzInputProvider, WeissSchwarzCard>
+public partial class WeissSchwarzSession : GameSessionScreen<WeissSchwarzGameSession, WeissSchwarzPlayArea, WeissSchwarzBoardView, WeissSchwarzInputProvider>
 {
     // Set by the main screen before the scene enters the tree; the defaults are for running the scene alone (F6)
     DeckChoice<WeissSchwarzDeckBuilder> playerDeck = new("NIKKE Trial Deck", () => WeissSchwarzDeckFactory.NIKKETrialDeck);
@@ -17,12 +17,14 @@ public partial class WeissSchwarzSession : GameSessionScreen<WeissSchwarzGameSes
         this.opponent = opponent;
     }
 
-    protected override SessionSetup<WeissSchwarzGameSession, WeissSchwarzServices> Build(Func<WeissSchwarzServices, IPlayerInput> player)
+    protected override WeissSchwarzGameSession Build(IPlayerInput player)
         => new WeissSchwarzSessionBuilder()
-            .Player1(new(playerDeck.Build()), player)
+            .Player1(new(playerDeck.Build()), _ => player)
             .Player2(new(WeissSchwarzOpponents.DeckOf(opponent)), services => WeissSchwarzOpponents.Create(opponent, Difficulty, services))
             .WithLogger(new GodotLogger())
-            .Build();
+            .Build().Session;
+
+    protected override BoardSleeves SleevesFrom(PlayerSleeves sleeves) => sleeves.ForBoard<WeissSchwarzCard>();
 
     protected override void PlayNextGame() => GUIManager.Get(this).PlayWeissSchwarzGame(playerDeck, WeissSchwarzOpponents.Random());
 

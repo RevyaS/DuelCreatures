@@ -5,7 +5,7 @@ using ArC.CardGames.Hololive;
 using ArC.CardGames.Setup;
 
 /// <summary>A Hololive game against a deck bot (HololiveOpponents; see GameSessionScreen).</summary>
-public partial class HololiveSession : GameSessionScreen<HololiveGameSession, HololiveServices, HololivePlayArea, HololiveBoardView, HololiveInputProvider, HololiveCard>
+public partial class HololiveSession : GameSessionScreen<HololiveGameSession, HololivePlayArea, HololiveBoardView, HololiveInputProvider>
 {
     // Set by the main screen before the scene enters the tree; the defaults are for running the scene alone (F6)
     DeckChoice<HololiveDeckBuilder> playerDeck = new("Todoroki Hajime (hSD05)", () => HololiveDeckFactory.TodorokiHajime_SD05);
@@ -17,12 +17,14 @@ public partial class HololiveSession : GameSessionScreen<HololiveGameSession, Ho
         this.opponent = opponent;
     }
 
-    protected override SessionSetup<HololiveGameSession, HololiveServices> Build(Func<HololiveServices, IPlayerInput> player)
+    protected override HololiveGameSession Build(IPlayerInput player)
         => new HololiveSessionBuilder()
-            .Player1(new(playerDeck.Build()), player)
+            .Player1(new(playerDeck.Build()), _ => player)
             .Player2(HololiveOpponents.ProfileOf(opponent), services => HololiveOpponents.Create(opponent, Difficulty, services))
             .WithLogger(new GodotLogger())
-            .Build();
+            .Build().Session;
+
+    protected override BoardSleeves SleevesFrom(PlayerSleeves sleeves) => sleeves.ForBoard<HololiveCard>();
 
     // The same deck again, against a random opponent
     protected override void PlayNextGame() => GUIManager.Get(this).PlayHololiveGame(playerDeck, HololiveOpponents.Random());

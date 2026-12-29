@@ -279,7 +279,7 @@ To look at one situation without playing up to it, set it up in `DebugBoardRunne
 
 Copy `DebugBoardRunner/VanguardBotSession.tscn/.cs`: two bots play on your board with F6. The scene is the game's input
 provider scene as %InputProviderComponent; the script derives from `BotSessionScreen<…>` and only builds the game with a
-bot on each side (`Build`).
+bot on each side (`Build`) and says its cards' sleeves (`Sleeves`).
 
 - Errors such as `ArcDriver: <zone> doesn't match its zone` come from the debug desync check, which compares every
   view with the game at each settle.
@@ -419,21 +419,25 @@ Then copy `Games/Vanguard/Input/` (or `Games/YuGiOh/Input/`) for the strategies:
 
 ## 8. Session scene
 
-The session script derives from `GameSessionScreen<TSession, TServices, TPlayArea, TBoardView, TInputProvider, TCard>`
+The session script derives from `GameSessionScreen<TSession, TPlayArea, TBoardView, TInputProvider>`
 (`Games/Shared/Board/GameSessionScreen.cs`). Its scene holds %InputProviderComponent, and %HUD with %GameOverDialog
 (`Games/Shared/HUD/GameOverDialog.tscn`) in it. The base builds the game with the human as player 1, follows its
 events, starts it, shows it (the provider activates itself on the play areas then), plays it to the end and shows the
 result. The game says only who plays and how to play again:
 
 ```csharp
-protected override SessionSetup<MyGameSession, MyServices> Build(Func<MyServices, IPlayerInput> player)
+protected override MyGameSession Build(IPlayerInput player)
 	=> new MySessionBuilder()
-		.Player1(new(playerDeck), player)
+		.Player1(new(playerDeck), _ => player)
 		.Player2(opponentProfile, services => new MyBot(services.Game.Player2, services.DataQuery, Difficulty))
-		.Build();
+		.Build().Session;
+protected override BoardSleeves SleevesFrom(PlayerSleeves sleeves) => sleeves.ForBoard<MyCard>();
 protected override void PlayNextGame() => GUIManager.Get(this).PlayMyGame(playerDeck);
 protected override IEnumerable<ChoiceDialog.Choice> DeckChoices() => …;   // each starts a game
 ```
+
+**Keep a scene script's generic base to few type parameters:** Godot names its script after their full names, and Android
+closes the game when that name is over 255 bytes (`ScriptPathLengthTests` checks it).
 
 Optional: `DamageDealt` (the tickets of a lost game), `OnGameStarted` (a test position, with ArC's `BoardEditor`). Add a `PlayMyGame` to
 `GUIManager` that opens the session scene and calls its `Initialize`.

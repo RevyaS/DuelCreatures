@@ -5,7 +5,7 @@ using ArC.CardGames.OnePiece;
 using ArC.CardGames.Setup;
 
 /// <summary>A One Piece game against a deck bot (OnePieceOpponents; see GameSessionScreen).</summary>
-public partial class OnePieceSession : GameSessionScreen<OnePieceGameSession, OnePieceServices, OnePiecePlayArea, OnePieceBoardView, OnePieceInputProvider, OnePieceCard>
+public partial class OnePieceSession : GameSessionScreen<OnePieceGameSession, OnePiecePlayArea, OnePieceBoardView, OnePieceInputProvider>
 {
     // Set by the main screen before the scene enters the tree; the defaults are for running the scene alone (F6)
     DeckChoice<OnePieceDeckBuilder> playerDeck = new("Jewelry Bonney (ST-24)", () => OnePieceDeckFactory.JewelryBonney_ST24);
@@ -17,12 +17,14 @@ public partial class OnePieceSession : GameSessionScreen<OnePieceGameSession, On
         this.opponent = opponent;
     }
 
-    protected override SessionSetup<OnePieceGameSession, OnePieceServices> Build(Func<OnePieceServices, IPlayerInput> player)
+    protected override OnePieceGameSession Build(IPlayerInput player)
         => new OnePieceSessionBuilder()
-            .Player1(new(playerDeck.Build()), player)
+            .Player1(new(playerDeck.Build()), _ => player)
             .Player2(OnePieceOpponents.ProfileOf(opponent), services => OnePieceOpponents.Create(opponent, Difficulty, services))
             .WithLogger(new GodotLogger())
-            .Build();
+            .Build().Session;
+
+    protected override BoardSleeves SleevesFrom(PlayerSleeves sleeves) => sleeves.ForBoard<OnePieceCard>();
 
     // The same deck again, against a random opponent
     protected override void PlayNextGame() => GUIManager.Get(this).PlayOnePieceGame(playerDeck, OnePieceOpponents.Random());

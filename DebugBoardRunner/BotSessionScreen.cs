@@ -9,13 +9,13 @@ using Godot;
 /// how it's shown. Nothing asks the provider for input; it only shows the game (tapping a card shows its details, tapping
 /// a listing zone lists it). Warns about anything in the play areas that changes size (LayoutWatch). A game says only
 /// which bots play (<see cref="Build"/>). Run the scene with F6.
+/// Few type parameters, for the same reason as GameSessionScreen.
 /// </summary>
-public abstract partial class BotSessionScreen<TSession, TServices, TPlayArea, TBoardView, TInputProvider, TCard> : Control
+public abstract partial class BotSessionScreen<TSession, TPlayArea, TBoardView, TInputProvider> : Control
     where TSession : GameSession
     where TPlayArea : PlayAreaBase
     where TBoardView : BoardView<TSession, TPlayArea>
     where TInputProvider : InputProvider<TSession, TPlayArea, TBoardView>
-    where TCard : CardBase
 {
     /// <summary>Both hands show their cards, to check what a bot does with its hand; off shows the board as in a real game.</summary>
     [Export] public bool ShowHands { get; set; } = true;
@@ -25,12 +25,14 @@ public abstract partial class BotSessionScreen<TSession, TServices, TPlayArea, T
     public override async void _Ready()
     {
         InputProviderComponent = GetNode<TInputProvider>($"%{nameof(InputProviderComponent)}");
-        var (session, _) = Build();
-        await Play(session);
+        await Play(Build());
     }
 
-    /// <summary>The game, a bot playing each side: <c>new XSessionBuilder().Player1(deck, services =&gt; bot1).Player2(deck, services =&gt; bot2).Build()</c>.</summary>
-    protected abstract SessionSetup<TSession, TServices> Build();
+    /// <summary>The game, a bot playing each side: <c>new XSessionBuilder().Player1(deck, services =&gt; bot1).Player2(deck, services =&gt; bot2).Build().Session</c>.</summary>
+    protected abstract TSession Build();
+
+    /// <summary>The sleeves of the game's cards on the board: <c>BoardSleeves.Defaults&lt;XCard&gt;()</c>.</summary>
+    protected abstract BoardSleeves Sleeves { get; }
 
     private async Task Play(TSession session)
     {
@@ -46,7 +48,7 @@ public abstract partial class BotSessionScreen<TSession, TServices, TPlayArea, T
             }
         }
         // After StartGame: the game's board and decks exist from here on
-        InputProviderComponent.Show(session, BoardSleeves.Defaults<TCard>());
+        InputProviderComponent.Show(session, Sleeves);
 
         // The play areas must keep their size: warn about anything in them that changes size
         var board = InputProviderComponent.Board;

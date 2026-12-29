@@ -5,7 +5,7 @@ using ArC.CardGames.Setup;
 using ArC.CardGames.YuGiOh;
 
 /// <summary>A YuGiOh game against a bot (see GameSessionScreen).</summary>
-public partial class YuGiOhSession : GameSessionScreen<YuGiOhGameSession, YuGiOhServices, YuGiOhPlayArea, YuGiOhBoardView, YuGiOhInputProvider, YuGiOhCard>
+public partial class YuGiOhSession : GameSessionScreen<YuGiOhGameSession, YuGiOhPlayArea, YuGiOhBoardView, YuGiOhInputProvider>
 {
     // Set by the main screen before the scene enters the tree; the defaults are for running the scene alone (F6)
     YuGiOhDeckBuilder playerDeck = YuGiOhDeckFactory.ExosisterTacticalTryDeck;
@@ -17,12 +17,14 @@ public partial class YuGiOhSession : GameSessionScreen<YuGiOhGameSession, YuGiOh
         this.opponent = opponent;
     }
 
-    protected override SessionSetup<YuGiOhGameSession, YuGiOhServices> Build(Func<YuGiOhServices, IPlayerInput> player)
+    protected override YuGiOhGameSession Build(IPlayerInput player)
         => new YuGiOhSessionBuilder()
-            .Player1(new(playerDeck), player)
+            .Player1(new(playerDeck), _ => player)
             .Player2(new(YuGiOhOpponents.DeckOf(opponent)), services => YuGiOhOpponents.Create(opponent, Difficulty, services))
             .WithLogger(new GodotLogger())
-            .Build();
+            .Build().Session;
+
+    protected override BoardSleeves SleevesFrom(PlayerSleeves sleeves) => sleeves.ForBoard<YuGiOhCard>();
 
     protected override void PlayNextGame() => GUIManager.Get(this).PlayYuGiOhGame(playerDeck, YuGiOhOpponents.Random());
 
