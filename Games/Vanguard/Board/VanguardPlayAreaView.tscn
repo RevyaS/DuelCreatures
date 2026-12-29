@@ -2,13 +2,15 @@
 
 [ext_resource type="PackedScene" uid="uid://dk4uk5atvw82b" path="res://Games/Vanguard/Board/Zones/UnitCircleZone.tscn" id="1_4bmb4"]
 [ext_resource type="Script" uid="uid://6l32g3cfan4x" path="res://Games/Vanguard/Board/VanguardPlayAreaView.cs" id="1_d1wbq"]
+[ext_resource type="Texture2D" uid="uid://bmabqsdncxul4" path="res://Assets/Vanguard/Board/fight_field@rgcircle_base.png" id="4_6c31g"]
 [ext_resource type="PackedScene" path="res://Games/Shared/Board/Zones/ZoneView.tscn" id="4_o1122"]
+[ext_resource type="Texture2D" uid="uid://73eh8fb8nl0h" path="res://Assets/Vanguard/Board/fight_field@rgcircle_icon.png" id="5_vifrh"]
 [ext_resource type="Texture2D" uid="uid://mgordbbihbn4" path="res://Assets/Vanguard/Board/fight_field@vgcircle_icon.png" id="6_1e6a7"]
 [ext_resource type="Texture2D" uid="uid://d1xm5kqnlel0l" path="res://Assets/Vanguard/Board/fight_field@vgcircle_base.png" id="7_5a861"]
 [ext_resource type="PackedScene" path="res://Games/Shared/Board/Zones/CardSlot.tscn" id="8_k3s5b"]
 [ext_resource type="PackedScene" path="res://Games/Shared/Board/Zones/StackZone.tscn" id="9_q3sux"]
 [ext_resource type="Script" uid="uid://bxkfbgldole4n" path="res://Games/Shared/Components/QuarterTurnContainer.cs" id="11_qtcnt"]
-[ext_resource type="Script" path="res://Games/Vanguard/Board/AccelCircles.cs" id="12_accel"]
+[ext_resource type="Script" uid="uid://bu6scxtibkie6" path="res://Games/Vanguard/Board/AccelCircles.cs" id="12_accel"]
 
 [node name="VanguardPlayAreaView" type="Control"]
 custom_minimum_size = Vector2(1080, 830)
@@ -59,6 +61,20 @@ CardScale = 0.2
 [node name="Art" parent="Sections/MarginContainer2/AccelCircles/Left/Left1" index="0"]
 CircleColor = Color(1, 0.62, 0.1, 1)
 
+[node name="CircleTexture" parent="Sections/MarginContainer2/AccelCircles/Left/Left1/Art" index="0"]
+modulate = Color(1, 0.62, 0.1, 1)
+texture = ExtResource("4_6c31g")
+
+[node name="IconTexture" parent="Sections/MarginContainer2/AccelCircles/Left/Left1/Art" index="1"]
+texture = ExtResource("5_vifrh")
+
+[node name="Container" parent="Sections/MarginContainer2/AccelCircles/Left/Left1/MarginContainer" index="0"]
+custom_minimum_size = Vector2(168, 168)
+CardScale = 0.2
+
+[node name="Card" parent="Sections/MarginContainer2/AccelCircles/Left/Left1/MarginContainer/Container" index="0"]
+scale = Vector2(0.2, 0.2)
+
 [node name="Left2" parent="Sections/MarginContainer2/AccelCircles/Left" instance=ExtResource("1_4bmb4")]
 visible = false
 layout_mode = 2
@@ -67,6 +83,20 @@ CardScale = 0.2
 [node name="Art" parent="Sections/MarginContainer2/AccelCircles/Left/Left2" index="0"]
 CircleColor = Color(1, 0.62, 0.1, 1)
 
+[node name="CircleTexture" parent="Sections/MarginContainer2/AccelCircles/Left/Left2/Art" index="0"]
+modulate = Color(1, 0.62, 0.1, 1)
+texture = ExtResource("4_6c31g")
+
+[node name="IconTexture" parent="Sections/MarginContainer2/AccelCircles/Left/Left2/Art" index="1"]
+texture = ExtResource("5_vifrh")
+
+[node name="Container" parent="Sections/MarginContainer2/AccelCircles/Left/Left2/MarginContainer" index="0"]
+custom_minimum_size = Vector2(168, 168)
+CardScale = 0.2
+
+[node name="Card" parent="Sections/MarginContainer2/AccelCircles/Left/Left2/MarginContainer/Container" index="0"]
+scale = Vector2(0.2, 0.2)
+
 [node name="Left3" parent="Sections/MarginContainer2/AccelCircles/Left" instance=ExtResource("1_4bmb4")]
 visible = false
 layout_mode = 2
@@ -74,6 +104,20 @@ CardScale = 0.2
 
 [node name="Art" parent="Sections/MarginContainer2/AccelCircles/Left/Left3" index="0"]
 CircleColor = Color(1, 0.62, 0.1, 1)
+
+[node name="CircleTexture" parent="Sections/MarginContainer2/AccelCircles/Left/Left3/Art" index="0"]
+modulate = Color(1, 0.62, 0.1, 1)
+texture = ExtResource("4_6c31g")
+
+[node name="IconTexture" parent="Sections/MarginContainer2/AccelCircles/Left/Left3/Art" index="1"]
+texture = ExtResource("5_vifrh")
+
+[node name="Container" parent="Sections/MarginContainer2/AccelCircles/Left/Left3/MarginContainer" index="0"]
+custom_minimum_size = Vector2(168, 168)
+CardScale = 0.2
+
+[node name="Card" parent="Sections/MarginContainer2/AccelCircles/Left/Left3/MarginContainer/Container" index="0"]
+scale = Vector2(0.2, 0.2)
 
 [node name="Right" type="HBoxContainer" parent="Sections/MarginContainer2/AccelCircles"]
 layout_mode = 2
@@ -89,6 +133,20 @@ CardScale = 0.2
 [node name="Art" parent="Sections/MarginContainer2/AccelCircles/Right/Right3" index="0"]
 CircleColor = Color(1, 0.62, 0.1, 1)
 
+[node name="CircleTexture" parent="Sections/MarginContainer2/AccelCircles/Right/Right3/Art" index="0"]
+modulate = Color(1, 0.62, 0.1, 1)
+texture = ExtResource("4_6c31g")
+
+[node name="IconTexture" parent="Sections/MarginContainer2/AccelCircles/Right/Right3/Art" index="1"]
+texture = ExtResource("5_vifrh")
+
+[node name="Container" parent="Sections/MarginContainer2/AccelCircles/Right/Right3/MarginContainer" index="0"]
+custom_minimum_size = Vector2(168, 168)
+CardScale = 0.2
+
+[node name="Card" parent="Sections/MarginContainer2/AccelCircles/Right/Right3/MarginContainer/Container" index="0"]
+scale = Vector2(0.2, 0.2)
+
 [node name="Right2" parent="Sections/MarginContainer2/AccelCircles/Right" instance=ExtResource("1_4bmb4")]
 visible = false
 layout_mode = 2
@@ -97,6 +155,20 @@ CardScale = 0.2
 [node name="Art" parent="Sections/MarginContainer2/AccelCircles/Right/Right2" index="0"]
 CircleColor = Color(1, 0.62, 0.1, 1)
 
+[node name="CircleTexture" parent="Sections/MarginContainer2/AccelCircles/Right/Right2/Art" index="0"]
+modulate = Color(1, 0.62, 0.1, 1)
+texture = ExtResource("4_6c31g")
+
+[node name="IconTexture" parent="Sections/MarginContainer2/AccelCircles/Right/Right2/Art" index="1"]
+texture = ExtResource("5_vifrh")
+
+[node name="Container" parent="Sections/MarginContainer2/AccelCircles/Right/Right2/MarginContainer" index="0"]
+custom_minimum_size = Vector2(168, 168)
+CardScale = 0.2
+
+[node name="Card" parent="Sections/MarginContainer2/AccelCircles/Right/Right2/MarginContainer/Container" index="0"]
+scale = Vector2(0.2, 0.2)
+
 [node name="Right1" parent="Sections/MarginContainer2/AccelCircles/Right" instance=ExtResource("1_4bmb4")]
 visible = false
 layout_mode = 2
@@ -104,6 +176,20 @@ CardScale = 0.2
 
 [node name="Art" parent="Sections/MarginContainer2/AccelCircles/Right/Right1" index="0"]
 CircleColor = Color(1, 0.62, 0.1, 1)
+
+[node name="CircleTexture" parent="Sections/MarginContainer2/AccelCircles/Right/Right1/Art" index="0"]
+modulate = Color(1, 0.62, 0.1, 1)
+texture = ExtResource("4_6c31g")
+
+[node name="IconTexture" parent="Sections/MarginContainer2/AccelCircles/Right/Right1/Art" index="1"]
+texture = ExtResource("5_vifrh")
+
+[node name="Container" parent="Sections/MarginContainer2/AccelCircles/Right/Right1/MarginContainer" index="0"]
+custom_minimum_size = Vector2(168, 168)
+CardScale = 0.2
+
+[node name="Card" parent="Sections/MarginContainer2/AccelCircles/Right/Right1/MarginContainer/Container" index="0"]
+scale = Vector2(0.2, 0.2)
 
 [node name="MarginContainer" type="MarginContainer" parent="Sections"]
 layout_mode = 2
@@ -130,6 +216,7 @@ FacesOwner = true
 unique_name_in_owner = true
 layout_mode = 2
 Inspectable = true
+CardScale = 0.2
 ShowCount = true
 
 [node name="DamageZoneTurn" type="Container" parent="Sections/MarginContainer/HBoxContainer/Left"]
@@ -142,14 +229,14 @@ Turns = 1
 [node name="DamageZone" parent="Sections/MarginContainer/HBoxContainer/Left/DamageZoneTurn" instance=ExtResource("4_o1122")]
 unique_name_in_owner = true
 layout_mode = 2
-Inspectable = false
 
 [node name="Cards" parent="Sections/MarginContainer/HBoxContainer/Left/DamageZoneTurn/DamageZone" index="0"]
-CardScale = 0.17
-Spacing = -0.7
+custom_minimum_size = Vector2(0, 172)
+MaxCards = 6
+CardScale = 0.2
+Spacing = -0.6
 StatsOnTopCardOnly = true
 FlippedAppearance = true
-MaxCards = 6
 
 [node name="Center" type="MarginContainer" parent="Sections/MarginContainer/HBoxContainer"]
 layout_mode = 2
@@ -158,9 +245,11 @@ theme_override_constants/margin_left = 8
 
 [node name="VBoxContainer" type="VBoxContainer" parent="Sections/MarginContainer/HBoxContainer/Center"]
 layout_mode = 2
+size_flags_vertical = 4
 
 [node name="Circles" type="HBoxContainer" parent="Sections/MarginContainer/HBoxContainer/Center/VBoxContainer"]
 layout_mode = 2
+size_flags_vertical = 4
 theme_override_constants/separation = 20
 
 [node name="LeftZone" type="VBoxContainer" parent="Sections/MarginContainer/HBoxContainer/Center/VBoxContainer/Circles"]
@@ -198,6 +287,13 @@ Circle = ExtResource("7_5a861")
 Icon = ExtResource("6_1e6a7")
 CircleColor = Color(0.6, 0.9266666, 1, 1)
 
+[node name="CircleTexture" parent="Sections/MarginContainer/HBoxContainer/Center/VBoxContainer/Circles/Center/Vanguard/Art" index="0"]
+modulate = Color(0.6, 0.9266666, 1, 1)
+texture = ExtResource("7_5a861")
+
+[node name="IconTexture" parent="Sections/MarginContainer/HBoxContainer/Center/VBoxContainer/Circles/Center/Vanguard/Art" index="1"]
+texture = ExtResource("6_1e6a7")
+
 [node name="Control" type="Control" parent="Sections/MarginContainer/HBoxContainer/Center/VBoxContainer/Circles/Center/Vanguard"]
 layout_mode = 2
 size_flags_horizontal = 4
@@ -219,6 +315,10 @@ layout_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 
+[node name="CenterAdjustments" type="Control" parent="Sections/MarginContainer/HBoxContainer/Center/VBoxContainer"]
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+
 [node name="Right" type="VBoxContainer" parent="Sections/MarginContainer/HBoxContainer"]
 custom_minimum_size = Vector2(190, 0)
 layout_mode = 2
@@ -234,9 +334,6 @@ Turns = 3
 [node name="TriggerZone" parent="Sections/MarginContainer/HBoxContainer/Right/TriggerZoneTurn" instance=ExtResource("8_k3s5b")]
 unique_name_in_owner = true
 layout_mode = 2
-TargetColor = Color(1, 0.85, 0.2, 0.45)
-SwipeDistance = 60.0
-SwipeMaxTime = 0.35
 
 [node name="Control" type="MarginContainer" parent="Sections/MarginContainer/HBoxContainer/Right"]
 layout_mode = 2
@@ -256,7 +353,6 @@ FacesOwner = true
 [node name="Deck" parent="Sections/MarginContainer/HBoxContainer/Right/Control/Verticals/DeckTurn" instance=ExtResource("9_q3sux")]
 unique_name_in_owner = true
 layout_mode = 2
-Inspectable = false
 ShowCount = true
 
 [node name="DropZoneTurn" type="Container" parent="Sections/MarginContainer/HBoxContainer/Right/Control/Verticals"]
@@ -275,11 +371,11 @@ ShowCount = true
 [node name="MarginContainer" type="MarginContainer" parent="Sections/MarginContainer/HBoxContainer/Right"]
 layout_mode = 2
 
-[editable path="Sections/MarginContainer/HBoxContainer/Left/DamageZoneTurn/DamageZone"]
-[editable path="Sections/MarginContainer/HBoxContainer/Center/VBoxContainer/Circles/Center/Vanguard"]
 [editable path="Sections/MarginContainer2/AccelCircles/Left/Left1"]
 [editable path="Sections/MarginContainer2/AccelCircles/Left/Left2"]
 [editable path="Sections/MarginContainer2/AccelCircles/Left/Left3"]
 [editable path="Sections/MarginContainer2/AccelCircles/Right/Right3"]
 [editable path="Sections/MarginContainer2/AccelCircles/Right/Right2"]
 [editable path="Sections/MarginContainer2/AccelCircles/Right/Right1"]
+[editable path="Sections/MarginContainer/HBoxContainer/Left/DamageZoneTurn/DamageZone"]
+[editable path="Sections/MarginContainer/HBoxContainer/Center/VBoxContainer/Circles/Center/Vanguard"]
