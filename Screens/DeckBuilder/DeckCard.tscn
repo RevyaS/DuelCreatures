@@ -3,7 +3,6 @@
 [ext_resource type="PackedScene" path="res://Games/Shared/Cards/BadgedCard.tscn" id="1_badged"]
 
 [node name="DeckCard" instance=ExtResource("1_badged")]
-ArtOnly = false
 
 [node name="NameWithoutArt" type="Label" parent="CardSlot/Overlays" index="0"]
 unique_name_in_owner = true

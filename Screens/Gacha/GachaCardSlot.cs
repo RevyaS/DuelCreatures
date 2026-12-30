@@ -42,14 +42,14 @@ public partial class GachaCardSlot : Control
         View.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
     }
 
-    /// <summary>Writes <paramref name="text"/> above the card, towards its left: the part its neighbour in the arc doesn't cover.</summary>
+    /// <summary>Writes <paramref name="text"/> above the card, between what a game puts on its left corner (Vanguard's grade) and the part its neighbour in the arc covers.</summary>
     public void ShowNote(string text, int fontSize, Color color)
     {
         var note = new Label { Text = text, MouseFilter = MouseFilterEnum.Ignore };
         note.AddThemeFontSizeOverride("font_size", fontSize);
         note.AddThemeColorOverride("font_color", color);
         AddChild(note);
-        note.Position = new(Size.X * 0.15f, -note.GetCombinedMinimumSize().Y);
+        note.Position = new(Size.X * 0.32f, -note.GetCombinedMinimumSize().Y);
     }
 
     /// <summary>Writes <paramref name="text"/> under the card, in the middle; it wraps at <paramref name="width"/> times the card's width.</summary>

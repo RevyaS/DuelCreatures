@@ -67,7 +67,7 @@ public partial class TappableCard : Control
     public event Action? SwipedUp;
     public event Action? SwipedDown;
 
-    /// <summary>A card with a badge on its corner that reports flicks, showing <paramref name="card"/>'s art.</summary>
+    /// <summary>A card with a badge on its corner that reports flicks, showing <paramref name="card"/> with its game's stats.</summary>
     public static TappableCard CreateBadged(CardBase card, float scale)
     {
         var view = GetScene<TappableCard>(BadgedScenePath);

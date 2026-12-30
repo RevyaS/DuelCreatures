@@ -158,6 +158,7 @@ public sealed class GachaTests : ComponentTestBase
 
             var slots = opening.GetNode("%Stage").GetChildren().OfType<GachaCardSlot>().ToList();
             Same(result.Cards.Count, slots.Count, "cards dealt");
+            Check(slots.All(slot => !StatsShown(slot)), "a card face down shows its stats");
             var hit = slots[^1];
             var stage = new Rect2(Vector2.Zero, debug.Size);
             float farthest = 0;
@@ -174,6 +175,9 @@ public sealed class GachaTests : ComponentTestBase
             }, "every card is up");
 
             Check(slots.All(slot => slot.View.FaceUp), "a card is still face down");
+            // Not every card has stats (e.g. a Hololive support), but each is its game's card, which puts on it what it has
+            Check(slots.All(slot => slot.View.CardNode!.GetType() != typeof(Card)), "a card turned up shows only its art");
+            Check(slots.Any(StatsShown), "no card turned up shows its stats");
             Check(farthest < hit.Size.X, $"the hit went {farthest} from its place");
             Near(0, hit.Position.DistanceTo(hit.RestPosition), "the hit is back in its place");
             Same(place, hit.GetIndex(), "the hit's place among the cards");
@@ -197,6 +201,7 @@ public sealed class GachaTests : ComponentTestBase
             await Tap(places[1].GetCenter());
             Check(view.Visible, "a tap on a card shows it big");
             Check(big.Card.IsSame(ordered[1].View.Card), "it's the card tapped");
+            Check(big.CardNode!.GetType() == ordered[1].View.CardNode!.GetType(), "the big card shows only its art");
             var middle = big.GetGlobalRect().GetCenter();
             await Drag(middle + new Vector2(150, 0), middle - new Vector2(150, 0));
             Check(big.Card.IsSame(ordered[2].View.Card), "a swipe shows the next card");
@@ -208,6 +213,9 @@ public sealed class GachaTests : ComponentTestBase
             Engine.TimeScale = 1;
         }
     }
+
+    // Any of the texts and icons its game puts on a card
+    private static bool StatsShown(GachaCardSlot slot) => slot.View.CardNode!.Descendants<ICardFacePart>().Any(part => part.IsStat && ((CanvasItem)part).IsVisibleInTree());
 
     private async Task Until(Func<bool> holds, string what)
     {

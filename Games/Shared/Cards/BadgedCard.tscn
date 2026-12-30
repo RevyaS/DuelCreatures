@@ -4,7 +4,6 @@
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/SelectionBadge.tscn" id="2_badge"]
 
 [node name="BadgedCard" instance=ExtResource("1_tappable")]
-ArtOnly = true
 
 [node name="Badge" parent="CardSlot/Overlays" index="0" instance=ExtResource("2_badge")]
 unique_name_in_owner = true
