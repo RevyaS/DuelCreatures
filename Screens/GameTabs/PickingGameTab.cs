@@ -56,6 +56,7 @@ public abstract partial class PickingGameTab<TBuilder, TOpponent> : GameTab
             var choice = OpponentOf(button);
             button.ToggleMode = true;
             button.ButtonGroup = group;
+            button.MouseFilter = MouseFilterEnum.Pass;   // So a drag that starts on it scrolls the list
             button.Pressed += () =>
             {
                 opponent = choice;
@@ -92,7 +93,8 @@ public abstract partial class PickingGameTab<TBuilder, TOpponent> : GameTab
                 ToggleMode = true,
                 ButtonGroup = group,
                 Disabled = !choice.Playable,
-                AutowrapMode = TextServer.AutowrapMode.WordSmart
+                AutowrapMode = TextServer.AutowrapMode.WordSmart,
+                MouseFilter = MouseFilterEnum.Pass   // So a drag that starts on it scrolls the list
             };
             button.AddThemeConstantOverride("icon_max_width", DeckIconWidth);
             button.Pressed += () =>

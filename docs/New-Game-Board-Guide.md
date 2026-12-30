@@ -445,7 +445,7 @@ Optional: `DamageDealt` (the tickets of a lost game), `OnGameStarted` (a test po
 **Its tab in the main screen** (`Screens/GameTabs/`): a scene inheriting `GameTab.tscn`, with a button per opponent under
 `%Opponent` named like its opponent enum value, and a script deriving from `PickingGameTab<TBuilder, TOpponent>` that says
 which game's decks it lists, a random opponent, and how to play (`YuGiOhTab` is the shortest). Add it under `%TabContainer` in
-`MainScreen.tscn`; the node's name is the tab's title.
+`MainScreen.tscn`; the node's name is the text of the button that opens it.
 
 **Its decks** (`<Game>Decks`, in the game's `Setup/`): a `FactoryDeckGame` that says ArC's `DeckFormat`, the kinds of cards
 (`Categories`), what else they can be filtered by (`Filters`), which section a card goes in, the trial decks, and how a saved deck becomes ArC's. Add it to `PlayerDecks`, and

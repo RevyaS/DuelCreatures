@@ -4,6 +4,7 @@ using Godot;
 
 /// <summary>
 /// The first screen: the profile, its decks and packs, and a tab per game (<see cref="GameTab"/>) to pick what to play.
+/// The tabs are switched with a button per game under %Games, which wrap so that every game shows on a phone.
 /// A new game is a new tab scene under %TabContainer; nothing here changes.
 /// </summary>
 public partial class MainScreen : Control
@@ -13,7 +14,12 @@ public partial class MainScreen : Control
     /// <summary>Shown when that slot is loaded. {0}: the slot's number.</summary>
     [Export] public string DamagedText { get; set; } = "The profile in slot {0} is damaged and can't be loaded";
 
+    /// <summary>The smallest a game's button gets; as many as fit share a row.</summary>
+    [Export] public Vector2 GameButtonSize { get; set; } = new(320, 120);
+
     TabContainer TabContainer = null!;
+    ScrollContainer Scroll = null!;
+    HFlowContainer Games = null!;
     Button PlayButton = null!, NewProfile = null!, LoadProfile = null!, EditDecks = null!, Gacha = null!;
     Label ProfileLabel = null!, Tickets = null!;
     AcceptDialog MessageDialog = null!;
@@ -58,7 +64,14 @@ public partial class MainScreen : Control
         {
             TabContainer.CurrentTab = TabContainer.GetTabIdxFromControl(TabContainer.Descendants<GameTab>().Single(tab => tab.DeckGame == firstGame));
         }
-        TabContainer.TabChanged += _ => Render();
+        Scroll = GetNode<ScrollContainer>($"%{nameof(Scroll)}");
+        Games = GetNode<HFlowContainer>($"%{nameof(Games)}");
+        AddGameButtons();
+        TabContainer.TabChanged += _ =>
+        {
+            Scroll.ScrollVertical = 0;
+            Render();
+        };
         foreach(var tab in TabContainer.Descendants<GameTab>()) tab.Changed += Render;
 
         Render();
@@ -67,6 +80,27 @@ public partial class MainScreen : Control
     public override void _ExitTree()
     {
         DataManager.Profiles.Changed -= Render;
+    }
+
+    // A button per tab, which opens it
+    private void AddGameButtons()
+    {
+        var group = new ButtonGroup();
+        for(int i = 0; i < TabContainer.GetTabCount(); i++)
+        {
+            int tab = i;
+            var button = new Button
+            {
+                Text = TabContainer.GetTabTitle(tab),
+                ToggleMode = true,
+                ButtonGroup = group,
+                ButtonPressed = tab == TabContainer.CurrentTab,
+                CustomMinimumSize = GameButtonSize,
+                SizeFlagsHorizontal = SizeFlags.ExpandFill
+            };
+            button.Pressed += () => TabContainer.CurrentTab = tab;
+            Games.AddChild(button);
+        }
     }
 
     private void Render()
