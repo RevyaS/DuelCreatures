@@ -174,7 +174,7 @@ public static class SandboxGames
         ],
     };
 
-    private static SandboxGame WeissSchwarz() => new("Weiss Schwarz", new WeissSchwarzPresentation(), () => NikkeTrialDeckBot.NikkeTrialDeck.MainDeck.GetCards())
+    private static SandboxGame WeissSchwarz() => new("Weiss Schwarz", new WeissSchwarzPresentation(), () => NikkeTrialDeckBot.Deck.MainDeck.GetCards())
     {
         Routes = new Dictionary<CardMove, (StageZone From, StageZone To)>
         {

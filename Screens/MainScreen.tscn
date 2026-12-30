@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://dasrf2213k0me"]
+[gd_scene load_steps=10 format=3 uid="uid://dasrf2213k0me"]
 
 [ext_resource type="Script" uid="uid://dieencpvrcgll" path="res://Screens/MainScreen.cs" id="1_pckxd"]
 [ext_resource type="Theme" uid="uid://ddhncwhruw31s" path="res://Resources/Themes/GUITheme.tres" id="1_wtm7l"]
@@ -14,6 +14,8 @@ layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = -3.0
+offset_right = -3.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_pckxd")

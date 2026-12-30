@@ -41,8 +41,8 @@ public sealed class BattleLinesTests
 
     [TestCase(Timeout = 120000)]
     public async Task WeissSchwarz() => await EveryAttackIsDrawn(new WeissSchwarzSessionBuilder()
-        .Player1(new(NikkeTrialDeckBot.NikkeTrialDeck), services => new NikkeTrialDeckBot(services.Game.Player1, services.DataQuery, BotDifficulty.MASTER))
-        .Player2(new(NikkeTrialDeckBot.NikkeTrialDeck), services => new NikkeTrialDeckBot(services.Game.Player2, services.DataQuery, BotDifficulty.MASTER))
+        .Player1(new(NikkeTrialDeckBot.Deck), services => new NikkeTrialDeckBot(services.Game.Player1, services.DataQuery, BotDifficulty.MASTER))
+        .Player2(new(NikkeTrialDeckBot.Deck), services => new NikkeTrialDeckBot(services.Game.Player2, services.DataQuery, BotDifficulty.MASTER))
         .Build().Session);
 
     [TestCase(Timeout = 120000)]

@@ -1,4 +1,4 @@
-[gd_scene format=3]
+[gd_scene load_steps=3 format=3 uid="uid://dkc7s6tbuamkw"]
 
 [ext_resource type="PackedScene" path="res://Games/Shared/Board/Zones/CardBox.tscn" id="base"]
 
@@ -8,11 +8,74 @@ bg_color = Color(0, 0, 0, 0.6)
 
 [node name="WeissSchwarzCardBox" instance=ExtResource("base")]
 
+[node name="Container" parent="MarginContainer" index="0"]
+custom_minimum_size = Vector2(189, 189)
+
 [node name="Stats" parent="." index="2"]
 CornerIconSize = 0.17
 Spacing = 0.005
 
+[node name="Turned" parent="Stats" index="0"]
+offset_right = 193.0
+offset_bottom = 193.0
+pivot_offset = Vector2(96.5, 96.5)
+
 [node name="Footer" parent="Stats/Turned" index="0"]
+offset_top = 158.0
+offset_right = 193.0
+offset_bottom = 193.0
 theme_override_styles/panel = SubResource("footer")
+
+[node name="Box" parent="Stats/Turned/Footer" index="0"]
+theme_override_constants/separation = 1
+
+[node name="FooterBottomLeft" parent="Stats/Turned" index="1"]
+offset_top = 158.0
+offset_right = 14.0
+offset_bottom = 193.0
+
+[node name="Box" parent="Stats/Turned/FooterBottomLeft" index="0"]
+theme_override_constants/separation = 1
+
+[node name="FooterTopLeft" parent="Stats/Turned" index="2"]
+offset_top = 158.0
+offset_right = 14.0
+offset_bottom = 193.0
+
+[node name="Box" parent="Stats/Turned/FooterTopLeft" index="0"]
+theme_override_constants/separation = 1
+
+[node name="TopLeft" parent="Stats/Turned" index="3"]
+offset_right = 14.0
+offset_bottom = 35.0
+
+[node name="Box" parent="Stats/Turned/TopLeft" index="0"]
+theme_override_constants/separation = 1
+
+[node name="TopRight" parent="Stats/Turned" index="4"]
+offset_left = 179.0
+offset_right = 193.0
+offset_bottom = 35.0
+
+[node name="Box" parent="Stats/Turned/TopRight" index="0"]
+theme_override_constants/separation = 1
+
+[node name="CenterRight" parent="Stats/Turned" index="5"]
+offset_left = 179.0
+offset_top = 79.0
+offset_right = 193.0
+offset_bottom = 114.0
+
+[node name="Box" parent="Stats/Turned/CenterRight" index="0"]
+theme_override_constants/separation = 1
+
+[node name="BottomRight" parent="Stats/Turned" index="6"]
+offset_left = 179.0
+offset_top = 158.0
+offset_right = 193.0
+offset_bottom = 193.0
+
+[node name="Box" parent="Stats/Turned/BottomRight" index="0"]
+theme_override_constants/separation = 1
 
 [editable path="Stats"]
