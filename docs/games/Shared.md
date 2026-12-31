@@ -29,6 +29,7 @@ What the player can do and what they see, in every game. A game's own file adds 
 - The player's own skill stays pinned while it's used, and the opponent's while it asks the player something. Prompts collapse with a swipe down (to see the board) and return
   with a swipe up or a tap.
 - The board says which turn of the game it is, counting both players' turns, from the first turn on.
+- On a phone whose camera sits in the screen, the whole board (status bars, prompts and details too) starts below it, and so does the deck builder.
 - Only what ArC allows is offered. Next Phase / Confirm show only while offered; the hint says what is asked. The buttons keep off the
   screen's edges.
 - **Gacha** (for the game of the open tab; the button is off while the game has no packs): pick a set, then a pack from its box.

@@ -23,6 +23,18 @@ public sealed class DeckBuilderScreenTests : ComponentTestBase
     private static Button[] Tabs(Node screen) => screen.GetNode("%Sections").GetChildren().OfType<Button>().ToArray();
 
     [TestCase]
+    public async Task ItStartsBelowTheCamera()
+    {
+        var screen = await Open(new YuGiOhDecks());
+        var back = screen.GetNode<Control>("%BackButton");
+        var (top, bottom) = (back.GetGlobalRect().Position.Y, screen.GetGlobalRect().End.Y);
+        screen.Descendants<CameraInset>().Single().DesktopInset = 110;
+        await LaidOut();
+        Near(top + 110, back.GetGlobalRect().Position.Y, "top of the header");
+        Near(bottom, screen.GetGlobalRect().End.Y, "bottom of the screen");
+    }
+
+    [TestCase]
     public async Task TheExtraDeckHasItsOwnTab()
     {
         var game = new YuGiOhDecks();

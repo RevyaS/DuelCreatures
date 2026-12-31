@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://Screens/DeckBuilder/DeckOverview.tscn" id="over"]
 [ext_resource type="PackedScene" path="res://Screens/DeckBuilder/DeckFilterSheet.tscn" id="filter"]
 [ext_resource type="Theme" uid="uid://ddhncwhruw31s" path="res://Resources/Themes/GUITheme.tres" id="theme"]
+[ext_resource type="Script" path="res://Games/Shared/Components/CameraInset.cs" id="inset"]
 
 [node name="DeckBuilder" type="Control"]
 layout_mode = 3
@@ -249,3 +250,6 @@ theme = ExtResource("theme")
 ok_button_text = "Save"
 cancel_button_text = "Stay"
 dialog_text = "The deck has changes that aren't saved."
+
+[node name="CameraInset" type="Node" parent="."]
+script = ExtResource("inset")
