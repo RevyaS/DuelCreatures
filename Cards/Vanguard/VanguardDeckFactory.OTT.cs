@@ -35,7 +35,7 @@ public static partial class VanguardDeckFactory
         .AddCards(OracleThinkTank.OracleGuardianNike, 4)
         
         // G1
-        .AddCards(OracleThinkTank.BattleSisterMocha, 4)
+        .AddCards(OracleThinkTank.BattleSisterCocoa, 4)
         .AddCards(OracleThinkTank.BattleSisterChocolat, 4)
         .AddCards(OracleThinkTank.DarkCat, 2)
         .AddCards(OracleThinkTank.OracleGuardianGemini, 3)
