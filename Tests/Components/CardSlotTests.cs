@@ -272,6 +272,35 @@ public sealed class CardSlotTests : ComponentTestBase
         Check(!stats.GetNode<Control>("%Footer").Visible, "an empty footer shows");
     }
 
+    // Weiss Schwarz's power is in the middle of the box, and its souls don't cover it
+    [TestCase]
+    public async Task CentersThePowerAboveTheSouls()
+    {
+        var card = NewCards(1)[0];
+        var view = await View(Zone(card), "res://Games/WeissSchwarz/Board/Zones/WeissSchwarzCardBox.tscn");
+        var soul = new StatReading.Icon("res://Assets/WeissSchwarz/Triggers/soul.png") { Place = StatPlace.FooterBottomLeft, Overflow = new(0, 0.4f) };
+        await view.ShowStats(card, [ new StatReading.Number(10000, 10000), soul, soul, soul ], null);
+        await LaidOut();
+        var stats = view.GetNode("%Stats");
+        var power = stats.GetNode("%Footer").GetChild(0).GetChild<Label>(0);
+        Near(view.GetGlobalRect().GetCenter().X, power.GetGlobalRect().GetCenter().X, "the middle of the power");
+        var digitsBottom = power.GetGlobalRect().End.Y - power.GetThemeFont("font").GetDescent(power.GetThemeFontSize("font_size"));
+        Check(digitsBottom <= stats.GetNode<Control>("%FooterBottomLeft").GetGlobalRect().Position.Y + 1, "the souls cover the power");
+    }
+
+    // A footer that pulses bigger than the box is cut off at the box's edges
+    [TestCase]
+    public async Task KeepsThePulsingFooterInTheBox()
+    {
+        var card = NewCards(1)[0];
+        var view = await View(Zone(card), Box);
+        await view.ShowStats(card, [ new StatReading.Number(1, 1) ], null);
+        await LaidOut();
+        var area = view.GetNode("%Stats").GetNode<Control>("%Footer").GetParent<Control>();
+        Check(area.ClipContents, "the footer isn't cut off");
+        Same(view.GetGlobalRect(), area.GetGlobalRect(), "where the footer is cut off");
+    }
+
     // On the far side of the board, the whole slot turned half around, the footer is still upright at the bottom
     [TestCase]
     public async Task FooterReadsUprightOnTheFarSide()

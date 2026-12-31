@@ -21,10 +21,10 @@ public sealed class WeissSchwarzPresentation : GamePresentation
 
     public override IReadOnlyList<FieldStat> FieldStats { get; } =
     [
-        // Above the souls, both sticking out
-        FieldStat.Badge(card => (card as WeissSchwarzCharacterCard)?.Level, LevelBadge).At(StatPlace.FooterTopLeft, overflow: new Godot.Vector2(0.4f, 0.85f)),
+        // Above the footer, inside the box: what sticks out at the side is covered by the next box
+        FieldStat.Badge(card => (card as WeissSchwarzCharacterCard)?.Level, LevelBadge).At(StatPlace.FooterTopLeft, overflow: new Godot.Vector2(0, 0.85f)),
         FieldStat.Of(WeissSchwarzStats.Power),
-        // A picture for each soul
+        // A picture for each soul, under the power (the footer's scene keeps room for them)
         FieldStat.Icons(WeissSchwarzStats.Soul, SoulIcon).At(StatPlace.FooterBottomLeft, overflow: new Godot.Vector2(0, 0.4f)),
     ];
 

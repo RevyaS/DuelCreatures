@@ -10,7 +10,7 @@ using Godot;
 /// turned. Put it over the slot, as big as it (CardBox.tscn has one, %Stats); the slot shows and clears it. Which stat goes
 /// where is the game's (GamePresentation.FieldStats); the look is edited here. In its scene, %Turned is what turns, and each
 /// <see cref="StatPlace"/> has a panel of its name with a box in it; the panels' backgrounds are the scene's, drawn behind
-/// texts only.
+/// texts only. The footer is in an area that cuts it off at the slot's edges, also while it pulses; a scene may turn that off.
 /// </summary>
 [Tool]
 public partial class CardStatsOverlay : Control

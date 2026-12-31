@@ -7,7 +7,7 @@ Beside [Shared.md](Shared.md):
   the waiting room also says how many climaxes it holds (**CX**).
 - **The status bars,** the opponent's at the top of the screen and yours at the bottom: the counts of the deck, stock, clock
   and level, and the level again as four cells, redder the closer to losing.
-- **On the stage:** a character shows its power in the footer, its level at the footer's top left and a picture for each soul
+- **On the stage:** a character shows its power in the footer, its level inside the box at the footer's top left and a picture for each soul
   under it.
 - **Main:** drag a character from the hand onto a stage position (**Play**); drag a stage character onto another position
   (**Move**, they swap); events and [ACT] skills from the details.
