@@ -37,7 +37,7 @@ public static class VanguardOpponents
         VanguardOpponentType.RULE_BOT_KAGERO_TRIAL_DECK => new(KageroTrialDeckBot.Deck),
         VanguardOpponentType.RULE_BOT_OTT_TRIAL_DECK => new(OracleThinkTankTrialDeckBot.Deck),
         VanguardOpponentType.RULE_BOT_NOVA_GRAPPLER_TRIAL_DECK => new(NovaGrapplerTrialDeckBot.Deck),
-        VanguardOpponentType.AI => new(VanguardDeckFactory.RoyalPaladinTrialDeck),
+        VanguardOpponentType.AI => new(VanguardDeckFactory.RoyalPaladin_TD01),
         _ => throw new NotSupportedException($"{opponent} is not a supported opponent"),
     };
 
