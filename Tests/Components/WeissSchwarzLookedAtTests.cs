@@ -4,9 +4,12 @@ using System.Threading.Tasks;
 using ArC.CardGames;
 using ArC.CardGames.Components;
 using ArC.CardGames.Debugging;
+using ArC.CardGames.Premade;
 using ArC.CardGames.Rules;
+using ArC.CardGames.Skills;
 using ArC.CardGames.WeissSchwarz;
 using ArC.CardGames.WeissSchwarz.Bots;
+using Origin = ArC.CardGames.Actions.Origin;
 using GdUnit4;
 using Godot;
 using static ArC.CardGames.WeissSchwarz.WeissSchwarzCardFactory;
@@ -24,7 +27,7 @@ public sealed class WeissSchwarzLookedAtTests : ComponentTestBase
     [After]
     public void StopHurrying() => Engine.TimeScale = 1;
 
-    sealed record Table(WeissSchwarzInputProvider Provider, WeissSchwarzPlayArea You, Task Phase);
+    sealed record Table(WeissSchwarzInputProvider Provider, WeissSchwarzGameSession Session, WeissSchwarzPlayArea You, Task Phase);
 
     // Your main phase at level 3 with stock to pay, playing this card from your hand onto the stage
     private async Task<Table> Play(WeissSchwarzCharacterCard card, WeissSchwarzCard? inClock = null)
@@ -60,7 +63,7 @@ public sealed class WeissSchwarzLookedAtTests : ComponentTestBase
         if(inClock is not null) await editor.Put(inClock, you.Clock);
         while(session.CurrentPhase is not WeissSchwarzMainPhase || !session.IsPlayerTurn(session.Game.Player1)) session.NextPhase();
         await LaidOut();
-        var table = new Table(provider, you, session.ExecutePhase());
+        var table = new Table(provider, session, you, session.ExecutePhase());
         await Until(table.Phase, () => provider.InputBoard.Button(BoardButton.NextPhase).Available, "a play can be made");
         await LaidOut();
         var node = provider.Board.GetNode("%PlayerHand").Descendants<Card>().Single(shown => shown.CurrentCard.IsSame(card));
@@ -128,6 +131,55 @@ public sealed class WeissSchwarzLookedAtTests : ComponentTestBase
         await Tap((toDeck ? ok : cancel).GetGlobalRect().GetCenter());
         await Until(table.Phase, () => !table.You.Clock.Cards.ContainsSame(healed), "it leaves the clock");
         Check(toDeck ? table.You.Deck.Cards[^1].IsSame(healed) : table.You.WaitingRoom.Cards.ContainsSame(healed), "it isn't where it was put");
+    }
+
+    // Outside a skill, so nothing else is asked meanwhile
+    [TestCase(Timeout = 60000)]
+    public async Task YourRevealWaitsForConfirmAndTheOpponentsDoesNot()
+    {
+        var table = await Play(BrownDust2.ThornOfTheDesertRubia with { });
+        var panel = table.Provider.GetNode<LookedAtPanel>("%LookedAt");
+        var confirm = panel.GetNode<PromptButtons>("%Buttons").GetNode<Button>("%Ok");
+        var (you, opponent) = (table.Session.Game.Player1, table.Session.Game.Player2);
+        var (yours, theirs) = (table.You.Deck, table.Session.Game.Board.Player2Area.Deck);
+        await table.Session.Actions.Do(new RevealRequest(you, yours, yours.Peek()) { By = Origin.Game });
+        await Until(table.Phase, () => panel.Visible && !confirm.Disabled, "your card is up");
+        SameCards([ yours.Peek() ], panel.GetNode<SelectionGrid>("%Cards").Items.Select(item => item.Card), "your card");
+        await Seconds(4);
+        Check(panel.Visible, "the panel closed without Confirm");
+        await Tap(confirm.GetGlobalRect().GetCenter());
+        await Until(table.Phase, () => !panel.Visible, "the panel closes");
+
+        await table.Session.Actions.Do(new RevealRequest(opponent, theirs, theirs.Peek()) { By = Origin.Game });
+        await Until(table.Phase, () => panel.Visible, "the opponent's card shows");
+        var shown = panel.GetNode<SelectionGrid>("%Cards").Items.Single();
+        Check(shown.Card.IsSame(theirs.Peek()) && !confirm.IsVisibleInTree(), "the opponent's card asks for Confirm, or is another one");
+        await Until(table.Phase, () => shown.CardNode!.IsFront, "the opponent's card turns up");
+        await Until(table.Phase, () => !panel.Visible, "it goes on by itself");
+    }
+
+    // As a search does: look, take one, reveal it
+    [TestCase(Timeout = 60000)]
+    public async Task ACardTakenFromTheOnesSeenIsNotShownAgain()
+    {
+        var table = await Play(BrownDust2.KnightOfBloodJustia with { });
+        var panel = table.Provider.GetNode<LookedAtPanel>("%LookedAt");
+        var deck = table.You.Deck;
+        SkillRun? run = null;
+        table.Session.EventBus.Subscribe<SkillUseStartedEvent>(started => run ??= started.Run);
+        await UseSkill(table);
+        await Until(table.Phase, () => run is not null && table.Provider.Presenter.IsIdle, "a skill is used");
+        var by = new Origin.BySkill(run!, Part.Effect);
+        var (seen, other) = (deck.Cards[^1], deck.Cards[^2]);
+        await table.Session.Actions.Do(new LookAtRequest(table.Session.Game.Player1, deck, [ seen ]) { By = by });
+        var confirm = panel.GetNode<PromptButtons>("%Buttons").GetNode<Button>("%Ok");
+        await Until(table.Phase, () => panel.Visible && !confirm.Disabled, "the look shows");
+        await Tap(confirm.GetGlobalRect().GetCenter());
+        await table.Session.Actions.Do(new RevealRequest(table.Session.Game.Player1, deck, seen) { By = by });
+        await Seconds(1);
+        Check(!panel.Visible, "the card just seen is shown again");
+        await table.Session.Actions.Do(new RevealRequest(table.Session.Game.Player1, deck, other) { By = by });
+        await Until(table.Phase, () => panel.Visible, "a card not seen shows");
     }
 
     private async Task Until(Task game, Func<bool> done, string what)

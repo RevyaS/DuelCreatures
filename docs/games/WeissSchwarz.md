@@ -18,4 +18,6 @@ Beside [Shared.md](Shared.md):
   under the finger yellow: **Side** (upper half) | **Front** (lower half); empty, the whole box is **Direct**.
 - **Counter step:** backups and counter events on the swipe-up picker; Cancel passes.
 - **Putting cards in order** (triggers, damage): the card arrange screen.
+- **Revealing a card** (e.g. the top of the deck): it turns up on the same panel as cards looked at. Yours stays until **Confirm**; the
+  opponent's for a moment. A card you just took from the ones you looked at isn't shown to you again.
 - **Top of the deck or waiting room** (Knight of Blood, Justia): the card prompt screen, a button for each.

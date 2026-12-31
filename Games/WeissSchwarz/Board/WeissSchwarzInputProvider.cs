@@ -4,6 +4,7 @@ using ArC.CardGames;
 using ArC.CardGames.Setup;
 using ArC.CardGames.Actions;
 using ArC.CardGames.Components;
+using ArC.CardGames.Premade;
 using ArC.CardGames.WeissSchwarz;
 
 /// <summary>
@@ -31,6 +32,8 @@ public partial class WeissSchwarzInputProvider : InputProvider<WeissSchwarzGameS
         GetNode<WeissSchwarzStatusBar>("%PlayerStatus").Follow(player);
         GetNode<WeissSchwarzStatusBar>("%OpponentStatus").Follow(opponent);
     }
+
+    protected override bool ShowsReveal(RevealRequest reveal) => true;
 
     protected override IEnumerable<IQuestionStrategy> QuestionStrategies() =>
     [

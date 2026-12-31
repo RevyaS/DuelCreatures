@@ -6,6 +6,7 @@ using ArC.CardGames;
 using ArC.CardGames.Actions;
 using ArC.CardGames.Components;
 using ArC.CardGames.Flow;
+using ArC.CardGames.Premade;
 using ArC.CardGames.Rules;
 using ArC.CardGames.Setup;
 using ArC.CardGames.Skills;
@@ -193,7 +194,7 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
 
         Inspector.Follow(driver);
         // Cards either player's effects look at, in step with the board
-        GetNode<LookedAtPanel>("%LookedAt").Bind(session, driver, this, ShowsLook);
+        GetNode<LookedAtPanel>("%LookedAt").Bind(session, driver, this, ShowsLook, ShowsReveal);
         Views.Attach(InputBoard, driver, FieldRoot);
         OnShown(driver, session);
         InputBoard.Attach(driver);
@@ -217,6 +218,9 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
 
     /// <summary>Whether cards being looked at are shown on the panel for it: all, unless the game shows some its own way.</summary>
     protected virtual bool ShowsLook(CardsLookedAtEvent looked) => true;
+
+    /// <summary>Whether a card being revealed is shown on the same panel, to both players: none, unless the game says so.</summary>
+    protected virtual bool ShowsReveal(RevealRequest reveal) => false;
 
     /// <summary>Whether <paramref name="card"/>, listed from <paramref name="zone"/>, can't be used from there anymore, which darkens it; none unless the game says.</summary>
     protected virtual bool IsSpent(ICardSpace zone, CardBase card) => false;
