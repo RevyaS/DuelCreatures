@@ -6,6 +6,7 @@
 [ext_resource type="FontFile" path="res://Assets/Fonts/Commet.res" id="4_font"]
 [ext_resource type="StyleBox" path="res://Games/Shared/HUD/Status/PlayerBox.tres" id="box_player"]
 [ext_resource type="StyleBox" path="res://Games/Shared/HUD/Status/OpponentBox.tres" id="box_opponent"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/deck.svg" id="icon_deck"]
 
 [sub_resource type="Theme" id="theme"]
 default_font = ExtResource("4_font")
@@ -42,14 +43,27 @@ custom_minimum_size = Vector2(186, 0)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Deck" type="Label" parent="Parts/DeckPart"]
+[node name="Row" type="HBoxContainer" parent="Parts/DeckPart"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Parts/DeckPart/Row"]
+custom_minimum_size = Vector2(50, 0)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("icon_deck")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Deck" type="Label" parent="Parts/DeckPart/Row"]
 unique_name_in_owner = true
 layout_mode = 2
 horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("2_count")
 Value = 40
-Format = "DECK {0}"
 
 [node name="ExtraDeck" type="Button" parent="Parts"]
 unique_name_in_owner = true

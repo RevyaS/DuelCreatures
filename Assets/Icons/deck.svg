@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 64 64">
+  <mask id="behind" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+    <rect width="64" height="64" fill="#fff"/>
+    <rect x="9" y="3" width="36" height="48" rx="5" fill="#000"/>
+  </mask>
+  <rect x="21" y="15" width="31" height="43" rx="3" fill="#fff" mask="url(#behind)"/>
+  <rect x="12" y="6" width="30" height="42" rx="3" fill="#fff"/>
+</svg>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 64 64">
+  <mask id="slashed" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+    <rect width="64" height="64" fill="#fff"/>
+    <polygon points="45,3 58,17 22,45" fill="#000"/>
+  </mask>
+  <rect x="14.5" y="7" width="35" height="50" rx="3" fill="#fff" mask="url(#slashed)"/>
+</svg>

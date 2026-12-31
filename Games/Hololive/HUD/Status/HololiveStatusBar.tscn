@@ -12,6 +12,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Hololive/Cheers/TCG-ColorArtIcon-Blue.png" id="BLUE"]
 [ext_resource type="Texture2D" path="res://Assets/Hololive/Cheers/TCG-ColorArtIcon-Yellow.png" id="YELLOW"]
 [ext_resource type="Texture2D" path="res://Assets/Hololive/Cheers/TCG-ColorArtIcon-Purple.png" id="PURPLE"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/deck.svg" id="icon_deck"]
 
 [sub_resource type="Theme" id="theme"]
 default_font = ExtResource("4_font")
@@ -48,13 +49,26 @@ layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 
-[node name="Deck" type="Label" parent="Parts/DeckPart"]
+[node name="Row" type="HBoxContainer" parent="Parts/DeckPart"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Parts/DeckPart/Row"]
+custom_minimum_size = Vector2(50, 0)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("icon_deck")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Deck" type="Label" parent="Parts/DeckPart/Row"]
 unique_name_in_owner = true
 layout_mode = 2
 horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("2_count")
-Format = "DECK {0}"
 
 [node name="CheerDeck" type="Button" parent="Parts"]
 unique_name_in_owner = true

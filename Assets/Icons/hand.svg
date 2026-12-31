@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 64 64">
+  <mask id="behind" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+    <rect width="64" height="64" fill="#fff"/>
+    <rect x="18.5" y="1" width="27" height="62" rx="5" fill="#000"/>
+  </mask>
+  <g fill="#fff" mask="url(#behind)">
+    <rect x="21.5" y="8" width="21" height="44" rx="3" transform="rotate(-20.5 32 68)"/>
+    <rect x="21.5" y="8" width="21" height="44" rx="3" transform="rotate(20.5 32 68)"/>
+  </g>
+  <rect x="21.5" y="5" width="21" height="53" rx="3" fill="#fff"/>
+</svg>

@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://Games/Shared/HUD/Status/DangerGauge.cs" id="2_gauge"]
 [ext_resource type="Script" path="res://Games/Shared/Components/CountingLabel.cs" id="3_count"]
 [ext_resource type="FontFile" path="res://Assets/Fonts/Commet.res" id="4_font"]
-[ext_resource type="Texture2D" path="res://Assets/Vanguard/HUD/fight@icon_deck.png" id="5_deck"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/deck.svg" id="icon_deck"]
 [ext_resource type="Texture2D" path="res://Assets/Vanguard/HUD/fight@trigger_button_icon.png" id="6_trigger"]
 [ext_resource type="Texture2D" path="res://Assets/Vanguard/Cards/Triggers/Critical.png" id="t0"]
 [ext_resource type="Texture2D" path="res://Assets/Vanguard/Cards/Triggers/Draw.png" id="t1"]
@@ -14,6 +14,7 @@
 [ext_resource type="StyleBox" path="res://Games/Shared/HUD/Status/PlayerBox.tres" id="box_player"]
 [ext_resource type="StyleBox" path="res://Games/Shared/HUD/Status/OpponentBox.tres" id="box_opponent"]
 [ext_resource type="StyleBox" path="res://Games/Shared/HUD/Status/PopupBox.tres" id="box_popup"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/hand.svg" id="icon_hand"]
 
 [sub_resource type="Theme" id="theme"]
 default_font = ExtResource("4_font")
@@ -53,14 +54,14 @@ mouse_filter = 2
 [node name="Row" type="HBoxContainer" parent="Parts/DeckPart"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 6
 alignment = 1
 
 [node name="Icon" type="TextureRect" parent="Parts/DeckPart/Row"]
-custom_minimum_size = Vector2(34, 0)
+custom_minimum_size = Vector2(50, 0)
 layout_mode = 2
 mouse_filter = 2
-texture = ExtResource("5_deck")
+texture = ExtResource("icon_deck")
 expand_mode = 1
 stretch_mode = 5
 
@@ -77,15 +78,27 @@ layout_mode = 2
 custom_minimum_size = Vector2(130, 0)
 mouse_filter = 2
 
-[node name="Hand" type="Label" parent="Parts/HandPart"]
+[node name="Row" type="HBoxContainer" parent="Parts/HandPart"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Parts/HandPart/Row"]
+custom_minimum_size = Vector2(50, 0)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("icon_hand")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Hand" type="Label" parent="Parts/HandPart/Row"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 32
 horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("3_count")
 Value = 0
-Format = "HAND {0}"
 
 [node name="SeenButton" type="Button" parent="Parts"]
 unique_name_in_owner = true
