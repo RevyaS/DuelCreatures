@@ -1,3 +1,4 @@
+using ArC.CardGames.Vanguard.Cards;
 using DuelCreatures.Data;
 using GdUnit4;
 using Godot;
@@ -16,6 +17,22 @@ public sealed class CardArtIndexTests
         Same("res://Art/Kagero/TD02/DragonKnightAleph.png", index.Find("DragonKnightAleph"), "art two folders deep");
         Same(null, index.Find("notes"), "a file that isn't an image");
         Same(null, index.Find("Missing"), "art that isn't there");
+    }
+
+    [TestCase]
+    public void PrefersArtWithTheCardsNumber()
+    {
+        var index = new CardArtIndex([ "res://Art/AsuraKaiser.png", "res://Art/V/AsuraKaiserVBT01012.png" ]);
+        Same("res://Art/V/AsuraKaiserVBT01012.png", index.Find("AsuraKaiser", "AsuraKaiserVBT01012"), "the V card's own art");
+        Same("res://Art/AsuraKaiser.png", index.Find("AsuraKaiser", "AsuraKaiserBT01008"), "the original, whose art has no number");
+        Same(null, index.Find("Barri", "BarriBT01015"), "art that isn't there");
+    }
+
+    [TestCase]
+    public void OnlyVCardsNamedLikeAnOriginalNeedANumber()
+    {
+        Same(true, CardRegistry.ArC.IsRemake(VanguardCardsFactory.NovaGrappler.V_AsuraKaiser), "the V card");
+        Same(false, CardRegistry.ArC.IsRemake(VanguardCardsFactory.NovaGrappler.AsuraKaiser), "the original");
     }
 
     [TestCase]

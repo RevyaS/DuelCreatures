@@ -16,8 +16,8 @@ public static class CardStyles
     static readonly Dictionary<Type, CardGameStyle> byCardType = [];
     static bool registered;
 
-    /// <summary>Makes <typeparamref name="TCard"/> and its subtypes shown with the style at <paramref name="path"/>.</summary>
-    public static void Register<TCard>(string path) where TCard : CardBase
+    /// <summary>Makes <typeparamref name="TCard"/> and its subtypes shown with the style at <paramref name="path"/>, their art told apart by <paramref name="numberOf"/> too where names aren't enough.</summary>
+    public static void Register<TCard>(string path, Func<TCard, ArtNumber>? numberOf = null) where TCard : CardBase
     {
         var style = ResourceLoader.Load<CardGameStyle>(path)
             ?? throw new InvalidOperationException($"No {nameof(CardGameStyle)} at {path} (for {typeof(TCard).Name})");
@@ -27,6 +27,7 @@ public static class CardStyles
             throw new InvalidOperationException($"{path} and {clash.ResourcePath} share the id \"{style.Id}\"");
         }
         if(style.DefaultSleeve is null) throw new InvalidOperationException($"{path} has no {nameof(CardGameStyle.DefaultSleeve)}");
+        style.NumberOf = numberOf is null ? null : card => numberOf((TCard)card);
         byCardType[typeof(TCard)] = style;
     }
 

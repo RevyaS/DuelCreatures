@@ -31,6 +31,12 @@ public sealed class CardArtIndex
     /// <summary>The path of the image named <paramref name="fileName"/> (without extension); null when there is none.</summary>
     public string? Find(string fileName) => paths.GetValueOrDefault(fileName);
 
+    /// <summary>
+    /// The path of a card's art: the image with its number after its name (<paramref name="numberedName"/>), needed only by
+    /// cards that share a name, or else the one with its name alone; null when there is neither.
+    /// </summary>
+    public string? Find(string name, string numberedName) => Find(numberedName) ?? Find(name);
+
     /// <summary>Everything in <paramref name="folder"/> and the folders in it, reporting file names used twice.</summary>
     public static CardArtIndex Of(string folder)
     {

@@ -94,7 +94,10 @@ complete. The rest of the client also needs typed `EventBus.Subscribe<T>` and `S
 - `CardScene`: how a card looks in game (empty: the base card, art only);
 - `ArtFolder`: where the art is, one `.png` per card named after it without spaces and punctuation
   (`BlasterBlade.png`). Divide it into folders in any way, at any time: only the file name counts, so each may be used once
-  per game. The aim is at most 99 items in a folder and 5 folders deep (`Assets/Cards/Vanguard/Kagero/TD02/`);
+  per game. The aim is at most 99 items in a folder and 5 folders deep (`Assets/Cards/Vanguard/Kagero/TD02/`).
+  Different cards that share a name (Vanguard's V cards) also have the number in the file name
+  (`AsuraKaiserVBT01012.png`): give `CardStyles.Register` the card's number. Art without a number is used by any card of
+  that name that has none of its own;
 - `DefaultSleeve`, and `Sleeves`: the others a player may pick (sleeves are `ColorSleeveInfo` or
   `TextureSleeveInfo` resources, e.g. in `Games/<Game>/Sleeves/`).
 

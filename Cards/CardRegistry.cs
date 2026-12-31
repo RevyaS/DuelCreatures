@@ -23,6 +23,7 @@ public sealed class CardRegistry
 
     readonly Lazy<IReadOnlyDictionary<string, Func<VanguardCard>>> factories;
     readonly Lazy<ILookup<(string Name, string CardNumber), string>> idsByPrint;
+    readonly Lazy<IReadOnlySet<string>> originalNames;
 
     public Type FactoryType { get; }
 
@@ -31,6 +32,7 @@ public sealed class CardRegistry
         FactoryType = factoryType;
         factories = new(FindFactories);
         idsByPrint = new(() => Ids.ToLookup(id => PrintOf(Create(id))));
+        originalNames = new(() => Ids.Select(Create).Where(card => !IsVCard(card)).Select(card => card.Name).ToHashSet());
     }
 
     public IEnumerable<string> Ids => factories.Value.Keys;
@@ -59,6 +61,11 @@ public sealed class CardRegistry
             _ => throw new InvalidOperationException($"{card.Name} is ambiguous, it is used by {string.Join(", ", ids)}")
         };
     }
+
+    /// <summary>Whether it is the V card of an original with the same name.</summary>
+    public bool IsRemake(VanguardCard card) => IsVCard(card) && originalNames.Value.Contains(card.Name);
+
+    static bool IsVCard(VanguardCard card) => VanguardFormat.VPremium.Deck.Allows(card);
 
     static (string Name, string CardNumber) PrintOf(VanguardCard card) => (card.Name, card.CardNumber);
 

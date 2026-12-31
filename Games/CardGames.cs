@@ -9,7 +9,7 @@ public static class CardGames
 {
     public static void RegisterStyles()
     {
-        CardStyles.Register<VanguardCard>("res://Games/Vanguard/VanguardStyle.tres");
+        CardStyles.Register<VanguardCard>("res://Games/Vanguard/VanguardStyle.tres", card => new(card.CardNumber, IsNeeded: CardRegistry.Game.IsRemake(card)));
         CardStyles.Register<YuGiOhCard>("res://Games/YuGiOh/YuGiOhStyle.tres");
         CardStyles.Register<HololiveCard>("res://Games/Hololive/HololiveStyle.tres");
         CardStyles.Register<WeissSchwarzCard>("res://Games/WeissSchwarz/WeissSchwarzStyle.tres");
