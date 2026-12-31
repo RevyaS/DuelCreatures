@@ -27,6 +27,8 @@ public static class VanguardOpponents
     // Not the AI: it's off (CreateAI)
     static readonly VanguardOpponentType[] bots = [ ..Enum.GetValues<VanguardOpponentType>().Where(opponent => opponent != VanguardOpponentType.AI) ];
 
+    static readonly VanguardPlaystyle[] playstyles = [ ..VanguardPlaystyle.All ];
+
     /// <summary>One of the bots.</summary>
     public static VanguardOpponentType Random() => RNGUtils.SelectRandom(bots);
 
@@ -43,13 +45,16 @@ public static class VanguardOpponents
 
     public static IPlayerInput Create(VanguardOpponentType opponent, BotDifficulty difficulty, VanguardServices services) => opponent switch
     {
-        VanguardOpponentType.RULE_BOT_ROYAL_PALADIN_TRIAL_DECK => new RoyalPaladinTrialDeckBot(services.Game.Player2, services.DataQuery, difficulty),
-        VanguardOpponentType.RULE_BOT_KAGERO_TRIAL_DECK => new KageroTrialDeckBot(services.Game.Player2, services.DataQuery, difficulty),
-        VanguardOpponentType.RULE_BOT_OTT_TRIAL_DECK => new OracleThinkTankTrialDeckBot(services.Game.Player2, services.DataQuery, difficulty),
-        VanguardOpponentType.RULE_BOT_NOVA_GRAPPLER_TRIAL_DECK => new NovaGrapplerTrialDeckBot(services.Game.Player2, services.DataQuery, difficulty),
+        VanguardOpponentType.RULE_BOT_ROYAL_PALADIN_TRIAL_DECK => new RoyalPaladinTrialDeckBot(services.Game.Player2, services.DataQuery, difficulty) { Playstyle = RandomPlaystyle() },
+        VanguardOpponentType.RULE_BOT_KAGERO_TRIAL_DECK => new KageroTrialDeckBot(services.Game.Player2, services.DataQuery, difficulty) { Playstyle = RandomPlaystyle() },
+        VanguardOpponentType.RULE_BOT_OTT_TRIAL_DECK => new OracleThinkTankTrialDeckBot(services.Game.Player2, services.DataQuery, difficulty) { Playstyle = RandomPlaystyle() },
+        VanguardOpponentType.RULE_BOT_NOVA_GRAPPLER_TRIAL_DECK => new NovaGrapplerTrialDeckBot(services.Game.Player2, services.DataQuery, difficulty) { Playstyle = RandomPlaystyle() },
         VanguardOpponentType.AI => CreateAI(services),
         _ => throw new NotSupportedException($"{opponent} is not a supported opponent"),
     };
+
+    // Each game the bot plays its deck in another way
+    static VanguardPlaystyle RandomPlaystyle() => RNGUtils.SelectRandom(playstyles);
 
     // ArC.VanguardAI isn't on the rewritten ArC yet (it still plans with the old skill services): the AI opponent is off until it is
     static IPlayerInput CreateAI(VanguardServices services)
