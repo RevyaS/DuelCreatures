@@ -14,10 +14,10 @@ public sealed class PlayerProfiles(RevDataManager files)
     /// <summary>Every new profile owns these decks, and the cards in them.</summary>
     public static IReadOnlyList<(string Name, VanguardDeckBuilder Deck)> InitialDecks =>
     [
-        ("Royal Paladin Trial Deck", VanguardDeckFactory.RoyalPaladinTrialDeck),
-        ("Kagero Trial Deck", VanguardDeckFactory.KageroTrialDeck),
-        ("Oracle Think Tank Trial Deck", VanguardDeckFactory.OTTTrialDeck),
-        ("Nova Grappler Trial Deck", VanguardDeckFactory.NovaGrapplerTrialDeck)
+        ("Royal Paladin Trial Deck", VanguardDeckFactory.RoyalPaladin_TD01),
+        ("Kagero Trial Deck", VanguardDeckFactory.Kagero_TD02),
+        ("Oracle Think Tank Trial Deck", VanguardDeckFactory.OTT_TD04),
+        ("Nova Grappler Trial Deck", VanguardDeckFactory.NovaGrappler_TD03)
     ];
 
     /// <summary>Another profile is in use, or its decks, cards or tickets changed.</summary>
