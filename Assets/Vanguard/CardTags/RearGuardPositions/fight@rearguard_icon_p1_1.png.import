@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://5m3i021r6ug"
-path="res://.godot/imported/fight@abilitymenu_zone_hand.png-35c7f960e3c7e9064543ac3336f7398c.ctex"
+uid="uid://yyva4vas3paj"
+path="res://.godot/imported/fight@rearguard_icon_p1_1.png-87c635e76d5340e43bab0491196afc02.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Vanguard/CardTags/fight@abilitymenu_zone_hand.png"
-dest_files=["res://.godot/imported/fight@abilitymenu_zone_hand.png-35c7f960e3c7e9064543ac3336f7398c.ctex"]
+source_file="res://Assets/Vanguard/CardTags/RearGuardPositions/fight@rearguard_icon_p1_1.png"
+dest_files=["res://.godot/imported/fight@rearguard_icon_p1_1.png-87c635e76d5340e43bab0491196afc02.ctex"]
 
 [params]
 

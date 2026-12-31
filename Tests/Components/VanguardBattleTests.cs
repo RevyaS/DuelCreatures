@@ -103,7 +103,7 @@ public sealed class VanguardBattleTests : ComponentTestBase
             var before = target.GetOverallPower();
             var place = provider.Board.GetGlobalTransform();
             var hand = defender.Hand.Cards.OfType<VanguardCard>().OrderByDescending(card => card.Guard).ToList();
-            var answer = guardView.Stage("Guard", battle.AttackerSpace, target, hand, [], [], [], provider.CardTags);
+            var answer = guardView.Stage("Guard", battle.AttackerSpace, target, hand, [], [], [], provider.CardTags, circle => provider.CardTags.For(circle, defender, opponents: false));
             await LaidOut();
             var attacker = guardView.GetNode<CardSlot>("%Attacker");
             if(ZoneDesync.Describe(attacker, ZoneSnapshot.Of(battle.AttackerSpace)) is { } differs) wrong.Add($"the guard screen's attacker: {differs}");

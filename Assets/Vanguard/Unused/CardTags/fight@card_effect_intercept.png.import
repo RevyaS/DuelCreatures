@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bo2p4kkr87nv8"
-path="res://.godot/imported/fight@rearguard_icon_p1_3.png-e7398cb81343d9a3a2ddc836daae75ee.ctex"
+uid="uid://b8b6wl8uw4wtx"
+path="res://.godot/imported/fight@card_effect_intercept.png-315313027a99e3fe055c0bda56c6632d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Vanguard/Unused/RearGuardPositions/fight@rearguard_icon_p1_3.png"
-dest_files=["res://.godot/imported/fight@rearguard_icon_p1_3.png-e7398cb81343d9a3a2ddc836daae75ee.ctex"]
+source_file="res://Assets/Vanguard/Unused/CardTags/fight@card_effect_intercept.png"
+dest_files=["res://.godot/imported/fight@card_effect_intercept.png-315313027a99e3fe055c0bda56c6632d.ctex"]
 
 [params]
 

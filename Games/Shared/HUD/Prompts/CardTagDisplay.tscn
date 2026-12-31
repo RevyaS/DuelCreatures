@@ -1,30 +1,21 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://Games/Shared/HUD/Prompts/CardTagDisplay.cs" id="1_tag"]
-[ext_resource type="Texture2D" uid="uid://w0dykqumdm82" path="res://Assets/Vanguard/CardTags/fight@abilitymenu_zone_damage.png" id="2_qj7jx"]
+[ext_resource type="FontFile" path="res://Assets/Fonts/Commet.res" id="2_font"]
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_qj7jx"]
-
-[sub_resource type="Gradient" id="Gradient_qj7jx"]
-offsets = PackedFloat32Array(0.0023364485, 0.95327103)
-colors = PackedColorArray(0, 0, 0, 0.5882353, 0, 0, 0, 0)
-
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_40bss"]
-gradient = SubResource("Gradient_qj7jx")
-fill = 1
-fill_from = Vector2(0.5, 0.5)
-fill_to = Vector2(0.5, 0)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tag"]
-content_margin_left = 12.0
-content_margin_top = 6.0
-content_margin_right = 12.0
-content_margin_bottom = 6.0
-bg_color = Color(0.1, 0.1, 0.15, 0.85)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+[sub_resource type="LabelSettings" id="LabelSettings_glow"]
+font = ExtResource("2_font")
+font_size = 60
+line_spacing = -6.0
+outline_size = 10
+outline_color = Color(0, 0.12, 0.45, 0.85)
+stacked_outline_count = 3
+stacked_outline_0/size = 14
+stacked_outline_0/color = Color(0.05, 0.3, 0.9, 0.45)
+stacked_outline_1/size = 19
+stacked_outline_1/color = Color(0.05, 0.3, 0.9, 0.35)
+stacked_outline_2/size = 24
+stacked_outline_2/color = Color(0.05, 0.3, 0.9, 0.3)
 
 [node name="CardTagDisplay" type="Control"]
 layout_mode = 3
@@ -34,56 +25,35 @@ offset_bottom = 420.0
 mouse_filter = 2
 script = ExtResource("1_tag")
 
-[node name="IconPanel" type="PanelContainer" parent="."]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -225.0
-offset_top = -25.0
-offset_right = 45.0
-offset_bottom = 92.0
-grow_horizontal = 0
-theme_override_styles/panel = SubResource("StyleBoxEmpty_qj7jx")
-
-[node name="ColorRect" type="TextureRect" parent="IconPanel"]
-layout_mode = 2
-texture = SubResource("GradientTexture2D_40bss")
-
-[node name="Icon" type="TextureRect" parent="IconPanel"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(330, 143)
-layout_mode = 2
-mouse_filter = 2
-texture = ExtResource("2_qj7jx")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="TextPanel" type="PanelContainer" parent="."]
+[node name="Icon" type="TextureRect" parent="."]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -120.0
-offset_top = 10.0
-offset_right = -10.0
-offset_bottom = 60.0
+offset_left = -126.0
+offset_top = 6.0
+offset_right = -6.0
+offset_bottom = 126.0
 grow_horizontal = 0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_tag")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="Content" type="HBoxContainer" parent="TextPanel"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 8
-alignment = 1
-
-[node name="Text" type="Label" parent="TextPanel/Content"]
+[node name="Text" type="Label" parent="."]
 unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 30
-text = "Soul"
-vertical_alignment = 1
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -312.0
+offset_top = -28.0
+offset_right = -8.0
+offset_bottom = 32.0
+grow_horizontal = 0
+text = "Hand"
+label_settings = SubResource("LabelSettings_glow")
+horizontal_alignment = 2
+autowrap_mode = 2
+uppercase = true

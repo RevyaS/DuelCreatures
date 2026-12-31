@@ -15,9 +15,12 @@ public sealed class VanguardInput(
 
     /// <summary>The tag of the zone holding <paramref name="card"/>, either player's; null when none does.</summary>
     public CardTag? TagOf(CardBase card)
-        => TagIn(PlayArea, card) ?? TagIn(OpponentPlayArea, card);
+        => TagIn(PlayArea, card, opponents: false) ?? TagIn(OpponentPlayArea, card, opponents: true);
 
-    private CardTag? TagIn(VanguardPlayArea area, CardBase card) => area.FindZoneOf(card) is { } zone ? CardTags.For(zone, area) : null;
+    private CardTag? TagIn(VanguardPlayArea area, CardBase card, bool opponents) => area.FindZoneOf(card) is { } zone ? CardTags.For(zone, area, opponents) : null;
+
+    /// <summary>The tag of <paramref name="circle"/>, one of the player's own.</summary>
+    public CardTag TagOf(RearGuard circle) => CardTags.For(circle, PlayArea, opponents: false);
 
     /// <summary>The circle whose unit <paramref name="card"/> is, either player's; null when it isn't a unit.</summary>
     public UnitCircle? CircleOf(CardBase card) => Session.Game.Board.FindZoneOf(card) as UnitCircle;

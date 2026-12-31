@@ -31,7 +31,7 @@ Beside [Shared.md](Shared.md):
   leave as the battle ends.
 - **Guard:** the guard screen, after the arrows. From the top: the attacker in its box as on the board (resting, its stats
   upright in the footer) with its POW; the prompt; your own circles, where POW marks the unit attacked; the hand cards that can guard (shield
-  shown) and the front rear-guards that can intercept. The guarded unit's POW previews the picked shields. **Guard** answers,
+  shown) and the front rear-guards that can intercept, each with its circle's icon. The guarded unit's POW previews the picked shields. **Guard** answers,
   **No Guard** passes; nothing moves until then. A Sentinel guards too, with no shield to preview: its skill asks for a discard, and a
   card picked to guard that is discarded for it no longer guards. When several units are attacked, the screen asks for each in turn ("1 of 2"),
   without the cards already used.
@@ -39,6 +39,8 @@ Beside [Shared.md](Shared.md):
   from the hand: with different ones to choose from, the game asks which. **Guard** waits while the picked cards leave no heal for it.
 - **Triggers:** the trigger screen, with the battle and the revealed trigger on top. Tap a unit to pick it, another to
   move the pick, OK. While a trigger's power is given, the POW of a picked unit in the battle previews it.
+- **A rear-guard's circle:** where a rear-guard is offered as a card, its tag is a small map of both sides' circles with its own in yellow,
+  framed blue for yours and red for the opponent's. A unit on an Accel circle says Accel.
 - **Skill targets:** the field selection screen, the opponent's cards turned to face you.
 - **Counter blast / charge:** the card selection screen with the damage; picked cards show how they'll face; OK when
   exactly enough.

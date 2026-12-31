@@ -118,7 +118,7 @@ public sealed class VanguardGuardingTests : ComponentTestBase
 
     private async Task Guard()
     {
-        var (provider, session, _, _) = await UnderAttack([ RoyalPaladin.YggdrasilMaidenElaine ], RoyalPaladin.KnightOfSilenceGallatin);
+        var (provider, session, you, _) = await UnderAttack([ RoyalPaladin.YggdrasilMaidenElaine ], RoyalPaladin.KnightOfSilenceGallatin);
         var battle = session.Actions.CurrentOf<VanguardBattle>();
         var (guards, over) = (0, false);
         session.EventBus.Subscribe<GuardShieldRequest>(_ => guards++);
@@ -128,6 +128,8 @@ public sealed class VanguardGuardingTests : ComponentTestBase
         if(battle?.TargetSpace is not { } target) throw new InvalidOperationException("The guard screen is up without a battle");
         var before = target.GetOverallPower();
         var shields = 0;
+        var interceptor = guardView.GetNode<SelectionGrid>("%Grid").Items.Single(item => item.Card.IsSame(you.FrontLeft.Card));
+        Check(interceptor.Tag == provider.CardTags.FrontLeft, "the interceptor doesn't show which circle it's on");
         foreach(var item in guardView.GetNode<SelectionGrid>("%Grid").Items.ToList())
         {
             shields += ((VanguardCard)item.Card).Guard;

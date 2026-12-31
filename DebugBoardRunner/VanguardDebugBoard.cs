@@ -28,6 +28,7 @@ public partial class VanguardDebugBoard : Control
     {
         await board.Put(RoyalPaladin.BlasterBlade, you.Vanguard);
         await board.Put(RoyalPaladin.KnightOfSilenceGallatin, you.FrontLeft);
+        await board.Put(RoyalPaladin.KnightOfSilenceGallatin, you.FrontRight);
         await board.Put(RoyalPaladin.LittleSageMarron, you.BackCenter);
         await board.Put([ RoyalPaladin.YggdrasilMaidenElaine, RoyalPaladin.BringerOfGoodLuckEpona, RoyalPaladin.Wingal ], you.Hand);
 

@@ -1,13 +1,17 @@
-[gd_resource type="Resource" script_class="VanguardCardTags" load_steps=23 format=3 uid="uid://pli7hgh6v8r2"]
+[gd_resource type="Resource" script_class="VanguardCardTags" load_steps=31 format=3 uid="uid://pli7hgh6v8r2"]
 
-[ext_resource type="Texture2D" uid="uid://w0dykqumdm82" path="res://Assets/Vanguard/CardTags/fight@abilitymenu_zone_damage.png" id="1_ddqsb"]
 [ext_resource type="Script" uid="uid://ckiiotoylnnif" path="res://Games/Vanguard/HUD/Prompts/VanguardCardTags.cs" id="1_tags"]
-[ext_resource type="Texture2D" uid="uid://5m3i021r6ug" path="res://Assets/Vanguard/CardTags/fight@abilitymenu_zone_hand.png" id="2_k50vn"]
 [ext_resource type="Script" uid="uid://6lfgcqwhbgvn" path="res://Games/Shared/HUD/Prompts/CardTag.cs" id="2_tag"]
-[ext_resource type="Texture2D" uid="uid://c15h7hte2oijh" path="res://Assets/Vanguard/CardTags/fight@abilitymenu_zone_soul.png" id="3_hqeqv"]
-[ext_resource type="Texture2D" uid="uid://lnvmxkiifg32" path="res://Assets/Vanguard/CardTags/fight@abilitymenu_zone_deck.png" id="3_vy4yb"]
-[ext_resource type="Texture2D" uid="uid://daqqga4nkf2iq" path="res://Assets/Vanguard/CardTags/fight@abilitymenu_zone_drop.png" id="4_8rlug"]
-[ext_resource type="Texture2D" uid="uid://b8b6wl8uw4wtx" path="res://Assets/Vanguard/CardTags/fight@card_effect_intercept.png" id="6_pdnt0"]
+[ext_resource type="Texture2D" uid="uid://yyva4vas3paj" path="res://Assets/Vanguard/CardTags/RearGuardPositions/fight@rearguard_icon_p1_1.png" id="rg_FrontLeft"]
+[ext_resource type="Texture2D" uid="uid://n4so2cw4y2gh" path="res://Assets/Vanguard/CardTags/RearGuardPositions/fight@rearguard_icon_p1_2.png" id="rg_BackLeft"]
+[ext_resource type="Texture2D" uid="uid://bo2p4kkr87nv8" path="res://Assets/Vanguard/CardTags/RearGuardPositions/fight@rearguard_icon_p1_3.png" id="rg_BackCenter"]
+[ext_resource type="Texture2D" uid="uid://c0jkosbnghcn4" path="res://Assets/Vanguard/CardTags/RearGuardPositions/fight@rearguard_icon_p1_4.png" id="rg_BackRight"]
+[ext_resource type="Texture2D" uid="uid://dwjt57t1sdy77" path="res://Assets/Vanguard/CardTags/RearGuardPositions/fight@rearguard_icon_p1_5.png" id="rg_FrontRight"]
+[ext_resource type="Texture2D" uid="uid://tmqsd06syowe" path="res://Assets/Vanguard/CardTags/RearGuardPositions/fight@rearguard_icon_p2_1.png" id="rg_OpponentFrontLeft"]
+[ext_resource type="Texture2D" uid="uid://bmkal4rr6end1" path="res://Assets/Vanguard/CardTags/RearGuardPositions/fight@rearguard_icon_p2_2.png" id="rg_OpponentBackLeft"]
+[ext_resource type="Texture2D" uid="uid://drpl84vtml1kq" path="res://Assets/Vanguard/CardTags/RearGuardPositions/fight@rearguard_icon_p2_3.png" id="rg_OpponentBackCenter"]
+[ext_resource type="Texture2D" uid="uid://da8s4v6st6fhx" path="res://Assets/Vanguard/CardTags/RearGuardPositions/fight@rearguard_icon_p2_4.png" id="rg_OpponentBackRight"]
+[ext_resource type="Texture2D" uid="uid://bg1myd464pse0" path="res://Assets/Vanguard/CardTags/RearGuardPositions/fight@rearguard_icon_p2_5.png" id="rg_OpponentFrontRight"]
 
 [sub_resource type="Resource" id="Resource_Accel"]
 script = ExtResource("2_tag")
@@ -15,35 +19,35 @@ Text = "Accel"
 
 [sub_resource type="Resource" id="Resource_BackCenter"]
 script = ExtResource("2_tag")
-Text = "Back Center"
+Icon = ExtResource("rg_BackCenter")
 
 [sub_resource type="Resource" id="Resource_BackLeft"]
 script = ExtResource("2_tag")
-Text = "Back Left"
+Icon = ExtResource("rg_BackLeft")
 
 [sub_resource type="Resource" id="Resource_BackRight"]
 script = ExtResource("2_tag")
-Text = "Back Right"
+Icon = ExtResource("rg_BackRight")
 
 [sub_resource type="Resource" id="Resource_DamageZone"]
 script = ExtResource("2_tag")
-Icon = ExtResource("1_ddqsb")
+Text = "Damage"
 
 [sub_resource type="Resource" id="Resource_Deck"]
 script = ExtResource("2_tag")
-Icon = ExtResource("3_vy4yb")
+Text = "Deck"
 
 [sub_resource type="Resource" id="Resource_DropZone"]
 script = ExtResource("2_tag")
-Icon = ExtResource("4_8rlug")
+Text = "Drop"
 
 [sub_resource type="Resource" id="Resource_FrontLeft"]
 script = ExtResource("2_tag")
-Text = "Front Left"
+Icon = ExtResource("rg_FrontLeft")
 
 [sub_resource type="Resource" id="Resource_FrontRight"]
 script = ExtResource("2_tag")
-Text = "Front Right"
+Icon = ExtResource("rg_FrontRight")
 
 [sub_resource type="Resource" id="Resource_GZone"]
 script = ExtResource("2_tag")
@@ -51,15 +55,31 @@ Text = "G Zone"
 
 [sub_resource type="Resource" id="Resource_Hand"]
 script = ExtResource("2_tag")
-Icon = ExtResource("2_k50vn")
+Text = "Hand"
 
-[sub_resource type="Resource" id="Resource_Intercept"]
+[sub_resource type="Resource" id="Resource_OpponentFrontLeft"]
 script = ExtResource("2_tag")
-Icon = ExtResource("6_pdnt0")
+Icon = ExtResource("rg_OpponentFrontLeft")
+
+[sub_resource type="Resource" id="Resource_OpponentBackLeft"]
+script = ExtResource("2_tag")
+Icon = ExtResource("rg_OpponentBackLeft")
+
+[sub_resource type="Resource" id="Resource_OpponentBackCenter"]
+script = ExtResource("2_tag")
+Icon = ExtResource("rg_OpponentBackCenter")
+
+[sub_resource type="Resource" id="Resource_OpponentBackRight"]
+script = ExtResource("2_tag")
+Icon = ExtResource("rg_OpponentBackRight")
+
+[sub_resource type="Resource" id="Resource_OpponentFrontRight"]
+script = ExtResource("2_tag")
+Icon = ExtResource("rg_OpponentFrontRight")
 
 [sub_resource type="Resource" id="Resource_Soul"]
 script = ExtResource("2_tag")
-Icon = ExtResource("3_hqeqv")
+Text = "Soul"
 
 [sub_resource type="Resource" id="Resource_Vanguard"]
 script = ExtResource("2_tag")
@@ -78,6 +98,10 @@ FrontRight = SubResource("Resource_FrontRight")
 BackLeft = SubResource("Resource_BackLeft")
 BackCenter = SubResource("Resource_BackCenter")
 BackRight = SubResource("Resource_BackRight")
+OpponentFrontLeft = SubResource("Resource_OpponentFrontLeft")
+OpponentBackLeft = SubResource("Resource_OpponentBackLeft")
+OpponentBackCenter = SubResource("Resource_OpponentBackCenter")
+OpponentBackRight = SubResource("Resource_OpponentBackRight")
+OpponentFrontRight = SubResource("Resource_OpponentFrontRight")
 Accel = SubResource("Resource_Accel")
 Vanguard = SubResource("Resource_Vanguard")
-Intercept = SubResource("Resource_Intercept")

@@ -72,7 +72,7 @@ public sealed class VanguardGuardPrompt(VanguardInput input)
             var heals = gCalls.Select(call => call.Discarded).DistinctBy(card => card, ReferenceEqualityComparer.Instance).ToList();
             if(guardians.Count == 0 && interceptors.Count == 0 && gGuardians.Count == 0) continue;
             var hint = attacked.Count == 1 ? Text.Guard : string.Format(Text.GuardOneOf, circle.Card!.Name, i + 1, attacked.Count);
-            var (picked, calledG, intercepts) = await input.GuardView.Stage(hint, battle.AttackerSpace, circle, guardians, gGuardians, heals, interceptors, input.CardTags);
+            var (picked, calledG, intercepts) = await input.GuardView.Stage(hint, battle.AttackerSpace, circle, guardians, gGuardians, heals, interceptors, input.CardTags, input.TagOf);
 
             // Before the hand cards: a Sentinel's discard could take the heal
             if(calledG.Count > 0)

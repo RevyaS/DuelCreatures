@@ -3,17 +3,16 @@ using Godot;
 
 /// <summary>
 /// Shows a <see cref="CardTag"/> (where a card offered to pick is, or what it's for) over the card. The root covers the
-/// card at its full size (300x420, scaled with it); %Panel is the indicator, placed by its anchors.
+/// card at its full size (300x420, scaled with it); %Icon and %Text sit in its top right corner; a long text
+/// goes on in a second line.
 /// </summary>
 [Tool]
 public partial class CardTagDisplay : Control
 {
     TextureRect? icon;
     Label? text;
-    PanelContainer? textPanel;
     TextureRect IconRect => icon ??= GetNode<TextureRect>("%Icon");
     Label TextLabel => text ??= GetNode<Label>("%Text");
-    PanelContainer TextPanel => textPanel ??= GetNode<PanelContainer>($"%{nameof(TextPanel)}"); 
 
     CardTag? tag;
 
@@ -39,7 +38,7 @@ public partial class CardTagDisplay : Control
             IconRect.Texture = value?.Icon;
             IconRect.Visible = value?.HasIcon == true;
             TextLabel.Text = value?.Text ?? string.Empty;
-            TextPanel.Visible = value?.HasText == true;
+            TextLabel.Visible = value?.HasText == true;
         }
     }
 }

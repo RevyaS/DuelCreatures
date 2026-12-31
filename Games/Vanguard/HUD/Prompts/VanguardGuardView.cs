@@ -12,7 +12,7 @@ using Godot;
 /// in the battle (%AttackerPower) on it as on the board; the prompt; the player's own circles, enlarged into %FieldFocus, where the board's
 /// battle powers mark the units attacked; and one %Grid of what can guard: the hand cards that can be called to the
 /// guardian circle (Hand tag, their shield shown), the G guardians (G Zone tag, each needing a heal trigger to discard that
-/// isn't picked itself) and the front rear-guards that can intercept (Intercept tag).
+/// isn't picked itself) and the front rear-guards that can intercept (their circle's tag, so copies of one card can be told apart).
 /// A tap picks one (numbered) and shows its details, again drops it; the power on the guarded unit previews the picked
 /// shields. %Buttons: OK (Guard) answers the picks, Cancel (No Guard) answers none. Nothing moves until then. Laid out in
 /// VanguardGuardView.tscn.
@@ -64,10 +64,10 @@ public partial class VanguardGuardView : InputView
     /// <summary>
     /// The guardians (from <paramref name="guardians"/>, hand cards), G guardians (from <paramref name="gGuardians"/>, at most
     /// one per card of <paramref name="heals"/> not picked to guard) and interceptors (from <paramref name="interceptors"/>,
-    /// rear-guards) picked against <paramref name="attacker"/>'s attack on <paramref name="target"/>; none for No Guard.
+    /// rear-guards, each with <paramref name="placeOf"/> its circle) picked against <paramref name="attacker"/>'s attack on <paramref name="target"/>; none for No Guard.
     /// </summary>
     public async Task<(List<VanguardCard> Guardians, List<VanguardGGuardianCard> GGuardians, List<RearGuard> Interceptors)> Stage(string hint, UnitCircle attacker, UnitCircle target,
-        IReadOnlyList<VanguardCard> guardians, IReadOnlyList<VanguardGGuardianCard> gGuardians, IReadOnlyList<VanguardCard> heals, IReadOnlyList<RearGuard> interceptors, VanguardCardTags tags)
+        IReadOnlyList<VanguardCard> guardians, IReadOnlyList<VanguardGGuardianCard> gGuardians, IReadOnlyList<VanguardCard> heals, IReadOnlyList<RearGuard> interceptors, VanguardCardTags tags, Func<RearGuard, CardTag> placeOf)
     {
         if(board is null || area is null || enlarged is null) throw new InvalidOperationException($"{GetPath()} has no board yet ({nameof(Attach)})");
         UpdatePrompt(hint);
@@ -92,7 +92,7 @@ public partial class VanguardGuardView : InputView
             var items = grid.LoadCards(selection, card => card);
             foreach(var item in items)
             {
-                item.Tag = interceptingUnits.ContainsSame(item.Card) ? tags.Intercept : item.Card is VanguardGGuardianCard ? tags.GZone : tags.Hand;
+                item.Tag = interceptors.FirstOrDefault(circle => item.Card.IsSame(circle.Card)) is { } circle ? placeOf(circle) : item.Card is VanguardGGuardianCard ? tags.GZone : tags.Hand;
                 if(item.CardNode is VanguardCardComponent card) card.GuardMode = true;
             }
             selection.Changed += OnPicksChanged;
