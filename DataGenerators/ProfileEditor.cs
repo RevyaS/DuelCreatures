@@ -13,7 +13,7 @@ public partial class ProfileEditor : Control
 
     Label ProfileLabel = null!, StatusLabel = null!;
     SpinBox TicketsInput = null!;
-    Button LoadButton = null!, Add100Button = null!, Add1000Button = null!, SaveButton = null!, ResetBoxesButton = null!, AddDecksButton = null!;
+    Button LoadButton = null!, Add100Button = null!, Add1000Button = null!, SaveButton = null!, ResetBoxesButton = null!, SelectAllDecksButton = null!, AddDecksButton = null!;
     ItemList TestDeckList = null!;
 
     public override void _Ready()
@@ -28,6 +28,7 @@ public partial class ProfileEditor : Control
         Add1000Button = GetNode<Button>($"%{nameof(Add1000Button)}");
         SaveButton = GetNode<Button>($"%{nameof(SaveButton)}");
         ResetBoxesButton = GetNode<Button>($"%{nameof(ResetBoxesButton)}");
+        SelectAllDecksButton = GetNode<Button>($"%{nameof(SelectAllDecksButton)}");
         AddDecksButton = GetNode<Button>($"%{nameof(AddDecksButton)}");
         TestDeckList = GetNode<ItemList>($"%{nameof(TestDeckList)}");
 
@@ -39,6 +40,7 @@ public partial class ProfileEditor : Control
         Add1000Button.Pressed += () => TicketsInput.Value += 1000;
         SaveButton.Pressed += SaveTickets;
         ResetBoxesButton.Pressed += ResetBoxes;
+        SelectAllDecksButton.Pressed += SelectAllDecks;
         AddDecksButton.Pressed += AddTestDecks;
 
         Render();
@@ -82,6 +84,11 @@ public partial class ProfileEditor : Control
         profile.GachaBoxes.Clear();
         DataManager.Profiles.Save();
         SetStatus($"Removed {boxes} gacha boxes, the next pull rolls new ones");
+    }
+
+    private void SelectAllDecks()
+    {
+        for(int i = 0; i < TestDeckList.ItemCount; i++) TestDeckList.Select(i, single: false);
     }
 
     private void AddTestDecks()

@@ -82,10 +82,22 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 33
 text = "Reset Gacha Boxes"
 
-[node name="TestDecksLabel" type="Label" parent="VBoxContainer"]
+[node name="TestDecksRow" type="HBoxContainer" parent="VBoxContainer"]
 layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="TestDecksLabel" type="Label" parent="VBoxContainer/TestDecksRow"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 33
 text = "Test Decks"
+
+[node name="SelectAllDecksButton" type="Button" parent="VBoxContainer/TestDecksRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 33
+text = "Select All"
 
 [node name="TestDeckList" type="ItemList" parent="VBoxContainer"]
 unique_name_in_owner = true
