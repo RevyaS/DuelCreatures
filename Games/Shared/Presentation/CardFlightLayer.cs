@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
+using ArC.CardGames;
 using ArC.CardGames.Components;
 using DuelCreatures.Data;
 using Godot;
@@ -136,6 +138,10 @@ public partial class CardFlightLayer : Control
         Place(copy, at);
         return copy;
     }
+
+    /// <summary>The copy of <paramref name="card"/> shown above the board now, the topmost of several; null when there's none.</summary>
+    public Card? FindCopyOf(CardBase card) => GetChildren().OfType<Card>()
+        .LastOrDefault(copy => !copy.IsQueuedForDeletion() && copy.CurrentCard is { } shown && shown.IsSame(card));
 
     /// <summary>Shows <paramref name="copy"/> in <paramref name="pose"/> about <paramref name="rest"/> (global).</summary>
     public void Pose(Control copy, Transform2D rest, CardPose pose) => Place(copy, Posed(rest, pose));

@@ -4,6 +4,14 @@
 [ext_resource type="FontFile" path="res://Assets/Fonts/Commet.res" id="font"]
 [ext_resource type="Texture2D" path="res://Assets/Icons/chain.svg" id="icon"]
 
+[sub_resource type="StyleBoxFlat" id="disc"]
+bg_color = Color(0, 0, 0, 0.6)
+corner_radius_top_left = 64
+corner_radius_top_right = 64
+corner_radius_bottom_right = 64
+corner_radius_bottom_left = 64
+corner_detail = 16
+
 [node name="ChainBadge" type="Control"]
 custom_minimum_size = Vector2(128, 128)
 layout_mode = 3
@@ -12,7 +20,16 @@ offset_right = 128.0
 offset_bottom = 128.0
 mouse_filter = 2
 script = ExtResource("badge")
-NumberSize = 0.5
+NumberSize = 0.55
+OutlineSize = 0.0
+
+[node name="Disc" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("disc")
 
 [node name="Icon" type="TextureRect" parent="."]
 layout_mode = 1

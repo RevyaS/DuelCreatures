@@ -2,12 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using ArC.CardGames.Components;
+using ArC.CardGames.Skills;
 using ArC.CardGames.YuGiOh;
 using Godot;
 
 /// <summary>
 /// YuGiOh's card details: fills the card's values (%Level, %Attack, %Defense, %CardType), their pictures (%Star, %AttributeIcon, %PropertyIcon), and in a game what it's
-/// equipped to or with (%Equipped). Skills read as printed, keywords
+/// equipped to or with (%Equipped), and whether its effects are negated (%Negated, %NegatedBy saying which). Skills read as printed, keywords
 /// linked (PrintedTextInterpreter, SkillListPart), with <see cref="Icons"/>; one with no text written reads its name when it can be used. A Set
 /// card is activated with the details' Activate command and a spell from the hand by dropping it on a zone
 /// (YuGiOhMainPhaseStrategy).
@@ -76,6 +77,9 @@ public partial class YuGiOhCardDetails : CardDetailsView
         });
         SetValue(GetNode<Label>("%Materials"), MaterialsOf(card) is { } materials ? string.Format(MaterialsFormat, materials) : null);
         SetValue(GetNode<Label>("%Equipped"), EquipsOf(card));
+        var negated = NegationsOf(detail);
+        GetNode<Control>("%Negated").Visible = negated.Count > 0;
+        GetNode<Label>("%NegatedBy").Text = string.Join("\n", negated);
     }
 
     private void SetIcon(string name, string? path)
@@ -94,6 +98,16 @@ public partial class YuGiOhCardDetails : CardDetailsView
         YuGiOhPlayArea[] areas = [ session.GetCurrentPlayerPlayArea(), session.GetCurrentOpponentPlayArea() ];
         var equips = history.FindCardsEquippedTo(card, areas).Select(zone => zone.Card!.Name).ToList();
         return equips.Count == 0 ? null : string.Format(EquippedWithFormat, string.Join(", ", equips));
+    }
+
+    // What negates the card's effects where it is now, each in words; none outside a game
+    private IReadOnlyList<string> NegationsOf(CardDetail detail)
+    {
+        if(this.DependOn<YuGiOhGameSession?>(null) is not { } session) return [];
+        if((detail.From ?? session.Game.Board.FindZoneOf(detail.Card)) is not { } zone) return [];
+        return detail.AllSkills.OfType<Skill>()
+            .SelectMany(skill => session.Actions.Effects.FindNegationsOfEffect(new(detail.Card, zone, skill)))
+            .Select(negation => negation.What.Description).Distinct().ToList();
     }
 
     // An Extra Deck monster's summoning materials, in words; null for any other card

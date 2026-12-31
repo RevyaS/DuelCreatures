@@ -13,6 +13,7 @@
 [ext_resource type="Texture2D" path="res://Assets/YuGiOh/Attributes/DARK-JP.svg" id="24_attribute"]
 [ext_resource type="Texture2D" path="res://Assets/YuGiOh/Properties/Quick-Play.svg" id="25_property"]
 [ext_resource type="Texture2D" path="res://Assets/YuGiOh/Monster/Star.svg" id="26_star"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/negate.svg" id="27_negate"]
 
 [node name="YuGiOhCardDetails" type="PanelContainer"]
 offset_right = 900.0
@@ -132,6 +133,30 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 30
 text = "Equipped to Cyber Dragon"
+autowrap_mode = 3
+
+[node name="Negated" type="HBoxContainer" parent="MarginContainer/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Icon" type="TextureRect" parent="MarginContainer/Content/Negated"]
+texture_filter = 4
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("27_negate")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="NegatedBy" type="Label" parent="MarginContainer/Content/Negated"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 30
+text = "The effects of Exosister Martha are negated"
 autowrap_mode = 3
 
 [node name="SkillsScroll" type="ScrollContainer" parent="MarginContainer/Content"]

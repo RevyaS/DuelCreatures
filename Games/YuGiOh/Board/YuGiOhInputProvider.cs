@@ -59,6 +59,7 @@ public partial class YuGiOhInputProvider : InputProvider<YuGiOhGameSession, YuGi
         var (player, opponent) = Board.AreasOf(session);
         GetNode<YuGiOhStatusBar>("%PlayerStatus").Follow(player, driver);
         GetNode<YuGiOhStatusBar>("%OpponentStatus").Follow(opponent, driver);
+        GetNode<ChainBadgeLayer>("%ChainBadges").Follow(() => Board.ShownChain, driver);
         input = new(this, SwipeUp, CardTags);
         responses = new(input);
     }

@@ -14,6 +14,8 @@
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/CardChoicePanel.tscn" id="40_choice"]
 
 [ext_resource type="PackedScene" path="res://Games/YuGiOh/HUD/Status/YuGiOhStatusBar.tscn" id="41_status"]
+[ext_resource type="Script" path="res://Games/YuGiOh/Board/ChainBadgeLayer.cs" id="42_badges"]
+[ext_resource type="PackedScene" path="res://Games/Shared/Cards/ChainBadge.tscn" id="43_badge"]
 
 [node name="YuGiOhInputProvider" instance=ExtResource("0_base")]
 script = ExtResource("1_qtv2h")
@@ -84,6 +86,18 @@ offset_top = -76.0
 offset_bottom = 0.0
 grow_vertical = 0
 
+[node name="ChainBadges" type="Control" parent="." index="4"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("42_badges")
+BadgeScene = ExtResource("43_badge")
+
 [node name="FieldSelect" parent="HUD/Prompts" index="1"]
 CardDetails = ExtResource("32_details")
 CardScale = 0.225
@@ -115,7 +129,7 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 1
 
-[node name="ResolvingSkill" type="Control" parent="." index="6"]
+[node name="ResolvingSkill" type="Control" parent="." index="7"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1

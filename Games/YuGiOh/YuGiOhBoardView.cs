@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using ArC.CardGames.Components;
 using ArC.CardGames.YuGiOh;
 
@@ -8,6 +10,10 @@ public partial class YuGiOhBoardView : BoardView<YuGiOhGameSession, YuGiOhPlayAr
 {
     readonly YuGiOhPresentation look = new();
     YuGiOhActivations? activations;
+    YuGiOhChainLinks? chain;
+
+    /// <summary>The chain as the board shows it now (<see cref="YuGiOhChainLinks"/>).</summary>
+    public IReadOnlyList<ShownChainLink> ShownChain => chain?.Shown ?? throw new InvalidOperationException($"{Name} has no game shown yet ({nameof(Show)})");
 
     protected override GamePresentation Presentation => look;
 
@@ -15,12 +21,15 @@ public partial class YuGiOhBoardView : BoardView<YuGiOhGameSession, YuGiOhPlayAr
 
     protected override void Configure(ArcDriver driver, YuGiOhGameSession session)
     {
+        // Before the activations: a card has its number while it rises
+        chain = new YuGiOhChainLinks(session, driver);
         activations = new YuGiOhActivations(session, driver, look);
     }
 
     public override void _ExitTree()
     {
         activations?.Dispose();
+        chain?.Dispose();
         base._ExitTree();
     }
 }

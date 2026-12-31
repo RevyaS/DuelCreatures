@@ -44,6 +44,9 @@ Beside [Shared.md](Shared.md):
 
 - **The attacked monster left** before the battle: drag the attacker onto a new target, or **Confirm** to stop the attack.
   The line moves to the new target.
+- **Chain numbers:** each card in the chain has its link's number inside a ring of chain, over it, from when it's activated until
+  that link resolves: on the field, held up from the hand, and wherever it goes next. The Graveyard (any pile) shows one number, the
+  highest of the links in it (3 and 7 there show 7, then 3 once 7 resolved).
 - Under the chain, what each link targets is named (a face-down card isn't).
 
 ## Reading
@@ -51,6 +54,7 @@ Beside [Shared.md](Shared.md):
 - **Skill texts** in the card details show ACT, AUTO, CONT and QUICK as coloured tags, and how often an effect can be used:
   1/Turn, 1/Turn by name, 1 Effect/Turn by name and 1/Chain each have their own colours.
 - **Xyz materials:** **View materials**, under an Xyz Monster's details, lists those attached to it; a tap on one shows its details.
+- **Negated effects:** the details of a card whose effects are negated say so, after a slashed card icon.
 - **Equipped cards:** the details say what a card is equipped to, and what a monster is equipped with.
 - **Link Monsters** show their arrows around the card.
 
