@@ -13,11 +13,11 @@ public sealed class VanguardInput(
     public VanguardGuardView GuardView { get; } = guardView;
     public VanguardCardTags CardTags { get; } = cardTags;
 
-    /// <summary>The tag of the zone holding <paramref name="card"/>, either player's; null when none does.</summary>
+    /// <summary>The tag of the zone holding <paramref name="card"/>, either player's; null when none does, or on the guard zone, which has no tag.</summary>
     public CardTag? TagOf(CardBase card)
         => TagIn(PlayArea, card, opponents: false) ?? TagIn(OpponentPlayArea, card, opponents: true);
 
-    private CardTag? TagIn(VanguardPlayArea area, CardBase card, bool opponents) => area.FindZoneOf(card) is { } zone ? CardTags.For(zone, area, opponents) : null;
+    private CardTag? TagIn(VanguardPlayArea area, CardBase card, bool opponents) => area.FindZoneOf(card) is { } zone and not GuardZone ? CardTags.For(zone, area, opponents) : null;
 
     /// <summary>The tag of <paramref name="circle"/>, one of the player's own.</summary>
     public CardTag TagOf(RearGuard circle) => CardTags.For(circle, PlayArea, opponents: false);

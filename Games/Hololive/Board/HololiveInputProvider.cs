@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using ArC.CardGames.Setup;
 using ArC.CardGames.Actions;
+using ArC.CardGames.Components;
 using ArC.CardGames.Hololive;
 
 /// <summary>
@@ -18,6 +19,7 @@ public partial class HololiveInputProvider : InputProvider<HololiveGameSession, 
     /// <summary>The location tags on cards offered to pick (HololiveCardTags.tres).</summary>
     [Godot.Export] public HololiveCardTags CardTags { get; set; } = null!;
     protected override CardIndicators? LocationTags => CardTags;
+    protected override CardTag? TagOf(CardBase card) => Input.TagOf(card);
 
     // Made once the game is shown
     HololiveInput Input = null!;

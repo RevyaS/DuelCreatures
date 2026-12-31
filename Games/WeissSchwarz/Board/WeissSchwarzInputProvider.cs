@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using ArC.CardGames;
 using ArC.CardGames.Setup;
 using ArC.CardGames.Actions;
+using ArC.CardGames.Components;
 using ArC.CardGames.WeissSchwarz;
 
 /// <summary>
@@ -17,6 +18,7 @@ public partial class WeissSchwarzInputProvider : InputProvider<WeissSchwarzGameS
     /// <summary>The location tags on cards offered to pick (WeissSchwarzCardTags.tres).</summary>
     [Godot.Export] public WeissSchwarzCardTags CardTags { get; set; } = null!;
     protected override CardIndicators? LocationTags => CardTags;
+    protected override CardTag? TagOf(CardBase card) => Input.TagOf(card);
 
     // Made once the game is shown
     WeissSchwarzInput Input = null!;

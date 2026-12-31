@@ -26,6 +26,7 @@ public partial class YuGiOhInputProvider : InputProvider<YuGiOhGameSession, YuGi
     /// <summary>The location tags on cards offered to pick (YuGiOhCardTags.tres).</summary>
     [Export] public YuGiOhCardTags CardTags { get; set; } = null!;
     protected override CardIndicators? LocationTags => CardTags;
+    protected override CardTag? TagOf(CardBase card) => Input.TagOf(card);
 
     // Made once the game is shown; the events before that aren't followed
     YuGiOhInput? input;

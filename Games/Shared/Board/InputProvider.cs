@@ -52,6 +52,8 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
     protected CardInspector Inspector { get; private set; } = null!;
     /// <summary>The game's card tags, exported by its input provider: checked when the scene opens, so a missing one fails there.</summary>
     protected abstract CardIndicators? LocationTags { get; }
+    /// <summary>The tag of the place holding <paramref name="card"/>, either player's; null when it has none.</summary>
+    protected abstract CardTag? TagOf(CardBase card);
 
     // The HUD slot showing both play areas' resolution zones, when the game's HUD has one
     CardSlot? resolution;
@@ -197,7 +199,7 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
                 ..QuestionStrategies(),
                 new ZoneQuestionStrategy(Views.FieldSelect),
                 new SkillOptionQuestionStrategy(Views.SwipeUp, CardDetails.Show),
-                new SkillOrderQuestionStrategy(Views.SwipeUp, ChooseSkillToResolveText, CardDetails.Show),
+                new SkillOrderQuestionStrategy(Views.SwipeUp, ChooseSkillToResolveText, TagOf, CardDetails.Show),
                 new ButtonQuestionStrategy(this),
             ],
             [

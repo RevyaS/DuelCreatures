@@ -24,6 +24,7 @@ public partial class OnePieceInputProvider : InputProvider<OnePieceGameSession, 
     /// <summary>The location tags on cards offered to pick (OnePieceCardTags.tres).</summary>
     [Export] public OnePieceCardTags CardTags { get; set; } = null!;
     protected override CardIndicators? LocationTags => CardTags;
+    protected override CardTag? TagOf(CardBase card) => Input.TagOf(card);
 
     OnePieceCounterView CounterView = null!;
 

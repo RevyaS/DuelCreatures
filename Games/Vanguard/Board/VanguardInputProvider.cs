@@ -28,6 +28,7 @@ public partial class VanguardInputProvider : InputProvider<VanguardGameSession, 
     /// <summary>The location tags on cards offered to pick (VanguardCardTags.tres).</summary>
     [Export] public VanguardCardTags CardTags { get; set; } = null!;
     protected override CardIndicators? LocationTags => CardTags;
+    protected override CardTag? TagOf(CardBase card) => Input.TagOf(card);
 
     // Made once the game is shown
     VanguardInput Input = null!;
