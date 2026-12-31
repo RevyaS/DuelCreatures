@@ -50,8 +50,8 @@ public sealed class FieldStatsTests
 
     [TestCase(Timeout = 60000)]
     public async Task WeissSchwarz() => await EveryCardHasStats(new WeissSchwarzSessionBuilder()
-        .Player1(new(NikkeTrialDeckBot.NikkeTrialDeck), services => new NikkeTrialDeckBot(services.Game.Player1, services.DataQuery, BotDifficulty.MASTER))
-        .Player2(new(NikkeTrialDeckBot.NikkeTrialDeck), services => new NikkeTrialDeckBot(services.Game.Player2, services.DataQuery, BotDifficulty.MASTER))
+        .Player1(new(NikkeTrialDeckBot.Deck), services => new NikkeTrialDeckBot(services.Game.Player1, services.DataQuery, BotDifficulty.MASTER))
+        .Player2(new(NikkeTrialDeckBot.Deck), services => new NikkeTrialDeckBot(services.Game.Player2, services.DataQuery, BotDifficulty.MASTER))
         .Build().Session, session => [ session.Game.Board.Player1Area, session.Game.Board.Player2Area ], new WeissSchwarzPresentation(), card => card.Card is WeissSchwarzCharacterCard ? 2 + StatService.ValueOf(card, WeissSchwarzStats.Soul) : 0);
 
     [TestCase(Timeout = 60000)]

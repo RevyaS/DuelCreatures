@@ -6,10 +6,10 @@ using ArC.CardGames.WeissSchwarz.Bots;
 public partial class WeissSchwarzBotSession : BotSessionScreen<WeissSchwarzGameSession, WeissSchwarzPlayArea, WeissSchwarzBoardView, WeissSchwarzInputProvider>
 {
     protected override WeissSchwarzGameSession Build() => new WeissSchwarzSessionBuilder()
-        .Player1(new(NikkeTrialDeckBot.NikkeTrialDeck), services =>
-            new NikkeTrialDeckBot(services.Game.Player1, services.DataQuery, BotDifficulty.MASTER))
-        .Player2(new(NikkeTrialDeckBot.NikkeTrialDeck), services =>
-            new NikkeTrialDeckBot(services.Game.Player2, services.DataQuery, BotDifficulty.MASTER))
+        .Player1(new(BrownDust2TrialDeckBot.Deck), services =>
+            new BrownDust2TrialDeckBot(services.Game.Player1, services.DataQuery, BotDifficulty.MASTER))
+        .Player2(new(BrownDust2TrialDeckBot.Deck), services =>
+            new BrownDust2TrialDeckBot(services.Game.Player2, services.DataQuery, BotDifficulty.MASTER))
         .WithLogger(new GodotLogger())
         .Build().Session;
 

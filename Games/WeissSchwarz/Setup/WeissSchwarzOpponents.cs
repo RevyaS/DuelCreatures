@@ -21,8 +21,8 @@ public static class WeissSchwarzOpponents
     /// <summary>The deck <paramref name="opponent"/> plays: a fresh one each call.</summary>
     public static WeissSchwarzDeckBuilder DeckOf(WeissSchwarzOpponentType opponent) => opponent switch
     {
-        WeissSchwarzOpponentType.NikkeTrialDeckBot => NikkeTrialDeckBot.NikkeTrialDeck,
-        WeissSchwarzOpponentType.BrownDust2TrialDeckBot => BrownDust2TrialDeckBot.BrownDust2TrialDeck,
+        WeissSchwarzOpponentType.NikkeTrialDeckBot => NikkeTrialDeckBot.Deck,
+        WeissSchwarzOpponentType.BrownDust2TrialDeckBot => BrownDust2TrialDeckBot.Deck,
         _ => throw new NotSupportedException($"{opponent} is not a supported opponent"),
     };
 

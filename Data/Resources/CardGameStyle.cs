@@ -71,5 +71,6 @@ public partial class CardGameStyle : Resource
         .Replace("&", "")
         .Replace("-", "")
         .Replace("\"", "")
+        .Replace("/", "")
         .Replace("'", "");
 }

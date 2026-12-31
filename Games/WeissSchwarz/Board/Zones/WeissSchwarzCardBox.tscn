@@ -1,4 +1,4 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dkc7s6tbuamkw"]
 
 [ext_resource type="PackedScene" path="res://Games/Shared/Board/Zones/CardBox.tscn" id="base"]
 
@@ -7,6 +7,9 @@ content_margin_bottom = 8.0
 bg_color = Color(0, 0, 0, 0.6)
 
 [node name="WeissSchwarzCardBox" instance=ExtResource("base")]
+
+[node name="Container" parent="MarginContainer" index="0"]
+custom_minimum_size = Vector2(189, 189)
 
 [node name="Stats" parent="." index="2"]
 FontSize = 0.21
