@@ -131,6 +131,9 @@ public abstract class DeckGame<TBuilder> : DeckGame where TBuilder : DeckBuilder
 
     /// <summary>The deck to play a game with; fails when it isn't playable (<see cref="DeckGame.Problems"/>).</summary>
     public abstract TBuilder Build(DeckInfo deck);
+
+    /// <summary>The other way around: <paramref name="deck"/> as a profile saves it.</summary>
+    public abstract DeckInfo InfoOf(string name, TBuilder deck);
 }
 
 /// <summary>A game whose cards all come from its ArC card factories and don't have to be collected.</summary>
@@ -150,10 +153,10 @@ public abstract class FactoryDeckGame<TCard, TBuilder>(params Type[] cardFactori
     protected virtual CardBase? LeadOf(TBuilder deck) => null;
 
     public override IEnumerable<NewDeck> NewDecks() => TrialDecks
-        .Select(trial => new NewDeck($"Copy of {trial.Name}", () => Save(trial.Name, trial.Build())))
+        .Select(trial => new NewDeck($"Copy of {trial.Name}", () => InfoOf(trial.Name, trial.Build())))
         .Prepend(new("Empty deck", () => new DeckInfo { Name = "New Deck" }));
 
-    private DeckInfo Save(string name, TBuilder deck) => new()
+    public override DeckInfo InfoOf(string name, TBuilder deck) => new()
     {
         Name = name,
         LeadId = LeadOf(deck) is { } lead ? Cards.IdOf(lead) : null,

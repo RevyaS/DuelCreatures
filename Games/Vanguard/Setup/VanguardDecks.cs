@@ -75,4 +75,5 @@ public sealed class VanguardDecks(Func<CardCatalog> pool, Func<IReadOnlyDictiona
         PlayerProfiles.InitialDecks.Select(deck => (deck.Name, (Func<VanguardDeckBuilder>)(() => deck.Deck))).ToList();
 
     public override VanguardDeckBuilder Build(DeckInfo deck) => Catalog.BuildDeck(deck);
+    public override DeckInfo InfoOf(string name, VanguardDeckBuilder deck) => DeckInfo.From(name, deck);
 }

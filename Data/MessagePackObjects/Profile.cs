@@ -54,4 +54,13 @@ public class Profile
             AddCards(cardId, count);
         }
     }
+
+    /// <summary>Adds only the copies still missing to play <paramref name="deck"/>.</summary>
+    public void AddMissingCards(DeckInfo deck)
+    {
+        foreach(var (cardId, count) in deck.GetAllCards())
+        {
+            OwnedCards[cardId] = Math.Max(OwnedCards.GetValueOrDefault(cardId), count);
+        }
+    }
 }

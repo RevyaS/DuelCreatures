@@ -1,13 +1,20 @@
+using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
-/// <summary>Dev scene, run it from the editor to change a saved profile's tickets, or throw away its gacha boxes.</summary>
+/// <summary>Dev scene, run it from the editor to change a saved profile's tickets, throw away its gacha boxes, or give it test decks (<see cref="TestDecks"/>).</summary>
 public partial class ProfileEditor : Control
 {
+    /// <summary>Put before a test deck's name in the profile, to tell it from the player's own decks.</summary>
+    [Export] public string TestDeckPrefix { get; set; } = "Test: ";
+
     DataManager DataManager = null!;
+    IReadOnlyList<TestDeck> testDecks = [];
 
     Label ProfileLabel = null!, StatusLabel = null!;
     SpinBox TicketsInput = null!;
-    Button LoadButton = null!, Add100Button = null!, Add1000Button = null!, SaveButton = null!, ResetBoxesButton = null!;
+    Button LoadButton = null!, Add100Button = null!, Add1000Button = null!, SaveButton = null!, ResetBoxesButton = null!, AddDecksButton = null!;
+    ItemList TestDeckList = null!;
 
     public override void _Ready()
     {
@@ -21,12 +28,18 @@ public partial class ProfileEditor : Control
         Add1000Button = GetNode<Button>($"%{nameof(Add1000Button)}");
         SaveButton = GetNode<Button>($"%{nameof(SaveButton)}");
         ResetBoxesButton = GetNode<Button>($"%{nameof(ResetBoxesButton)}");
+        AddDecksButton = GetNode<Button>($"%{nameof(AddDecksButton)}");
+        TestDeckList = GetNode<ItemList>($"%{nameof(TestDeckList)}");
+
+        testDecks = TestDecks.All(DataManager.Decks);
+        foreach(var deck in testDecks) TestDeckList.AddItem($"{deck.Game.Style.Id} - {deck.Name}");
 
         LoadButton.Pressed += ShowSlots;
         Add100Button.Pressed += () => TicketsInput.Value += 100;
         Add1000Button.Pressed += () => TicketsInput.Value += 1000;
         SaveButton.Pressed += SaveTickets;
         ResetBoxesButton.Pressed += ResetBoxes;
+        AddDecksButton.Pressed += AddTestDecks;
 
         Render();
     }
@@ -71,6 +84,23 @@ public partial class ProfileEditor : Control
         SetStatus($"Removed {boxes} gacha boxes, the next pull rolls new ones");
     }
 
+    private void AddTestDecks()
+    {
+        var profile = DataManager.Profiles.Current;
+        if(profile is null) return;
+
+        var picked = TestDeckList.GetSelectedItems().Select(index => testDecks[index]).ToList();
+        if(picked.Count == 0)
+        {
+            SetStatus("Pick the test decks to add first");
+            return;
+        }
+        foreach(var deck in picked) deck.AddTo(profile, TestDeckPrefix + deck.Name);
+        DataManager.Profiles.Save();
+        TestDeckList.DeselectAll();
+        SetStatus($"Added {string.Join(", ", picked.Select(deck => deck.Name))}");
+    }
+
     private void Render()
     {
         var profile = DataManager.Profiles.Current;
@@ -78,7 +108,7 @@ public partial class ProfileEditor : Control
         ProfileLabel.Text = loaded ? $"{profile!.Name} (slot {DataManager.Profiles.CurrentSlot!.Number})" : "No profile, load one";
         TicketsInput.Value = profile?.Resources.Tickets ?? 0;
         TicketsInput.Editable = loaded;
-        Add100Button.Disabled = Add1000Button.Disabled = SaveButton.Disabled = ResetBoxesButton.Disabled = !loaded;
+        Add100Button.Disabled = Add1000Button.Disabled = SaveButton.Disabled = ResetBoxesButton.Disabled = AddDecksButton.Disabled = !loaded;
     }
 
     private void SetStatus(string status) => StatusLabel.Text = status;

@@ -450,7 +450,8 @@ which game's decks it lists, a random opponent, and how to play (`YuGiOhTab` is 
 **Its decks** (`<Game>Decks`, in the game's `Setup/`): a `FactoryDeckGame` that says ArC's `DeckFormat`, the kinds of cards
 (`Categories`), what else they can be filtered by (`Filters`), which section a card goes in, the trial decks, and how a saved deck becomes ArC's. Add it to `PlayerDecks`, and
 the game's details scene to its style (`CardDetailsScene`): the deck builder then works for it. Look at it with
-`DebugBoardRunner/DeckBuilderDebug.tscn`, without a profile.
+`DebugBoardRunner/DeckBuilderDebug.tscn`, without a profile. Add its deck factory to `TestDecks` too: the profile editor
+(`DataGenerators/ProfileEditor.tscn`) then offers every deck in it, to test with in a saved profile.
 
 ## What fails loudly
 

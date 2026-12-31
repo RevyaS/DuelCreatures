@@ -191,6 +191,34 @@ public sealed class DeckEditorTests
     }
 
     [TestCase]
+    public void TestDecksCanBeAddedToAProfile()
+    {
+        var files = new RevDataManager();
+        try
+        {
+            var decks = TestDecks.All(new PlayerDecks(new PlayerProfiles(files), new CardPools(files)));
+            var profile = new Profile { Name = "Test" };
+            // Adding one again replaces it and gives no more cards
+            for(var time = 0; time < 2; time++) foreach(var deck in decks) deck.AddTo(profile, deck.Name);
+
+            Same(5, decks.Select(deck => deck.Game).Distinct().Count(), "games with test decks");
+            foreach(var game in decks.GroupBy(deck => deck.Game))
+            {
+                Same(game.Count(), game.Key.DecksIn(profile).Count, $"{game.Key.Format.Name} decks in the profile");
+                // The test's own pool: there may be no generated one here
+                DeckGame rules = game.Key is VanguardDecks ? new VanguardDecks(() => catalog, () => profile.OwnedCards) : game.Key;
+                foreach(var deck in rules.DecksIn(profile)) Same("", string.Join("; ", rules.Problems(deck)), $"what's wrong with {deck.Name}");
+            }
+            var most = profile.Decks.SelectMany(deck => deck.GetAllCards()).GroupBy(card => card.Key).Sum(card => card.Max(copies => copies.Value));
+            Same(most, profile.CardCount, "cards given");
+        }
+        finally
+        {
+            files.Free();
+        }
+    }
+
+    [TestCase]
     public void EveryClanHasItsIcon()
     {
         var vanguard = new VanguardDecks(() => catalog, () => null);

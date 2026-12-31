@@ -1,4 +1,5 @@
 using ArC.CardGames.YuGiOh;
+using ArC.CardGames.YuGiOh.Bots;
 using static ArC.CardGames.YuGiOh.Cards.YuGiOhCardsFactory;
 
 public static class YuGiOhDeckFactory
@@ -102,4 +103,6 @@ public static class YuGiOhDeckFactory
         // Xyz
         .AddCards(Cybers.CyberDragonNova, 1)
         .AddCards(Cybers.CyberDragonInfinity, 1);
+
+    public static YuGiOhDeckBuilder PulseOfTheKingStructureDeck => PulseOfTheKingStructureDeckBot.PulseOfTheKingDeck;
 }
