@@ -18,3 +18,4 @@ Beside [Shared.md](Shared.md):
   under the finger yellow: **Side** (upper half) | **Front** (lower half); empty, the whole box is **Direct**.
 - **Counter step:** backups and counter events on the swipe-up picker; Cancel passes.
 - **Putting cards in order** (triggers, damage): the card arrange screen.
+- **Top of the deck or waiting room** (Knight of Blood, Justia): the card prompt screen, a button for each.

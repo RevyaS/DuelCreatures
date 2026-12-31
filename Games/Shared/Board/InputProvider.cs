@@ -35,6 +35,9 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
     [Export] public string ActivateSkillText { get; set; } = "Select Skill to Activate";
     [Export] public string YesText { get; set; } = "Yes";
     [Export] public string NoText { get; set; } = "No";
+    /// <summary>The two answers to where a card goes back into the deck.</summary>
+    [Export] public string TopOfDeckText { get; set; } = "Top";
+    [Export] public string BottomOfDeckText { get; set; } = "Bottom";
 
     [ExportGroup("Pacing")]
     /// <summary>Seconds what just happened stays in view before a question about it opens its screen.</summary>
@@ -88,6 +91,7 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
             resolution.Presented += content => resolution.Visible = content.Count > 0;
         }
         Views = InputViews.Find(this, CardDetails.Show);
+        GetNode<LookedAtPanel>("%LookedAt").CardPressed += card => CardDetails.Show(new CardDetail(card));
         InputViews.FollowSkills(this, ResolvingSkills);
         // The details stay usable while a card list is open (reading them doesn't close it)
         CardListComponent.LetThrough(CardDetails.Details);
@@ -189,7 +193,7 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
 
         Inspector.Follow(driver);
         // Cards either player's effects look at, in step with the board
-        GetNode<LookedAtPanel>("%LookedAt").Bind(session, ShowsLook);
+        GetNode<LookedAtPanel>("%LookedAt").Bind(session, driver, this, ShowsLook);
         Views.Attach(InputBoard, driver, FieldRoot);
         OnShown(driver, session);
         InputBoard.Attach(driver);
@@ -200,6 +204,7 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
                 new ZoneQuestionStrategy(Views.FieldSelect),
                 new SkillOptionQuestionStrategy(Views.SwipeUp, CardDetails.Show),
                 new SkillOrderQuestionStrategy(Views.SwipeUp, ChooseSkillToResolveText, TagOf, CardDetails.Show),
+                new TopOrBottomQuestionStrategy(Views.CardPrompt, TopOfDeckText, BottomOfDeckText),
                 new ButtonQuestionStrategy(this),
             ],
             [

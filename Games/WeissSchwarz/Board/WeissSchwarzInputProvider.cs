@@ -35,6 +35,7 @@ public partial class WeissSchwarzInputProvider : InputProvider<WeissSchwarzGameS
     protected override IEnumerable<IQuestionStrategy> QuestionStrategies() =>
     [
         new MulliganStrategy(Views.CardSelect, Input.TagOf, MulliganText, () => Input.GoesFirst),
+        new WeissSchwarzTopOfDeckStrategy(Views.CardPrompt),
         new FieldCardQuestionStrategy(Views.FieldSelect, Input.OnStage),
         new CardSelectQuestionStrategy(Views.CardSelect, Input.TagOf),
     ];

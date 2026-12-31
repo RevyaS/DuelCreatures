@@ -26,8 +26,10 @@ What the player can do and what they see, in every game. A game's own file adds 
   commands (e.g. Xyz Summon) stack above it.
 - **Yes | No about a card:** the card prompt screen with the cards it's about (the card asking when the question names
   none); a tap on one shows its details. Any other Yes | No is a plain dialog.
-- **Looking at cards** (e.g. the top of a deck): their faces show for a moment to the player who looks; the other only sees
-  how many were looked at.
+- **Looking at cards** (e.g. the top of a deck): they turn up one after another for the player who looks, and stay until
+  **Confirm**, under them, is pressed (it works once all are up); a tap on one shows its details. The other player only sees, for a
+  moment, how many were looked at.
+- **Top or bottom of the deck** (e.g. Battle Sister, Cocoa): the card prompt screen with the card it's about, **Top** | **Bottom**.
 - The player's own skill stays pinned while it's used, and the opponent's while it asks the player something. Prompts collapse with a swipe down (to see the board) and return
   with a swipe up or a tap.
 - The board says which turn of the game it is, counting both players' turns, from the first turn on.
