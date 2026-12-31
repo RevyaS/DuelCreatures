@@ -38,7 +38,10 @@ public class DeckInfo
 
     public int GetCount(string cardId) => Cards.GetValueOrDefault(cardId) + (LeadId == cardId ? 1 : 0);
 
-    public bool HasSameContent(DeckInfo other) => Name == other.Name && LeadId == other.LeadId && ClanId == other.ClanId
+    public bool HasSameContent(DeckInfo other) => Name == other.Name && ClanId == other.ClanId && HasSameCards(other);
+
+    /// <summary>The same copies of the same cards, led by the same one, whatever the decks are called.</summary>
+    public bool HasSameCards(DeckInfo other) => LeadId == other.LeadId
         && Cards.Count == other.Cards.Count && Cards.All(card => other.Cards.GetValueOrDefault(card.Key) == card.Value);
 
     public DeckInfo Clone() => new()

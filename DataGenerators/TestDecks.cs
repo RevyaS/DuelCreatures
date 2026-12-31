@@ -7,16 +7,22 @@ using ArC.CardGames.Setup;
 /// <summary>A deck of a deck factory, named like its property there; <paramref name="Create"/> makes it with the name to save it under.</summary>
 public sealed record TestDeck(DeckGame Game, string Name, Func<string, DeckInfo> Create)
 {
-    /// <summary>Puts the deck in the profile as <paramref name="name"/>, replacing the one of that name, with the cards it takes to play it.</summary>
-    public void AddTo(Profile profile, string name)
+    /// <summary>
+    /// Puts the deck in the profile as <paramref name="name"/>, replacing the one of that name, with the cards it takes to
+    /// play it. A deck of the same cards that's already there, under any name, is kept instead and returned.
+    /// </summary>
+    public DeckInfo? AddTo(Profile profile, string name)
     {
         var deck = Create(name);
         var decks = Game.DecksIn(profile);
+        // Only Vanguard's cards have to be owned to play them
+        if(Game.CountsOwned) profile.AddMissingCards(deck);
+
+        if(decks.Find(deck.HasSameCards) is { } same) return same;
         var index = decks.FindIndex(other => other.Name == name);
         if(index < 0) decks.Add(deck);
         else decks[index] = deck;
-        // Only Vanguard's cards have to be owned to play them
-        if(Game.CountsOwned) profile.AddMissingCards(deck);
+        return null;
     }
 }
 

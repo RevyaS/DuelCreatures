@@ -102,10 +102,18 @@ public partial class ProfileEditor : Control
             SetStatus("Pick the test decks to add first");
             return;
         }
-        foreach(var deck in picked) deck.AddTo(profile, TestDeckPrefix + deck.Name);
+        List<string> added = [], skipped = [];
+        foreach(var deck in picked)
+        {
+            if(deck.AddTo(profile, TestDeckPrefix + deck.Name) is { } same) skipped.Add($"{deck.Name} (same cards as {same.Name})");
+            else added.Add(deck.Name);
+        }
         DataManager.Profiles.Save();
         TestDeckList.DeselectAll();
-        SetStatus($"Added {string.Join(", ", picked.Select(deck => deck.Name))}");
+        List<string> status = [];
+        if(added.Count > 0) status.Add($"Added {string.Join(", ", added)}");
+        if(skipped.Count > 0) status.Add($"Already there: {string.Join(", ", skipped)}");
+        SetStatus(string.Join("\n", status));
     }
 
     private void Render()
