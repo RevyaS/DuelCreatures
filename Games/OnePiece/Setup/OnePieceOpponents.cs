@@ -21,8 +21,8 @@ public static class OnePieceOpponents
     /// <summary>The profile <paramref name="opponent"/> plays with: a fresh deck each call.</summary>
     public static OnePiecePlayerProfile ProfileOf(OnePieceOpponentType opponent) => opponent switch
     {
-        OnePieceOpponentType.BonneyStarterDeckBot => BonneyStarterDeckBot.Profile(),
-        OnePieceOpponentType.YamatoStarterDeckBot => YamatoStarterDeckBot.Profile(),
+        OnePieceOpponentType.BonneyStarterDeckBot => new(BonneyStarterDeckBot.Deck),
+        OnePieceOpponentType.YamatoStarterDeckBot => new(YamatoStarterDeckBot.Deck),
         _ => throw new NotSupportedException($"{opponent} is not a supported opponent"),
     };
 

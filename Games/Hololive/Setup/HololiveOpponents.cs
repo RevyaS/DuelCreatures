@@ -25,9 +25,9 @@ public static class HololiveOpponents
     /// <summary>The profile <paramref name="opponent"/> plays with: a fresh deck each call.</summary>
     public static HololivePlayerProfile ProfileOf(HololiveOpponentType opponent) => opponent switch
     {
-        HololiveOpponentType.HajimeStarterDeckBot => HajimeStarterDeckBot.Profile(),
-        HololiveOpponentType.TokinoSoraDeckBot => new(TokinoSoraDeckBot.TokinoSoraDeck),
-        HololiveOpponentType.AZKiDeckBot => AZKiDeckBot.Profile(),
+        HololiveOpponentType.HajimeStarterDeckBot => new(HajimeStarterDeckBot.Deck),
+        HololiveOpponentType.TokinoSoraDeckBot => new(TokinoSoraDeckBot.Deck),
+        HololiveOpponentType.AZKiDeckBot => new(AZKiDeckBot.Deck),
         _ => throw new NotSupportedException($"{opponent} is not a supported opponent"),
     };
 

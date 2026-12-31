@@ -149,7 +149,7 @@ public static class SandboxGames
     };
 
     private static SandboxGame Hololive() => new("Hololive", new HololivePresentation(),
-        () => TokinoSoraDeckBot.TokinoSoraDeck.MainDeck.GetCards().OfType<HololiveMemberCard>().ToList<CardBase>())
+        () => TokinoSoraDeckBot.Deck.MainDeck.GetCards().OfType<HololiveMemberCard>().ToList<CardBase>())
     {
         Effects =
         [
@@ -188,7 +188,7 @@ public static class SandboxGames
         },
     };
 
-    private static SandboxGame OnePiece() => new("One Piece", new OnePiecePresentation(), () => BonneyStarterDeckBot.BonneyStarterDeck.MainDeck.GetCards())
+    private static SandboxGame OnePiece() => new("One Piece", new OnePiecePresentation(), () => BonneyStarterDeckBot.Deck.MainDeck.GetCards())
     {
         Routes = new Dictionary<CardMove, (StageZone From, StageZone To)>
         {

@@ -65,7 +65,7 @@ public sealed class YuGiOhDecks() : FactoryDeckGame<YuGiOhCard, YuGiOhDeckBuilde
     [
         ("Exosister Tactical Try Deck", () => YuGiOhDeckFactory.ExosisterTacticalTryDeck),
         ("Cyber Dragon Tactical Try Deck", () => YuGiOhDeckFactory.CyberDragonTacticalTryDeck),
-        ("Structure Deck: Pulse of the King", () => PulseOfTheKingStructureDeckBot.PulseOfTheKingDeck),
+        ("Structure Deck: Pulse of the King", () => PulseOfTheKingStructureDeckBot.Deck),
     ];
 
     protected override IEnumerable<CardBase> CardsOf(YuGiOhDeckBuilder deck) => deck.MainDeck.GetCards().Concat(deck.ExtraDeck.GetCards());

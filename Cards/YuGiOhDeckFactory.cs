@@ -104,5 +104,5 @@ public static class YuGiOhDeckFactory
         .AddCards(Cybers.CyberDragonNova, 1)
         .AddCards(Cybers.CyberDragonInfinity, 1);
 
-    public static YuGiOhDeckBuilder PulseOfTheKingStructureDeck => PulseOfTheKingStructureDeckBot.PulseOfTheKingDeck;
+    public static YuGiOhDeckBuilder PulseOfTheKingStructureDeck => PulseOfTheKingStructureDeckBot.Deck;
 }

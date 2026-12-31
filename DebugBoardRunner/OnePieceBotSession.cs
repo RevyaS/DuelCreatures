@@ -6,9 +6,9 @@ using ArC.CardGames.Setup;
 public partial class OnePieceBotSession : BotSessionScreen<OnePieceGameSession, OnePiecePlayArea, OnePieceBoardView, OnePieceInputProvider>
 {
     protected override OnePieceGameSession Build() => new OnePieceSessionBuilder()
-        .Player1(BonneyStarterDeckBot.Profile(), services =>
+        .Player1(new(BonneyStarterDeckBot.Deck), services =>
             new BonneyStarterDeckBot(services.Game.Player1, services.DataQuery, BotDifficulty.MASTER))
-        .Player2(YamatoStarterDeckBot.Profile(), services =>
+        .Player2(new(YamatoStarterDeckBot.Deck), services =>
             new YamatoStarterDeckBot(services.Game.Player2, services.DataQuery, BotDifficulty.MASTER))
         .WithLogger(new GodotLogger())
         .Build().Session;

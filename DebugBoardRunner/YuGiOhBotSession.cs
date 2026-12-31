@@ -6,9 +6,9 @@ using ArC.CardGames.YuGiOh.Bots;
 public partial class YuGiOhBotSession : BotSessionScreen<YuGiOhGameSession, YuGiOhPlayArea, YuGiOhBoardView, YuGiOhInputProvider>
 {
     protected override YuGiOhGameSession Build() => new YuGiOhSessionBuilder()
-        .Player1(new(YuGiOhDeckFactory.ExosisterTacticalTryDeck), services =>
+        .Player1(new(ExosisterTacticalTryDeckBot.Deck), services =>
             new ExosisterTacticalTryDeckBot(services.Game.Player1, services.DataQuery, BotDifficulty.MASTER))
-        .Player2(new(YuGiOhDeckFactory.ExosisterTacticalTryDeck), services =>
+        .Player2(new(ExosisterTacticalTryDeckBot.Deck), services =>
             new ExosisterTacticalTryDeckBot(services.Game.Player2, services.DataQuery, BotDifficulty.MASTER))
         .WithLogger(new GodotLogger())
         .Build().Session;

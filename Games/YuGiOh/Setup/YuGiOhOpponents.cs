@@ -27,7 +27,7 @@ public static class YuGiOhOpponents
     {
         YuGiOhOpponentType.ExosisterTacticalTryDeckBot => YuGiOhDeckFactory.ExosisterTacticalTryDeck,
         YuGiOhOpponentType.CyberDragonTacticalTryDeckBot => YuGiOhDeckFactory.CyberDragonTacticalTryDeck,
-        YuGiOhOpponentType.PulseOfTheKingStructureDeckBot => PulseOfTheKingStructureDeckBot.PulseOfTheKingDeck,
+        YuGiOhOpponentType.PulseOfTheKingStructureDeckBot => PulseOfTheKingStructureDeckBot.Deck,
         _ => throw new NotSupportedException($"{opponent} is not a supported opponent"),
     };
 
