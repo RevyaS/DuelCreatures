@@ -50,23 +50,23 @@ public static partial class VanguardDeckFactory
         // G0
         .AddCards(Kagero.DemonicDragonMageRakshasa, 4)
         .AddCards(Kagero.DragonMonkGenjo, 4)
-        .AddCards(Kagero.EmbodimentOfSpearTahr, 3)
+        .AddCards(Kagero.EmbodimentOfSpearTahr, 4)
         .AddCards(Kagero.DragonDancerMonica, 4)
         // G1
         .AddCards(Kagero.WyvernGuardBarri, 4)
-        .AddCards(Kagero.FlameOfHopeAermo, 2)
-        .AddCards(Kagero.DragonMonkGojo, 3)
+        .AddCards(Kagero.FlameOfHopeAermo, 3)
+        .AddCards(Kagero.DragonMonkGojo, 4)
         .AddCards(Kagero.EmbodimentOfArmorBahr, 4)
 
         // G2
-        .AddCards(Kagero.WyvernStrikeTejas, 4)
+        .AddCards(Kagero.WyvernStrikeTejas, 3)
         .AddCards(Kagero.DragonKnightAleph, 4)
         .AddCards(Kagero.DragonKnightNehalem, 4)
         
         // G3
         .AddCards(Kagero.EmbodimentOfVictoryAleph, 4)
         .AddCards(Kagero.VortexDragon, 2)
-        .AddCards(Kagero.DragonicOverlord, 3)
+        .AddCards(Kagero.DragonicOverlord, 1)
 
-        .SetStartingVanguard(Kagero.EmbodimentOfSpearTahr);
+        .SetStartingVanguard(Kagero.LizardSoldierConroe);
 }
