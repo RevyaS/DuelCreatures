@@ -31,6 +31,8 @@ public partial class KeywordPopup : PopupPanel
         // A wrapping label measures its lines at its current width: laid out at the window's width first, so the first
         // opening isn't measured one word per line
         meaning.Size = new Vector2(MaxWidth, meaning.Size.Y);
+        // and measured again: the height it had at its old width is remembered
+        meaning.UpdateMinimumSize();
         Size = Vector2I.Zero;
         var size = (Vector2I)GetContentsMinimumSize();
         // The screen the window opens on (this window's own viewport is the window itself)
