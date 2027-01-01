@@ -42,6 +42,8 @@ public partial class CardDetailsOverlay : Control
             ?? throw new InvalidOperationException($"{GetPath()}: put the game's card details scene (a {nameof(CardDetailsView)}) under the {nameof(CardDetailsOverlay)}");
         homeAnchors = [ details.AnchorLeft, details.AnchorTop, details.AnchorRight, details.AnchorBottom ];
         homeOffsets = [ details.OffsetLeft, details.OffsetTop, details.OffsetRight, details.OffsetBottom ];
+        // A scene may leave it visible, to see its sample card in the editor: no card is shown until asked
+        Hide();
     }
 
     public override void _EnterTree()

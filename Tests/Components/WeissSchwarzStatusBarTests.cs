@@ -25,6 +25,9 @@ public sealed class WeissSchwarzStatusBarTests : ComponentTestBase
     public async Task TheBarsCoverNothing()
     {
         var input = await Shown("res://Games/WeissSchwarz/Board/WeissSchwarzInputProvider.tscn");
+        var overlay = input.GetNode<Control>("%CardDetails");
+        Check(!overlay.Visible, "the sample card's details show before any card was tapped");
+        overlay.Show();
         foreach(var name in Bars)
         {
             var bar = input.GetNode(name);
