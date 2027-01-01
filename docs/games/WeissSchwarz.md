@@ -16,6 +16,8 @@ Beside [Shared.md](Shared.md):
   **Front attack**). A tap on another attacker moves the bubble, one on the same card shows its details, one elsewhere closes it.
   Or drag from it onto the position across. With a character there the box splits, the region
   under the finger yellow: **Side** (upper half) | **Front** (lower half); empty, the whole box is **Direct**.
+- **Losing a battle** (front attacks only): the character turns upside down and the board holds a moment, so it's seen even when
+  it leaves right after, in the encore step.
 - **Counter step:** backups and counter events on the swipe-up picker; Cancel passes.
 - **Putting cards in order** (triggers, damage): the card arrange screen.
 - **Revealing a card** (e.g. the top of the deck): it turns up on the same panel as cards looked at. Yours stays until **Confirm**; the

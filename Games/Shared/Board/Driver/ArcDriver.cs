@@ -266,6 +266,10 @@ public sealed class ArcDriver : IDisposable
         if(shown.Find(turned.Space) is { } entry)
         {
             Apply(entry, new ZoneCardTurned(turned.Card, ZoneSnapshot.Of(turned.Space)));
+            if(turned.Orientation is { } orientation && Moves.HoldForTurn(orientation, entry.Side) is > 0 and var seconds)
+            {
+                ContextFor(entry.Side).Present(() => Task.Delay(TimeSpan.FromSeconds(seconds)));
+            }
         }
     }
 

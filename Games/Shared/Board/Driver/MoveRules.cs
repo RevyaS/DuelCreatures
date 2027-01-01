@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using ArC.CardGames.Components;
+using Orientation = ArC.CardGames.Components.Orientation;
 
 /// <summary>
 /// How a game's moves look and sound, by their reason (and the zones they go between): the animation, the sound once the
@@ -15,6 +16,7 @@ public sealed class MoveRules
     readonly Dictionary<Type, CardMove> animations = [];
     readonly Dictionary<Type, SfxCue> sounds = [];
     readonly Dictionary<Type, (float Seconds, BoardSide Sides)> holds = [];
+    readonly Dictionary<Orientation, (float Seconds, BoardSide Sides)> turnHolds = [];
     readonly List<(Type Reason, Type From, Type To, CardMove Move)> animationsBetween = [];
     readonly List<(Type Reason, Type From, Type To, SfxCue Cue)> soundsBetween = [];
 
@@ -45,6 +47,16 @@ public sealed class MoveRules
     public MoveRules Hold<TReason>(float seconds, BoardSide sides = BoardSide.Both) where TReason : IMoveReason
     {
         holds[typeof(TReason)] = (seconds, sides);
+        return this;
+    }
+
+    /// <summary>
+    /// Holds the board once a card on one of <paramref name="sides"/> turned to <paramref name="orientation"/>, so it can be
+    /// seen before it moves on (e.g. a reversed character about to leave the stage).
+    /// </summary>
+    public MoveRules HoldTurned(Orientation orientation, float seconds, BoardSide sides = BoardSide.Both)
+    {
+        turnHolds[orientation] = (seconds, sides);
         return this;
     }
 
@@ -119,4 +131,8 @@ public sealed class MoveRules
     /// <summary>How long the board holds once cards <paramref name="mover"/> moved for <paramref name="reason"/> have arrived; zero when it doesn't.</summary>
     public float HoldFor(IMoveReason reason, BoardSide mover)
         => TryFind(holds, reason, out var hold) && hold.Sides.Includes(mover) ? hold.Seconds : 0;
+
+    /// <summary>How long the board holds once a card on <paramref name="side"/> turned to <paramref name="orientation"/>; zero when it doesn't.</summary>
+    public float HoldForTurn(Orientation orientation, BoardSide side)
+        => turnHolds.TryGetValue(orientation, out var hold) && hold.Sides.Includes(side) ? hold.Seconds : 0;
 }

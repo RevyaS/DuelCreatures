@@ -3,6 +3,7 @@ using ArC.CardGames.Actions;
 using ArC.CardGames.Components;
 using ArC.CardGames.Flow;
 using ArC.CardGames.WeissSchwarz;
+using Orientation = ArC.CardGames.Components.Orientation;
 
 /// <summary>
 /// Weiss Schwarz's presentation (see GamePresentation): how its moves look, how long they take, what they hold for and
@@ -15,6 +16,9 @@ public sealed class WeissSchwarzPresentation : GamePresentation
     /// <summary>How long a trigger check's card stays readable in the check zone, and for whose checks.</summary>
     public float TriggerRevealHold { get; init; } = 0.4f;
     public BoardSide TriggerReveal { get; init; } = BoardSide.Both;
+
+    /// <summary>How long a character that lost its battle stays readable upside down: after the last battle it leaves at once.</summary>
+    public float ReverseHold { get; init; } = 0.8f;
 
     const string LevelBadge = "res://Games/WeissSchwarz/Cards/LevelBadge.tscn";
     const string SoulIcon = "res://Assets/WeissSchwarz/Triggers/soul.png";
@@ -61,7 +65,9 @@ public sealed class WeissSchwarzPresentation : GamePresentation
         .Animate<PileEmptied, WaitingRoom, Deck>(WeissSchwarzMoves.Refresh)
         // Trigger check: the top card into the check zone, held to be read
         .Animate<CheckTopCardRequest, Deck, CheckZone>(WeissSchwarzMoves.DeckToCheckZone)
-        .Hold<CheckTopCardRequest>(TriggerRevealHold, TriggerReveal);
+        .Hold<CheckTopCardRequest>(TriggerRevealHold, TriggerReveal)
+        // A character losing its battle: seen reversed before the encore step takes it away
+        .HoldTurned(Orientation.REVERSE, ReverseHold);
 }
 
 // Weiss Schwarz's own card movements (the shared ones are in CardMoves)
