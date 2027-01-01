@@ -15,8 +15,8 @@ using static ArC.CardGames.Vanguard.Cards.VanguardCardsFactory;
 
 /// <summary>
 /// The player guarding a bot's attack on the real guard screen, with a hand card and an interceptor: the power previewed on
-/// the guarded unit stays as they're called one by one and their shields come in, until the battle's result. A Sentinel guards
-/// too, also when the card it discards was picked to guard after it.
+/// the guarded unit stays as they're called one by one and their shields come in, until the battle's result. A perfect guard
+/// guards too, picked alone: with another card picked, Guard waits.
 /// </summary>
 [TestSuite]
 [RequireGodotRuntime]
@@ -39,12 +39,12 @@ public sealed class VanguardGuardingTests : ComponentTestBase
     }
 
     [TestCase(Timeout = 60000)]
-    public async Task ASentinelMayDiscardTheNextGuard()
+    public async Task APerfectGuardIsPickedAlone()
     {
         Engine.TimeScale = 4;
         try
         {
-            await GuardWithASentinel();
+            await GuardWithAPerfectGuard();
         }
         finally
         {
@@ -79,13 +79,14 @@ public sealed class VanguardGuardingTests : ComponentTestBase
         return new(provider, session, you, phase);
     }
 
-    private static void PressOk(InputView view)
-        => view.GetNode<PromptButtons>("%Buttons").GetNode<Button>("%Ok").EmitSignal(BaseButton.SignalName.Pressed);
+    private static Button Ok(InputView view) => view.GetNode<PromptButtons>("%Buttons").GetNode<Button>("%Ok");
+
+    private static void PressOk(InputView view) => Ok(view).EmitSignal(BaseButton.SignalName.Pressed);
 
     private async Task Pick(InputView view, CardBase card)
         => await Tap(view.GetNode<SelectionGrid>("%Grid").Items.Single(item => item.Card.IsSame(card)).GetGlobalRect().GetCenter());
 
-    private async Task GuardWithASentinel()
+    private async Task GuardWithAPerfectGuard()
     {
         var (sentinel, next) = (RoyalPaladin.FlashShieldIseult, RoyalPaladin.YggdrasilMaidenElaine);
         // One more to guard with: without any left, the guard step would be over after the discard
@@ -96,6 +97,9 @@ public sealed class VanguardGuardingTests : ComponentTestBase
 
         var guardView = provider.GetNode<VanguardGuardView>("%GuardView");
         await Pick(guardView, sentinel);
+        Check(!Ok(guardView).Disabled, "a perfect guard alone can't guard");
+        await Pick(guardView, next);
+        Check(Ok(guardView).Disabled, "a perfect guard is picked with another card");
         await Pick(guardView, next);
         PressOk(guardView);
 

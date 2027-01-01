@@ -32,8 +32,9 @@ Beside [Shared.md](Shared.md):
 - **Guard:** the guard screen, after the arrows. From the top: the attacker in its box as on the board (resting, its stats
   upright in the footer) with its POW; the prompt; your own circles, where POW marks the unit attacked; the hand cards that can guard (shield
   shown) and the front rear-guards that can intercept, each with its circle's icon. The guarded unit's POW previews the picked shields. **Guard** answers,
-  **No Guard** passes; nothing moves until then. A Sentinel guards too, with no shield to preview: its skill asks for a discard, and a
-  card picked to guard that is discarded for it no longer guards. When several units are attacked, the screen asks for each in turn ("1 of 2"),
+  **No Guard** passes; nothing moves until then. A Sentinel guards too, with no shield to preview: its skill asks for a discard. A
+  perfect guard is picked alone: **Guard** waits while it is picked with any other card (a Quintet Wall goes with others). A card picked for
+  another unit that is discarded for it no longer guards. When several units are attacked, the screen asks for each in turn ("1 of 2"),
   without the cards already used.
 - **G guardians** show on the guard screen with the hand cards, tagged G Zone, with their shield. Each needs a heal trigger discarded
   from the hand: with different ones to choose from, the game asks which. **Guard** waits while the picked cards leave no heal for it.

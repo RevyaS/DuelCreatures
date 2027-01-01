@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using ArC.CardGames;
 using ArC.CardGames.Components;
+using ArC.CardGames.Setup;
 using ArC.CardGames.Vanguard;
 using Godot;
 
@@ -11,11 +12,11 @@ using Godot;
 /// Guarding, from the top: the attacker in a box like its circle's (%Attacker), its stats upright in the footer, with its power
 /// in the battle (%AttackerPower) on it as on the board; the prompt; the player's own circles, enlarged into %FieldFocus, where the board's
 /// battle powers mark the units attacked; and one %Grid of what can guard: the hand cards that can be called to the
-/// guardian circle (Hand tag, their shield shown), the G guardians (G Zone tag, each needing a heal trigger to discard that
-/// isn't picked itself) and the front rear-guards that can intercept (their circle's tag, so copies of one card can be told apart).
+/// guardian circle (Hand tag, their shield shown), the G guardians (G Zone tag) and the front rear-guards that can intercept
+/// (their circle's tag, so copies of one card can be told apart).
 /// A tap picks one (numbered) and shows its details, again drops it; the power on the guarded unit previews the picked
-/// shields. %Buttons: OK (Guard) answers the picks, Cancel (No Guard) answers none. Nothing moves until then. Laid out in
-/// VanguardGuardView.tscn.
+/// shields. Which fit together is ArC's to say (GuardQuestions). %Buttons: OK (Guard) answers the picks, Cancel (No Guard)
+/// answers none. Nothing moves until then. Laid out in VanguardGuardView.tscn.
 /// </summary>
 [Tool]
 public partial class VanguardGuardView : InputView
@@ -62,19 +63,14 @@ public partial class VanguardGuardView : InputView
     }
 
     /// <summary>
-    /// The guardians (from <paramref name="guardians"/>, hand cards), G guardians (from <paramref name="gGuardians"/>, at most
-    /// one per card of <paramref name="heals"/> not picked to guard) and interceptors (from <paramref name="interceptors"/>,
-    /// rear-guards, each with <paramref name="placeOf"/> its circle) picked against <paramref name="attacker"/>'s attack on <paramref name="target"/>; none for No Guard.
+    /// The cards picked from <paramref name="question"/> against <paramref name="attacker"/>'s attack on <paramref name="target"/>,
+    /// in picking order; none for No Guard. <paramref name="tagOf"/> says where each offered card is.
     /// </summary>
-    public async Task<(List<VanguardCard> Guardians, List<VanguardGGuardianCard> GGuardians, List<RearGuard> Interceptors)> Stage(string hint, UnitCircle attacker, UnitCircle target,
-        IReadOnlyList<VanguardCard> guardians, IReadOnlyList<VanguardGGuardianCard> gGuardians, IReadOnlyList<VanguardCard> heals, IReadOnlyList<RearGuard> interceptors, VanguardCardTags tags, Func<RearGuard, CardTag> placeOf)
+    public async Task<IReadOnlyList<CardBase>> Stage(Choosing<CardBase> question, UnitCircle attacker, UnitCircle target, Func<CardBase, CardTag?> tagOf)
     {
         if(board is null || area is null || enlarged is null) throw new InvalidOperationException($"{GetPath()} has no board yet ({nameof(Attach)})");
-        UpdatePrompt(hint);
-        var interceptingUnits = interceptors.Select(circle => (CardBase)(circle.Card ?? throw new InvalidOperationException($"An empty {circle} was offered to intercept"))).ToList();
-        var offered = guardians.Cast<CardBase>().Concat(gGuardians).Concat(interceptingUnits).ToList();
-        var selection = new CardSelection<CardBase>(offered, 0, offered.Count,
-            picks => picks.OfType<VanguardGGuardianCard>().Count() <= heals.Count(heal => !picks.ContainsSame(heal)));
+        UpdatePrompt(question.Prompt);
+        var selection = new CardSelection<CardBase>(question);
         var powers = board.Powers;
         void OnPicksChanged()
         {
@@ -84,7 +80,7 @@ public partial class VanguardGuardView : InputView
         try
         {
             ShowAttacker(attacker, board);
-            Prompt.Hint = hint;
+            Prompt.Hint = question.Prompt;
             Prompt.HideCount();
             buttons.ShowsOk = true;
             buttons.CanCancel = true;
@@ -92,7 +88,7 @@ public partial class VanguardGuardView : InputView
             var items = grid.LoadCards(selection, card => card);
             foreach(var item in items)
             {
-                item.Tag = interceptors.FirstOrDefault(circle => item.Card.IsSame(circle.Card)) is { } circle ? placeOf(circle) : item.Card is VanguardGGuardianCard ? tags.GZone : tags.Hand;
+                item.Tag = tagOf(item.Card);
                 if(item.CardNode is VanguardCardComponent card) card.GuardMode = true;
             }
             selection.Changed += OnPicksChanged;
@@ -104,12 +100,9 @@ public partial class VanguardGuardView : InputView
             if(await buttons.NextPress() == PromptButton.Cancel)
             {
                 powers.Preview(target, 0);
-                return ([], [], []);
+                return [];
             }
-            var picked = selection.Picks;
-            return (guardians.Where(card => picked.ContainsSame(card)).OrderBy(card => selection.NumberOf(card)).ToList(),
-                picked.OfType<VanguardGGuardianCard>().ToList(),
-                interceptors.Where(circle => picked.ContainsSame(circle.Card!)).ToList());
+            return selection.Picks.ToList();
         }
         finally
         {

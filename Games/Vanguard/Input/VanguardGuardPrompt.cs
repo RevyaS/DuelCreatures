@@ -12,7 +12,8 @@ using ArC.CardGames.Vanguard;
 /// <summary>
 /// Guarding the player's attacked units (VanguardAttackPhase.GuardStep), on the guard screen: tap the hand cards, G guardians and
 /// interceptors to pick, Guard to answer, No Guard to pass. A guard protects one unit, so when several are attacked the
-/// screen asks for each in turn, with the cards the ones before didn't use.
+/// screen asks for each in turn, with the cards the ones before didn't use. ArC says what can be picked together
+/// (GuardQuestions): a perfect guard only alone.
 /// <para>
 /// Nothing moves in the game until Guard. ArC asks again after every guardian until the player passes, so the staged
 /// guards are answered one per question, each matched (by card, circle and unit protected) against what it offers, then the window is passed.
@@ -59,25 +60,25 @@ public sealed class VanguardGuardPrompt(VanguardInput input)
     private async Task Stage(ActionChoice offered, VanguardBattle battle)
     {
         var attacked = battle.TargetSpaces.Where(circle => !circle.IsEmpty).ToList();
-        var used = new HashSet<object>(ReferenceEqualityComparer.Instance);
+        List<CardBase> used = [];
         for(int i = 0; i < attacked.Count; i++)
         {
             var circle = attacked[i];
-            var guardians = offered.WhereOf<CallGuardianRequest>(call => call.Protects.IsSame(circle) && !used.Contains(call.Guardian))
-                .Select(call => call.Guardian).ToList();
-            var interceptors = offered.WhereOf<InterceptRequest>(intercept => intercept.Protects.IsSame(circle) && !used.Contains(intercept.RearGuard))
-                .Select(intercept => intercept.RearGuard).ToList();
-            var gCalls = offered.WhereOf<CallGGuardianRequest>(call => call.Protects.IsSame(circle) && !used.Contains(call.Guardian) && !used.Contains(call.Discarded)).ToList();
-            var gGuardians = gCalls.Select(call => call.Guardian).DistinctBy(card => card, ReferenceEqualityComparer.Instance).ToList();
-            var heals = gCalls.Select(call => call.Discarded).DistinctBy(card => card, ReferenceEqualityComparer.Instance).ToList();
-            if(guardians.Count == 0 && interceptors.Count == 0 && gGuardians.Count == 0) continue;
             var hint = attacked.Count == 1 ? Text.Guard : string.Format(Text.GuardOneOf, circle.Card!.Name, i + 1, attacked.Count);
-            var (picked, calledG, intercepts) = await input.GuardView.Stage(hint, battle.AttackerSpace, circle, guardians, gGuardians, heals, interceptors, input.CardTags, input.TagOf);
+            var question = offered.ChooseGuardsFor(circle, hint, used);
+            if(question.Offered.Count == 0) continue;
+            var picks = await input.GuardView.Stage(question, battle.AttackerSpace, circle, input.TagOf);
+            var calledG = picks.OfType<VanguardGGuardianCard>().ToList();
+            var intercepts = offered.WhereOf<InterceptRequest>(intercept => intercept.Protects.IsSame(circle) && picks.ContainsSame(intercept.RearGuard.Card))
+                .Select(intercept => intercept.RearGuard).ToList();
+            var called = picks.Where(card => offered.Contains<CallGuardianRequest>(call => call.Protects.IsSame(circle) && call.Guardian.IsSame(card))).ToList();
 
-            // Before the hand cards: a Sentinel's discard could take the heal
             if(calledG.Count > 0)
             {
-                var discarded = await ChooseHeals(gCalls[0], heals.Where(heal => !picked.ContainsSame(heal)).ToList(), calledG.Count);
+                var gCalls = offered.WhereOf<CallGGuardianRequest>(call => call.Protects.IsSame(circle) && calledG.ContainsSame(call.Guardian)).ToList();
+                var heals = gCalls.Select(call => call.Discarded).DistinctBy(card => card, ReferenceEqualityComparer.Instance)
+                    .Where(heal => !used.ContainsSame(heal) && !picks.ContainsSame(heal)).ToList();
+                var discarded = await ChooseHeals(gCalls[0], heals, calledG.Count);
                 foreach(var (guardian, heal) in calledG.Zip(discarded))
                 {
                     used.Add(guardian);
@@ -89,12 +90,12 @@ public sealed class VanguardGuardPrompt(VanguardInput input)
 
             foreach(var rearGuard in intercepts)
             {
-                used.Add(rearGuard);
-                var unit = rearGuard.Card;
+                var unit = rearGuard.Card!;
+                used.Add(unit);
                 staged.Enqueue(new(() => rearGuard.Card.IsSame(unit), now => now.GetSingle<InterceptRequest>(
                     intercept => intercept.RearGuard.IsSame(rearGuard) && intercept.Protects.IsSame(circle))));
             }
-            foreach(var card in picked)
+            foreach(var card in called)
             {
                 used.Add(card);
                 staged.Enqueue(new(() => input.PlayArea.Hand.Cards.ContainsSame(card), now => now.GetSingle<CallGuardianRequest>(
