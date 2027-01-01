@@ -10,14 +10,18 @@ public sealed class VanguardTextIconsTests : ComponentTestBase
     [TestCase]
     public void CostsAndKindsOfSkillsAreIcons()
     {
-        Reads("[ACT][VC/RC][CB3] Gain +5k power", "<act>[VC/RC]<counter_blast>(counter 3) Gain +5k power");
-        Reads("[AUTO][VC/RC][CB5 & SB8] On hit", "<auto>[VC/RC][<counter_blast>(counter 5) & <soul_blast>(soul 8)] On hit");
-        Reads("[Auto][RC] When placed, [Counter charge 1]", "<auto>[RC] When placed, <counter_charge>(counter 1)");
+        Reads("[ACT][VC/RC][CB3] Gain +5k power", "<act><V><R><counter_blast>(counter 3) Gain +5k power");
+        Reads("[AUTO][VC/RC][CB5 & SB8] On hit", "<auto><V><R>[<counter_blast>(counter 5) & <soul_blast>(soul 8)] On hit");
+        Reads("[Auto][RC] When placed, [Counter charge 1]", "<auto><R> When placed, <counter_charge>(counter 1)");
         Reads("Soul Charge 1/Counter Charge 1", "<soul_charge>(soul 1)/<counter_charge>(counter 1)");
         Reads("[CONT] Counter Charge All", "<cont> <counter_charge> All");
         Reads("[Soul blast a 'Bahr']", "[<soul_blast> a 'Bahr']");
         Reads("Soul Charge 12", "<soul_charge>(soul 12)");
-        Reads("Activate this in RC, 1 critical", "Activate this in RC, 1 critical");
+        Reads("Activate this in RC, 1 critical", "Activate this in <R>, 1 critical");
+        Reads("[CONT][VC] During your turn", "<cont><V> During your turn");
+        Reads("[AUTO][GC][CB1] Call them to (GC) at Rest", "<auto><G><counter_blast>(counter 1) Call them to <G> at Rest");
+        Reads("[CB1 & Put a 'Bahr' from RC to Soul]", "[<counter_blast>(counter 1) & Put a 'Bahr' from <R> to Soul]");
+        Reads("On hit Vanguard", "On hit Vanguard");
     }
 
     /// <summary>A longer word (a translation) makes the banner longer, by what it adds to the text.</summary>
@@ -41,6 +45,9 @@ public sealed class VanguardTextIconsTests : ComponentTestBase
         {
             TextPiece.Icon { Texture: NumberBadge badge } => $"({(badge.FillColor == icons.SoulAmount.FillColor ? "soul" : "counter")} {badge.Number})",
             TextPiece.Icon { Texture: TextBanner banner } => $"<{banner.Background!.ResourcePath.GetFile().GetBaseName()}>",
+            TextPiece.Icon { Texture: var circle } when circle == icons.VanguardCircle => "<V>",
+            TextPiece.Icon { Texture: var circle } when circle == icons.RearGuardCircle => "<R>",
+            TextPiece.Icon { Texture: var circle } when circle == icons.GuardianCircle => "<G>",
             TextPiece.Words words => words.Text,
             _ => "?",
         })), text);

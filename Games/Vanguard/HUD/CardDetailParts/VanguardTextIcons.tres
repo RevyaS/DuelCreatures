@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="VanguardTextIcons" load_steps=21 format=3]
+[gd_resource type="Resource" script_class="VanguardTextIcons" load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://Games/Vanguard/HUD/CardDetailParts/VanguardTextIcons.cs" id="1_icons"]
 [ext_resource type="Script" path="res://Games/Shared/HUD/CardDetails/NumberBadge.cs" id="2_badge"]
@@ -9,6 +9,9 @@
 [ext_resource type="Texture2D" path="res://Assets/Vanguard/SkillIcons/counter_charge.svg" id="counter_charge"]
 [ext_resource type="Texture2D" path="res://Assets/Vanguard/SkillIcons/soul_blast.svg" id="soul_blast"]
 [ext_resource type="Texture2D" path="res://Assets/Vanguard/SkillIcons/soul_charge.svg" id="soul_charge"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Board/fight_field@vgcircle_icon.png" id="vanguard_circle"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Board/fight_field@rgcircle_icon.png" id="rear_guard_circle"]
+[ext_resource type="Texture2D" path="res://Assets/Vanguard/Board/icon_GC.png" id="guardian_circle"]
 
 [sub_resource type="Resource" id="Text_blast"]
 script = ExtResource("4_text")
@@ -94,5 +97,8 @@ CounterBlast = SubResource("Banner_counter_blast")
 CounterCharge = SubResource("Banner_counter_charge")
 SoulBlast = SubResource("Banner_soul_blast")
 SoulCharge = SubResource("Banner_soul_charge")
+VanguardCircle = ExtResource("vanguard_circle")
+RearGuardCircle = ExtResource("rear_guard_circle")
+GuardianCircle = ExtResource("guardian_circle")
 CounterAmount = SubResource("NumberBadge_counter")
 SoulAmount = SubResource("NumberBadge_soul")
