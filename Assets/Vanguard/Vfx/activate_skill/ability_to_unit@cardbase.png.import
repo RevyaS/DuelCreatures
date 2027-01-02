@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://omk7pxkg00u6"
-path="res://.godot/imported/fightcutin@sentinel #290314.png-09208a8fd22e9e82d1d1aeb883d62d05.ctex"
+uid="uid://d0hygrlekwj4g"
+path="res://.godot/imported/ability_to_unit@cardbase.png-a519678a8a00323c6c0665d3dea27cf7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Vanguard/Unused/HUD/fightcutin@sentinel #290314.png"
-dest_files=["res://.godot/imported/fightcutin@sentinel #290314.png-09208a8fd22e9e82d1d1aeb883d62d05.ctex"]
+source_file="res://Assets/Vanguard/Vfx/activate_skill/ability_to_unit@cardbase.png"
+dest_files=["res://.godot/imported/ability_to_unit@cardbase.png-a519678a8a00323c6c0665d3dea27cf7.ctex"]
 
 [params]
 

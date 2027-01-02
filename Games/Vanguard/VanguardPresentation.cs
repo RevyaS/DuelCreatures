@@ -186,7 +186,8 @@ public sealed class VanguardPresentation : GamePresentation
         // Counter Blast and Counter Charge
         .On<FlipRequest>(VanguardSfx.DamageFlipped, flipped => flipped.Space is DamageZone, flipped => sounds.AreaOf(flipped.Space))
         .On<AttackRequest>(VanguardSfx.Target)
-        .On<CallGuardianRequest>(VanguardSfx.Sentinel, called => called.Guardian.Has(VanguardKeyword.SENTINEL))
+        // A perfect guard's comes with its cut-in, once its skill is paid for (PerfectGuards)
+        .On<CallGuardianRequest>(VanguardSfx.Sentinel, called => called.Guardian.Has(VanguardKeyword.SENTINEL) && !called.Guardian.IsPerfectGuard)
         // A hit is heard as the unit's power counts down (BattlePowers)
         .On<AttackMissedEvent>(VanguardSfx.AttackFailed, where: missed => missed.AttackerArea)
         .On<CheckTopCardRequest>(VanguardSfx.TriggerRevealed, check => check.Card is VanguardCard { Trigger: not VanguardTrigger.NONE }, check => sounds.AreaOf(check.Check.Zone!))

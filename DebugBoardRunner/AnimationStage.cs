@@ -191,6 +191,21 @@ public partial class AnimationStage : Control
         }
     }
 
+    /// <summary>Plays <paramref name="play"/> with a game's <paramref name="scene"/> over the stage, removed after.</summary>
+    public async Task WithOverlay<TOverlay>(PackedScene scene, Func<TOverlay, Task> play) where TOverlay : Control
+    {
+        var overlay = scene.Instantiate<TOverlay>();
+        lineRoom.AddChild(overlay);
+        try
+        {
+            await play(overlay);
+        }
+        finally
+        {
+            overlay.QueueFree();
+        }
+    }
+
     public async Task PlaySound(SfxCue cue)
     {
         Context.PlaySfx(cue);

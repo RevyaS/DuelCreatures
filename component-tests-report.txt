@@ -1,13 +1,6 @@
-Component tests, 437f0a1 Fix component test script
+Component tests (VanguardGuardingTests SharedInput, 23 tests), 0fbc698 Merge remote-tracking branch 'origin/v.0009' into v.0009
 
-  Failed CardSlotTests.DrawsTheCircle [82 ms]
-  Error Message:
-   Unable to cast object of type 'Godot.PanelContainer' to type 'UnitCircleArt'.
-  Stack Trace:
-   at CardSlotTests.DrawsTheCircle() in /media/rev/DATA/Users/Files/Works/Revya/() H/Duel Maidens/Arc Engine based/DuelCreatures/Tests/Components/CardSlotTests.cs:line 225
+Total tests: 23
+     Passed: 23
 
-Total tests: 79
-     Passed: 78
-     Failed: 1
-
-SOME TESTS FAILED.
+ALL PASSED.

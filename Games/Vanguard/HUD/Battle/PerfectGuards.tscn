@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Games/Vanguard/HUD/Battle/PerfectGuards.cs" id="guards"]
+[ext_resource type="PackedScene" path="res://Games/Vanguard/HUD/Battle/PerfectGuardShield.tscn" id="shield"]
+[ext_resource type="PackedScene" path="res://Games/Vanguard/HUD/Battle/SentinelCutIn.tscn" id="cutin"]
+
+[node name="PerfectGuards" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("guards")
+ShieldScene = ExtResource("shield")
+
+[node name="CutIn" parent="." instance=ExtResource("cutin")]
+unique_name_in_owner = true
+z_index = 10
+layout_mode = 1

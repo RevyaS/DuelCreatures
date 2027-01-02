@@ -18,7 +18,8 @@ namespace ComponentTests.Vanguard;
 /// <summary>
 /// The player guarding a bot's attack on the real guard screen, with a hand card and an interceptor: the power previewed on
 /// the guarded unit stays as they're called one by one and their shields come in, until the battle's result. A perfect guard
-/// guards too, picked alone: the other cards can't be picked with it, nor it with them.
+/// guards too, picked alone: the other cards can't be picked with it, nor it with them; its cut-in
+/// and sound come after the discard, and the unit is marked until the battle ends.
 /// </summary>
 [TestSuite]
 [TestCategory("SharedInput")]
@@ -61,6 +62,8 @@ public sealed class VanguardGuardingTests : ComponentTestBase
     private async Task<Attacked> UnderAttack(VanguardCard[] hand, VanguardCard? frontLeft = null)
     {
         var provider = GD.Load<PackedScene>("res://Games/Vanguard/Board/VanguardInputProvider.tscn").Instantiate<VanguardInputProvider>();
+        // As large as the screen, so nothing laid out on it is outside
+        Stage.Size = Stage.GetViewportRect().Size;
         Stage.AddChild(provider);
         var session = new VanguardSessionBuilder()
             .Player1(new(RoyalPaladinTrialDeckBot.Deck), _ => provider)
@@ -99,6 +102,10 @@ public sealed class VanguardGuardingTests : ComponentTestBase
         var over = false;
         session.EventBus.Subscribe<Battle>(_ => over = true);
         var damage = you.DamageZone.Count;
+        var (sounds, soundsAtDiscard) = (0, 0);
+        provider.Board.Sfx.CuePlayed += (cue, _) => { if(cue == VanguardSfx.Sentinel) sounds++; };
+        var guards = provider.Board.PerfectGuards;
+        var (cutIn, box) = (guards.GetNode<SentinelCutIn>("%CutIn"), (Control)provider.InputBoard.ViewOf(you.Vanguard));
 
         var guardView = provider.GetNode<VanguardGuardView>("%GuardView");
         await Pick(guardView, sentinel);
@@ -123,13 +130,23 @@ public sealed class VanguardGuardingTests : ComponentTestBase
         var discard = provider.GetNode<CardSelectView>("%CardSelect");
         await Until(() => discard.Visible, "the discard is asked for");
         await LaidOut();
+        soundsAtDiscard = sounds;
+        Check(!cutIn.Visible && guards.ShieldOn(box) is null, "the perfect guard shows before its discard");
         await Pick(discard, next);
         PressOk(discard);
+
+        await Until(() => cutIn.Visible, "the cut-in plays");
+        Check(!discard.Visible, "the discard prompt is still up under the cut-in");
+        Check(cutIn.GetNode<Control>("%Icon").GetGlobalRect().GetCenter().Y > cutIn.Size.Y / 2, "your cut-in doesn't come from the bottom");
+        await Until(() => !cutIn.Visible, "the cut-in ends");
+        Check(guards.ShieldOn(box) is { } shield && shield.GetGlobalRect().IsEqualApprox(box.GetGlobalTransform() * new Rect2(Vector2.Zero, box.Size)), "the protected unit isn't marked on its box");
+        Check(soundsAtDiscard == 0 && sounds == 1, $"the perfect guard sounded {soundsAtDiscard} times before the discard, {sounds} in all");
 
         await Until(() => over || phase.IsFaulted, "the battle ends");
         if(phase.IsFaulted) await phase;
         Check(you.DropZone.Contains(next) && you.DropZone.Contains(sentinel), "the Sentinel and the discarded card aren't both in the drop zone");
         Same(damage, you.DamageZone.Count, "damage behind a Sentinel");
+        await Until(() => guards.ShieldOn(box) is null, "the mark leaves with the battle");
     }
 
     private async Task Guard()

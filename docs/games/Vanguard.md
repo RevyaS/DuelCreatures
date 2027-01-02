@@ -33,7 +33,9 @@ Beside [Shared.md](Shared.md):
   as on the board but together with a thin line between them (no guardian circle, hands or status bars), zoomed to show every circle with the Accel ones, POW marking the attacker and the unit attacked and the three arrows flying
   from one to the other over and over until you answer; below, the hand cards that can guard (shield
   shown) and the front rear-guards that can intercept, each with its circle's icon. The guarded unit's POW previews the picked shields. **Guard** answers,
-  **No Guard** passes; nothing moves until then. A Sentinel guards too, with no shield to preview: its skill asks for a discard. A
+  **No Guard** passes; nothing moves until then. A Sentinel guards too, with no shield to preview: its skill asks for a discard. Once a perfect guard's is
+  paid, the sentinel's shield comes in with its sound from the guarding player's edge of the screen, spins to the middle, grows and is gone; the protected unit
+  then has a blue see-through shield of hexagons over its box, with a shield icon in its middle, until the battle ends. A
   perfect guard is picked alone: with it picked the other cards are dimmed and can't be picked, and with another card picked it can't, until the pick is dropped (a Quintet Wall goes with others). A card picked for
   another unit that is discarded for it no longer guards. When several units are attacked, the screen asks for each in turn ("1 of 2"),
   without the cards already used.
@@ -58,7 +60,7 @@ Beside [Shared.md](Shared.md):
   waits for it. Which turn it is shows on the right of the circle. There is no hint text. Next Phase and Confirm share a place, left of the
   guardian circle.
 - **Sounds:** a new turn, the attack phase, a prompt's OK and Cancel, units standing, rides, strides, a G unit returning, an Imaginary Gift, a Legion mate leaving the deck and joining the vanguard, calls, rear-guards swapping, skills, damage turned face up or down,
-  guards (a sentinel has one more), attack targets, a battle's powers counting up and a hit unit's counting down, an attack that fails, damage
+  guards (a sentinel has one more; a perfect guard's comes once its skill is paid for), attack targets, a battle's powers counting up and a hit unit's counting down, an attack that fails, damage
   taken, a rear-guard retired, each checked card, a revealed trigger, then what it gives (power, critical, a stand, a heal, a draw), and winning or losing.
 - **Status bars:** the opponent's (red) at the top edge, yours (blue) at the bottom: deck, hand size, a trigger/sentinel button, Soul Blast and
   Counter Blast available, and damage as 6 cells: yellow up to 3, then orange, dark orange and red. Tap the button for the triggers and sentinels seen so

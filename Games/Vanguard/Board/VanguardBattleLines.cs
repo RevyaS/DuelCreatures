@@ -31,6 +31,7 @@ public partial class VanguardBattleLines : BattleLines
         ClearBoosts();
         StopLoop();
         Powers.Clear();
+        GetNode<PerfectGuards>($"%{nameof(PerfectGuards)}").Clear();
     }
 
     protected override IEnumerable<ICardSpace> SupportersOf(Battle battle) => battle is VanguardBattle { Booster: { } booster } ? [ booster ] : [];

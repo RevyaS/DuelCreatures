@@ -145,8 +145,20 @@ public static class SandboxGames
                     await stage.Hold();
                 });
             }),
+            Effect("Perfect guard", stage => PerfectGuard(stage, opponents: false)),
+            Effect("Perfect guard by the opponent", stage => PerfectGuard(stage, opponents: true)),
         ],
     };
+
+    private static async Task PerfectGuard(AnimationStage stage, bool opponents)
+    {
+        await stage.PutOne(StageZone.Zone);
+        await stage.WithOverlay<PerfectGuards>(Godot.GD.Load<Godot.PackedScene>("res://Games/Vanguard/HUD/Battle/PerfectGuards.tscn"), async guards =>
+        {
+            await guards.Protect((Godot.Control)stage.View(StageZone.Zone), opponents, animate: true, stage.Context);
+            await stage.Hold();
+        });
+    }
 
     private static SandboxGame Hololive()
     {

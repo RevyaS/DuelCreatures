@@ -20,6 +20,8 @@ public partial class VanguardBoardView : BoardView<VanguardGameSession, Vanguard
     public BattlePowers Powers => GetNode<BattlePowers>($"%Battle{nameof(Powers)}");
     /// <summary>The arrows of the battle being fought, which the guard screen has fly over and over.</summary>
     public VanguardBattleLines Lines => GetNode<VanguardBattleLines>($"%Battle{nameof(Lines)}");
+    /// <summary>The units perfect guards protect in the battle being fought.</summary>
+    public PerfectGuards PerfectGuards => GetNode<PerfectGuards>($"%{nameof(PerfectGuards)}");
 
     /// <summary>The space left between the two fields while they're together (<see cref="BringFieldsTogether"/>), in the board's own size.</summary>
     [Export] public float FieldGap { get; set; } = 12;
@@ -53,6 +55,7 @@ public partial class VanguardBoardView : BoardView<VanguardGameSession, Vanguard
         }
         Powers.FollowCircles();
         Lines.FollowCircles();
+        PerfectGuards.FollowCircles();
     }
 
     private Rect2 BoundsOf(Control area) => GetGlobalTransform().AffineInverse() * area.GetGlobalTransform() * new Rect2(Vector2.Zero, area.Size);
