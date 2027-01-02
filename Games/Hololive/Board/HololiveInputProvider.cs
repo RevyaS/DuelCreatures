@@ -7,7 +7,7 @@ using ArC.CardGames.Hololive;
 
 /// <summary>
 /// The human player of Hololive (see InputProvider for what every game does). The main phase and the performance step
-/// are answered by their strategies.
+/// are answered by their strategies, a moment for skills (e.g. a die about to roll) by its prompt.
 /// </summary>
 public partial class HololiveInputProvider : InputProvider<HololiveGameSession, HololivePlayArea, HololiveBoardView>,
     IProvide<IArtDamages>, IArtDamages
@@ -56,6 +56,7 @@ public partial class HololiveInputProvider : InputProvider<HololiveGameSession, 
     {
         HololiveMainPhase => await new HololiveMainPhaseStrategy(Input, offered).Answer(),
         HololivePerformancePhase => await new HololivePerformanceStrategy(Input, offered).Answer(),
+        OpenWindow open => await new HololiveSkillWindowPrompt(Input, offered, open).Answer(),
         _ => await base.Act(offered, where),
     };
 }

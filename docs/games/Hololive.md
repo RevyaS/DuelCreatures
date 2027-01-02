@@ -35,3 +35,5 @@ Beside [Shared.md](Shared.md):
   archive, holo power and life. The archive's opens its list; the cheer deck's opens the cheers seen so far by colour: those
   on the members and in the archive.
 - **Die rolls** (both players'): the die pops up, tumbles, shows the result, hides; the board waits.
+- **A skill for a moment** (a die about to roll or just rolled, damage about to be dealt, a member downed): when one can be used,
+  its card on the swipe-up picker, the title saying what is happening; Cancel passes. With none, nothing is asked.
