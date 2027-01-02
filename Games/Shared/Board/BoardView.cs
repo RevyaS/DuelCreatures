@@ -69,6 +69,9 @@ public abstract partial class BoardView<TSession, TPlayArea> : Control, IProvide
     /// <summary>What only this game binds or sets up on the driver (move animations, session components), before it starts.</summary>
     protected virtual void Configure(ArcDriver driver, TSession session) {}
 
+    /// <summary>What only this game shows after each move the driver shows (e.g. a state read from it), once the driver started.</summary>
+    protected virtual void OnStarted(ArcDriver driver, TSession session) {}
+
     /// <summary>The game's timings, sounds and volumes (a GamePresentation); the shared ones unless the game says.</summary>
     protected virtual GamePresentation Presentation { get; } = new DefaultPresentation();
 
@@ -113,6 +116,7 @@ public abstract partial class BoardView<TSession, TPlayArea> : Control, IProvide
         Sounds(sounds, session);
         driver.UseSleeves(sleeves, new[] { board.Player1Area, board.Player2Area }.SelectMany(SecondDeckZones));
         driver.Start();
+        OnStarted(driver, session);
         if(Presentation.FieldStats.Count > 0) cardStats = new CardStatsInPlay(session.EventBus, driver, Presentation.FieldStats);
         return driver;
     }

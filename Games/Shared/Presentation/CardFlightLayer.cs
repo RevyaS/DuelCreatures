@@ -201,6 +201,41 @@ public partial class CardFlightLayer : Control
             Place(copy, pose is null ? at : Posed(at, pose(weight)));
         });
 
+    /// <summary>Where a card just below one at <paramref name="card"/> (global) lies, turned like it, <paramref name="gap"/> of its height apart.</summary>
+    public static Transform2D Below(Transform2D card, float gap) => card.TranslatedLocal(new(0, SizeConstants.CardDefaultSize.Y * (1 + gap)));
+
+    /// <summary>
+    /// Slides <paramref name="copy"/> from <see cref="Below"/> the card at <paramref name="card"/> (global, re-read every frame)
+    /// in under it, until it's wholly covered. This layer is above the board, so what would be under the card is cut off at its
+    /// bottom edge instead; the card has to lie straight or a quarter turn round.
+    /// </summary>
+    public async Task SlideUnder(Control copy, Func<Transform2D> card, float gap, Transition transition)
+    {
+        var size = SizeConstants.CardDefaultSize;
+        // From the card's bottom edge down, in the card's own space
+        var opening = new Control { ClipContents = true, MouseFilter = MouseFilterEnum.Ignore, Size = new(size.X, size.Y * (1 + gap)) };
+        AddChild(opening);
+        try
+        {
+            Place(opening, Below(card(), 0));
+            copy.Reparent(opening, keepGlobalTransform: false);
+            copy.Rotation = 0;
+            copy.Scale = Vector2.One;
+            copy.Position = new(0, size.Y * gap);
+            await Animate(transition, weight =>
+            {
+                if(!IsInstanceValid(copy)) return;
+                Place(opening, Below(card(), 0));
+                copy.Position = new(0, size.Y * Mathf.Lerp(gap, -1, weight));
+            });
+        }
+        finally
+        {
+            // With the copy in it
+            opening.QueueFree();
+        }
+    }
+
     public Task Wait(float seconds) => SteadyTime.Wait(this, seconds);
 
     private async Task PlayAndFree(Card copy, Keyframes keyframes, float delay)

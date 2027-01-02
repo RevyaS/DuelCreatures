@@ -142,6 +142,13 @@ public partial class AnimationStage : Control
         views[zone].Apply(new ZoneCardTurned(card, Snapshot(zone)), Context);
     }
 
+    /// <summary>Lays <paramref name="card"/> sideways in <paramref name="zone"/>, a zone of one card (e.g. rested), at once.</summary>
+    public async Task LaySideways(StageZone zone, CardBase card)
+    {
+        views[zone].Apply(new ZoneCardTurned(card, Snapshot(zone) with { Orientation = ArC.CardGames.Components.Orientation.HORIZONTAL }), null);
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+    }
+
     public void Shuffle() => views[StageZone.Deck].Apply(new ZoneShuffled(Snapshot(StageZone.Deck)), Context);
 
     private ZoneSnapshot Snapshot(StageZone zone) => new(contents[zone].ToList(), null);

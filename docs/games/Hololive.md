@@ -23,6 +23,8 @@ Beside [Shared.md](Shared.md):
 - **On the stage:** the center shows its level above the footer, at the left. A member shows its HP and its damage on a badge; new damage drops onto the badge, then it counts up. A
   rested back member lies sideways without widening the line: there is room for two, and with more the cards overlap.
 - **Between the two sides:** the phase, blue in your turn and red in the opponent's, beside the turn number.
+- **A cheer attached** (either player's, from anywhere) flies face up to just below its member, turns sideways there if the
+  member is rested, then slides in under it; only then does the member count it.
 - **Around the stage,** partly off the screen: life and the cheer deck at the left; the deck and the archive at the right,
   under the holo power, which shows whole. Tilted piles next to each other don't touch. A tap on the archive's corner opens its list.
 - **The status bars,** the opponent's at the top of the screen and yours at the bottom: the counts of the deck, cheer deck,

@@ -148,31 +148,46 @@ public static class SandboxGames
         ],
     };
 
-    private static SandboxGame Hololive() => new("Hololive", new HololivePresentation(),
-        () => TokinoSoraDeckBot.Deck.MainDeck.GetCards().OfType<HololiveMemberCard>().ToList<CardBase>())
+    private static SandboxGame Hololive()
     {
-        Effects =
-        [
-            Effect("Damage", async stage =>
-            {
-                var card = await stage.PutOne(StageZone.Zone);
-                var node = (HololiveCardComponent)stage.View(StageZone.Zone).FindCardNode(card)!;
-                var hp = ((HololiveMemberCard)card).HP;
-                // From none, then on top of some: the badge appears, then counts up
-                foreach(var damage in new[] { 0, 20, 50 })
+        var look = new HololivePresentation();
+        return new("Hololive", look, () => TokinoSoraDeckBot.Deck.MainDeck.GetCards().OfType<HololiveMemberCard>().ToList<CardBase>())
+        {
+            Effects =
+            [
+                Effect("Attach a cheer", stage => AttachCheer(stage, rested: false)),
+                Effect("Attach a cheer to a rested member", stage => AttachCheer(stage, rested: true)),
+                Effect("Damage", async stage =>
                 {
-                    node.ShowInPlay(new MemberState([], hp, damage));
-                    await stage.Hold();
-                }
-            }),
-            Effect("Performance", async stage =>
-            {
-                await stage.PutOne(StageZone.Zone);
-                await stage.Put(StageZone.Target, [ stage.Take(2)[1] ]);
-                await stage.WithLines<BattleLines>(lines => lines.PlayAttack(new(stage.View(StageZone.Zone), [ stage.View(StageZone.Target) ])));
-            }),
-        ],
-    };
+                    var card = await stage.PutOne(StageZone.Zone);
+                    var node = (HololiveCardComponent)stage.View(StageZone.Zone).FindCardNode(card)!;
+                    var hp = ((HololiveMemberCard)card).HP;
+                    // From none, then on top of some: the badge appears, then counts up
+                    foreach(var damage in new[] { 0, 20, 50 })
+                    {
+                        node.ShowInPlay(new MemberState([], hp, damage));
+                        await stage.Hold();
+                    }
+                }),
+                Effect("Performance", async stage =>
+                {
+                    await stage.PutOne(StageZone.Zone);
+                    await stage.Put(StageZone.Target, [ stage.Take(2)[1] ]);
+                    await stage.WithLines<BattleLines>(lines => lines.PlayAttack(new(stage.View(StageZone.Zone), [ stage.View(StageZone.Target) ])));
+                }),
+            ],
+        };
+
+        async Task AttachCheer(AnimationStage stage, bool rested)
+        {
+            var member = await stage.PutOne(StageZone.Zone);
+            if(rested) await stage.LaySideways(StageZone.Zone, member);
+            var cheer = TokinoSoraDeckBot.Deck.Cheers.GetCards()[0];
+            var deck = stage.View(StageZone.Deck).GetCardTransform(null);
+            await new HololiveEffects(look, stage.Presenter).AttachCheer(cheer, deck, member, stage.View(StageZone.Zone), stage.Context);
+            await stage.Hold();
+        }
+    }
 
     private static SandboxGame WeissSchwarz() => new("Weiss Schwarz", new WeissSchwarzPresentation(), () => NikkeTrialDeckBot.Deck.MainDeck.GetCards())
     {

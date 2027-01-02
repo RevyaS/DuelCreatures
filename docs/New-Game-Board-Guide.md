@@ -528,7 +528,7 @@ hash code still follows their state. Views, nodes and drop choices are the clien
    (`YuGiOhEffects`), not a shared one. Vanguard's is already thought out by the user.
 2. **How Weiss Schwarz attacks is under scrutiny:** the player drags onto the position across, a box splits Side and Front,
    and an empty position is a Direct Attack. No attack line is drawn; decide how it should work before adding `BattleLines`.
-3. **Hololive's moves all use the default timing** and it has no sounds of its own.
+3. **Hololive's moves all use the default timing** (only attaching a cheer has its own animation) and it has no sounds of its own.
 
 ### Sounds
 
