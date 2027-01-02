@@ -19,6 +19,7 @@
 [ext_resource type="PackedScene" path="res://Games/Vanguard/HUD/Battle/AttackVolley.tscn" id="21_volley"]
 [ext_resource type="PackedScene" path="res://Games/Vanguard/HUD/Battle/BoostArrow.tscn" id="22_boost"]
 [ext_resource type="PackedScene" path="res://Games/Vanguard/HUD/Battle/PerfectGuards.tscn" id="23_perfect"]
+[ext_resource type="PackedScene" path="res://Games/Vanguard/HUD/SkillActivation.tscn" id="24_skill"]
 [ext_resource type="Script" path="res://Games/Shared/Board/Zones/FoldingHand.cs" id="31_fold"]
 
 [node name="VanguardBoardView" type="Control"]
@@ -308,6 +309,10 @@ script = ExtResource("10_lines")
 AttackHold = 0.0
 VolleyScene = ExtResource("21_volley")
 BoostScene = ExtResource("22_boost")
+
+[node name="SkillActivation" parent="." instance=ExtResource("24_skill")]
+unique_name_in_owner = true
+layout_mode = 0
 
 [node name="PhaseBanner" type="Label" parent="." groups=["around_the_fields"]]
 layout_mode = 1

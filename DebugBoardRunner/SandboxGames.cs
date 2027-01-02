@@ -145,6 +145,15 @@ public static class SandboxGames
                     await stage.Hold();
                 });
             }),
+            Effect("Use a skill", async stage =>
+            {
+                var card = await stage.PutOne(StageZone.Zone);
+                await stage.WithOverlay<SkillActivation>(Godot.GD.Load<Godot.PackedScene>("res://Games/Vanguard/HUD/SkillActivation.tscn"), async activation =>
+                {
+                    stage.Context.PlaySfx(VanguardSfx.SkillActivated);
+                    await activation.Play(stage.View(StageZone.Zone).FindCardNode(card)!.GetGlobalTransform());
+                });
+            }),
             Effect("Perfect guard", stage => PerfectGuard(stage, opponents: false)),
             Effect("Perfect guard by the opponent", stage => PerfectGuard(stage, opponents: true)),
         ],

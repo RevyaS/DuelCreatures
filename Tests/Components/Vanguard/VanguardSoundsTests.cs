@@ -5,6 +5,7 @@ using ArC.CardGames;
 using ArC.CardGames.Actions;
 using ArC.CardGames.Components;
 using ArC.CardGames.Rules;
+using ArC.CardGames.Skills;
 using ArC.CardGames.Vanguard;
 using ArC.CardGames.Vanguard.Bots;
 using GdUnit4;
@@ -76,6 +77,7 @@ public sealed class VanguardSoundsTests : ComponentTestBase
         session.EventBus.Subscribe<AttackHitEvent>(_ => Expect(VanguardSfx.PowerCount));
         session.EventBus.Subscribe<PhaseStartedEvent>(started => { if(started.Phase is VanguardAttackPhase) Expect(VanguardSfx.PhaseChange); });
         session.EventBus.Subscribe<AttackMissedEvent>(_ => Expect(VanguardSfx.AttackFailed));
+        session.EventBus.Subscribe<SkillUseStartedEvent>(_ => Expect(VanguardSfx.SkillActivated));
 
         // Every prompt's OK and Cancel, on every screen
         var prompts = provider.Descendants<PromptButtons>().ToList();

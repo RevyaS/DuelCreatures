@@ -45,6 +45,8 @@ Beside [Shared.md](Shared.md):
   move the pick, OK. While a trigger's power is given, the POW of a picked unit in the battle previews it.
 - **A rear-guard's circle:** where a rear-guard is offered as a card, its tag is a small map of both sides' circles with its own in yellow,
   framed blue for yours and red for the opponent's. A unit on an Accel circle says Accel.
+- **Using a skill:** its card turns yellowish orange for a moment, either player's, as two frames of that colour come out of it: a thin one
+  fast, then a thick one further and slower. A card in the soul only sounds.
 - **Skill targets:** the field selection screen, the opponent's cards turned to face you.
 - **Counter blast / charge:** the card selection screen with the damage; picked cards show how they'll face; OK when
   exactly enough.

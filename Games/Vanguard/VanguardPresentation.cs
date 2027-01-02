@@ -1,7 +1,6 @@
 using ArC.CardGames;
 using ArC.CardGames.Flow;
 using ArC.CardGames.Rules;
-using ArC.CardGames.Skills;
 using ArC.CardGames.Stats;
 using ArC.CardGames.Actions;
 using System.Collections.Generic;
@@ -191,7 +190,7 @@ public sealed class VanguardPresentation : GamePresentation
         // A hit is heard as the unit's power counts down (BattlePowers)
         .On<AttackMissedEvent>(VanguardSfx.AttackFailed, where: missed => missed.AttackerArea)
         .On<CheckTopCardRequest>(VanguardSfx.TriggerRevealed, check => check.Card is VanguardCard { Trigger: not VanguardTrigger.NONE }, check => sounds.AreaOf(check.Check.Zone!))
-        .On<SkillUseStartedEvent>(VanguardSfx.SkillActivated, where: started => started.Run.PlayArea)
+        // A skill being used is heard as its card glows (SkillActivation)
         // A power up, not a guard's shield, a boost or a Legion mate's power (the battle shows those)
         .On<StatChangedEvent<int>>(VanguardSfx.PowerUp, changed => changed.Which.IsSame(VanguardStats.Power)
             && changed.New > changed.Old && changed.Cause is not (GuardShieldRequest or AttackRequest))
