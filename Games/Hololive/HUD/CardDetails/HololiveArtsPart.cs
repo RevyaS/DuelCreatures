@@ -6,7 +6,8 @@ using Godot;
 /// <summary>
 /// A member's arts, one row each: cheer cost, name, damage, and under them what else it does, if anything. The other skills stay with the SkillTextPart (set its
 /// IncludeAttacks off). With an IActivationGate provided (in a game), a row is a button, enabled while the art can be
-/// performed; pressing it declares the attack. Hidden while one skill is in focus.
+/// performed; pressing it declares the attack. With IArtDamages provided too, a member on the stage shows its damage with
+/// effects, coloured when it isn't the printed one. Hidden while one skill is in focus.
 /// </summary>
 [Tool]
 public partial class HololiveArtsPart : VBoxContainer, ICardDetailPart
@@ -15,6 +16,10 @@ public partial class HololiveArtsPart : VBoxContainer, ICardDetailPart
     /// <summary>The size of an art's effect, under its name.</summary>
     [Export] public int TextFontSize { get; set { field = value; RenderSample(); } } = 26;
     [Export] public Color DamageColor { get; set { field = value; RenderSample(); } } = Colors.White;
+    /// <summary>A damage that effects put above the printed one.</summary>
+    [Export] public Color RaisedColor { get; set { field = value; RenderSample(); } } = new(0.35f, 0.7f, 1f);
+    /// <summary>A damage that effects put below the printed one.</summary>
+    [Export] public Color LoweredColor { get; set { field = value; RenderSample(); } } = new(1f, 0.6f, 0.15f);
     /// <summary>The cheer icons of a cost, by colour; one unset shows as a dot of the colour below.</summary>
     [Export] public Texture2D? WhiteCheer { get; set { field = value; RenderSample(); } }
     [Export] public Texture2D? GreenCheer { get; set { field = value; RenderSample(); } }
@@ -49,12 +54,16 @@ public partial class HololiveArtsPart : VBoxContainer, ICardDetailPart
     }
 
     readonly List<(Button Button, HololiveArt Art)> buttons = [];
+    readonly List<(Label Label, HololiveArt Art)> damages = [];
+    CardDetail? shown;
     readonly DetailActivations activations = new();
 
     public void Show(CardDetail detail)
     {
         this.FreeChildren();
         buttons.Clear();
+        damages.Clear();
+        shown = detail;
         var arts = detail.IsFocused ? [] : (detail.Card as HololiveMemberCard)?.Arts ?? [];
         activations.Follow(this, detail, Refresh);
         foreach(var art in arts) AddChild(Row(art, art.Text is { Parts.Count: > 0 } text ? text.ToString() : null));
@@ -85,9 +94,10 @@ public partial class HololiveArtsPart : VBoxContainer, ICardDetailPart
             MouseFilter = MouseFilterEnum.Ignore,
         };
         name.AddThemeFontSizeOverride("font_size", FontSize);
-        var damage = new Label { Text = art.Damage.ToString(), HorizontalAlignment = HorizontalAlignment.Right, MouseFilter = MouseFilterEnum.Ignore };
+        var damage = new Label { HorizontalAlignment = HorizontalAlignment.Right, MouseFilter = MouseFilterEnum.Ignore };
         damage.AddThemeFontSizeOverride("font_size", FontSize);
-        damage.AddThemeColorOverride("font_color", DamageColor);
+        WriteDamage(damage, art, art.Damage);
+        damages.Add((damage, art));
         labels.AddChild(name);
         labels.AddChild(damage);
         var padding = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
@@ -143,9 +153,19 @@ public partial class HololiveArtsPart : VBoxContainer, ICardDetailPart
         return dot;
     }
 
-    // Enabled exactly while the gate allows it
+    private void WriteDamage(Label label, HololiveArt art, int damage)
+    {
+        label.Text = damage.ToString();
+        label.AddThemeColorOverride("font_color", damage > art.Damage ? RaisedColor : damage < art.Damage ? LoweredColor : DamageColor);
+    }
+
+    // Enabled exactly while the gate allows it. The damage is read again too: effects may have changed it since
     private void Refresh()
     {
+        if(this.DependOn<IArtDamages?>(null) is { } now && shown?.InPlay is { } member)
+        {
+            foreach(var (label, art) in damages) WriteDamage(label, art, now.DamageOf(member, art));
+        }
         foreach(var (button, art) in buttons) button.Disabled = !activations.CanActivate(art);
     }
 }

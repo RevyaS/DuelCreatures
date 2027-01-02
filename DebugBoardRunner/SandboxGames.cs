@@ -165,7 +165,7 @@ public static class SandboxGames
                     // From none, then on top of some: the badge appears, then counts up
                     foreach(var damage in new[] { 0, 20, 50 })
                     {
-                        node.ShowInPlay(new MemberState([], hp, damage));
+                        node.ShowInPlay(new MemberState([], hp, damage, ArtsPlus: 0));
                         await stage.Hold();
                     }
                 }),

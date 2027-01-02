@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3 uid="uid://b1one43wkf42s"]
+[gd_scene load_steps=14 format=3 uid="uid://b1one43wkf42s"]
 
 [ext_resource type="PackedScene" uid="uid://b3rw6rjka7eon" path="res://Games/Shared/Cards/Card.tscn" id="1_2ky5x"]
 [ext_resource type="Script" uid="uid://dlx0iriqbw2l0" path="res://Games/Shared/Cards/CardFacePanel.cs" id="2_gnfnt"]
@@ -12,6 +12,7 @@
 [ext_resource type="Texture2D" uid="uid://bi41v2qljr6vg" path="res://Assets/Hololive/Cheers/TCG-ColorArtIcon-Yellow.png" id="10_3qqwh"]
 [ext_resource type="Texture2D" uid="uid://dgfiaq10ee8w1" path="res://Assets/Hololive/Cheers/TCG-ColorArtIcon-Purple.png" id="11_n40db"]
 [ext_resource type="PackedScene" path="res://Games/Hololive/Cards/DamageBadge.tscn" id="12_damage"]
+[ext_resource type="PackedScene" path="res://Games/Hololive/Cards/ArtsPlusMark.tscn" id="13_arts"]
 
 [node name="HololiveCard" instance=ExtResource("1_2ky5x")]
 custom_minimum_size = Vector2(300, 420)
@@ -107,6 +108,18 @@ offset_top = -140.0
 offset_bottom = 140.0
 grow_horizontal = 0
 grow_vertical = 2
+
+[node name="ArtsPlus" parent="." index="6" instance=ExtResource("13_arts")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+SampleAmount = 0
 
 [node name="MarginContainer" parent="Border/Face" index="1"]
 theme_override_constants/margin_left = 0

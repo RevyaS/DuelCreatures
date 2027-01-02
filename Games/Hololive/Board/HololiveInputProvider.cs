@@ -9,7 +9,8 @@ using ArC.CardGames.Hololive;
 /// The human player of Hololive (see InputProvider for what every game does). The main phase and the performance step
 /// are answered by their strategies.
 /// </summary>
-public partial class HololiveInputProvider : InputProvider<HololiveGameSession, HololivePlayArea, HololiveBoardView>
+public partial class HololiveInputProvider : InputProvider<HololiveGameSession, HololivePlayArea, HololiveBoardView>,
+    IProvide<IArtDamages>, IArtDamages
 {
     /// <summary>Redrawing the starting hand: the answer that redraws (the card prompt screen's OK).</summary>
     [Godot.Export] public string RedrawText { get; set; } = "Redraw";
@@ -20,6 +21,10 @@ public partial class HololiveInputProvider : InputProvider<HololiveGameSession, 
     [Godot.Export] public HololiveCardTags CardTags { get; set; } = null!;
     protected override CardIndicators? LocationTags => CardTags;
     protected override CardTag? TagOf(CardBase card) => Input.TagOf(card);
+
+    // For the arts in the bubble and the card details
+    IArtDamages IProvide<IArtDamages>.Value() => this;
+    int IArtDamages.DamageOf(CardInPlay member, HololiveArt art) => Session.ArtDamage(member, art);
 
     // Made once the game is shown
     HololiveInput Input = null!;

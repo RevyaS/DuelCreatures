@@ -7,8 +7,8 @@ using ArC.CardGames.Hololive;
 using ArC.CardGames.Stats;
 
 /// <summary>
-/// Keeps every member card on the board showing its state in play (<see cref="MemberState"/>): the cheers attached to it
-/// its HP and the damage on it. Neither has a view of its own and damage comes with no move, so the states are read after
+/// Keeps every member card on the board showing its state in play (<see cref="MemberState"/>): the cheers attached to it,
+/// its HP, the damage on it and its Arts+. None has a view of its own and damage and Arts+ come with no move, so the states are read after
 /// each move (a cheer attached or archived, a member moving, blooming or leaving) and each time the game settles, and
 /// given to the member cards in order with the board's animations.
 /// </summary>
@@ -35,7 +35,8 @@ public sealed class MemberStates : IDisposable
             .Select(member => (member.Card, State: new MemberState(
                 member.Attached(HololiveAttachments.Cheers).Cards,
                 StatService.ValueOf(member, HololiveStats.Hp),
-                StatService.ValueOf(member, HololiveStats.Damage))))
+                StatService.ValueOf(member, HololiveStats.Damage),
+                session.ArtsPlus(member))))
             .ToList<(CardBase Card, MemberState State)>();
     }
 

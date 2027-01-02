@@ -1,0 +1,74 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Games/Hololive/Cards/ArtsPlusMark.cs" id="1_mark"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_frame"]
+draw_center = false
+border_width_left = 24
+border_width_top = 24
+border_width_right = 24
+border_width_bottom = 24
+border_color = Color(0.2, 0.6, 1, 1)
+corner_radius_top_left = 36
+corner_radius_top_right = 36
+corner_radius_bottom_right = 36
+corner_radius_bottom_left = 36
+expand_margin_left = 20.0
+expand_margin_top = 20.0
+expand_margin_right = 20.0
+expand_margin_bottom = 20.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tag"]
+content_margin_left = 32.0
+content_margin_right = 32.0
+bg_color = Color(0.08, 0.36, 0.72, 1)
+border_width_left = 8
+border_width_top = 8
+border_width_right = 8
+border_width_bottom = 8
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 70
+corner_radius_top_right = 70
+corner_radius_bottom_right = 70
+corner_radius_bottom_left = 70
+
+[node name="ArtsPlusMark" type="Control"]
+custom_minimum_size = Vector2(600, 840)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 600.0
+offset_bottom = 840.0
+mouse_filter = 2
+script = ExtResource("1_mark")
+
+[node name="Frame" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_frame")
+
+[node name="Turned" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 600.0
+offset_bottom = 840.0
+mouse_filter = 2
+
+[node name="Tag" type="PanelContainer" parent="Turned"]
+layout_mode = 0
+offset_left = -20.0
+offset_top = -106.0
+offset_right = 380.0
+offset_bottom = 14.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_tag")
+
+[node name="Value" type="Label" parent="Turned/Tag"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 92
+text = "Arts +20"
+horizontal_alignment = 1
+vertical_alignment = 1

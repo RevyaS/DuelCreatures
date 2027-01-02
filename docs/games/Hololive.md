@@ -15,6 +15,10 @@ Beside [Shared.md](Shared.md):
   those it can't perform now greyed out. Press one (one art = one attack). A tap on the other performer moves the bubble, one on the
   same card shows its details, where the arts can be pressed too, and one elsewhere closes it. An art that
   reaches several members asks which on the field selection screen; Cancel comes back.
+- **An art's damage,** in the bubble and the details of a member on the stage (either player's), counts the effects on it: Arts+X and the
+  art's own bonus. Blue: above what's printed. What depends on the target (a critical against a colour) isn't counted.
+- **Arts+X on a member** (either player's, back stage included): a blue outline around its card and an "Arts +X" tag at its top, upright also when
+  it's rested, for as long as it lasts. An art's own bonus isn't in it: that one shows in the art's damage.
 - **A member downed:** its life card goes as a cheer to a member (drag or tap, field selection screen). **An empty
   center:** drag a back member onto it (**Center**), or tap the member, on the board.
 - **Card details:** a panel of text at the top: HP, level, colors, tags, baton pass cost, arts (cost, name, damage, effect), skills
