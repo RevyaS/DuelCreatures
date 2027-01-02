@@ -313,18 +313,54 @@ and decks are built only with the cards owned. Add a new game to `PlayerProfiles
 ### Component tests
 
 `Tests/Components/` tests each component on real nodes, without a game (gdUnit4, a Debug-only package). Set
-`GODOT_BIN` in `Tests/.runsettings` to your Godot .NET executable, then run them from the IDE's test explorer (choose
-`Tests/.runsettings` as its settings) or with:
+`GODOT_BIN` in `Tests/.runsettings` to your Godot .NET executable (or in your own copy, `Tests/local.runsettings`, which
+the script below prefers).
+
+**Run only the sections that what you changed affects**, not every test: all of them take about 5 minutes.
 
 ```bash
-dotnet test "Duel Creatures.csproj" --settings Tests/.runsettings
+bash Tests/run-component-tests.sh --changed
 ```
 
-Godot opens a window while they run: keep the mouse off it, since the tests tap and drag.
+picks them from what isn't committed (`--changed main`: from everything since `main`). To pick them yourself, give
+sections or test classes, e.g. `bash Tests/run-component-tests.sh Board Shared`. `--show` first only says how many tests
+that is; nothing runs them all.
+
+| Changed | Run |
+|---|---|
+| `Games/<Game>/`, its `Assets/<Game>/` or bot session | `Vanguard`, `YuGiOh`, `Hololive`, `WeissSchwarz` or `OnePiece` |
+| `Games/<Game>/Setup/` | that game and `Decks` |
+| `Games/<Game>/Cards/` | that game and `Cards` |
+| `Games/<Game>/Board/Zones/` | that game and `Board` |
+| `<Game>Presentation.cs` | that game and `Presentation` |
+| `Games/Shared/Board/`, `Zones/` | `Board Shared` (and `SharedInput` for `InputProvider`) |
+| `Games/Shared/Cards/`, `Data/Resources/` | `Cards Shared` |
+| `Games/Shared/HUD/`, `Components/` | `Hud Shared` (and `Cards SharedInput` for `HUD/Prompts/`, `Cards` for the card list) |
+| `Games/Shared/Presentation/`, `Audio/`, `Vfx/`, the animation sandbox | `Presentation Shared` |
+| `Games/Shared/Input/` | `SharedInput` |
+| `Screens/DeckBuilder/`, `Cards/` | `Decks` |
+| `Gacha/`, `Screens/Gacha/`, `Data/GachaSets/` | `Gacha` |
+| The main screen, `Screens/GameTabs/`, `DataGenerators/`, profiles | `Profiles` |
+| Saved data (`Data/MessagePackObjects/`), `PlayerDecks`, `CardPools` | `Decks Gacha Profiles` |
+| `ComponentTestBase`, the addon, `project.godot`, the csproj, other autoloads | every test |
+
+A section is a folder of `Tests/Components/`, with the namespace `ComponentTests.<folder>`. `Shared` and `SharedInput` are
+test categories instead: tests inside the games' sections that go through the shared code in a real game (stats, battle
+lines, animations, layouts; prompts and gestures), so a shared change doesn't need every game's tests. Without the script:
+
+```bash
+dotnet test "Duel Creatures.csproj" --no-build --settings Tests/.runsettings --filter "FullyQualifiedName~ComponentTests.Board.|TestCategory=Shared"
+```
+
+Build first, and compare the total with what `--show` says: only one run at a time works on a machine, and when two meet,
+or Godot doesn't answer, the tests that need Godot are left out and the rest still says "Passed". The script checks both.
+Godot may open a window while they run: keep the mouse off it, since the tests tap and drag.
 
 A new or changed component gets its tests there: a `[TestSuite]` with `[RequireGodotRuntime]`, deriving from
 `ComponentTestBase`. A test that waits is `async Task`; one that doesn't is `void` (gdUnit4 refuses a `Task` without
-`async`).
+`async`). Put it in the section of the code it tests, one section per class: what needs a game's scene goes with that game
+(with `[TestCategory("Shared")]` if it tests shared code there). A new game gets a folder with a `<Game>GameTests`, deriving
+from `GameTestBase`. Code in a new folder also goes in the table above and in the script's `sections_of`.
 
 ## 6. Card details
 

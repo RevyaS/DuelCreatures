@@ -38,8 +38,9 @@ dotnet test ../ArC/ArC.CardGames.Tests -nologo
   `GachaDebug.tscn` (a pack opening of any game, without a profile),
   `LivingCardTest.tscn` (moving card art; `docs/Living card guide.txt`).
   Real games: F5, pick a deck and an opponent, Play.
-- Component tests (`Tests/`, gdUnit4) need Godot too, so the user runs them; here, only build and `--list-tests`. How:
-  "Component tests" in `docs/New-Game-Board-Guide.md`.
+- Component tests (`Tests/`, gdUnit4) need Godot too: without one, only build and `--list-tests`. Run only the sections
+  your change affects, never all by default: `bash Tests/run-component-tests.sh --changed`. Which for what: "Component tests"
+  in `docs/New-Game-Board-Guide.md`.
 - Some ArC tests fail already (YuGiOh seed-dependent ones, `TheOpponentsAshBlossom_NegatesMartha`): compare with a
   run before your change.
 
