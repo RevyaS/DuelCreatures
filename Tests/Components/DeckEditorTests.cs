@@ -178,6 +178,7 @@ public sealed class DeckEditorTests
 
         static void Play<TBuilder>(DeckGame<TBuilder> game) where TBuilder : DeckBuilder
         {
+            Same(string.Join("; ", game.TrialDecks.Select(trial => trial.Name)), string.Join("; ", game.TrialCopies().Select(copy => copy.Label)), $"{game.Format.Name} trial decks to edit");
             var copies = game.NewDecks().Skip(1).Select(start => start.Create()).ToList();
             Same(game.TrialDecks.Count, copies.Count, $"{game.Format.Name} trial decks");
             foreach(var copy in copies) PlaySaved(game, copy);

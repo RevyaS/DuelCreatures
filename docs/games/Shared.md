@@ -49,6 +49,8 @@ What the player can do and what they see, in every game. A game's own file adds 
   group shows its first values and "+ n more"; typing in the sheet leaves only the values with that text, in every group. Vanguard's starter, Hololive's Oshi and One Piece's Leader have their own place: tap it empty to pick one, or tap the card in it and swipe sideways to change it. The
   overview shows the whole deck at once. Undo takes back any change. A Vanguard deck shows its clan's icon wherever decks are
   picked, made or edited.
+  Edit Decks also lists the game's trial decks: saving one adds it to the profile as a new deck, and the trial deck stays as it
+  was. Vanguard's are the profile's own from the start, so saving changes them.
   "n to fix" says what keeps the deck from being played; an unfinished deck can be saved, not played. Only Vanguard's cards
   have to be owned. The phone's back button closes what's open, then leaves, asking first when there are changes.
 - **Game start:** the board loads, a coin flip; where the winner chooses (all but Vanguard) they pick Go First / Go

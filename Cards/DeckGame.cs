@@ -71,6 +71,12 @@ public abstract class DeckGame
 
     public abstract IEnumerable<NewDeck> NewDecks();
 
+    /// <summary>
+    /// A copy of each trial deck, to edit next to the profile's own decks; none when new profiles already have the trial
+    /// decks as their own (Vanguard).
+    /// </summary>
+    public virtual IEnumerable<NewDeck> TrialCopies() => [];
+
     /// <summary>What tells the deck apart at a glance wherever decks are listed (Vanguard's clan); null when the game has nothing like it.</summary>
     public virtual Texture2D? IconOf(DeckInfo deck) => null;
 
@@ -152,8 +158,11 @@ public abstract class FactoryDeckGame<TCard, TBuilder>(params Type[] cardFactori
     protected abstract IEnumerable<CardBase> CardsOf(TBuilder deck);
     protected virtual CardBase? LeadOf(TBuilder deck) => null;
 
-    public override IEnumerable<NewDeck> NewDecks() => TrialDecks
-        .Select(trial => new NewDeck($"Copy of {trial.Name}", () => InfoOf(trial.Name, trial.Build())))
+    public override IEnumerable<NewDeck> TrialCopies() => TrialDecks
+        .Select(trial => new NewDeck(trial.Name, () => InfoOf(trial.Name, trial.Build()), TrialIconOf(trial.Build())));
+
+    public override IEnumerable<NewDeck> NewDecks() => TrialCopies()
+        .Select(copy => copy with { Label = $"Copy of {copy.Label}" })
         .Prepend(new("Empty deck", () => new DeckInfo { Name = "New Deck" }));
 
     public override DeckInfo InfoOf(string name, TBuilder deck) => new()

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
@@ -163,21 +164,25 @@ public partial class MainScreen : Control
     #endregion
 
     #region Deck editing
-    // The decks of the open tab's game
+    // The decks of the open tab's game, in the order its tab lists them: the trial decks (saved as a new deck), then the profile's
     private void EditDecksPressed()
     {
         var game = OpenTab.DeckGame;
         if(!DataManager.Decks.CanBuild(game) && !CheckCardPool()) return;
 
-        var choices = DataManager.Decks.Of(game)
-            .Select((deck, index) => new ChoiceDialog.Choice(DataManager.Decks.Describe(game, deck), () => GUIManager.Get(this).OpenDeckBuilder(game, deck, index), Icon: game.IconOf(deck)))
+        var choices = CopiesToEdit(game, game.TrialCopies())
+            .Concat(DataManager.Decks.Of(game)
+                .Select((deck, index) => new ChoiceDialog.Choice(DataManager.Decks.Describe(game, deck), () => GUIManager.Get(this).OpenDeckBuilder(game, deck, index), Icon: game.IconOf(deck))))
             .Append(new ChoiceDialog.Choice("+ New Deck", () => ShowNewDecks(game)));
         ChoiceDialog.Show(this, $"Edit {game.Format.Name} Deck", choices);
     }
 
     private void ShowNewDecks(DeckGame game)
-        => ChoiceDialog.Show(this, $"New {game.Format.Name} Deck", game.NewDecks()
-            .Select(start => new ChoiceDialog.Choice(start.Label, () => GUIManager.Get(this).OpenDeckBuilder(game, start.Create(), null), Icon: start.Icon)));
+        => ChoiceDialog.Show(this, $"New {game.Format.Name} Deck", CopiesToEdit(game, game.NewDecks()));
+
+    // Each opens in the deck builder as a deck the profile doesn't have yet
+    private IEnumerable<ChoiceDialog.Choice> CopiesToEdit(DeckGame game, IEnumerable<NewDeck> starts)
+        => starts.Select(start => new ChoiceDialog.Choice(start.Label, () => GUIManager.Get(this).OpenDeckBuilder(game, start.Create(), null), Icon: start.Icon));
 
     private void GachaPressed()
     {
