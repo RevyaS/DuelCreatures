@@ -35,7 +35,7 @@ public partial class TappableCard : Control
     /// <summary>It takes a square as wide as the card is tall, so upright and sideways cards line up.</summary>
     [Export] public bool RoomForSideways { get; set { field = value; Render(); } }
 
-    /// <summary>Only the card's art, without its game's stats over it. Counts from the next <see cref="Show(CardBase)"/>.</summary>
+    /// <summary>Only the card's art, without its game's stats over it or the colored border around it. Counts from the next <see cref="Show(CardBase)"/>.</summary>
     [Export] public bool ArtOnly { get; set; }
 
     /// <summary>Tinted with <see cref="DimmedTint"/>, e.g. when it can't be picked now.</summary>
@@ -108,6 +108,7 @@ public partial class TappableCard : Control
         cardNode?.QueueFree();
         card = shown;
         cardNode = ArtOnly ? CardScenes.CreateBase(shown) : CardScenes.Create(shown);
+        if(ArtOnly) cardNode.FillWithArt();
         AddUnderOverlays(cardNode);
         if(GetNodeOrNull<Label>("%NameWithoutArt") is { } name && name.Owner.IsSame(this))
         {

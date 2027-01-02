@@ -94,6 +94,8 @@ public sealed class DeckBuilderScreenTests : ComponentTestBase
         await Tap(card.GetGlobalRect().GetCenter());
         Check(art.Visible && big.Size.X > card.Size.X * 1.2f, "tapping the card doesn't show its art big");
         Shows(big, 1, "the art");
+        foreach(var shown in new[] { card, big })
+            Check(shown.CardNode!.GetNode<Control>("%Front").GetGlobalRect().IsEqualApprox(shown.CardNode.GetGlobalRect()), "a border shows around the art");
         Check(screen.GetGlobalRect().Encloses(art.GetNode<Control>("%NextButton").GetGlobalRect()), "the arrow is off the screen");
         // Anywhere at the side, not only on the arrow
         await Tap(art.GetNode<Control>("%NextButton").GetGlobalRect().Position + new Vector2(20, 300));

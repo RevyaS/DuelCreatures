@@ -105,6 +105,14 @@ public abstract partial class CardBaseComponent : Control
         SetSleeveInfo(SleeveInfo);
     }
 
+    /// <summary>The art fills the whole card: none of the face's color shows around it.</summary>
+    public void FillWithArt()
+    {
+        var frame = GetNode<TextureRect>($"%{nameof(Front)}").GetParent<MarginContainer>();
+        foreach(var side in new[] { "margin_left", "margin_top", "margin_right", "margin_bottom" })
+            frame.AddThemeConstantOverride(side, 0);
+    }
+
     public void SetSleeveInfo(SleeveInfo sleeveInfo)
     {
         if(sleeveInfo is null) return;
