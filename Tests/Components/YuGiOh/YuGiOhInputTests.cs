@@ -16,7 +16,7 @@ using static ArC.CardGames.YuGiOh.Cards.YuGiOhCardsFactory;
 
 namespace ComponentTests.YuGiOh;
 
-/// <summary>YuGiOh played by touch against a bot, on the real board: a Synchro Summon, from the Extra Deck's list to its zone.</summary>
+/// <summary>YuGiOh played by touch against a bot, on the real board: summons from the Extra Deck's and the Graveyard's lists to their zones.</summary>
 [TestSuite]
 [TestCategory("SharedInput")]
 [RequireGodotRuntime]
@@ -32,8 +32,10 @@ public sealed class YuGiOhInputTests : ComponentTestBase
 
     sealed record Table(YuGiOhInputProvider Provider, YuGiOhGameSession Session, YuGiOhPlayArea You, Task Phase);
 
-    // Your first Main Phase, with these monsters face up on your field
-    private async Task<Table> MainPhase(params YuGiOhMonsterCard[] monsters)
+    private Task<Table> MainPhase(params YuGiOhMonsterCard[] monsters) => MainPhase(monsters, buried: null);
+
+    // Your first Main Phase, with these monsters face up on your field and one in your Graveyard
+    private async Task<Table> MainPhase(YuGiOhMonsterCard[] monsters, YuGiOhMonsterCard? buried)
     {
         Stage.Size = new(1080, 2160);
         var provider = GD.Load<PackedScene>("res://Games/YuGiOh/Board/YuGiOhInputProvider.tscn").Instantiate<YuGiOhInputProvider>();
@@ -59,6 +61,7 @@ public sealed class YuGiOhInputTests : ComponentTestBase
         var you = session.Game.Board.Player1Area;
         var editor = new BoardEditor(session.Game.Board);
         foreach(var (monster, zone) in monsters.Zip(you.ControlledMonsterZones)) await editor.Put(monster, zone);
+        if(buried is not null) await editor.Put(buried, you.Graveyard);
         while(session.CurrentPhase is not YuGiOhMainPhase || !session.IsPlayerTurn(session.Game.Player1)) session.NextPhase();
         await LaidOut();
         return new(provider, session, you, session.ExecutePhase());
@@ -112,6 +115,50 @@ public sealed class YuGiOhInputTests : ComponentTestBase
         Check(sounds.IndexOf(YuGiOhSfx.Materials) is >= 0 and var materials && materials < sounds.IndexOf(YuGiOhSfx.SynchroSummon), $"the sounds: {string.Join(", ", sounds)}");
 
         Task TapZoneOf(CardBase card) => TapZone(you.MonsterZones.First(zone => zone.Card.IsSame(card)));
+
+        async Task TapZone(MonsterZone zone)
+        {
+            var view = provider.Board.GetNode("%Player1Area").GetNode<Control>($"%MonsterZone{Array.IndexOf(you.MonsterZones, zone) + 1}");
+            await Tap(view.GetGlobalTransform() * (view.Size / 2));
+            await LaidOut();
+        }
+    }
+
+    [TestCase(Timeout = 60000)]
+    public async Task AMonsterInTheGraveyard_IsSpecialSummonedItsOwnWay()
+    {
+        var (kiSikil, lilLa, twins) = (EvilTwins.EvilTwinKiSikil, EvilTwins.EvilTwinLilLa, EvilTwins.EvilTwinsKiSikilAndLilLa);
+        var table = await MainPhase([ kiSikil, lilLa ], twins);
+        var (provider, you) = (table.Provider, table.You);
+
+        await Until(table.Phase, () => provider.Board.Descendants<BoardButtonView>().Any(button => button.IsVisibleInTree() && !button.Disabled), "an action is asked for");
+        var pile = provider.Board.GetNode("%Player1Area").GetNode<Control>("%Graveyard");
+        Check(pile.GetNode<ReferenceRect>("Highlight").Visible, "the Graveyard isn't marked");
+        await Tap((pile.GetGlobalTransform() * (pile.Size / 2)).Clamp(new(12, 12), Stage.Size - new Vector2(12, 12)));
+        await LaidOut();
+        await Tap(provider.CardListComponent.ShownCards.Single(node => node.CurrentCard.IsSame(twins)).GetGlobalRect().GetCenter());
+        await Seconds(1);
+        var details = provider.CardDetails.Details;
+        // Its own way is the row after its effects, maybe further down the scroll
+        var summon = details.Descendants<SkillListPart>().Single(part => part.IsVisibleInTree()).GetNode("%Rows").GetChildren().OfType<Control>().Last();
+        details.Descendants<ScrollContainer>().Single(scroll => scroll.IsAncestorOf(summon)).EnsureControlVisible(summon);
+        await LaidOut();
+        await Tap(summon.GetGlobalRect().GetCenter());
+        var activate = details.GetNode<Button>("%Activate");
+        Check(activate.IsVisibleInTree() && !activate.Disabled, "it can't be summoned from the Graveyard");
+        activate.EmitSignal(BaseButton.SignalName.Pressed);
+
+        // Its tributes, then its zone and position when they're asked
+        var fieldSelect = provider.GetNode<FieldSelectView>("%FieldSelect");
+        await Until(table.Phase, () => fieldSelect.Visible, "the tributes are asked");
+        foreach(var tribute in new[] { kiSikil, lilLa }) await TapZone(you.MonsterZones.First(zone => zone.Card.IsSame(tribute)));
+        fieldSelect.GetNode<PromptButtons>("%Buttons").GetNode<Button>("%Ok").EmitSignal(BaseButton.SignalName.Pressed);
+        await Until(table.Phase, () => you.Graveyard.Contains(kiSikil) && fieldSelect.Visible, "the zone is asked");
+        await TapZone(you.MonsterZone3);
+        var choice = provider.Descendants<CardChoicePanel>().Single();
+        await Until(table.Phase, () => choice.Visible, "the position is asked");
+        await Tap(choice.Descendants<Card>().First(node => node.IsVisibleInTree()).GetGlobalRect().GetCenter());
+        await Until(table.Phase, () => you.MonsterZone3.Card.IsSame(twins), "it's summoned");
 
         async Task TapZone(MonsterZone zone)
         {

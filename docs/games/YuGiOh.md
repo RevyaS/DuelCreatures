@@ -20,7 +20,8 @@ Beside [Shared.md](Shared.md):
 
 - What can be activated is marked: hand cards with an effect usable from the hand (not spells, traps, or cards that can
   only be summoned or Set), field cards with an effect, Set cards that can be activated, and as a whole the piles
-  holding one (the Extra Deck when an Xyz, Synchro or Link Summon is offered).
+  holding one (the Extra Deck when an Xyz, Synchro or Link Summon is offered, the Graveyard when a monster there can be
+  Special Summoned its own way).
 - **Spell or trap:** drag it onto a spell & trap zone (a field spell onto the Field Zone). When it can go both ways, the
   card choice panel asks **Activate** (face up) | **Set** (face down); one way plays at once.
 - **Monster:** drag it onto a monster zone; the panel asks **Summon** (face up) | **Set** (face down, sideways) when both
@@ -32,7 +33,7 @@ Beside [Shared.md](Shared.md):
 - **Xyz / Synchro / Link Summon:** the Extra Deck's list, the monster, **Xyz Summon** / **Synchro Summon** / **Link Summon** in
   its details; tap the materials on the board (numbered, OK), then the zone (only your side and the Extra Monster Zones
   enlarged). A Synchro Summon's OK waits until the Levels add up; its monster's position is asked last.
-- **A monster's own Special Summon** (a Contact Fusion, a Kaiju): a row in its details, picked like a skill, then
+- **A monster's own Special Summon** (a Contact Fusion, a Kaiju; Evil★Twins Ki-sikil & Lil-la from the Graveyard's list too): a row in its details, picked like a skill, then
   **Alternative Summon**; then the monsters it uses (numbered, OK), and its zone when there's a choice.
 
 ## Battle and responses

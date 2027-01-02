@@ -1,6 +1,6 @@
-Component tests (VanguardGuardingTests SharedInput, 23 tests), 0fbc698 Merge remote-tracking branch 'origin/v.0009' into v.0009
+Component tests (Board Cards Hololive Hud Shared SharedInput Vanguard YuGiOh, 249 tests), e7f98a1 Vanguard: the card whose skill is used glows yellowish orange while two frames come out of it, a thin one fast, then a thick one slower
 
-Total tests: 23
-     Passed: 23
+Total tests: 249
+     Passed: 249
 
 ALL PASSED.

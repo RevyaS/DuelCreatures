@@ -18,7 +18,7 @@ using ArC.CardGames.Rules;
 /// <item>swipe a monster left for Defense Position, right for Attack Position (a face-down one is Flip Summoned);</item>
 /// <item>tap a card for its details: activate an effect there, Activate a Set card, or Xyz, Synchro or Link Summon a monster
 /// from the Extra Deck's list (then tap its materials, Confirm), or Special Summon a monster its own way (a Contact Fusion from
-/// the Extra Deck, a tribute procedure from the hand: its text is a row of the details, picked like a skill, used with
+/// the Extra Deck, a tribute procedure from the hand or the Graveyard: its text is a row of the details, picked like a skill, used with
 /// Alternative Summon; then tap the monsters it uses, Confirm, then its zone when there's a choice);</item>
 /// <item>Next Phase, or End Phase.</item>
 /// </list>
@@ -150,6 +150,7 @@ public sealed class YuGiOhMainPhaseStrategy(YuGiOhInput input, ActionChoice offe
         var places = offered.OfType<ActivateSkillRequest>().Select(activation => activation.From)
             .Concat(offered.OfType<ActivateSetRequest>().Select(activation => (ICardSpace)activation.Zone))
             .Concat(summons.AnyFromExtraDeck ? [ PlayArea.ExtraMonsterDeck ] : [])
+            .Concat(summons.AnyAlternativeFromGraveyard ? [ PlayArea.Graveyard ] : [])
             .Where(place => !place.IsSame(PlayArea.Hand))
             .Distinct(ReferenceEqualityComparer.Instance).Cast<ICardSpace>();
         ICardSpace[] field = [ ..PlayArea.ControlledMonsterZones, ..PlayArea.SpellAndTrapZones, PlayArea.FieldZone ];

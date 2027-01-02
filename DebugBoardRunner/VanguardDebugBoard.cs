@@ -7,7 +7,7 @@ using Godot;
 using static ArC.CardGames.Vanguard.Cards.VanguardCardsFactory;
 
 /// <summary>
-/// Debug only: starts at once in an attack phase (or your ride phase, to Stride or get an Imaginary Gift, or your main phase, to Legion), with the board <see cref="SetUp"/> puts together, to look at one
+/// Debug only: starts at once in an attack phase (or your ride phase, to Stride, get an Imaginary Gift or put cards in order, or your main phase, to Legion), with the board <see cref="SetUp"/> puts together, to look at one
 /// situation (an attack, the guard screen) without playing up to it. You are player 1, on the real input provider
 /// (%InputProviderComponent), against a bot; the game goes on from there. Edit <see cref="SetUp"/> and run it with F6.
 /// </summary>
@@ -21,6 +21,8 @@ public partial class VanguardDebugBoard : Control
     [Export] public bool StartAtLegion { get; set; }
     /// <summary>Starts at your ride phase instead, with a unit of each Imaginary Gift in your hand: ride one.</summary>
     [Export] public bool StartAtGift { get; set; }
+    /// <summary>Starts at your ride phase instead, with a vanguard that looks for its next ride: put the rest in order under the deck.</summary>
+    [Export] public bool StartAtArrange { get; set; }
     [Export] public BotDifficulty Difficulty { get; set; } = BotDifficulty.MASTER;
 
     // The cards of the situation, over the hands and decks the game started with; no skill triggers
@@ -67,6 +69,13 @@ public partial class VanguardDebugBoard : Control
         await board.Put(Kagero.DragonicOverlord, opponent.Vanguard);
     }
 
+    // To the card arrange screen: a vanguard whose next ride isn't in the deck, so all five cards seen are put in order
+    private static async Task SetUpArrange(BoardEditor board, VanguardPlayArea you, VanguardPlayArea opponent)
+    {
+        await board.Put(RoyalPaladin.Drangal, you.Vanguard);
+        await board.Put(Kagero.DragonicOverlord, opponent.Vanguard);
+    }
+
     public override async void _Ready()
     {
         var provider = GetNode<VanguardInputProvider>("%InputProviderComponent");
@@ -82,11 +91,12 @@ public partial class VanguardDebugBoard : Control
         var editor = new BoardEditor(board);
         await (StartAtRide ? SetUpStride(editor, board.Player1Area, board.Player2Area)
             : StartAtGift ? SetUpGift(editor, board.Player1Area, board.Player2Area)
+            : StartAtArrange ? SetUpArrange(editor, board.Player1Area, board.Player2Area)
             : StartAtLegion ? SetUpLegion(editor, board.Player1Area, board.Player2Area)
             : SetUp(editor, board.Player1Area, board.Player2Area));
         // Past the mulligan and the turns before, without playing them
-        var first = OpponentAttacks && !StartAtRide && !StartAtGift && !StartAtLegion ? session.Game.Player2 : session.Game.Player1;
-        while(!(StartAtRide || StartAtGift ? session.CurrentPhase is RidePhase : StartAtLegion ? session.CurrentPhase is VanguardMainPhase : session.CurrentPhase is VanguardAttackPhase) || !session.IsPlayerTurn(first)) session.NextPhase();
+        var first = OpponentAttacks && !StartAtRide && !StartAtGift && !StartAtArrange && !StartAtLegion ? session.Game.Player2 : session.Game.Player1;
+        while(!(StartAtRide || StartAtGift || StartAtArrange ? session.CurrentPhase is RidePhase : StartAtLegion ? session.CurrentPhase is VanguardMainPhase : session.CurrentPhase is VanguardAttackPhase) || !session.IsPlayerTurn(first)) session.NextPhase();
 
         provider.Show(session, BoardSleeves.Defaults<VanguardCard>());
         await SessionLoop.Run(session, provider.Presenter);

@@ -30,6 +30,9 @@ What the player can do and what they see, in every game. A game's own file adds 
 - **Looking at cards** (e.g. the top of a deck): they turn up one after another for the player who looks, and stay until
   **Confirm**, under them, is pressed (it works once all are up); a tap on one shows its details. The other player only sees, for a
   moment, how many were looked at.
+- **Putting cards in order** (e.g. the rest of the cards looked at, back under the deck): the card arrange screen; drag a card to its place,
+  OK. What each end means is written there: the first card, at the left, is always the topmost, and the last, at the right, the lowest
+  (the top or the bottom of the deck itself, by where they go).
 - **Top or bottom of the deck** (e.g. Battle Sister, Cocoa): the card prompt screen with the card it's about, **Top** | **Bottom**.
 - The player's own skill stays pinned while it's used, and the opponent's while it asks the player something. Prompts collapse with a swipe down (to see the board) and return
   with a swipe up or a tap.

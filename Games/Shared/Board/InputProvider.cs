@@ -312,8 +312,16 @@ public abstract partial class InputProvider<TSession, TPlayArea, TBoardView> : C
         }
         var arrange = Views.CardArrange
             ?? throw new UnansweredQuestion(question.Purpose, question.Prompt, typeof(T), "the input provider has no %CardArrange screen");
-        return (await arrange.Arrange(question.Items.Cast<CardBase>().ToList(), question.Prompt)).Cast<T>().ToList();
+        return (await arrange.Arrange(question.Items.Cast<CardBase>().ToList(), question.Prompt, DeckEndOf(question.Purpose))).Cast<T>().ToList();
     }
+
+    /// <summary>The end of the deck the cards put in order for <paramref name="purpose"/> go to, null when neither; a game adds its own purposes.</summary>
+    protected virtual DeckEnd? DeckEndOf(IQuestionPurpose purpose) => purpose switch
+    {
+        TopOrderQuestion => DeckEnd.Top,
+        BottomOrderQuestion => DeckEnd.Bottom,
+        _ => null,
+    };
 
     /// <summary>The game's strategy for <paramref name="where"/> (the phase or window asking) picks one of <paramref name="offered"/>.</summary>
     protected virtual Task<Request> Act(ActionChoice offered, IActionMoment where)

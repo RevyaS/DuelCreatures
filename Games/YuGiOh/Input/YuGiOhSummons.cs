@@ -71,7 +71,8 @@ public sealed class YuGiOhSummons(ActionChoice offered, YuGiOhPlayArea area)
 
     #region Alternative
     // A monster's own way to be Special Summoned (its AlternativeSummons): a Contact Fusion from the Extra Deck, or a
-    // tribute procedure from the hand. ArC offers one play per way, then asks for the monsters it uses and its zone.
+    // tribute procedure from the hand or, when it says so, the Graveyard. ArC offers one play per way and place, then asks
+    // for the monsters it uses and its zone.
 
     /// <summary>Whether <paramref name="monster"/> has an own way offered.</summary>
     public bool HasAlternative(CardBase monster)
@@ -79,14 +80,25 @@ public sealed class YuGiOhSummons(ActionChoice offered, YuGiOhPlayArea area)
 
     /// <summary>Whether <paramref name="summon"/> of <paramref name="monster"/> is offered from where it is.</summary>
     public bool CanAlternative(CardBase monster, ICardSpace? from, AlternativeSummon summon)
-        => (from.IsSame(area.Hand) || from.IsSame(area.ExtraMonsterDeck))
-            && offered.Contains<PlayUnitRequest>(play => IsAlternative(play, monster, summon));
+        => offered.Contains<PlayUnitRequest>(play => IsAlternative(play, monster, summon) && PlaceOf(play).IsSame(from));
+
+    /// <summary>Whether a monster in the Graveyard has an own way offered from there.</summary>
+    public bool AnyAlternativeFromGraveyard
+        => offered.Contains<PlayUnitRequest>(play => AlternativeOf(play) is not null && PlaceOf(play).IsSame(area.Graveyard));
 
     public Request Alternative(CardBase monster, AlternativeSummon summon)
         => offered.GetSingle<PlayUnitRequest>(play => IsAlternative(play, monster, summon));
 
     private static bool IsAlternative(PlayUnitRequest play, CardBase monster, AlternativeSummon summon)
         => play.Card.IsSame(monster) && AlternativeOf(play).IsSame(summon);
+
+    // Where the monster of an alternative summon is
+    private ICardSpace PlaceOf(PlayUnitRequest play) => play.Mechanic switch
+    {
+        ContactFusionMechanic => area.ExtraMonsterDeck,
+        TributeProcedureMechanic { FromGraveyard: true } => area.Graveyard,
+        _ => area.Hand,
+    };
 
     private static AlternativeSummon? AlternativeOf(PlayUnitRequest play) => play.Mechanic switch
     {

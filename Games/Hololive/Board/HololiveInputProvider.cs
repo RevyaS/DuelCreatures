@@ -4,6 +4,7 @@ using ArC.CardGames.Setup;
 using ArC.CardGames.Actions;
 using ArC.CardGames.Components;
 using ArC.CardGames.Hololive;
+using ArC.CardGames.Premade;
 
 /// <summary>
 /// The human player of Hololive (see InputProvider for what every game does). The main phase and the performance step
@@ -50,6 +51,9 @@ public partial class HololiveInputProvider : InputProvider<HololiveGameSession, 
         new FieldCardQuestionStrategy(Views.FieldSelect, Input.OnStage),
         new CardSelectQuestionStrategy(Views.CardSelect, Input.TagOf),
     ];
+
+    // Both hands going back under the deck
+    protected override DeckEnd? DeckEndOf(IQuestionPurpose purpose) => purpose is ShuffleHandsRequest ? DeckEnd.Bottom : base.DeckEndOf(purpose);
 
     protected override IEnumerable<IConfirmationStrategy> ConfirmationStrategies() => [ new HololiveRedrawStrategy(Input, RedrawText, KeepText) ];
 

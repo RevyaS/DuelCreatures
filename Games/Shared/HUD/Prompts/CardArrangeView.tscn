@@ -8,12 +8,25 @@
 [node name="CardArrangeView" instance=ExtResource("0_base")]
 script = ExtResource("1_screen")
 
-[node name="Grid" parent="Layout/Bottom/Margin/Content" index="0" instance=ExtResource("6_grid")]
+[node name="FirstEnd" type="Label" parent="Layout/Bottom/Margin/Content" index="0"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "« Topmost of these"
+
+[node name="Grid" parent="Layout/Bottom/Margin/Content" index="1" instance=ExtResource("6_grid")]
 unique_name_in_owner = true
 layout_mode = 2
 CardScale = 0.3
 VisibleRows = 3.0
 
-[node name="Buttons" parent="Layout/Bottom/Margin/Content" index="1" instance=ExtResource("7_buttons")]
+[node name="LastEnd" type="Label" parent="Layout/Bottom/Margin/Content" index="2"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "Bottom of the deck »"
+horizontal_alignment = 2
+
+[node name="Buttons" parent="Layout/Bottom/Margin/Content" index="3" instance=ExtResource("7_buttons")]
 unique_name_in_owner = true
 layout_mode = 2
