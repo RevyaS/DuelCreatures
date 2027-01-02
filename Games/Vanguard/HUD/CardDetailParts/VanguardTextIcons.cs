@@ -6,7 +6,8 @@ using Godot;
 
 /// <summary>
 /// Vanguard's icons in skill texts: the tags every game shares (<see cref="Tags"/>), its own Counter Blast and Soul Blast
-/// (CB1, SB2), Counter Charge and Soul Charge, each with its amount in a badge after it, and the circles (VC, RC, GC).
+/// (CB1, SB2), Counter Charge and Soul Charge, each with its amount in a badge after it, and the places
+/// a skill is used from: the circles (VC, RC, GC) and the hand.
 /// </summary>
 [GlobalClass]
 public partial class VanguardTextIcons : Resource, ITextIcons
@@ -23,6 +24,8 @@ public partial class VanguardTextIcons : Resource, ITextIcons
     [Export] public Texture2D RearGuardCircle { get; set; } = null!;
     /// <summary>The guardian circle (GC).</summary>
     [Export] public Texture2D GuardianCircle { get; set; } = null!;
+    /// <summary>The hand ([Hand]).</summary>
+    [Export] public Texture2D Hand { get; set; } = null!;
     /// <summary>What the amount of a Counter Blast or Counter Charge shows in.</summary>
     [Export] public NumberBadge CounterAmount { get; set; } = null!;
     /// <summary>What the amount of a Soul Blast or Soul Charge shows in.</summary>
@@ -33,31 +36,29 @@ public partial class VanguardTextIcons : Resource, ITextIcons
         RegexOptions.IgnoreCase | RegexOptions.ExplicitCapture)]
     private static partial Regex Written();
 
-    // Several circles ([VC/RC]) are an icon each, side by side
-    [GeneratedRegex(@"\[(?<circle>VC|RC|GC)(/(?<circle>VC|RC|GC))*\]|\((?<circle>VC|RC|GC)\)|\b(?<circle>VC|RC|GC)\b", RegexOptions.ExplicitCapture)]
-    private static partial Regex WrittenCircles();
+    // What's around a place stays ([VC/RC], [Hand]), so it reads as where the skill is used. Hand is an icon only there: in a sentence it's a word
+    [GeneratedRegex(@"\b(VC|RC|GC)\b|(?<=\[)(?i:hand)(?=\])", RegexOptions.ExplicitCapture)]
+    private static partial Regex WrittenPlaces();
 
     public IReadOnlyList<TextPiece> Split(string text)
     {
         if(Tags is null) throw new InvalidOperationException($"{ResourcePath}: set {nameof(Tags)} (SkillTags.tres)");
         return [ .. TextPieces.Split(text, Written(), IconsOf)
-            .SelectMany(piece => InWords(piece, words => TextPieces.Split(words, WrittenCircles(), CirclesOf)))
+            .SelectMany(piece => InWords(piece, words => TextPieces.Split(words, WrittenPlaces(), match => [ PlaceOf(match.Value) ])))
             .SelectMany(piece => InWords(piece, Tags.Split)) ];
     }
 
     private static IReadOnlyList<TextPiece> InWords(TextPiece piece, Func<string, IReadOnlyList<TextPiece>> split)
         => piece is TextPiece.Words words ? split(words.Text) : [ piece ];
 
-    private IEnumerable<Texture2D> CirclesOf(Match match)
-        => match.Groups["circle"].Captures.Select(circle => CircleOf(circle.Value) ?? throw new InvalidOperationException($"{ResourcePath} has no icon for {circle.Value}"));
-
-    private Texture2D? CircleOf(string written) => written switch
+    private Texture2D PlaceOf(string written) => (written.ToUpperInvariant() switch
     {
         "VC" => VanguardCircle,
         "RC" => RearGuardCircle,
         "GC" => GuardianCircle,
-        _ => throw new InvalidOperationException($"No circle is known for {written}"),
-    };
+        "HAND" => Hand,
+        _ => throw new InvalidOperationException($"No place is known for {written}"),
+    }) ?? throw new InvalidOperationException($"{ResourcePath} has no icon for {written}");
 
     private IEnumerable<Texture2D> IconsOf(Match match)
     {

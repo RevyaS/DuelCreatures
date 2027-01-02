@@ -47,7 +47,8 @@ Beside [Shared.md](Shared.md):
   exactly enough.
 - **Superior call:** pick the cards, then place them on circles.
 - **Skill texts** in the card details show icons for ACT, AUTO and CONT, and for Counter Blast, Soul Blast, Counter Charge and
-  Soul Charge with their amount in a circle. VC, RC and GC show as the icon of their circle; [VC/RC] as both, side by side.
+  Soul Charge with their amount in a circle. VC, RC and GC show as the icon of
+  their circle, and [Hand] as a hand; the brackets and the slash around them stay, as in [VC/RC].
 - Long press a vanguard: its soul. Drive and damage checks and the opponent's guards pause briefly to be read.
 - **G zone:** a pile above the damage zone, with its count. Tap it for its list: yours has every card, the used (face-up) ones dark, and a G unit's own
   [ACT] skills are used from there; the opponent's only the face-up ones.
