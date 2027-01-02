@@ -42,7 +42,10 @@ What the player can do and what they see, in every game. A game's own file adds 
   keeps turn into tickets. Back from the sets returns to that game's tab.
 - **Deck builder** (Edit Decks, for the game of the open tab): the deck on top, the cards to pick from under it; both scroll
   sideways and glide. Swipe a card up to add a copy, down to remove one; hold it to add all that fit; tap it for its details,
-  where swiping sideways shows the next card. A game with several decks (YuGiOh's Extra Deck, Hololive's cheer deck, One Piece's DON!! deck) has a tab for
+  where swiping sideways, or pressing beside the card (the white arrows), shows the next card of the same filtered list. Tap
+  the card there to see its art alone, big; the sides and a swipe go to the next card there too, a tap closes it. The tag on a card of the deck is its copies there; on a card to pick from, how
+  many more can go in (x3: three more, x0: none left), by the copies owned and the most a deck may have. Cards without a
+  limit (cheers, DON!!) have no tag there. A game with several decks (YuGiOh's Extra Deck, Hololive's cheer deck, One Piece's DON!! deck) has a tab for
   each, with its count: both lists show only that deck. The chips count the open deck's kinds of cards; tap one to see only
   those. **Filter** narrows both lists down by what the game's cards have (YuGiOh: level, rank or link, type, attribute,
   archetype; Weiss Schwarz: traits, color, cost; Hololive: color, member, tag; One Piece: color, cost, counter, type): several values of one group show cards with any

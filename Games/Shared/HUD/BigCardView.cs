@@ -5,7 +5,8 @@ using Godot;
 
 /// <summary>
 /// One card of any game shown big over the screen, with its game's details under it. On the card: swipe sideways for the
-/// next or previous one (<see cref="Stepped"/>), tap to close. A subclass adds what its screen shows about the card.
+/// next or previous one (<see cref="Stepped"/>), tap to close (or what
+/// a subclass does instead). A subclass adds what its screen shows about the card.
 /// </summary>
 public partial class BigCardView : Control
 {
@@ -21,11 +22,11 @@ public partial class BigCardView : Control
         Card = GetNode<TappableCard>($"%{nameof(Card)}");
         DetailsSlot = GetNode<Control>($"%{nameof(DetailsSlot)}");
         GetNode<Button>("%CloseButton").Pressed += Hide;
-        Card.Pressed += Hide;
+        Card.Pressed += OnCardPressed;
         Card.Gestures.Swiped += direction =>
         {
-            if(direction == GestureDetector.SwipeDirection.Left) Stepped?.Invoke(1);
-            else if(direction == GestureDetector.SwipeDirection.Right) Stepped?.Invoke(-1);
+            if(direction == GestureDetector.SwipeDirection.Left) Step(1);
+            else if(direction == GestureDetector.SwipeDirection.Right) Step(-1);
         };
     }
 
@@ -37,6 +38,10 @@ public partial class BigCardView : Control
         details = scene.Instantiate<CardDetailsView>();
         DetailsSlot.AddChild(details);
     }
+
+    protected virtual void OnCardPressed() => Hide();
+
+    protected void Step(int step) => Stepped?.Invoke(step);
 
     protected void Show(CardBase card)
     {

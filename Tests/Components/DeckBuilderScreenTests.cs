@@ -49,6 +49,73 @@ public sealed class DeckBuilderScreenTests : ComponentTestBase
     }
 
     [TestCase]
+    public async Task ACardToPickFromShowsTheCopiesLeft()
+    {
+        var screen = await Open(new YuGiOhDecks());
+        var (deck, pool) = (screen.GetNode<DeckCardStrip>("%DeckCards"), screen.GetNode<DeckCardStrip>("%Pool"));
+        var place = pool.Ids.ToList().FindIndex(id => !deck.Ids.Contains(id));
+        var (id, card) = (pool.Ids[place], pool.GetChildren().OfType<TappableCard>().ElementAt(place));
+        pool.GetParent<ScrollContainer>().EnsureControlVisible(card);
+        await LaidOut();
+        Same("x3", card.BadgeText, "the tag of a card not in the deck");
+
+        var center = card.GetGlobalRect().GetCenter();
+        await Drag(center, center - new Vector2(0, 150));
+        Check(deck.Ids.Contains(id), "swiping it up didn't put it in the deck");
+        Same("x2", card.BadgeText, "its tag with one in the deck");
+        await Drag(center, center + new Vector2(0, 150));
+        Same("x3", card.BadgeText, "its tag once that is taken out");
+    }
+
+    [TestCase]
+    public async Task TheDetailsAndTheBigArtStepThroughTheCardsShown()
+    {
+        var game = new YuGiOhDecks();
+        var screen = await Open(game);
+        var pool = screen.GetNode<DeckCardStrip>("%Pool");
+        // Few enough to reach the end, and not in the order of all cards
+        screen.GetNode<Button>("%FilterButton").EmitSignal(BaseButton.SignalName.Pressed);
+        Option(screen, "Lv1").ButtonPressed = true;
+        screen.GetNode<Control>("%FilterSheet").Hide();
+        await LaidOut();
+        Check(pool.Ids.Count > 2, "too few cards to step through");
+
+        var view = screen.GetNode<DeckCardView>("%CardView");
+        var (card, art) = (view.GetNode<TappableCard>("%Card"), view.GetNode<CardArtView>("%ArtView"));
+        var big = art.GetNode<TappableCard>("%Art");
+        void Shows(TappableCard on, int place, string what) => Same(game.CardOf(pool.Ids[place]).Name.ToString(), on.Card.Name.ToString(), what);
+
+        await Tap(pool.GetChildren().OfType<TappableCard>().Single(shown => shown.Card.Name == game.CardOf(pool.Ids[0]).Name).GetGlobalRect().GetCenter());
+        Shows(card, 0, "the card tapped");
+        Check(view.GetNode<Button>("%PreviousButton").Disabled, "the first card has one before it");
+        await Tap(view.GetNode<Control>("%NextButton").GetGlobalRect().GetCenter());
+        Shows(card, 1, "the card after pressing beside it");
+
+        await Tap(card.GetGlobalRect().GetCenter());
+        Check(art.Visible && big.Size.X > card.Size.X * 1.2f, "tapping the card doesn't show its art big");
+        Shows(big, 1, "the art");
+        Check(screen.GetGlobalRect().Encloses(art.GetNode<Control>("%NextButton").GetGlobalRect()), "the arrow is off the screen");
+        // Anywhere at the side, not only on the arrow
+        await Tap(art.GetNode<Control>("%NextButton").GetGlobalRect().Position + new Vector2(20, 300));
+        Shows(big, 2, "the art after pressing the side");
+        await Tap(art.GetNode<Control>("%PreviousButton").GetGlobalRect().GetCenter());
+        Shows(big, 1, "the art after going back");
+        var center = big.GetGlobalRect().GetCenter();
+        await Drag(center, center - new Vector2(200, 0));
+        Shows(big, 2, "the art after a swipe");
+        for(var i = 2; i < pool.Ids.Count - 1; i++) await Tap(art.GetNode<Control>("%NextButton").GetGlobalRect().GetCenter());
+        Shows(big, pool.Ids.Count - 1, "the last art");
+        Check(art.GetNode<Button>("%NextButton").Disabled, "the last card has one after it");
+
+        screen.GetNode<Button>("%BackButton").EmitSignal(BaseButton.SignalName.Pressed);
+        Check(!art.Visible && view.Visible, "going back closes more than the art");
+        Shows(card, pool.Ids.Count - 1, "the details after the art is closed");
+        await Tap(card.GetGlobalRect().GetCenter());
+        await Tap(center);
+        Check(!art.Visible && view.Visible, "a tap doesn't close only the art");
+    }
+
+    [TestCase]
     public async Task FiltersShowAnyOfOneGroupAndAllOfDifferentOnes()
     {
         var game = new YuGiOhDecks();

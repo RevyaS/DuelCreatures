@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://Screens/DeckBuilder/DeckCardView.cs" id="v"]
 [ext_resource type="PackedScene" path="res://Screens/DeckBuilder/DeckCard.tscn" id="c"]
+[ext_resource type="Script" path="res://Games/Shared/HUD/TriangleButton.cs" id="t"]
+[ext_resource type="PackedScene" path="res://Screens/DeckBuilder/CardArtView.tscn" id="a"]
 
 [node name="DeckCardView" type="ColorRect"]
 anchors_preset = 15
@@ -21,8 +23,17 @@ offset_right = -16.0
 offset_bottom = -16.0
 theme_override_constants/separation = 16
 
-[node name="CardPlace" type="CenterContainer" parent="Box"]
+[node name="CardPlace" type="HBoxContainer" parent="Box"]
 layout_mode = 2
+
+[node name="PreviousButton" type="Button" parent="Box/CardPlace"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+flat = true
+script = ExtResource("t")
+PointsLeft = true
 
 [node name="Card" parent="Box/CardPlace" instance=ExtResource("c")]
 unique_name_in_owner = true
@@ -32,6 +43,14 @@ ArtOnly = true
 
 [node name="Gestures" parent="Box/CardPlace/Card" index="1"]
 HorizontalSwipes = true
+
+[node name="NextButton" type="Button" parent="Box/CardPlace"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+flat = true
+script = ExtResource("t")
 
 [node name="DetailsSlot" type="MarginContainer" parent="Box"]
 unique_name_in_owner = true
@@ -77,5 +96,10 @@ custom_minimum_size = Vector2(0, 130)
 layout_mode = 2
 theme_override_font_sizes/font_size = 40
 text = "Close"
+
+[node name="ArtView" parent="." instance=ExtResource("a")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
 
 [editable path="Box/CardPlace/Card"]

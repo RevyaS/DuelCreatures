@@ -122,6 +122,16 @@ public sealed class DeckEditor
         return game.Owned(cardId) is { } owned && (limit is null || owned < limit) ? owned : limit;
     }
 
+    /// <summary>How many more copies of a card may go in by what the rules allow and the player owns, whether or not its section has room; null for any number.</summary>
+    public int? CopiesLeft(string cardId)
+    {
+        int? allowed = OnlyLeads(cardId) ? 1 - Deck.GetCount(cardId) : LimitOf(cardId) - CountSharingLimit(cardId);
+        var free = game.Owned(cardId) - Deck.GetCount(cardId);
+        var left = allowed is null || free < allowed ? free : allowed;
+        // A deck made before may have more than it should
+        return left < 0 ? 0 : left;
+    }
+
     private bool OnlyLeads(string cardId) => game.LeadSection is { } lead && game.SectionOf(game.CardOf(cardId)).IsSame(lead);
 
     // Why another copy can't go in the deck, null when it can
@@ -139,9 +149,14 @@ public sealed class DeckEditor
         {
             return owned == 0 ? $"{name} is not owned" : $"All {owned} owned copies of {name} are in the deck";
         }
-        // Cards with the same name share the limit, but for those in a section without one (a leader)
-        return LimitOf(cardId) is { } limit && Deck.GetAllCards().Where(card => NameOf(card.Key) == name && game.SectionOf(game.CardOf(card.Key)).LimitsCopies).Sum(card => card.Value) >= limit
-            ? $"At most {limit} copies of {name}" : null;
+        return LimitOf(cardId) is { } limit && CountSharingLimit(cardId) >= limit ? $"At most {limit} copies of {name}" : null;
+    }
+
+    // Cards with the same name share the limit, but for those in a section without one (a leader)
+    private int CountSharingLimit(string cardId)
+    {
+        var name = NameOf(cardId);
+        return Deck.GetAllCards().Where(card => NameOf(card.Key) == name && game.SectionOf(game.CardOf(card.Key)).LimitsCopies).Sum(card => card.Value);
     }
 
     private int? LimitOf(string cardId)

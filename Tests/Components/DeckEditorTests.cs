@@ -45,6 +45,30 @@ public sealed class DeckEditorTests
     }
 
     [TestCase]
+    public void CopiesLeftGoDownAsTheyGoIn()
+    {
+        foreach(var (owned, left) in new[] { (0, 0), (1, 1), (3, 3), (9, VanguardDeckFormat.CopyLimit) })
+        {
+            var editor = Vanguard(owned);
+            Same(left, editor.CopiesLeft(ids[0]), $"copies left with {owned} owned");
+            if(left == 0) continue;
+            editor.Add(ids[0]);
+            Same(left - 1, editor.CopiesLeft(ids[0]), $"copies left of {owned} owned after adding one");
+            editor.Remove(ids[0]);
+            Same(left, editor.CopiesLeft(ids[0]), $"copies left of {owned} owned after taking it out");
+        }
+
+        var starter = OfGrade(0);
+        var led = Vanguard(1);
+        led.SetLead(starter);
+        Same(0, led.CopiesLeft(starter), "copies left of the only one, the starter");
+
+        var cheers = Empty(hololive);
+        var cheer = hololive.PoolOf(cheers.Deck).First(id => hololive.CardOf(id) is CheerCard);
+        Check(cheers.CopiesLeft(cheer) is null, "a cheer has a limit");
+    }
+
+    [TestCase]
     public void KeepsRoomForTheStarter()
     {
         var editor = Vanguard(4);

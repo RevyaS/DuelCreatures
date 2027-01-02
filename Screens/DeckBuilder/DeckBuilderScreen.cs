@@ -28,7 +28,11 @@ public partial class DeckBuilderScreen : Control
     [ExportGroup("Texts")]
     /// <summary>On a card of the deck: {0} is its copies.</summary>
     [Export] public string CopiesText { get; set; } = "x{0}";
-    /// <summary>On a card to pick from: {0} copies are in the deck, {1} may be.</summary>
+    /// <summary>On a card to pick from: {0} more copies can go in the deck.</summary>
+    [Export] public string CopiesLeftText { get; set; } = "x{0}";
+    /// <summary>On a card to pick from that can go in any number of times (e.g. a cheer); empty shows nothing.</summary>
+    [Export] public string NoLimitText { get; set; } = "";
+    /// <summary>In a card's details: {0} copies are in the deck, {1} may be.</summary>
     [Export] public string InDeckText { get; set; } = "{0}/{1}";
     [Export] public int SectionFontSize { get; set; } = 34;
     [Export] public float SectionTabHeight { get; set; } = 80;
@@ -300,7 +304,7 @@ public partial class DeckBuilderScreen : Control
     private void RenderPool()
     {
         OwnedButton.Text = ownedOnly ? OwnedOnlyText : AllCardsText;
-        Pool.Show(game.Sort(PoolIds()).Select(id => new StripCard(id, game.CardOf(id), CountText(id),
+        Pool.Show(game.Sort(PoolIds()).Select(id => new StripCard(id, game.CardOf(id), CopiesLeftTextOf(id),
             Dimmed: pickingLead ? !Editor.CanLead(id) : !Editor.CanAdd(id))));
         if(Pool.Ids.Count == 0) StatusLabel.Text = NoMatchText;
         else if(StatusLabel.Text == NoMatchText) StatusLabel.Text = HintText;
@@ -309,9 +313,7 @@ public partial class DeckBuilderScreen : Control
     private IEnumerable<string> PoolIds() => (pickingLead ? LeadIds() : Offered().Where(IsShown))
         .Where(id => search.Length == 0 || game.CardOf(id).Name.ToString().Contains(search.Trim(), StringComparison.OrdinalIgnoreCase));
 
-    private string CountText(string id) => Editor.MostCopies(id) is { } most
-        ? string.Format(InDeckText, Deck.GetCount(id), most)
-        : string.Format(CopiesText, Deck.GetCount(id));
+    private string CopiesLeftTextOf(string id) => Editor.CopiesLeft(id) is { } left ? string.Format(CopiesLeftText, left) : NoLimitText;
 
     private IEnumerable<string> Offered() => game.PoolOf(Deck).Where(id => !game.CountsOwned || !ownedOnly || game.Owned(id) is not 0);
 
@@ -479,11 +481,14 @@ public partial class DeckBuilderScreen : Control
     {
         var card = game.CardOf(id);
         var count = Editor.MostCopies(id) is { } most ? string.Format(InDeckText, Deck.GetCount(id), most) : Deck.GetCount(id).ToString();
+        var place = detailedAmong.ToList().IndexOf(id);
         return new(card,
             game.Owned(id) is { } owned ? string.Format(DetailOwnedText, count, owned) : string.Format(DetailCountsText, count),
             CanAdd: Editor.CanAdd(id),
             CanRemove: Deck.GetCount(id) > 0,
-            LeadText: Editor.CanLead(id) ? string.Format(MakeLeadText, game.LeadName) : null);
+            LeadText: Editor.CanLead(id) ? string.Format(MakeLeadText, game.LeadName) : null,
+            HasPrevious: place > 0,
+            HasNext: place < detailedAmong.Count - 1);
     }
 
     private void ShowOverview()
@@ -528,7 +533,7 @@ public partial class DeckBuilderScreen : Control
     // Closes what's open on top first
     private void GoBack()
     {
-        if(CardView.Visible) CardView.Hide();
+        if(CardView.Visible) CardView.Close();
         else if(Overview.Visible) Overview.Hide();
         else if(FilterSheet.Visible) FilterSheet.Hide();
         else if(SearchBar.Visible) ToggleSearch();
