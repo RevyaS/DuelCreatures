@@ -60,6 +60,8 @@ What the player can do and what they see, in every game. A game's own file adds 
   packs give more. **Owned** switches the cards to pick from between those and all of the game's. The phone's back button closes what's open, then leaves, asking first when there are changes.
 - **Game start:** the board loads, a coin flip; where the winner chooses (all but Vanguard) they pick Go First / Go
   Second while the loser waits; "Going First/Second" shows ~3s at the bottom, fades, then the draw.
+- **Hidden until the game starts:** each player's first vanguard, Oshi or Leader (Hololive's first members too) lies face down, without
+  stats, until both are done setting up; then they turn up, before the first turn. You can tap your own to see its details, not the opponent's.
 - **Mulligan** (Vanguard, Weiss Schwarz): the hand on the card selection screen, tap the cards to redraw, OK. The header
   says who goes first (Hololive's too).
 - **Opening a pack:** the glow climbs up to the best rarity the pack shows, a tap cuts it open, and the cards are dealt face down in

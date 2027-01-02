@@ -90,6 +90,8 @@ public sealed class OnePieceInputTests : ComponentTestBase
         // Nobody attacks on their first turn
         while(session.TurnCount < 3 || session.CurrentPhase is not OnePieceMainPhase || session.IsPlayerTurn(session.Game.Player1) != yours) session.NextPhase();
         foreach(var card in you.DonArea.Cards.ToList()) await editor.Turn(card, Orientation.VERTICAL);
+        // The phase that turns the Leaders up was skipped
+        foreach(var area in new[] { you, opponent }) await editor.Turn(area.Leader.Card!, Facing.UP);
         if(rested is not null) await editor.Turn(rested, Orientation.HORIZONTAL);
         await LaidOut();
         return new(provider, session, you, opponent, starts ? session.ExecutePhase() : Task.CompletedTask);
