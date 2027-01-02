@@ -22,7 +22,7 @@
     <Reference Include="/media/rev/DATA/Users/Files/Works/Godot Libraries/Rev Godot Core/.godot/mono/temp/bin/Debug/RevGodotCore.dll" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="MessagePack" Version="3.1.4" />
+    <PackageReference Include="MessagePack" Version="3.1.13" />
     <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.30.0" />
     <PackageReference Include="YamlDotNet" Version="16.3.0" />
   </ItemGroup>
