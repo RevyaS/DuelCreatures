@@ -10,7 +10,8 @@ using Godot;
 /// <summary>
 /// Vanguard's battle lines (see BattleLines): as the powers show (%BattlePowers), an attack flies at each of its targets once
 /// (<see cref="VolleyScene"/>, an AttackVolley) instead of staying drawn, as BattlePowers marks who fights whom; a boosted one
-/// also has an arrow from the booster to the unit it boosts meanwhile (<see cref="BoostScene"/>, a BoostArrow).
+/// also has an arrow from the booster to the unit it boosts meanwhile (<see cref="BoostScene"/>, a BoostArrow). While the player is
+/// asked to guard, the guard screen has it fly over and over (<see cref="StartLoop"/>).
 /// </summary>
 public partial class VanguardBattleLines : BattleLines
 {
@@ -18,6 +19,7 @@ public partial class VanguardBattleLines : BattleLines
     [Export] public PackedScene BoostScene { get; set; } = null!;
 
     readonly List<BoostArrow> boosts = [];
+    (AttackVolley Volley, IZoneView From, IZoneView Target)? looping;
 
     BattlePowers Powers => GetNode<BattlePowers>($"%Battle{nameof(Powers)}");
 
@@ -27,6 +29,7 @@ public partial class VanguardBattleLines : BattleLines
     {
         base.ClearAttack();
         ClearBoosts();
+        StopLoop();
         Powers.Clear();
     }
 
@@ -56,15 +59,42 @@ public partial class VanguardBattleLines : BattleLines
     {
         // Its side has no animations
         if(attack.Flights is null) return;
-        if(VolleyScene is null) throw new InvalidOperationException($"{Name}: set {nameof(VolleyScene)} (AttackVolley.tscn)");
         await Task.WhenAll(attack.Targets.Select(async target =>
         {
-            var volley = VolleyScene.Instantiate<AttackVolley>();
-            AddChild(volley);
+            var volley = AddVolley();
             await volley.Fly(CentreOf((Control)attack.From), CentreOf((Control)target));
             if(IsInstanceValid(volley)) volley.QueueFree();
         }));
         // It would run over the attacker's power
         ClearBoosts();
+    }
+
+    /// <summary>Shows the attack from <paramref name="from"/> at <paramref name="target"/> over and over, until <see cref="StopLoop"/> or the battle ends.</summary>
+    public void StartLoop(IZoneView from, IZoneView target)
+    {
+        StopLoop();
+        var volley = AddVolley();
+        looping = (volley, from, target);
+        volley.Loop(CentreOf((Control)from), CentreOf((Control)target)).ReportErrors();
+    }
+
+    public void StopLoop()
+    {
+        looping?.Volley.QueueFree();
+        looping = null;
+    }
+
+    /// <summary>Flies between the circles where they are now, after the board's circles moved.</summary>
+    public void FollowCircles()
+    {
+        if(looping is { } now) StartLoop(now.From, now.Target);
+    }
+
+    private AttackVolley AddVolley()
+    {
+        if(VolleyScene is null) throw new InvalidOperationException($"{Name}: set {nameof(VolleyScene)} (AttackVolley.tscn)");
+        var volley = VolleyScene.Instantiate<AttackVolley>();
+        AddChild(volley);
+        return volley;
     }
 }

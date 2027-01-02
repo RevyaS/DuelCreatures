@@ -36,6 +36,8 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = -300.0
+offset_right = 300.0
 grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.17641911, 0.17641908, 0.17641908, 1)
@@ -102,7 +104,7 @@ layout_mode = 2
 custom_minimum_size = Vector2(0, 76)
 layout_mode = 2
 
-[node name="Opp Hand" type="PanelContainer" parent="."]
+[node name="Opp Hand" type="PanelContainer" parent="." groups=["around_the_fields"]]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
@@ -123,7 +125,7 @@ TargetColor = Color(1, 0.85, 0.2, 0.35)
 Alignment = 1
 ShowBackground = false
 
-[node name="Control" type="Control" parent="."]
+[node name="Control" type="Control" parent="." groups=["around_the_fields"]]
 custom_minimum_size = Vector2(700, 300)
 layout_mode = 1
 anchors_preset = 8
@@ -187,7 +189,7 @@ size_flags_vertical = 3
 texture = ExtResource("5_te0hm")
 expand_mode = 2
 
-[node name="NextPhase" parent="." instance=ExtResource("15_next")]
+[node name="NextPhase" parent="." groups=["around_the_fields"] instance=ExtResource("15_next")]
 layout_mode = 1
 anchors_preset = 4
 anchor_top = 0.5
@@ -198,7 +200,7 @@ offset_right = 188.0
 offset_bottom = 124.0
 grow_vertical = 2
 
-[node name="Confirm" type="Button" parent="."]
+[node name="Confirm" type="Button" parent="." groups=["around_the_fields"]]
 layout_mode = 1
 anchors_preset = 4
 anchor_top = 0.5
@@ -214,7 +216,7 @@ script = ExtResource("13_button")
 Kind = 2
 HideWhenUnavailable = true
 
-[node name="GuardZone" parent="." instance=ExtResource("4_0sx56")]
+[node name="GuardZone" parent="." groups=["around_the_fields"] instance=ExtResource("4_0sx56")]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(724, 0)
 layout_mode = 1
@@ -239,7 +241,7 @@ ShowBackground = false
 [node name="GuardianShields" type="Node" parent="GuardZone"]
 script = ExtResource("11_shields")
 
-[node name="PlayerHand" type="PanelContainer" parent="."]
+[node name="PlayerHand" type="PanelContainer" parent="." groups=["around_the_fields"]]
 layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0
@@ -261,12 +263,12 @@ TargetColor = Color(1, 0.85, 0.2, 0.35)
 Alignment = 1
 ShowBackground = false
 
-[node name="OpponentStatus" parent="." instance=ExtResource("14_status")]
+[node name="OpponentStatus" parent="." groups=["around_the_fields"] instance=ExtResource("14_status")]
 unique_name_in_owner = true
 layout_mode = 1
 Opponent = true
 
-[node name="PlayerStatus" parent="." instance=ExtResource("14_status")]
+[node name="PlayerStatus" parent="." groups=["around_the_fields"] instance=ExtResource("14_status")]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 12
@@ -289,6 +291,7 @@ script = ExtResource("19_powers")
 BadgeScene = ExtResource("20_power")
 
 [node name="BattleLines" type="Control" parent="."]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -301,7 +304,7 @@ AttackHold = 0.0
 VolleyScene = ExtResource("21_volley")
 BoostScene = ExtResource("22_boost")
 
-[node name="PhaseBanner" type="Label" parent="."]
+[node name="PhaseBanner" type="Label" parent="." groups=["around_the_fields"]]
 layout_mode = 1
 anchors_preset = 14
 anchor_top = 0.5
@@ -318,7 +321,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("16_banner")
 
-[node name="TurnNumber" type="Label" parent="."]
+[node name="TurnNumber" type="Label" parent="." groups=["around_the_fields"]]
 layout_mode = 1
 anchors_preset = 6
 anchor_left = 1.0

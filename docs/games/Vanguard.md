@@ -29,8 +29,9 @@ Beside [Shared.md](Shared.md):
   opponent's), counting up from 0 together. Meanwhile three arrows fly from the attacker, coming apart, and the game goes on when the last one is
   there; if the attacker is boosted, an arrow goes from the booster into it, over and over, until then. The powers follow guards (as each is called) and triggers. A unit that is hit counts down to a red 0; one that isn't keeps its power. They
   leave as the battle ends.
-- **Guard:** the guard screen, after the arrows. From the top: the attacker in its box as on the board (resting, its stats
-  upright in the footer) with its POW; the prompt; your own circles, where POW marks the unit attacked; the hand cards that can guard (shield
+- **Guard:** the guard screen, after the arrows. From the top: the prompt, with a tapped card's details over it; the opponent's field and yours,
+  as on the board but together with a thin line between them (no guardian circle, hands or status bars), zoomed to show every circle with the Accel ones, POW marking the attacker and the unit attacked and the three arrows flying
+  from one to the other over and over until you answer; below, the hand cards that can guard (shield
   shown) and the front rear-guards that can intercept, each with its circle's icon. The guarded unit's POW previews the picked shields. **Guard** answers,
   **No Guard** passes; nothing moves until then. A Sentinel guards too, with no shield to preview: its skill asks for a discard. A
   perfect guard is picked alone: **Guard** waits while it is picked with any other card (a Quintet Wall goes with others). A card picked for

@@ -128,11 +128,22 @@ public partial class BattlePowers : Control, IBindable<VanguardGameSession>
         badge.Opponent = opponents;
         badge.Hide();
         AddChild(badge);
-        // As seen on screen: the opponent's zones are turned around
-        var toLocal = GetGlobalTransform().AffineInverse() * view.GetGlobalTransform();
-        badge.PlaceOn(toLocal * new Rect2(Vector2.Zero, view.Size));
+        Place(badge, view);
         badges[circle] = badge;
         return badge;
+    }
+
+    // As seen on screen: the opponent's zones are turned around
+    private void Place(PowerBadge badge, Control view)
+    {
+        var toLocal = GetGlobalTransform().AffineInverse() * view.GetGlobalTransform();
+        badge.PlaceOn(toLocal * new Rect2(Vector2.Zero, view.Size));
+    }
+
+    /// <summary>Puts the badges back on their units, after the board's circles moved.</summary>
+    public void FollowCircles()
+    {
+        foreach(var (circle, badge) in badges) Place(badge, (Control)Driver.ViewOf(circle));
     }
 
     private void Unbind()

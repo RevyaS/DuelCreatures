@@ -47,7 +47,7 @@ public partial class VanguardInputProvider : InputProvider<VanguardGameSession, 
         Input = new(this, TriggerSelect, GuardView, CardTags);
         guard = new(Input);
         TriggerSelect.Attach(InputBoard, Board.Powers);
-        GuardView.Attach(Board, driver, PlayArea);
+        GuardView.Attach(Board, driver);
         driver.LongPressed += OnLongPressed;
     }
 

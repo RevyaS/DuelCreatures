@@ -23,7 +23,7 @@ Vanguard's: `VanguardDebugBoard.tscn` (F6) starts in an attack; `OpponentAttacks
   looping from the booster), with the target sound; a hit counts down to a red 0. The speed is in `AttackVolley.tscn` and `PowerBadge.tscn`.
 - [ ] Vanguard: guard with a Sentinel (Iseult, Barri, Chocolat): use its skill, discard a card, and the attack does no damage.
 - [ ] Vanguard's guard screen: guard with cards and with an interceptor, against one attack and against one on several units; the details of a
-  tapped card cover the attacker only; swiping the screen down shows the board as it was.
+  tapped card go over the prompt, not over the fields; swiping the screen down shows the board as it was.
 - [ ] YuGiOh: the line, the lunge, and a direct attack pointing at the hand.
 - [ ] Hololive: a line when an art is used.
 - [ ] The lines go once the battle is over.

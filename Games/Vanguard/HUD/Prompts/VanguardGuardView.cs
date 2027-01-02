@@ -9,9 +9,9 @@ using ArC.CardGames.Vanguard;
 using Godot;
 
 /// <summary>
-/// Guarding, from the top: the attacker in a box like its circle's (%Attacker), its stats upright in the footer, with its power
-/// in the battle (%AttackerPower) on it as on the board; the prompt; the player's own circles, enlarged into %FieldFocus, where the board's
-/// battle powers mark the units attacked; and one %Grid of what can guard: the hand cards that can be called to the
+/// Guarding, from the top: room for a card's details; the prompt; the board itself, its two fields brought together and fitted into
+/// %FieldFocus with every unit circle of both sides (the Accel circles' room too), where its battle powers mark the attacker and
+/// the units attacked, and the attack's arrows fly over and over; and one %Grid of what can guard: the hand cards that can be called to the
 /// guardian circle (Hand tag, their shield shown), the G guardians (G Zone tag) and the front rear-guards that can intercept
 /// (their circle's tag, so copies of one card can be told apart).
 /// A tap picks one (numbered) and shows its details, again drops it; the power on the guarded unit previews the picked
@@ -21,9 +21,6 @@ using Godot;
 [Tool]
 public partial class VanguardGuardView : InputView
 {
-    CardSlot attackerBox = null!;
-    Control attackerPowerSpace = null!;
-    PowerBadge attackerPower = null!;
     PromptHeader Prompt = null!;
     SelectionGrid grid = null!;
     PromptButtons buttons = null!;
@@ -31,7 +28,8 @@ public partial class VanguardGuardView : InputView
     EnlargedField? enlarged;
 
     VanguardBoardView? board;
-    Control? area;
+    ArcDriver? driver;
+    IReadOnlyList<Control> areas = [];
 
     public event Action<CardBase>? CardPressed;
 
@@ -39,27 +37,19 @@ public partial class VanguardGuardView : InputView
     {
         base._Ready();
         if(Engine.IsEditorHint()) return;
-        attackerBox = GetNode<CardSlot>("%Attacker");
-        attackerPowerSpace = GetNode<Control>("%AttackerPowerSpace");
-        attackerPower = GetNode<PowerBadge>("%AttackerPower");
         Prompt = GetNode<PromptHeader>($"%{nameof(Prompt)}");
         grid = GetNode<SelectionGrid>("%Grid");
         buttons = GetNode<PromptButtons>("%Buttons");
         enlarged = new(this, GetNode<FieldFocus>("%FieldFocus"));
         grid.CardPressed += card => CardPressed?.Invoke(card.Card);
-        attackerBox.Clicked += (_, card) =>
-        {
-            if(card is not null) CardPressed?.Invoke(card);
-        };
-        attackerPowerSpace.Resized += PlaceAttackerPower;
-        PlaceAttackerPower();
     }
 
-    /// <summary>The board whose <paramref name="own"/> circles this screen enlarges, and whose battle powers it previews on.</summary>
-    public void Attach(VanguardBoardView board, ArcDriver driver, VanguardPlayArea own)
+    /// <summary>The board this screen fits in, and whose battle powers it previews on.</summary>
+    public void Attach(VanguardBoardView board, ArcDriver driver)
     {
         this.board = board;
-        area = driver.AreaViews[own];
+        this.driver = driver;
+        areas = driver.AreaViews.Values.ToList();
     }
 
     /// <summary>
@@ -68,7 +58,7 @@ public partial class VanguardGuardView : InputView
     /// </summary>
     public async Task<IReadOnlyList<CardBase>> Stage(Choosing<CardBase> question, UnitCircle attacker, UnitCircle target, Func<CardBase, CardTag?> tagOf)
     {
-        if(board is null || area is null || enlarged is null) throw new InvalidOperationException($"{GetPath()} has no board yet ({nameof(Attach)})");
+        if(board is null || driver is null || areas.Count == 0 || enlarged is null) throw new InvalidOperationException($"{GetPath()} has no board yet ({nameof(Attach)})");
         UpdatePrompt(question.Prompt);
         var selection = new CardSelection<CardBase>(question);
         var powers = board.Powers;
@@ -79,7 +69,6 @@ public partial class VanguardGuardView : InputView
         }
         try
         {
-            ShowAttacker(attacker, board);
             Prompt.Hint = question.Prompt;
             Prompt.HideCount();
             buttons.ShowsOk = true;
@@ -92,10 +81,11 @@ public partial class VanguardGuardView : InputView
                 if(item.CardNode is VanguardCardComponent card) card.GuardMode = true;
             }
             selection.Changed += OnPicksChanged;
-            // With the circles added since (Accel)
-            enlarged.Show(board, area.Descendants<CardSlot>().Where(slot => slot.Space is UnitCircle).ToList<Control>());
+            // The Accel circles' room also while it's empty, so the field is as large in every battle
+            enlarged.Show(board, areas.SelectMany(area => area.Descendants<CardSlot>().Where(slot => slot.Space is UnitCircle).Append<Control>(area.GetNode<AccelCircles>($"%{nameof(AccelCircles)}"))).ToList(), arrange: board.BringFieldsTogether);
             // Laid out first: the field's part is what the rest leaves
             await enlarged.Fit();
+            board.Lines.StartLoop(driver.ViewOf(attacker), driver.ViewOf(target));
 
             if(await buttons.NextPress() == PromptButton.Cancel)
             {
@@ -107,21 +97,10 @@ public partial class VanguardGuardView : InputView
         finally
         {
             selection.Changed -= OnPicksChanged;
+            board.Lines.StopLoop();
             enlarged.Clear();
             grid.Clear();
             Close();
         }
     }
-
-    // The box shows the attacker's own circle, as the board does; nothing moves on it while this is asked
-    private void ShowAttacker(UnitCircle attacker, VanguardBoardView board)
-    {
-        var unit = attacker.InPlay ?? throw new InvalidOperationException($"No unit attacks from {attacker}");
-        attackerBox.Bind(attacker);
-        LegionMates.Show(attackerBox, unit.Card, LegionMates.MateOf(unit));
-        attackerBox.ShowStats(unit.Card, CardStatsInPlay.StatsOf(unit, board.FieldStats), null).ReportErrors();
-        attackerPower.Enter(attacker.GetOverallPower(), animate: false).ReportErrors();
-    }
-
-    private void PlaceAttackerPower() => attackerPower.PlaceOn(new(Vector2.Zero, attackerPowerSpace.Size));
 }

@@ -1,8 +1,6 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Games/Vanguard/HUD/Prompts/VanguardGuardView.cs" id="1_screen"]
-[ext_resource type="PackedScene" path="res://Games/Vanguard/Board/Zones/UnitCircleZone.tscn" id="3_box"]
-[ext_resource type="PackedScene" path="res://Games/Vanguard/HUD/Battle/PowerBadge.tscn" id="3_power"]
 [ext_resource type="Script" path="res://Games/Shared/HUD/Prompts/FieldSelect/FieldFocus.cs" id="8_focus"]
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/DetailsSpace.tscn" id="4_space"]
 [ext_resource type="PackedScene" path="res://Games/Shared/HUD/Prompts/PromptHeader.tscn" id="5_header"]
@@ -54,50 +52,11 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 16
 
-[node name="SkillSpace" type="Control" parent="Layout/SwipeArea/Margin/Content"]
-custom_minimum_size = Vector2(0, 270)
-layout_mode = 2
-size_flags_vertical = 3
-mouse_filter = 2
-
-[node name="Battle" type="HBoxContainer" parent="Layout/SwipeArea/Margin/Content/SkillSpace"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_constants/separation = 24
-alignment = 1
-
-[node name="Attacker" parent="Layout/SwipeArea/Margin/Content/SkillSpace/Battle" instance=ExtResource("3_box")]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_vertical = 8
-CardScale = 0.55
-
-[node name="AttackerPowerSpace" type="Control" parent="Layout/SwipeArea/Margin/Content/SkillSpace/Battle/Attacker"]
-unique_name_in_owner = true
-layout_mode = 2
-mouse_filter = 2
-
-[node name="AttackerPower" parent="Layout/SwipeArea/Margin/Content/SkillSpace/Battle/Attacker/AttackerPowerSpace" instance=ExtResource("3_power")]
-unique_name_in_owner = true
-layout_mode = 0
-Opponent = true
-
-[node name="DetailsSpace" parent="Layout/SwipeArea/Margin/Content/SkillSpace" instance=ExtResource("4_space")]
+[node name="DetailsSpace" parent="Layout/SwipeArea/Margin/Content" instance=ExtResource("4_space")]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 0)
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_right = 0.0
-offset_bottom = 0.0
-grow_horizontal = 2
-grow_vertical = 2
+layout_mode = 2
+size_flags_vertical = 3
 
 [node name="Prompt" parent="Layout/SwipeArea/Margin/Content" instance=ExtResource("5_header")]
 unique_name_in_owner = true
@@ -105,13 +64,26 @@ layout_mode = 2
 
 [node name="FieldFocus" type="Control" parent="Layout"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 810)
+custom_minimum_size = Vector2(0, 1180)
 layout_mode = 2
 mouse_filter = 2
 script = ExtResource("8_focus")
-MarginTop = 60.0
-MarginBottom = 16.0
-MarginSides = 30.0
+MarginTop = 6.0
+MarginBottom = 6.0
+MarginSides = 10.0
+
+[node name="Divider" type="ColorRect" parent="Layout/FieldFocus"]
+layout_mode = 1
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_top = -3.0
+offset_bottom = 3.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
 
 [node name="Bottom" type="PanelContainer" parent="Layout"]
 layout_mode = 2

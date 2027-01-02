@@ -44,6 +44,8 @@ public sealed class VanguardBattleTests : ComponentTestBase
             .Build().Session;
         await session.StartGame();
         var provider = GD.Load<PackedScene>("res://Games/Vanguard/Board/VanguardInputProvider.tscn").Instantiate<VanguardInputProvider>();
+        // As large as the screen, so the guard screen has room for its field
+        Stage.Size = Stage.GetViewportRect().Size;
         Stage.AddChild(provider);
         provider.Show(session, BoardSleeves.Defaults<VanguardCard>());
         var powers = provider.Board.GetNode<BattlePowers>("%BattlePowers");
@@ -68,10 +70,10 @@ public sealed class VanguardBattleTests : ComponentTestBase
                 await Guard(battle, defender);
             }
         });
-        // In the middle of the box's right side as seen on screen, half as wide as it, sticking out a little
+        // In the middle of the box's right side as seen on screen, half as wide as it, sticking out a little; not counting its pop in, which may still be ending
         void CheckPlace(PowerBadge badge, Control box)
         {
-            var (shown, room) = (badge.GetGlobalRect(), box.GetGlobalTransform() * new Rect2(Vector2.Zero, box.Size));
+            var (shown, room) = (badge.GetParent<Control>().GetGlobalTransform() * new Rect2(badge.Position, badge.Size), box.GetGlobalTransform() * new Rect2(Vector2.Zero, box.Size));
             if(!Mathf.IsEqualApprox(shown.Size.X, room.Size.X / 2, 1) || !Mathf.IsEqualApprox(shown.GetCenter().Y, room.GetCenter().Y, 1)
                 || shown.End.X <= room.End.X || shown.GetCenter().X >= room.End.X) wrong.Add($"a power is at {shown}, its box at {room}");
         }
@@ -107,13 +109,11 @@ public sealed class VanguardBattleTests : ComponentTestBase
             var hand = defender.Hand.Cards.OfType<VanguardCard>().OrderByDescending(card => card.Guard).ToList();
             var answer = guardView.Stage(new(hand, Quantity.All, "Guard", new GuardQuestion(target)), battle.AttackerSpace, target, _ => provider.CardTags.Hand);
             await LaidOut();
-            var attacker = guardView.GetNode<CardSlot>("%Attacker");
-            if(ZoneDesync.Describe(attacker, ZoneSnapshot.Of(battle.AttackerSpace)) is { } differs) wrong.Add($"the guard screen's attacker: {differs}");
-            var footer = attacker.GetNode<CardStatsOverlay>("%Stats").Shown.OfType<StatReading.Number>().ToList();
-            if(footer.Count != 1 || footer[0].Value != StatService.ValueOf(battle.AttackerSpace.InPlay!, VanguardStats.Power)) wrong.Add($"the guard screen's attacker has {string.Join(", ", footer)} in its footer");
-            CheckPlace(guardView.GetNode<PowerBadge>("%AttackerPower"), attacker);
             var field = guardView.GetNode<Control>("%FieldFocus").GetGlobalRect();
-            if(!field.HasPoint(powers.BadgeOf(target)!.GetGlobalRect().GetCenter())) wrong.Add("the unit attacked isn't in the guard screen's field");
+            foreach(var circle in new[] { battle.AttackerSpace, target })
+            {
+                if(!field.HasPoint(powers.BadgeOf(circle)!.GetGlobalRect().GetCenter())) wrong.Add($"{circle.Card!.Name} at {powers.BadgeOf(circle)!.GetGlobalRect()} isn't in the guard screen's field, {field}");
+            }
 
             await Tap(guardView.GetNode<SelectionGrid>("%Grid").Items[0].GetGlobalRect().GetCenter());
             if(powers.BadgeOf(target)!.Power != before + hand[0].Guard) wrong.Add($"{before} guarded with {hand[0].Guard} shows {powers.BadgeOf(target)!.Power}");

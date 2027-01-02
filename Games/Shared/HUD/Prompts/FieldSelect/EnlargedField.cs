@@ -10,8 +10,8 @@ using Godot;
 /// </summary>
 public sealed class EnlargedField
 {
-    // Turned: the play areas turned to face the player while enlarged
-    sealed record Shown(Control Board, IReadOnlyCollection<Control> Areas, IReadOnlyCollection<Control>? Spaces, IReadOnlyCollection<PlayAreaView> Turned);
+    // Turned: the play areas turned to face the player while enlarged. Arrange: changes the board for it (true), and back
+    sealed record Shown(Control Board, IReadOnlyCollection<Control> Areas, IReadOnlyCollection<Control>? Spaces, IReadOnlyCollection<PlayAreaView> Turned, Action<bool>? Arrange);
 
     readonly InputView screen;
     readonly FieldFocus focus;
@@ -30,11 +30,12 @@ public sealed class EnlargedField
     /// <summary>
     /// What to enlarge from the next <see cref="Fit"/> on: <paramref name="areas"/> (nodes of <paramref name="board"/>),
     /// a zoom above 1 centred on <paramref name="spaces"/>, with <paramref name="turned"/> facing the player.
+    /// <paramref name="arrange"/> changes the board for it: called with true each time before it's fitted, with false as it's put back.
     /// </summary>
-    public void Show(Control board, IReadOnlyCollection<Control> areas, IReadOnlyCollection<Control>? spaces = null, IReadOnlyCollection<PlayAreaView>? turned = null)
+    public void Show(Control board, IReadOnlyCollection<Control> areas, IReadOnlyCollection<Control>? spaces = null, IReadOnlyCollection<PlayAreaView>? turned = null, Action<bool>? arrange = null)
     {
         Release();
-        shown = new(board, areas, spaces, turned ?? []);
+        shown = new(board, areas, spaces, turned ?? [], arrange);
     }
 
     /// <summary>Puts the board back, with nothing to enlarge any more.</summary>
@@ -51,6 +52,7 @@ public sealed class EnlargedField
         await screen.ToSignal(screen.GetTree(), SceneTree.SignalName.ProcessFrame);
         if(shown is not { } now || !GodotObject.IsInstanceValid(screen) || !screen.Visible || screen.IsCollapsed) return;
         foreach(var area in now.Turned) area.FaceViewer(true);
+        now.Arrange?.Invoke(true);
         focus.Focus(now.Board, now.Areas, now.Spaces);
     }
 
@@ -76,5 +78,6 @@ public sealed class EnlargedField
     {
         focus.Release();
         foreach(var area in shown?.Turned ?? []) area.FaceViewer(false);
+        shown?.Arrange?.Invoke(false);
     }
 }
