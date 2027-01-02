@@ -7,7 +7,7 @@ using ArC.CardGames.Setup;
 using ArC.Common.Attributes;
 
 /// <summary>Hololive's decks: an Oshi, a main deck of members and supports, and a cheer deck.</summary>
-public sealed class HololiveDecks() : FactoryDeckGame<HololiveCard, HololiveDeckBuilder>(typeof(HololiveCardsFactory))
+public sealed class HololiveDecks(Func<Profile?>? profile = null) : FactoryDeckGame<HololiveCard, HololiveDeckBuilder>(profile, typeof(HololiveCardsFactory))
 {
     public override DeckFormat Format => HololiveDeckFormat.Standard;
 

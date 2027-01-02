@@ -7,7 +7,7 @@ using ArC.CardGames.Setup;
 using ArC.Common.Attributes;
 
 /// <summary>One Piece's decks: a Leader, a main deck in the Leader's colors, and a DON!! deck.</summary>
-public sealed class OnePieceDecks() : FactoryDeckGame<OnePieceCard, OnePieceDeckBuilder>(typeof(OnePieceCardFactory))
+public sealed class OnePieceDecks(Func<Profile?>? profile = null) : FactoryDeckGame<OnePieceCard, OnePieceDeckBuilder>(profile, typeof(OnePieceCardFactory))
 {
     public override DeckFormat Format => OnePieceDeckFormat.Standard;
 

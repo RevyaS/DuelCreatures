@@ -7,8 +7,8 @@ using DuelCreatures.Data;
 using Godot;
 
 /// <summary>
-/// Every game's gacha, each with a system that suits the game. Pulled cards are kept in the profile; only Vanguard's decks
-/// need them (<see cref="DeckGame.CountsOwned"/>). To try one without a profile: DebugBoardRunner/GachaDebug.tscn.
+/// Every game's gacha, each with a system that suits the game. Pulled cards are kept in the profile, for
+/// its decks to use (<see cref="DeckGame.Owned"/>). To try one without a profile: DebugBoardRunner/GachaDebug.tscn.
 /// </summary>
 public static class GachaGames
 {

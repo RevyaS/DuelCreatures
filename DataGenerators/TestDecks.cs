@@ -15,8 +15,7 @@ public sealed record TestDeck(DeckGame Game, string Name, Func<string, DeckInfo>
     {
         var deck = Create(name);
         var decks = Game.DecksIn(profile);
-        // Only Vanguard's cards have to be owned to play them
-        if(Game.CountsOwned) profile.AddMissingCards(deck);
+        deck.AddMissingTo(Game.OwnedIn(profile));
 
         if(decks.Find(deck.HasSameCards) is { } same) return same;
         var index = decks.FindIndex(other => other.Name == name);

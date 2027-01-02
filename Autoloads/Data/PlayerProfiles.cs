@@ -11,7 +11,7 @@ public sealed class PlayerProfiles(RevDataManager files)
 {
     public static readonly SaveSlotLayout SlotLayout = new("user://Profiles", 5, "Profile");
 
-    /// <summary>Every new profile owns these decks, and the cards in them.</summary>
+    /// <summary>Every new profile owns these Vanguard decks, and the cards in them.</summary>
     public static IReadOnlyList<(string Name, VanguardDeckBuilder Deck)> InitialDecks =>
     [
         ("Royal Paladin Trial Deck", VanguardDeckFactory.RoyalPaladin_TD01),
@@ -19,6 +19,9 @@ public sealed class PlayerProfiles(RevDataManager files)
         ("Oracle Think Tank Trial Deck", VanguardDeckFactory.OTT_TD04),
         ("Nova Grappler Trial Deck", VanguardDeckFactory.NovaGrappler_TD03)
     ];
+
+    // The other games with a board: every profile owns the cards of their trial decks
+    static readonly IReadOnlyList<DeckGame> trialCardGames = [ new YuGiOhDecks(), new HololiveDecks(), new WeissSchwarzDecks(), new OnePieceDecks() ];
 
     /// <summary>Another profile is in use, or its decks, cards or tickets changed.</summary>
     public event Action? Changed;
@@ -64,6 +67,7 @@ public sealed class PlayerProfiles(RevDataManager files)
         {
             deck.Clan = CardRegistry.GetClan(deck.LeadId!);
         }
+        GiveTrialCards(profile);
         Use(slot, profile);
     }
 
@@ -87,7 +91,22 @@ public sealed class PlayerProfiles(RevDataManager files)
         SaveAndNotify();
     }
 
-    private static Profile CreateInitial(string name)
+    /// <summary>
+    /// Gives the profile the cards of every game's trial decks, once per game. One saved before those games' cards had to be
+    /// owned also gets what its decks already use, so that they stay playable.
+    /// </summary>
+    public static void GiveTrialCards(Profile profile)
+    {
+        foreach(var game in trialCardGames.Where(game => profile.GivenTrialCards.Add(game.Style.Id)))
+        {
+            var owned = game.OwnedIn(profile);
+            foreach(var trial in game.TrialCopies()) trial.Create().AddTo(owned);
+            foreach(var deck in game.DecksIn(profile)) deck.AddMissingTo(owned);
+        }
+    }
+
+    /// <summary>A new profile: the initial decks, and the cards of every trial deck.</summary>
+    public static Profile CreateInitial(string name)
     {
         var profile = new Profile
         {
@@ -95,7 +114,8 @@ public sealed class PlayerProfiles(RevDataManager files)
             CreatedAt = DateTime.Now,
             Decks = InitialDecks.Select(deck => DeckInfo.From(deck.Name, deck.Deck)).ToList()
         };
-        profile.Decks.ForEach(profile.AddCards);
+        profile.Decks.ForEach(deck => deck.AddTo(profile.OwnedCards));
+        GiveTrialCards(profile);
         return profile;
     }
 

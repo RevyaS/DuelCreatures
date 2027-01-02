@@ -130,7 +130,6 @@ public partial class DeckBuilderScreen : Control
         Open(section);
 
         CardView.Use(game.Style);
-        OwnedButton.Visible = game.CountsOwned;
         LeadSlot.Visible = game.LeadSection is not null;
 
         Render();
@@ -315,7 +314,7 @@ public partial class DeckBuilderScreen : Control
 
     private string CopiesLeftTextOf(string id) => Editor.CopiesLeft(id) is { } left ? string.Format(CopiesLeftText, left) : NoLimitText;
 
-    private IEnumerable<string> Offered() => game.PoolOf(Deck).Where(id => !game.CountsOwned || !ownedOnly || game.Owned(id) is not 0);
+    private IEnumerable<string> Offered() => game.PoolOf(Deck).Where(id => !ownedOnly || game.Owned(id) is not 0);
 
     private IEnumerable<string> LeadIds() => game.Sort(Offered().Where(id => game.CanLead(game.CardOf(id))));
 

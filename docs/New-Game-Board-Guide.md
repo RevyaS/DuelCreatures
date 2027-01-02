@@ -307,8 +307,8 @@ a late hit, or the box's last pack; set the speed. The box is real but never sav
 A game's gacha is an entry in `GachaGames` (rarities, odds, guaranteed hits, sounds) and a yaml per set in its folder under
 `Data/GachaSets`, which can also have featured cards and a prize for the box's last pack. The timings every game shares are in
 `GachaConfig`; the looks are exported on `PackOpening.tscn`. The main screen's Gacha button
-opens the gacha of the open tab's game, and is off for a game without an entry. Pulled cards are kept in the profile per game;
-a deck needs them only where the game's `DeckGame` says so (`CountsOwned`, only Vanguard).
+opens the gacha of the open tab's game, and is off for a game without an entry. Pulled cards are kept in the profile per game,
+and decks are built only with the cards owned. Add a new game to `PlayerProfiles.trialCardGames`, so that profiles get the cards of its trial decks.
 
 ### Component tests
 

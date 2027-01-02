@@ -55,8 +55,9 @@ What the player can do and what they see, in every game. A game's own file adds 
   picked, made or edited.
   Edit Decks also lists the game's trial decks: saving one adds it to the profile as a new deck, and the trial deck stays as it
   was. Vanguard's are the profile's own from the start, so saving changes them.
-  "n to fix" says what keeps the deck from being played; an unfinished deck can be saved, not played. Only Vanguard's cards
-  have to be owned. The phone's back button closes what's open, then leaves, asking first when there are changes.
+  "n to fix" says what keeps the deck from being played; an unfinished deck can be saved, not played. Decks are built
+  only with cards the profile owns, in every game: it starts with those of the trial decks (each deck's copies add up), and
+  packs give more. **Owned** switches the cards to pick from between those and all of the game's. The phone's back button closes what's open, then leaves, asking first when there are changes.
 - **Game start:** the board loads, a coin flip; where the winner chooses (all but Vanguard) they pick Go First / Go
   Second while the loser waits; "Going First/Second" shows ~3s at the bottom, fades, then the draw.
 - **Mulligan** (Vanguard, Weiss Schwarz): the hand on the card selection screen, tap the cards to redraw, OK. The header

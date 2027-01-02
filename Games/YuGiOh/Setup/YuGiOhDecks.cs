@@ -8,7 +8,7 @@ using ArC.CardGames.YuGiOh.Bots;
 using ArC.CardGames.YuGiOh.Cards;
 
 /// <summary>YuGiOh's decks: a Main Deck and an Extra Deck; which of them a card goes in follows from the card.</summary>
-public sealed class YuGiOhDecks() : FactoryDeckGame<YuGiOhCard, YuGiOhDeckBuilder>(typeof(YuGiOhCardsFactory))
+public sealed class YuGiOhDecks(Func<Profile?>? profile = null) : FactoryDeckGame<YuGiOhCard, YuGiOhDeckBuilder>(profile, typeof(YuGiOhCardsFactory))
 {
     public override DeckFormat Format => YuGiOhDeckFormat.Standard;
 

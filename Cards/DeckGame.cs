@@ -31,7 +31,7 @@ public sealed record NewDeck(string Label, Func<DeckInfo> Create, Texture2D? Ico
 
 /// <summary>
 /// What building a deck of one game takes: its cards, the parts of its decks and how its cards are grouped. The rules come
-/// from ArC's <see cref="DeckFormat"/>; a game adds only what ArC doesn't know (e.g. the cards a player owns).
+/// from ArC's <see cref="DeckFormat"/>; a game adds only what ArC doesn't know (e.g. how its cards are grouped).
 /// </summary>
 public abstract class DeckGame
 {
@@ -65,15 +65,20 @@ public abstract class DeckGame
     /// <summary>The cards that may go in this deck.</summary>
     public abstract IEnumerable<string> PoolOf(DeckInfo deck);
 
-    /// <summary>The copies the player has; null when the game's cards don't have to be collected.</summary>
-    public virtual int? Owned(string cardId) => null;
-    public virtual bool CountsOwned => false;
+    /// <summary>The copies the player has; null without a profile, when any card can be used.</summary>
+    public abstract int? Owned(string cardId);
+
+    /// <summary>The game's cards <paramref name="profile"/> owns (card id to copies), to read and add to.</summary>
+    public virtual Dictionary<string, int> OwnedIn(Profile profile) => profile.CardsOf(Style.Id);
+
+    /// <summary>Whether profiles have the trial decks as their own, to change (Vanguard); else they stay beside the profile's decks.</summary>
+    public virtual bool ProfilesHoldTrialDecks => false;
 
     public abstract IEnumerable<NewDeck> NewDecks();
 
     /// <summary>
-    /// A copy of each trial deck, to edit next to the profile's own decks; none when new profiles already have the trial
-    /// decks as their own (Vanguard).
+    /// A copy of each trial deck, to edit next to the profile's own decks; none when profiles have them as their own
+    /// (<see cref="ProfilesHoldTrialDecks"/>).
     /// </summary>
     public virtual IEnumerable<NewDeck> TrialCopies() => [];
 
@@ -142,8 +147,8 @@ public abstract class DeckGame<TBuilder> : DeckGame where TBuilder : DeckBuilder
     public abstract DeckInfo InfoOf(string name, TBuilder deck);
 }
 
-/// <summary>A game whose cards all come from its ArC card factories and don't have to be collected.</summary>
-public abstract class FactoryDeckGame<TCard, TBuilder>(params Type[] cardFactories) : DeckGame<TBuilder>
+/// <summary>A game whose cards all come from its ArC card factories. <paramref name="profile"/>: whose cards decks are built with; null for any card.</summary>
+public abstract class FactoryDeckGame<TCard, TBuilder>(Func<Profile?>? profile, params Type[] cardFactories) : DeckGame<TBuilder>
     where TCard : CardBase
     where TBuilder : DeckBuilder
 {
@@ -153,6 +158,7 @@ public abstract class FactoryDeckGame<TCard, TBuilder>(params Type[] cardFactori
     public override bool Contains(string cardId) => Cards.Contains(cardId);
     public override CardBase CardOf(string cardId) => Cards.Get(cardId);
     public override IEnumerable<string> PoolOf(DeckInfo deck) => Cards.Ids;
+    public override int? Owned(string cardId) => profile?.Invoke() is { } owner ? OwnedIn(owner).GetValueOrDefault(cardId) : null;
 
     /// <summary>Every card of <paramref name="deck"/> but the one with a place of its own.</summary>
     protected abstract IEnumerable<CardBase> CardsOf(TBuilder deck);

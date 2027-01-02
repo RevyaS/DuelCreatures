@@ -46,10 +46,11 @@ public sealed class VanguardDecks(Func<CardCatalog> pool, Func<IReadOnlyDictiona
     public override CardBase CardOf(string cardId) => cards.TryGetValue(cardId, out var card) ? card : cards[cardId] = Catalog.Create(cardId);
     public override IEnumerable<string> PoolOf(DeckInfo deck) => Catalog.GetCards(deck.Clan).Select(card => card.Id);
 
-    public override bool CountsOwned => true;
+    public override bool ProfilesHoldTrialDecks => true;
     public override int? Owned(string cardId) => ownedCards()?.GetValueOrDefault(cardId);
 
     public override List<DeckInfo> DecksIn(Profile profile) => profile.Decks;
+    public override Dictionary<string, int> OwnedIn(Profile profile) => profile.OwnedCards;
 
     public override IEnumerable<NewDeck> NewDecks() => CardRegistry.Game.Clans
         .Where(clan => Catalog.GetCards(clan).Any())

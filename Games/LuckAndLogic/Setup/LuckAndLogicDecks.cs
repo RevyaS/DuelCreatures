@@ -7,7 +7,7 @@ using ArC.CardGames.Setup;
 using ArC.Common.Attributes;
 
 /// <summary>Luck &amp; Logic's decks: a main deck with its paradoxes, a gate deck and, when the player wants one, a My Logicalist.</summary>
-public sealed class LuckAndLogicDecks() : FactoryDeckGame<LuckAndLogicCard, LuckAndLogicDeckBuilder>(typeof(BloomLogicCards), typeof(AngelLogicCards))
+public sealed class LuckAndLogicDecks(Func<Profile?>? profile = null) : FactoryDeckGame<LuckAndLogicCard, LuckAndLogicDeckBuilder>(profile, typeof(BloomLogicCards), typeof(AngelLogicCards))
 {
     /// <summary>ArC's format with its limit on every gate number there is: ArC adds it only for the gates of the deck it checks.</summary>
     public override DeckFormat Format => field ??= LuckAndLogicDeckFormat.Standard with

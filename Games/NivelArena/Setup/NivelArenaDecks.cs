@@ -7,7 +7,7 @@ using ArC.CardGames.Setup;
 using ArC.Common.Attributes;
 
 /// <summary>Nivel Arena's decks: a leader, and a main deck of the cards its Vow allows.</summary>
-public sealed class NivelArenaDecks() : FactoryDeckGame<NivelArenaCard, NivelArenaDeckBuilder>(typeof(HereticCards), typeof(MadeForYouCards))
+public sealed class NivelArenaDecks(Func<Profile?>? profile = null) : FactoryDeckGame<NivelArenaCard, NivelArenaDeckBuilder>(profile, typeof(HereticCards), typeof(MadeForYouCards))
 {
     public override DeckFormat Format => NivelArenaDeckFormat.Standard;
 

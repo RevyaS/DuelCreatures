@@ -216,6 +216,44 @@ public sealed class DeckEditorTests
     }
 
     [TestCase]
+    public void ANewProfileOwnsOnlyTheTrialDecksCards()
+    {
+        var profile = PlayerProfiles.CreateInitial("New");
+        var unownedCards = 0;
+        foreach(DeckGame game in new DeckGame[] { new YuGiOhDecks(() => profile), new HololiveDecks(() => profile), new WeissSchwarzDecks(() => profile), new OnePieceDecks(() => profile) })
+        {
+            var trials = game.TrialCopies().Select(trial => trial.Create()).ToList();
+            foreach(var trial in trials) Same("", string.Join("; ", game.Problems(trial)), $"what's wrong with {trial.Name}");
+            foreach(var id in game.PoolOf(new DeckInfo())) Same(trials.Sum(trial => trial.GetCount(id)), game.Owned(id), $"copies owned of {id}");
+
+            // Some games have no cards but those of their trial decks
+            var editor = new DeckEditor(new DeckInfo { Name = "Test" }, game);
+            foreach(var id in game.PoolOf(editor.Deck).Where(id => game.Owned(id) is 0))
+            {
+                unownedCards++;
+                Check(!editor.CanAdd(id), $"{id} can be used without owning it");
+            }
+        }
+        Check(unownedCards > 0, "a new profile owns every card");
+    }
+
+    [TestCase]
+    public void AnOlderProfileGetsTheTrialCardsOnceAndKeepsItsDecksPlayable()
+    {
+        var profile = new Profile { Name = "Old" };
+        var game = new YuGiOhDecks(() => profile);
+        var trialCards = game.TrialCopies().SelectMany(trial => trial.Create().GetAllCards().Keys).ToHashSet();
+        var unowned = game.PoolOf(new DeckInfo()).First(id => !trialCards.Contains(id));
+        game.DecksIn(profile).Add(new DeckInfo { Name = "Mine", Cards = new() { [unowned] = 3 } });
+
+        PlayerProfiles.GiveTrialCards(profile);
+        Same(3, game.Owned(unowned), "copies its deck uses");
+        var count = profile.CardCount;
+        PlayerProfiles.GiveTrialCards(profile);
+        Same(count, profile.CardCount, "cards after loading it again");
+    }
+
+    [TestCase]
     public void TestDecksCanBeAddedToAProfile()
     {
         var files = new RevDataManager();
@@ -234,7 +272,8 @@ public sealed class DeckEditorTests
                 DeckGame rules = game.Key is VanguardDecks ? new VanguardDecks(() => catalog, () => profile.OwnedCards) : game.Key;
                 foreach(var deck in rules.DecksIn(profile)) Same("", string.Join("; ", rules.Problems(deck)), $"what's wrong with {deck.Name}");
             }
-            var most = profile.Decks.SelectMany(deck => deck.GetAllCards()).GroupBy(card => card.Key).Sum(card => card.Max(copies => copies.Value));
+            var most = decks.Select(deck => deck.Game).Distinct().Sum(game => game.DecksIn(profile)
+                .SelectMany(deck => deck.GetAllCards()).GroupBy(card => card.Key).Sum(card => card.Max(copies => copies.Value)));
             Same(most, profile.CardCount, "cards given");
         }
         finally

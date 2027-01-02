@@ -8,12 +8,12 @@ using Godot;
 public sealed class PlayerDecks(PlayerProfiles profiles, CardPools pools)
 {
     public VanguardDecks Vanguard { get; } = new(() => pools.Cards, () => profiles.Current?.OwnedCards);
-    public YuGiOhDecks YuGiOh { get; } = new();
-    public HololiveDecks Hololive { get; } = new();
-    public WeissSchwarzDecks WeissSchwarz { get; } = new();
-    public OnePieceDecks OnePiece { get; } = new();
-    public LuckAndLogicDecks LuckAndLogic { get; } = new();
-    public NivelArenaDecks NivelArena { get; } = new();
+    public YuGiOhDecks YuGiOh { get; } = new(() => profiles.Current);
+    public HololiveDecks Hololive { get; } = new(() => profiles.Current);
+    public WeissSchwarzDecks WeissSchwarz { get; } = new(() => profiles.Current);
+    public OnePieceDecks OnePiece { get; } = new(() => profiles.Current);
+    public LuckAndLogicDecks LuckAndLogic { get; } = new(() => profiles.Current);
+    public NivelArenaDecks NivelArena { get; } = new(() => profiles.Current);
 
     /// <summary>The loaded profile's decks of <paramref name="game"/>.</summary>
     public IReadOnlyList<DeckInfo> Of(DeckGame game) => game.DecksIn(profiles.Loaded);
@@ -32,12 +32,11 @@ public sealed class PlayerDecks(PlayerProfiles profiles, CardPools pools)
     public string Describe(DeckGame game, DeckInfo deck) => Describe(game, deck, IsPlayable(game, deck));
 
     /// <summary>
-    /// The decks that can be picked to play: the profile's, after the trial decks where cards aren't collected. Without a
-    /// profile, the trial decks.
+    /// The decks that can be picked to play: the trial decks, unless they are among the profile's own, then the profile's.
     /// </summary>
     public IEnumerable<DeckChoice<TBuilder>> Choices<TBuilder>(DeckGame<TBuilder> game) where TBuilder : DeckBuilder
     {
-        if(profiles.Current is null || !game.CountsOwned)
+        if(profiles.Current is null || !game.ProfilesHoldTrialDecks)
         {
             foreach(var (name, build) in game.TrialDecks) yield return new(name, build, Icon: game.TrialIconOf(build()));
         }

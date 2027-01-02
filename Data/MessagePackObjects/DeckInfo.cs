@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using ArC.CardGames.Vanguard;
@@ -34,6 +35,18 @@ public class DeckInfo
         var all = new Dictionary<string, int>(Cards);
         if(LeadId is not null) all[LeadId] = all.GetValueOrDefault(LeadId) + 1;
         return all;
+    }
+
+    /// <summary>Adds every copy to <paramref name="owned"/>, on top of those already there.</summary>
+    public void AddTo(Dictionary<string, int> owned)
+    {
+        foreach(var (cardId, count) in GetAllCards()) owned[cardId] = owned.GetValueOrDefault(cardId) + count;
+    }
+
+    /// <summary>Adds only the copies <paramref name="owned"/> still misses to play the deck.</summary>
+    public void AddMissingTo(Dictionary<string, int> owned)
+    {
+        foreach(var (cardId, count) in GetAllCards()) owned[cardId] = Math.Max(owned.GetValueOrDefault(cardId), count);
     }
 
     public int GetCount(string cardId) => Cards.GetValueOrDefault(cardId) + (LeadId == cardId ? 1 : 0);

@@ -6,7 +6,7 @@ using ArC.CardGames.Setup;
 using ArC.CardGames.WeissSchwarz;
 
 /// <summary>Weiss Schwarz's decks: one deck, with a limited number of climaxes.</summary>
-public sealed class WeissSchwarzDecks() : FactoryDeckGame<WeissSchwarzCard, WeissSchwarzDeckBuilder>(typeof(WeissSchwarzCardFactory))
+public sealed class WeissSchwarzDecks(Func<Profile?>? profile = null) : FactoryDeckGame<WeissSchwarzCard, WeissSchwarzDeckBuilder>(profile, typeof(WeissSchwarzCardFactory))
 {
     public override DeckFormat Format => WeissSchwarzDeckFormat.Standard;
 

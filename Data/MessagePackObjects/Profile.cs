@@ -30,6 +30,9 @@ public class Profile
     /// <summary>Game id (CardGameStyle.Id) to the cards owned of that game (card id to copies), for every game but Vanguard.</summary>
     [Key(8)]
     public Dictionary<string, Dictionary<string, int>> GameCards { get; set; } = new();
+    /// <summary>The games (CardGameStyle.Id) whose trial decks' cards the profile was given, so that it gets them once; not Vanguard, whose profiles always start with them.</summary>
+    [Key(9)]
+    public HashSet<string> GivenTrialCards { get; set; } = new();
 
     /// <summary>The copies owned over every game.</summary>
     [IgnoreMember]
@@ -45,22 +48,5 @@ public class Profile
     public void AddCards(string cardId, int count = 1)
     {
         OwnedCards[cardId] = OwnedCards.GetValueOrDefault(cardId) + count;
-    }
-
-    public void AddCards(DeckInfo deck)
-    {
-        foreach(var (cardId, count) in deck.GetAllCards())
-        {
-            AddCards(cardId, count);
-        }
-    }
-
-    /// <summary>Adds only the copies still missing to play <paramref name="deck"/>.</summary>
-    public void AddMissingCards(DeckInfo deck)
-    {
-        foreach(var (cardId, count) in deck.GetAllCards())
-        {
-            OwnedCards[cardId] = Math.Max(OwnedCards.GetValueOrDefault(cardId), count);
-        }
     }
 }
