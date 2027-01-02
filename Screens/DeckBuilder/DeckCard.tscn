@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://Games/Shared/Cards/BadgedCard.tscn" id="1_badged"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/ellipse.svg" id="2_ellipse"]
 
 [node name="DeckCard" instance=ExtResource("1_badged")]
 
@@ -27,7 +28,27 @@ autowrap_mode = 3
 text_overrun_behavior = 3
 
 [node name="Badge" parent="CardSlot/Overlays" index="1"]
-BadgeScale = 1.1
+BadgeScale = 1.0
+
+[node name="Pill" parent="CardSlot/Overlays/Badge" index="0"]
+custom_minimum_size = Vector2(100, 54)
+offset_left = -106.0
+offset_top = -138.0
+offset_right = -6.0
+offset_bottom = -84.0
+
+[node name="Background" parent="CardSlot/Overlays/Badge/Pill" index="0"]
+visible = false
+
+[node name="Image" parent="CardSlot/Overlays/Badge/Pill" index="1"]
+self_modulate = Color(1, 0.85, 0.2, 1)
+texture = ExtResource("2_ellipse")
+stretch_mode = 0
+
+[node name="Text" parent="CardSlot/Overlays/Badge/Pill" index="2"]
+theme_override_font_sizes/font_size = 38
 
 [node name="Gestures" parent="." index="1"]
 SwipeMaxTime = 1.0
+
+[editable path="CardSlot/Overlays/Badge"]
