@@ -95,12 +95,30 @@ public abstract class ComponentTestBase
     /// <summary>Presses at the first point, moves to each of the others, and lets go at the last.</summary>
     protected async Task DragAlong(params Vector2[] points)
     {
+        await DragOver(points);
+        await LetGo(points[^1]);
+    }
+
+    /// <summary>Presses at the first point and moves to each of the others, without letting go (<see cref="DragOn"/>, <see cref="LetGo"/>).</summary>
+    protected Task DragOver(params Vector2[] points)
+    {
         Button(points[0], pressed: true);
+        return DragOn(points);
+    }
+
+    /// <summary>Goes on with a drag that's at the first point, over each of the others.</summary>
+    protected async Task DragOn(params Vector2[] points)
+    {
         for(int i = 1; i < points.Length; i++)
         {
             Send(new InputEventMouseMotion { Position = points[i], GlobalPosition = points[i], Relative = points[i] - points[i - 1], ButtonMask = MouseButtonMask.Left });
         }
-        Button(points[^1], pressed: false);
+        await LaidOut();
+    }
+
+    protected async Task LetGo(Vector2 at)
+    {
+        Button(at, pressed: false);
         await LaidOut();
     }
 

@@ -24,7 +24,7 @@ Beside [Shared.md](Shared.md):
 - **Main:** drag from the hand onto a rear-guard circle (**Call**, overcalling allowed); drag a rear-guard onto the other
   circle of its column (**Move**); [ACT] skills from the details.
 - **Attack:** drag from a front-row unit to a target. Boost: drag from the back-row unit over the unit in front (the line
-  reaches it first), then to the target. Targets show three arrows.
+  reaches it first, as the same orange arrow the battle shows from the booster), then to the target. Targets show three arrows.
 - **A battle:** once an attack has its target, the attacker's total power and that of each unit attacked show on the right of their boxes (POW: blue yours, red the
   opponent's), counting up from 0 together. Meanwhile three arrows fly from the attacker, coming apart, and the game goes on when the last one is
   there; if the attacker is boosted, an arrow goes from the booster into it, over and over, until then. The powers follow guards (as each is called) and triggers. A unit that is hit counts down to a red 0; one that isn't keeps its power. They

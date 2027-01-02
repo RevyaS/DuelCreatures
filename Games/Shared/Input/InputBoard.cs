@@ -138,12 +138,7 @@ public sealed class InputBoard
                     else AimLine?.HideLine();
                 }
                 else if(!passedVia) AimLine?.HideLine();
-                else
-                {
-                    var through = CenterOf((Control)ViewOf(via));
-                    if(end is { } at) AimLine?.ShowLines((start, through), (through, at));
-                    else AimLine?.ShowLine(start, through);
-                }
+                else AimLine?.ShowLineThrough(start, CenterOf((Control)ViewOf(via)), end);
                 break;
             case AimStep.End:
                 HideAim();

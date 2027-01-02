@@ -3,9 +3,9 @@ using Godot;
 
 /// <summary>
 /// The arrow of a boost, from the booster to the unit it boosts: it comes out of the booster tip first, goes into the boosted
-/// unit, and comes out again as it leaves, without a gap, until it's removed. The texture points up.
+/// unit, and comes out again as it leaves, without a gap, until it's hidden or removed. The texture points up.
 /// </summary>
-public partial class BoostArrow : Node2D
+public partial class BoostArrow : Node2D, ILoopingArrow
 {
     [Export] public Texture2D Texture { get; set; } = null!;
     /// <summary>Seconds the tip takes from the booster to the boosted unit.</summary>

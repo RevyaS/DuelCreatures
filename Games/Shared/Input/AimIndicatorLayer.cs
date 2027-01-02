@@ -17,11 +17,19 @@ public partial class AimIndicatorLayer : Control
     /// <summary>How fast the line's arrows move along it (progress per second).</summary>
     [Export] public float Speed { get; set; } = 1.6f;
 
+    /// <summary>
+    /// What joins the zone dragged from to the one aimed through (e.g. a booster to the unit it boosts): a scene whose root
+    /// is an <see cref="ILoopingArrow"/>. None: the same line as to the target.
+    /// </summary>
+    [Export] public PackedScene? ViaScene { get; set; }
+
     /// <summary>The box over a target whose aim offers choices (an AimChoicesOverlay scene, e.g. Side | Front).</summary>
     [Export] public PackedScene? ChoicesScene { get; set; }
 
     AttackIndicator? line;
-    AttackIndicator? secondLine;
+    AttackIndicator? viaLine;
+    CanvasItem? viaArrow;
+    (Vector2 From, Vector2 To)? viaWay;
     AimChoicesOverlay? choices;
 
     /// <summary>
@@ -49,20 +57,48 @@ public partial class AimIndicatorLayer : Control
     public void ShowLine(Vector2 fromGlobal, Vector2 toGlobal)
     {
         Place(ref line, fromGlobal, toGlobal);
-        secondLine?.Hide();
+        HideVia();
     }
 
-    /// <summary>Two lines, one after the other (e.g. from a booster to the unit it boosts, then on to the target).</summary>
-    public void ShowLines((Vector2 From, Vector2 To) first, (Vector2 From, Vector2 To) second)
+    /// <summary>
+    /// From a zone to the one aimed through (e.g. from a booster to the unit it boosts), then on to the target, once there is one.
+    /// </summary>
+    public void ShowLineThrough(Vector2 fromGlobal, Vector2 viaGlobal, Vector2? toGlobal)
     {
-        Place(ref line, first.From, first.To);
-        Place(ref secondLine, second.From, second.To);
+        if(ViaScene is null) Place(ref viaLine, fromGlobal, viaGlobal);
+        else PlaceViaArrow(ViaScene, fromGlobal, viaGlobal);
+        if(toGlobal is { } to) Place(ref line, viaGlobal, to);
+        else line?.Hide();
     }
 
     public void HideLine()
     {
         line?.Hide();
-        secondLine?.Hide();
+        HideVia();
+    }
+
+    private void HideVia()
+    {
+        viaLine?.Hide();
+        viaArrow?.Hide();
+        viaWay = null;
+    }
+
+    private void PlaceViaArrow(PackedScene scene, Vector2 fromGlobal, Vector2 toGlobal)
+    {
+        // Every move of the drag comes here: started again each time, the arrow would never get anywhere
+        if(viaWay == (fromGlobal, toGlobal)) return;
+        if(viaArrow is null)
+        {
+            var node = scene.Instantiate();
+            viaArrow = node is ILoopingArrow ? node as CanvasItem : null;
+            if(viaArrow is null) throw new InvalidOperationException($"{Name}: {nameof(ViaScene)} {scene.ResourcePath} isn't an {nameof(ILoopingArrow)} scene");
+            AddChild(viaArrow);
+        }
+        viaWay = (fromGlobal, toGlobal);
+        var toLocal = GetGlobalTransform().AffineInverse();
+        ((ILoopingArrow)viaArrow).Loop(toLocal * fromGlobal, toLocal * toGlobal);
+        viaArrow.Show();
     }
 
     private void Place(ref AttackIndicator? indicator, Vector2 fromGlobal, Vector2 toGlobal)
