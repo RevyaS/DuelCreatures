@@ -32,6 +32,12 @@ public sealed class CardSelection<T> where T : class
     public int Minimum { get; }
     public int Maximum { get; }
 
+    /// <summary>
+    /// An item that doesn't fit with the picks so far can't be picked until one is dropped. Only for questions where part of
+    /// a right answer is right too (e.g. guards); not where picks fit only once complete (e.g. summon materials).
+    /// </summary>
+    public bool EachPickMustFit { get; init; }
+
     /// <summary>The picks, first pick first.</summary>
     public IReadOnlyList<T> Picks => picks;
     public int Count => picks.Count;
@@ -53,8 +59,10 @@ public sealed class CardSelection<T> where T : class
         return index < 0 ? null : index + 1;
     }
 
-    /// <summary>Whether <paramref name="item"/> could be pressed now: picked ones can be dropped, others picked while there's room.</summary>
-    public bool CanToggle(T item) => IsPicked(item) || (CanPickMore && Offered.ContainsSame(item));
+    /// <summary>Whether <paramref name="item"/> could be pressed now: picked ones can be dropped, others picked while there's room (and they fit, with <see cref="EachPickMustFit"/>).</summary>
+    public bool CanToggle(T item) => IsPicked(item) || (CanPickMore && Offered.ContainsSame(item) && FitsWithPicks(item));
+
+    private bool FitsWithPicks(T item) => !EachPickMustFit || (fits?.Invoke([ ..picks, item ]) ?? true);
 
     /// <summary>Drops <paramref name="item"/> if it's picked (later picks move up a number), else picks it. Returns whether it's picked now.</summary>
     public bool Toggle(T item)
@@ -68,6 +76,7 @@ public sealed class CardSelection<T> where T : class
         }
         if(!Offered.ContainsSame(item)) throw new InvalidOperationException($"{item} isn't one of the {Offered.Count} offered to pick");
         if(!CanPickMore) throw new InvalidOperationException($"{item} can't be picked: {Maximum} already are (the most this asks for)");
+        if(!FitsWithPicks(item)) throw new InvalidOperationException($"{item} can't be picked together with {string.Join(", ", picks)}");
         picks.Add(item);
         Changed?.Invoke();
         return true;

@@ -34,11 +34,11 @@ Beside [Shared.md](Shared.md):
   from one to the other over and over until you answer; below, the hand cards that can guard (shield
   shown) and the front rear-guards that can intercept, each with its circle's icon. The guarded unit's POW previews the picked shields. **Guard** answers,
   **No Guard** passes; nothing moves until then. A Sentinel guards too, with no shield to preview: its skill asks for a discard. A
-  perfect guard is picked alone: **Guard** waits while it is picked with any other card (a Quintet Wall goes with others). A card picked for
+  perfect guard is picked alone: with it picked the other cards are dimmed and can't be picked, and with another card picked it can't, until the pick is dropped (a Quintet Wall goes with others). A card picked for
   another unit that is discarded for it no longer guards. When several units are attacked, the screen asks for each in turn ("1 of 2"),
   without the cards already used.
 - **G guardians** show on the guard screen with the hand cards, tagged G Zone, with their shield. Each needs a heal trigger discarded
-  from the hand: with different ones to choose from, the game asks which. **Guard** waits while the picked cards leave no heal for it.
+  from the hand: with different ones to choose from, the game asks which. A card that would leave no heal for it is dimmed and can't be picked.
 - **Triggers:** the trigger screen, with the battle and the revealed trigger on top. Tap a unit to pick it, another to
   move the pick, OK. While a trigger's power is given, the POW of a picked unit in the battle previews it.
 - **A rear-guard's circle:** where a rear-guard is offered as a card, its tag is a small map of both sides' circles with its own in yellow,

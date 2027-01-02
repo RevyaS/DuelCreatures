@@ -15,7 +15,7 @@ using Godot;
 /// guardian circle (Hand tag, their shield shown), the G guardians (G Zone tag) and the front rear-guards that can intercept
 /// (their circle's tag, so copies of one card can be told apart).
 /// A tap picks one (numbered) and shows its details, again drops it; the power on the guarded unit previews the picked
-/// shields. Which fit together is ArC's to say (GuardQuestions). %Buttons: OK (Guard) answers the picks, Cancel (No Guard)
+/// shields. Which fit together is ArC's to say (GuardQuestions): a card that doesn't fit with the picks is dimmed and can't be picked. %Buttons: OK (Guard) answers the picks, Cancel (No Guard)
 /// answers none. Nothing moves until then. Laid out in VanguardGuardView.tscn.
 /// </summary>
 [Tool]
@@ -60,7 +60,7 @@ public partial class VanguardGuardView : InputView
     {
         if(board is null || driver is null || areas.Count == 0 || enlarged is null) throw new InvalidOperationException($"{GetPath()} has no board yet ({nameof(Attach)})");
         UpdatePrompt(question.Prompt);
-        var selection = new CardSelection<CardBase>(question);
+        var selection = new CardSelection<CardBase>(question) { EachPickMustFit = true };
         var powers = board.Powers;
         void OnPicksChanged()
         {

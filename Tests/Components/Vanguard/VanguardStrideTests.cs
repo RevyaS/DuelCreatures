@@ -154,8 +154,7 @@ public sealed class VanguardStrideTests : VanguardBoardTestBase
         Check(!Ok(view).Disabled, "a G guardian with a heal to discard can't guard");
         // The only heal can't both guard and be discarded
         await Pick(view, heal);
-        Check(Ok(view).Disabled, "the only heal guards and is discarded");
-        await Pick(view, heal);
+        Check(view.GetNode<SelectionGrid>("%Grid").Items.Single(item => item.Card.IsSame(heal)) is { PickNumber: null, CanSelect: false }, "the only heal is picked to guard and is discarded");
         Ok(view).EmitSignal(BaseButton.SignalName.Pressed);
 
         await Until(() => over || phase.IsFaulted, "the battle ends");

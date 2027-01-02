@@ -18,7 +18,7 @@ namespace ComponentTests.Vanguard;
 /// <summary>
 /// The player guarding a bot's attack on the real guard screen, with a hand card and an interceptor: the power previewed on
 /// the guarded unit stays as they're called one by one and their shields come in, until the battle's result. A perfect guard
-/// guards too, picked alone: with another card picked, Guard waits.
+/// guards too, picked alone: the other cards can't be picked with it, nor it with them.
 /// </summary>
 [TestSuite]
 [TestCategory("SharedInput")]
@@ -86,8 +86,10 @@ public sealed class VanguardGuardingTests : ComponentTestBase
 
     private static void PressOk(InputView view) => Ok(view).EmitSignal(BaseButton.SignalName.Pressed);
 
-    private async Task Pick(InputView view, CardBase card)
-        => await Tap(view.GetNode<SelectionGrid>("%Grid").Items.Single(item => item.Card.IsSame(card)).GetGlobalRect().GetCenter());
+    private static SelectableCard ItemOf(InputView view, CardBase card)
+        => view.GetNode<SelectionGrid>("%Grid").Items.Single(item => item.Card.IsSame(card));
+
+    private async Task Pick(InputView view, CardBase card) => await Tap(ItemOf(view, card).GetGlobalRect().GetCenter());
 
     private async Task GuardWithAPerfectGuard()
     {
@@ -102,8 +104,15 @@ public sealed class VanguardGuardingTests : ComponentTestBase
         await Pick(guardView, sentinel);
         Check(!Ok(guardView).Disabled, "a perfect guard alone can't guard");
         await Pick(guardView, next);
-        Check(Ok(guardView).Disabled, "a perfect guard is picked with another card");
+        Check(ItemOf(guardView, next) is { PickNumber: null, CanSelect: false }, "another card is picked with a perfect guard");
+        await Pick(guardView, sentinel);
         await Pick(guardView, next);
+        await Pick(guardView, sentinel);
+        Check(ItemOf(guardView, next).PickNumber == 1, "another card can't be picked once the perfect guard is dropped");
+        Check(ItemOf(guardView, sentinel) is { PickNumber: null, CanSelect: false }, "a perfect guard is picked with another card");
+        await Pick(guardView, next);
+        await Pick(guardView, sentinel);
+        Check(ItemOf(guardView, sentinel).PickNumber == 1 && !Ok(guardView).Disabled, "the perfect guard can't be picked again once the other card is dropped");
         PressOk(guardView);
 
         var useSkill = provider.GetNode<SwipeUpPicker>("%SwipeUp");
