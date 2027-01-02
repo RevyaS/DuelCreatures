@@ -166,6 +166,8 @@ public partial class CardSlot : CardArea, IShowsSeveralZones, IDragsCards, ITake
 
     public void SetPickNumber(int? number) => marks?.ShowPickNumber(number);
 
+    public void SetSelected(CardBase? card, string text) => marks?.ShowSelected(card is null ? null : FindCardNode(card), text);
+
     public void UseSleeve(DuelCreatures.Data.SleeveInfo sleeve)
     {
         Sleeve = sleeve;

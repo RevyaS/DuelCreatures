@@ -4,7 +4,7 @@ using Godot;
 
 /// <summary>
 /// What input shows on a zone, the same for every zone view (each holds one): its highlight and which cards are outlined, the
-/// block of a target, its pick number, and the regions a dragged card can be dropped on. None of it takes the mouse.
+/// block of a target, its pick number, the tag of a selected card, and the regions a dragged card can be dropped on. None of it takes the mouse.
 /// </summary>
 public sealed class ZoneMarks
 {
@@ -14,6 +14,7 @@ public sealed class ZoneMarks
     Func<CardBase, bool>? highlightedCards;
     ColorRect? targetBlock;
     SelectionBadge? pickNumber;
+    SelectionBadge? selectedTag;
     DropChoicesOverlay? drops;
 
     /// <summary>A card was dropped on the zone, on the choice's region, onto one of its cards when it tells which.</summary>
@@ -92,6 +93,33 @@ public sealed class ZoneMarks
             pickNumber.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         }
         pickNumber.Number = number;
+    }
+
+    /// <summary>Tags <paramref name="card"/>, one of the zone's, with <paramref name="text"/> in its middle; no tag when null.</summary>
+    public void ShowSelected(Card? card, string text)
+    {
+        if(card is null)
+        {
+            // It keeps its text: cleared while hidden, the badge comes back at the size of an empty one
+            selectedTag?.Hide();
+            return;
+        }
+        if(selectedTag is null)
+        {
+            // In a plain control: a zone that's a container would stretch the tag over all of itself
+            var over = new Control { Name = "SelectedOver", MouseFilter = Control.MouseFilterEnum.Ignore };
+            zone.AddChild(over);
+            over.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+            selectedTag = SelectionBadge.Create();
+            selectedTag.Name = "Selected";
+            over.AddChild(selectedTag);
+            selectedTag.IgnoreMouse();
+        }
+        selectedTag.Text = text;
+        // The middle of the card, also when it lies sideways
+        var toZone = zone.GetGlobalTransform().AffineInverse() * card.GetGlobalTransform();
+        selectedTag.Position = toZone * (card.Size / 2) - selectedTag.Size / 2;
+        selectedTag.FitWidth(card.Size.X * toZone.Scale.X * look.SelectedTagWidth);
     }
 
     /// <summary>Takes dropped cards as <paramref name="offer"/> says (none when null), reported by <see cref="CardDropped"/>.</summary>

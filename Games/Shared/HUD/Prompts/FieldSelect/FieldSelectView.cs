@@ -17,6 +17,10 @@ public partial class FieldSelectView : InputView
 {
     /// <summary>The region shown on a space while a row card is dragged over it.</summary>
     [Export] public string PlaceText { get; set; } = "Place";
+    /// <summary>The tag on the card selected, where it's confirmed before it answers (<see cref="ConfirmCardOnField"/>).</summary>
+    [Export] public string SelectedText { get; set; } = "Selected";
+    /// <summary>What OK reads there.</summary>
+    [Export] public string ConfirmText { get; set; } = "Confirm";
 
     [ExportGroup("Field")]
     /// <summary>The top area's share of the height (skill banner, details, header), against <see cref="FieldShare"/>.</summary>
@@ -97,6 +101,15 @@ public partial class FieldSelectView : InputView
     /// </summary>
     public Task<IReadOnlyList<TCard>> PickCardsOnField<TCard>(Choosing<TCard> question, IReadOnlyList<CardBase>? row = null, string? declineText = null) where TCard : CardBase
         => Ask(new FieldCardPickingStrategy<TCard>(question, row, Driver, DropHoverTint, declineText));
+
+    /// <summary>
+    /// The one card on the field answering <paramref name="question"/>, selected and then confirmed, so the cards can be read
+    /// before choosing: a tap also shows the card's details with <paramref name="read"/>. <paramref name="row"/>: what it takes.
+    /// </summary>
+    public Task<IReadOnlyList<TCard>> ConfirmCardOnField<TCard>(Choosing<TCard> question, Action<CardDetail> read, IReadOnlyList<CardBase>? row = null) where TCard : CardBase
+        => question is { Minimum: 1, Maximum: 1 }
+            ? Ask(new FieldCardPickingStrategy<TCard>(question, row, Driver, DropHoverTint, confirmation: new(SelectedText, ConfirmText, read)))
+            : throw new ArgumentException($"\"{question.Prompt}\" asks for {question.Minimum}-{question.Maximum} cards, not exactly one", nameof(question));
 
     /// <summary>The answer <paramref name="strategy"/> gathers on the enlarged field (a game's own way to pick there); nothing when cancelled.</summary>
     public async Task<IReadOnlyList<TAnswer>> Ask<TAnswer>(FieldSelectStrategy<TAnswer> strategy)

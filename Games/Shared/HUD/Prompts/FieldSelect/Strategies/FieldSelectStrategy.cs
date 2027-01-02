@@ -15,6 +15,9 @@ public abstract class FieldSelectStrategy<TAnswer>
     /// <summary>What Cancel reads for this question (e.g. "No Block"); null for the screen's own text.</summary>
     public virtual string? DeclineText => null;
 
+    /// <summary>What OK reads for this question (e.g. "Confirm"); null for the screen's own text.</summary>
+    public virtual string? ConfirmText => null;
+
     /// <summary>What is answered so far, in the order given.</summary>
     public abstract IReadOnlyList<TAnswer> Answer { get; }
     public abstract int Maximum { get; }

@@ -173,6 +173,8 @@ public partial class ZoneView : CardHolder, ITellsCardsApart, IBindable<GroupSpa
 
     public void SetTargeted(CardBase? card) => marks?.ShowTargetedCard(card is null ? null : CardRect(card), TargetColor);
 
+    public void SetSelected(CardBase? card, string text) => marks?.ShowSelected(card is null ? null : FindCardNode(card), text);
+
     // The whole card rises, with what's written on it, from the middle of its slot
     public void SetLifted(Func<CardBase, bool>? cards)
     {

@@ -18,7 +18,7 @@ What the player can do and what they see, in every game. A game's own file adds 
 - **Picking cards:** on the field, the **field selection screen** (that part of the board enlarged); anywhere else, the
   **card selection screen**, each card tagged at its top right with where it is. Tap to pick (numbered), tap again to drop, **OK** once
   the picks fit (how many, and together: e.g. materials that make the summon), **Cancel** when optional. On the field,
-  exactly one: the tap answers. "Up to 1": a tap on another moves the pick, and OK with none picked declines.
+  exactly one: the tap answers (but not who gets a cheer in Hololive). "Up to 1": a tap on another moves the pick, and OK with none picked declines.
 - **Several skills at once:** their cards on the swipe-up picker, each tagged with where it is; the one swiped up resolves first, and a tap
   shows its skill. One card's alternatives (e.g. which Encore) have no tag: a tap shows each one's skill, with its cost.
 - **Placing several cards** in one answer: the field selection screen with the cards in a row. Drag one onto a

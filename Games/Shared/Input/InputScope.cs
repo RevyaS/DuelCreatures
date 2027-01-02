@@ -109,6 +109,16 @@ public sealed class InputScope : InteractionScope
         return this;
     }
 
+    /// <summary>Tags <paramref name="card"/>, in <paramref name="zone"/>, with <paramref name="text"/> for as long as the scope lasts (the one selected, until it's confirmed).</summary>
+    public InputScope Selected(ICardSpace zone, CardBase card, string text)
+    {
+        EnsureOpen();
+        var view = board.ViewOf(zone);
+        view.SetSelected(card, text);
+        OnDispose(() => view.SetSelected(null, text));
+        return this;
+    }
+
     /// <summary>
     /// Lifts the cards of <paramref name="raised"/> off the board (IZoneView.SetLifted) for as long as the scope lasts:
     /// e.g. the units that can still attack, set down again once one attacks.

@@ -4,7 +4,9 @@ Beside [Shared.md](Shared.md):
 
 - **Mulligan:** whether to shuffle the hand back and draw a new one, asked over the hand, **Redraw | Keep**. Then place
   the center Debut and the back stage ones on the field selection screen.
-- **Cheer step:** drag the cheer from the row onto a member, or tap the member.
+- **Who gets a cheer** (the cheer step, a life card, a skill sending one): tap a member to select it: it's tagged
+  **Selected** and its details show, so its arts' costs can be read. A tap on another moves the tag; **Confirm** at the bottom gives
+  the cheer. In the cheer step and for a life card, dragging the cheer from the row onto a member selects it too.
 - **Main**, by dragging:
   - from the hand: a Debut onto the back stage (**Place**); a member onto the member to bloom, back stage included
     (**Bloom**); a mascot, tool or fan onto a member (**Attach**); any other support onto the activation area (**Play**),
@@ -19,7 +21,7 @@ Beside [Shared.md](Shared.md):
   art's own bonus. Blue: above what's printed. What depends on the target (a critical against a colour) isn't counted.
 - **Arts+X on a member** (either player's, back stage included): a blue outline around its card and an "Arts +X" tag at its top, upright also when
   it's rested, for as long as it lasts. An art's own bonus isn't in it: that one shows in the art's damage.
-- **A member downed:** its life card goes as a cheer to a member (drag or tap, field selection screen). **An empty
+- **A member downed:** its life card goes as a cheer to a member (selected, then **Confirm**, as above). **An empty
   center:** drag a back member onto it (**Center**), or tap the member, on the board.
 - **Card details:** a panel of text at the top: HP, level, colors, tags, baton pass cost, arts (cost, name, damage, effect), skills
   as printed. Under it, for a member with any, **View attachments** lists its supports and the members it bloomed from, the

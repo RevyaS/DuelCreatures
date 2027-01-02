@@ -67,6 +67,18 @@ public partial class SelectionBadge : Control
         else if(ownTextColor is { } own) Label.AddThemeColorOverride("font_color", own);
     }
 
+    /// <summary>The room <see cref="FitWidth"/> leaves beside the text, for the badge's round ends, against its height.</summary>
+    [Export(PropertyHint.Range, "0, 1, 0.05, or_greater")] public float TextMargin { get; set; } = 0.25f;
+
+    /// <summary>Scales the badge so that its text, as it is now, makes it <paramref name="width"/> wide.</summary>
+    public void FitWidth(float width)
+    {
+        var pill = GetNode<Control>("%Pill");
+        var margins = 2 * TextMargin * pill.GetCombinedMinimumSize().Y;
+        pill.CustomMinimumSize = new(Label.GetCombinedMinimumSize().X + margins, pill.CustomMinimumSize.Y);
+        BadgeScale = width / pill.GetCombinedMinimumSize().X;
+    }
+
     /// <summary>The pick number shown, or null: hidden.</summary>
     public int? Number
     {

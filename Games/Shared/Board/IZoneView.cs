@@ -78,6 +78,12 @@ public interface IZoneView : ICardLocation
     void SetPickNumber(int? number) {}
 
     /// <summary>
+    /// Tags <paramref name="card"/>, one of its cards, with <paramref name="text"/> (e.g. the one selected, not confirmed
+    /// yet), or nothing when null. Zones whose cards are never selected on the field show nothing.
+    /// </summary>
+    void SetSelected(CardBase? card, string text) {}
+
+    /// <summary>
     /// Shows it's the target a drag would be let go on (e.g. the unit an attack would hit), while that drag lasts. Zones
     /// that are never aimed at show nothing.
     /// </summary>
