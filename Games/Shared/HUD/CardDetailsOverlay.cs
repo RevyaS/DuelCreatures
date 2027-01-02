@@ -3,15 +3,16 @@ using System.Linq;
 using Godot;
 
 /// <summary>
-/// A full-screen layer showing the first CardDetailsView under it over the board, closed by a press outside the details,
-/// or showing the card pressed there instead (<see cref="Look"/>). They slide in from the left as they open.
+/// A full-screen layer showing the first CardDetailsView under it over the board, closed by a tap outside the details,
+/// or showing the card tapped there instead (<see cref="Look"/>). A drag from a zone goes to the board, and they stay open
+/// (<see cref="CanDragFrom"/>). They slide in from the left as they open.
 /// While an input view is up, the details go into its DetailsSpace, presses go through to the screen, and they close
 /// with it; collapsing the screen or bringing it back closes them too. With <see cref="ClosesOnPressOutside"/> off (a
 /// board that leaves the details their own space, e.g. YuGiOh's), they stay until hidden or replaced.
 /// </summary>
 public partial class CardDetailsOverlay : Control
 {
-    /// <summary>Over the board, a press outside the details closes them (and is taken). Off: presses reach the board.</summary>
+    /// <summary>Over the board, a tap outside the details closes them (and is taken). Off: presses reach the board.</summary>
     [Export] public bool ClosesOnPressOutside { get; set; } = true;
 
     [ExportGroup("Slide in")]
@@ -21,10 +22,19 @@ public partial class CardDetailsOverlay : Control
     [Export] public Tween.EaseType SlideEase { get; set; } = Tween.EaseType.Out;
 
     /// <summary>
-    /// Asked on a press outside the details, with where it was (global): shows what's there in these details and returns
-    /// true, or returns false and they close. The press itself reaches nothing under them.
+    /// Asked on a tap outside the details, with where it was (global): shows what's there in these details and returns
+    /// true, or returns false and they close. The tap itself reaches nothing under them.
     /// </summary>
     public Func<Vector2, bool>? Look { get; set; }
+
+    /// <summary>Whether a drag from there (global) is the board's, as if the details weren't open; none is when null.</summary>
+    public Func<Vector2, bool>? CanDragFrom { get; set; }
+
+    /// <summary>How far the pointer moves before a press outside the details is a drag, not a tap.</summary>
+    [Export(PropertyHint.Range, "0, 50, 1, or_greater")] public float MoveTolerance { get; set; } = 12;
+
+    // Where the press outside the details that is still held started (global): a tap or a drag, not known yet
+    Vector2? held;
 
     Tween? sliding;
 
@@ -70,10 +80,39 @@ public partial class CardDetailsOverlay : Control
     // shows that one's details)
     public override void _Input(InputEvent e)
     {
+        if(held is { } start && e is InputEventMouseMotion motion)
+        {
+            if(motion.GlobalPosition.DistanceTo(start) >= MoveTolerance && CanDragFrom?.Invoke(start) == true) HandOver(start, motion);
+            return;
+        }
         if(!inView || !Visible || !ZoneInput.IsClick(e)) return;
         var position = e is InputEventScreenTouch touch ? touch.Position : GetGlobalMousePosition();
         if(!Holds(position)) Hide();
     }
+
+    // The press was a drag after all: the board gets it from its start, as if this layer hadn't taken it. What is pressed then
+    // gets the moves and the release too, so this layer takes presses again at once
+    private void HandOver(Vector2 start, InputEventMouseMotion motion)
+    {
+        held = null;
+        var viewport = GetViewport();
+        viewport.PushInput(Press(start, pressed: false), inLocalCoords: true);
+        var filter = MouseFilter;
+        MouseFilter = MouseFilterEnum.Ignore;
+        viewport.PushInput(Press(start, pressed: true), inLocalCoords: true);
+        MouseFilter = filter;
+        // The move that made it a drag, from where it started
+        viewport.PushInput(new InputEventMouseMotion
+        {
+            Position = motion.GlobalPosition, GlobalPosition = motion.GlobalPosition, Relative = motion.GlobalPosition - start, ButtonMask = MouseButtonMask.Left,
+        }, inLocalCoords: true);
+        viewport.SetInputAsHandled();
+    }
+
+    private static InputEventMouseButton Press(Vector2 at, bool pressed) => new()
+    {
+        ButtonIndex = MouseButton.Left, Pressed = pressed, Position = at, GlobalPosition = at, ButtonMask = pressed ? MouseButtonMask.Left : 0,
+    };
 
     // On the details, or on one of their buttons shown outside them (e.g. Activate, below the panel)
     private bool Holds(Vector2 position)
@@ -114,7 +153,7 @@ public partial class CardDetailsOverlay : Control
     {
         placing++;
         inView = space is not null;
-        // Over the board, a press anywhere else closes them; on a screen, presses reach the screen
+        // Over the board, a tap anywhere else closes them; on a screen, presses reach the screen
         MouseFilter = inView || !ClosesOnPressOutside ? MouseFilterEnum.Ignore : MouseFilterEnum.Stop;
         if(space is null)
         {
@@ -174,13 +213,24 @@ public partial class CardDetailsOverlay : Control
     // It takes the presses beside itself too, while it slides in
     public override bool _HasPoint(Vector2 point) => new Rect2(-Position, Size).HasPoint(point);
 
-    // Presses on the details reach them; a press anywhere else shows the card there, or closes them
+    // Presses on the details reach them; a tap anywhere else shows the card there, or closes them
     public override void _GuiInput(InputEvent e)
     {
-        if(e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } press)
+        if(e is not InputEventMouseButton { ButtonIndex: MouseButton.Left } button) return;
+        AcceptEvent();
+        if(button.Pressed)
         {
-            if(Look?.Invoke(GetGlobalTransform() * press.Position) != true) Hide();
-            AcceptEvent();
+            held = GetGlobalTransform() * button.Position;
+            return;
         }
+        if(held is not { } at) return;
+        held = null;
+        if(Look?.Invoke(at) != true) Hide();
+    }
+
+    // Closed during a press: its release doesn't come here
+    public override void _Notification(int what)
+    {
+        if(what == NotificationVisibilityChanged && !IsVisibleInTree()) held = null;
     }
 }

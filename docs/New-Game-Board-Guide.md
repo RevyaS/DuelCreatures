@@ -341,8 +341,8 @@ Copy `Games/YuGiOh/HUD/CardDetails/` or `Games/Vanguard/HUD/CardDetailParts/`.
 - Icons in the skill texts: `SkillTags.tres` has the tags games share (ACT, AUTO, CONT, QUICK, once per turn), given by the details'
   `TextIcons`; a game with its own icons holds it beside them (`VanguardTextIcons`). The pictures are `TextBanner`s (a text on a background that stretches to it) and `NumberBadge`s.
 - Put it in the input provider scene under %CardDetails, the `CardDetailsOverlay` that `InputProviderBase.tscn` brings
-  (it uses the first `CardDetailsView` under it). Over the board, a press outside shows the card pressed there
-  instead, or closes them; untick `ClosesOnPressOutside` when the layout leaves the details a space of their own. How they
+  (it uses the first `CardDetailsView` under it). Over the board, a tap outside shows the card tapped there
+  instead, or closes them, and a drag from a zone goes to the board; untick `ClosesOnPressOutside` when the layout leaves the details a space of their own. How they
   slide in: `SlideTime`, `SlideTransition`, `SlideEase`.
   With no activation gate above it, skills show as text (the deck builder).
 

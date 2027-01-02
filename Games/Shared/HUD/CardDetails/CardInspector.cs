@@ -8,7 +8,7 @@ using Godot;
 /// <summary>
 /// Looking at cards without answering anything: a tapped card shows its <paramref name="details"/>, a tapped listing zone
 /// lists its cards on the <paramref name="list"/>. A tap that answers what <paramref name="input"/> asks isn't also a look.
-/// While details show, a press on another card shows that one's instead, and does nothing else on the board.
+/// While details show, a tap on another card shows that one's instead, and does nothing else on the board; drags work as ever.
 /// <paramref name="isSpent"/>: whether a card listed from a zone can't be used from there anymore, which darkens it; none are when null.
 /// </summary>
 public sealed class CardInspector(CardList list, CardDetailsOverlay details, InputBoard input, Func<ICardSpace, CardBase, bool>? isSpent = null) : ICardLister
@@ -23,6 +23,8 @@ public sealed class CardInspector(CardList list, CardDetailsOverlay details, Inp
     {
         this.driver = driver;
         details.Look = LookAt;
+        // The list covers the board
+        details.CanDragFrom = point => !list.IsShowing && driver.Views.Any(view => UnderPointer.Contains((Control)view, point));
         driver.ZoneInspected += List;
         driver.CardInspected += (view, card) => Inspect(view, card);
         list.CardPressed += OnListedCardPressed;
@@ -61,7 +63,7 @@ public sealed class CardInspector(CardList list, CardDetailsOverlay details, Inp
         if(view.Space is { } zone && driver is not null) List(((Node)view).Name.ToString().Capitalize(), zone, driver.ListedIn(view));
     }
 
-    // A press at point while details show; whether it shows others in their place
+    // A tap at point while details show; whether it shows others in their place
     private bool LookAt(Vector2 point)
     {
         // The list covers the board

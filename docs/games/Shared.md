@@ -4,7 +4,8 @@ What the player can do and what they see, in every game. A game's own file adds 
 
 - **Reading:** tap a face-up card for its details (unless the tap answers what is asked); tap a pile for its card list.
   With details open, a tap on another card shows that one's at once (it does nothing else on the board); a tap anywhere
-  else, or on a card that would answer what is asked, closes them. They slide in from the left as they open.
+  else, or on a card that would answer what is asked, closes them. Drags work as if they weren't open (e.g. playing a card from the hand), and they stay
+  open until something is played. They slide in from the left as they open.
 - **Stats in play:** around the card, not on it, where cards can lie sideways: they read upright whichever way the card or its
   side of the board is turned. Blue: above what's printed; orange: below. A face-down card shows none. The ones that keep changing are
   at the bottom, the others at the corners, where some stick out.
